@@ -1,0 +1,76 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://data/characters/exorcist.tres" id="2_chardata"]
+[ext_resource type="Script" path="res://entities/player/player_visual.gd" id="3_visual"]
+[ext_resource type="Shader" path="res://assets/shaders/hit_flash.gdshader" id="4_shader"]
+[ext_resource type="Script" path="res://entities/player/aim_reticle.gd" id="5_reticle"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="6_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="7_hurtbox"]
+[ext_resource type="Script" path="res://weapons/weapon_controller.gd" id="8_wpnctrl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+shader = ExtResource("4_shader")
+shader_parameter/flash_amount = 0.0
+shader_parameter/flash_color = Color(1, 0.85, 0.9, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 10.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurtbox"]
+radius = 11.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_magnet"]
+radius = 100.0
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_player")
+character_data = ExtResource("2_chardata")
+
+[node name="PlayerVisual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="PlayerVisual"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_flash")
+scale = Vector2(1, 1)
+offset = Vector2(0, -4)
+
+[node name="AimReticle" type="Node2D" parent="."]
+script = ExtResource("5_reticle")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("6_health")
+
+[node name="HurtboxComponent" type="Area2D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("7_hurtbox")
+health_component = NodePath("../HealthComponent")
+invincibility_time = 0.45
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+shape = SubResource("CircleShape2D_hurtbox")
+
+[node name="PickupMagnet" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupMagnet"]
+shape = SubResource("CircleShape2D_magnet")
+
+[node name="WeaponController" type="Node" parent="."]
+script = ExtResource("8_wpnctrl")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.95, 0.78, 0.92, 1)
+energy = 1.15

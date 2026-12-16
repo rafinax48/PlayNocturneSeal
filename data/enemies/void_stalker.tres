@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"void_stalker"
+display_name = "Void Stalker"
+max_hp = 108.0
+move_speed = 126.0
+contact_damage = 20.0
+xp_value = 20
+radius = 15.0
+primary_color = Color(0.08, 0.06, 0.18, 1)
+glow_color = Color(0.38, 0.9, 1, 1)
+visual_style = &"void_stalker"
+is_elite = false

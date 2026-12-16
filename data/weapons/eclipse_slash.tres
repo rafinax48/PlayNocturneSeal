@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"eclipse_slash"
+display_name = "Eclipse Slash"
+description = "Cleaves shadows with a dark crescent arc along your aim, inflicting Curse."
+accent_color = Color(0.75, 0.35, 0.98, 1)
+max_level = 5
+base_damage = 32.0
+base_cooldown = 1.25
+base_area = 1.0
+base_count = 1
+base_speed = 120.0
+base_pierce = 99
+level_descriptions = Array[String](["Sweeps a dark crescent blade forward.", "+20% Arc size & +25% Damage", "Unleashes a twin reverse crescent slash.", "+25% Damage & stronger knockback", "Massive blood-moon cleave & faster swing"])
+weapon_script_path = "res://weapons/eclipse_slash_weapon.gd"

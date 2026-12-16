@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"kitsune_phantom"
+display_name = "Kitsune Phantom"
+max_hp = 34.0
+move_speed = 122.0
+contact_damage = 10.0
+xp_value = 7
+radius = 13.0
+primary_color = Color(0.75, 0.68, 0.92, 1)
+glow_color = Color(0.32, 0.9, 0.72, 1)
+visual_style = &"kitsune"
+is_elite = false

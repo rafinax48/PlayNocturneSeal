@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+id = &"exorcist"
+display_name = "Kuroha"
+title = "Shrine Exorcist"
+max_hp = 120.0
+move_speed = 200.0
+pickup_radius = 100.0
+crit_chance = 0.08
+crit_multiplier = 1.75
+dash_cooldown = 2.4
+starting_weapon_id = &"ofuda_barrage"

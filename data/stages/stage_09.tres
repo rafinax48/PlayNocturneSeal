@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 9
+id = &"stage_09"
+stage_name = "Eclipse Sanctum"
+subtitle = "Altar Beneath the Black Sun"
+duration_seconds = 105.0
+bgm_path = "res://assets/audio/bgm/stage_09.wav"
+bgm_title = "Black Sun Rising"
+ambient_color = Color(0.46, 0.28, 0.34, 1)
+ground_tint = Color(0.96, 0.74, 0.72, 1)
+decor_tint = Color(1, 0.84, 0.58, 1)
+obstacle_tint = Color(0.92, 0.7, 0.74, 1)
+lantern_light_color = Color(1, 0.68, 0.26, 1)
+accent_color = Color(1, 0.62, 0.28, 1)
+layout_style = &"eclipse_sanctum"
+enemy_paths = Array[String](["res://data/enemies/crimson_tengu.tres", "res://data/enemies/void_stalker.tres", "res://data/enemies/jorogumo_weaver.tres"])
+elite_enemy_path = "res://data/enemies/oni_shogun.tres"
+hp_multiplier = 3.4
+spawn_rate_multiplier = 1.75
+max_enemies = 135

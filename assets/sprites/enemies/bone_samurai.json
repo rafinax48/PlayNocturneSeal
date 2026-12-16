@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "bone_samurai.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 30,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "ebd1d9e3ea6fd0f3ab048d7560b42dc10b8669700b2ab00f3555d664510300ef"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "c892d92babecae18ae36744e8c7a3ddea2fc4dd113026db65498c1ff587d1356"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "ebd1d9e3ea6fd0f3ab048d7560b42dc10b8669700b2ab00f3555d664510300ef",
+      "c892d92babecae18ae36744e8c7a3ddea2fc4dd113026db65498c1ff587d1356"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 5,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "d2fe1cc19bdb14e9243440e69b13136d3e94ca202ff9fe8af908377c07ed68bf"
+  }
+}

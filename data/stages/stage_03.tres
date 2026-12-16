@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 3
+id = &"stage_03"
+stage_name = "Ashbone Cemetery"
+subtitle = "Where Fallen Blades Awaken"
+duration_seconds = 70.0
+bgm_path = "res://assets/audio/bgm/stage_03.wav"
+bgm_title = "Elegy of Ash"
+ambient_color = Color(0.38, 0.41, 0.54, 1)
+ground_tint = Color(0.84, 0.86, 0.94, 1)
+decor_tint = Color(0.76, 0.82, 0.96, 1)
+obstacle_tint = Color(0.82, 0.85, 0.95, 1)
+lantern_light_color = Color(0.54, 0.82, 1, 1)
+accent_color = Color(0.58, 0.82, 1, 1)
+layout_style = &"cemetery"
+enemy_paths = Array[String](["res://data/enemies/bone_samurai.tres", "res://data/enemies/plague_crow.tres", "res://data/enemies/cursed_acolyte.tres"])
+elite_enemy_path = "res://data/enemies/dullahan_knight.tres"
+hp_multiplier = 1.4
+spawn_rate_multiplier = 1.22
+max_enemies = 100

@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/pickups/soul_shard_3d.gd" id="1_ss3d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_shard"]
+size = Vector3(0.24, 0.36, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shard"]
+albedo_color = Color(0.54, 0.88, 1, 1)
+emission_enabled = true
+emission = Color(0.46, 0.72, 1, 1)
+emission_energy_multiplier = 2.1
+
+[node name="SoulShard3D" type="Node3D"]
+script = ExtResource("1_ss3d")
+
+[node name="ShardMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 0.36, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shard")
+surface_material_override/0 = SubResource("StandardMaterial3D_shard")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PassiveData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/passive_data.gd" id="1_pas"]
+
+[resource]
+script = ExtResource("1_pas")
+id = &"soul_bell"
+display_name = "Soul Bell"
+description = "+30% Pickup Radius and +10% Soul XP Gain per level."
+accent_color = Color(0.95, 0.78, 0.34, 1)
+max_level = 5
+stat_key = &"pickup_and_xp"
+value_per_level = 0.3
+is_percent = true

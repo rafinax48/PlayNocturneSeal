@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 4
+id = &"stage_04"
+stage_name = "Sunken Catacombs"
+subtitle = "Subterranean Chamber of Lanterns"
+duration_seconds = 75.0
+bgm_path = "res://assets/audio/bgm/stage_04.wav"
+bgm_title = "Crypt Pulse"
+ambient_color = Color(0.3, 0.34, 0.48, 1)
+ground_tint = Color(0.76, 0.8, 0.95, 1)
+decor_tint = Color(0.88, 0.78, 0.68, 1)
+obstacle_tint = Color(0.72, 0.76, 0.92, 1)
+lantern_light_color = Color(1, 0.72, 0.3, 1)
+accent_color = Color(0.98, 0.72, 0.34, 1)
+layout_style = &"catacombs"
+enemy_paths = Array[String](["res://data/enemies/lantern_specter.tres", "res://data/enemies/bone_samurai.tres", "res://data/enemies/shadow_wisp.tres"])
+elite_enemy_path = "res://data/enemies/oni_brute.tres"
+hp_multiplier = 1.65
+spawn_rate_multiplier = 1.3
+max_enemies = 110

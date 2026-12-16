@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"cursed_acolyte"
+display_name = "Cursed Acolyte"
+max_hp = 48.0
+move_speed = 74.0
+contact_damage = 12.0
+xp_value = 10
+radius = 15.0
+primary_color = Color(0.22, 0.14, 0.3, 1)
+glow_color = Color(0.95, 0.24, 0.4, 1)
+visual_style = &"acolyte"
+is_elite = false

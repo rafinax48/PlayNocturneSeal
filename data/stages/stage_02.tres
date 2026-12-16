@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 2
+id = &"stage_02"
+stage_name = "Bamboo Mist Grove"
+subtitle = "Domain of Jade Fox Illusions"
+duration_seconds = 65.0
+bgm_path = "res://assets/audio/bgm/stage_02.wav"
+bgm_title = "Jade Fox Whisper"
+ambient_color = Color(0.32, 0.46, 0.48, 1)
+ground_tint = Color(0.72, 0.96, 0.88, 1)
+decor_tint = Color(0.65, 0.95, 0.86, 1)
+obstacle_tint = Color(0.75, 0.92, 0.85, 1)
+lantern_light_color = Color(0.42, 0.95, 0.78, 1)
+accent_color = Color(0.36, 0.9, 0.74, 1)
+layout_style = &"forest"
+enemy_paths = Array[String](["res://data/enemies/kitsune_phantom.tres", "res://data/enemies/shadow_wisp.tres", "res://data/enemies/plague_crow.tres"])
+elite_enemy_path = "res://data/enemies/oni_brute.tres"
+hp_multiplier = 1.2
+spawn_rate_multiplier = 1.12
+max_enemies = 95

@@ -1,0 +1,268 @@
+{
+  "royal_guard": {
+    "start": "guard_hello",
+    "nodes": {
+      "guard_hello": {
+        "speaker": "Sir Gareth",
+        "role": "Royal Gate Warden",
+        "line": "Malam yang tenang di ibu kota, Exorcist. Gerbang Utara menuju Shrine Dungeon dijaga ketat — hanya pemilik Kartu Guild berperingkat cukup tinggi yang diizinkan melangkah lebih dalam.",
+        "choices": [
+          { "text": "Bagaimana cara menaikkan Kartu Guild?", "to": "guard_guild" },
+          { "text": "Ada kabar dari gerbang malam ini?", "to": "guard_rumor" },
+          { "text": "Selamat bertugas, Sir Gareth.", "to": "end" }
+        ]
+      },
+      "guard_guild": {
+        "speaker": "Sir Gareth",
+        "role": "Royal Gate Warden",
+        "line": "Kunjungi Guildmaster Aldric di aula timur laut. Ambil misi sesuai levelmu, selesaikan di dungeon, lalu klaim upah Gold dan Guild XP untuk menaikkan kartu!",
+        "next": "end"
+      },
+      "guard_rumor": {
+        "speaker": "Sir Gareth",
+        "role": "Royal Gate Warden",
+        "line": "Para Oni di lantai atas mulai gelisah saat bulan purnama. Jangan lupa tempa armor di Blacksmith dan bawa ramuan dari Alchemist sebelum berangkat.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "town_bard": {
+    "start": "bard_hello",
+    "nodes": {
+      "bard_hello": {
+        "speaker": "Lyra",
+        "role": "Nocturne Minstrel",
+        "line": "♪ Petikan kecapi di bawah sinar bulan... Ibu kota selalu terasa damai saat malam tiba, meski di luar tembok para yokai berkeliaran.",
+        "choices": [
+          { "text": "Ceritakan tentang 10 alam terkutuk.", "to": "bard_lore" },
+          { "text": "Lagu malam ini sangat menenangkan.", "to": "bard_thanks" },
+          { "text": "Sampai jumpa lagi.", "to": "end" }
+        ]
+      },
+      "bard_lore": {
+        "speaker": "Lyra",
+        "role": "Nocturne Minstrel",
+        "line": "Konon ada sepuluh segel kuno—dari Midnight Shrine hingga Throne of the Crimson Moon. Setiap alam menyimpan melodi dan penguasanya sendiri.",
+        "next": "end"
+      },
+      "bard_thanks": {
+        "speaker": "Lyra",
+        "role": "Nocturne Minstrel",
+        "line": "Terima kasih! Semoga nadaku menemanimu sebelum melangkah ke kegelapan. Tekan [C] kapan saja untuk memeriksa Kartu Guild milikmu.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "night_villager": {
+    "start": "villager_hello",
+    "nodes": {
+      "villager_hello": {
+        "speaker": "Elena",
+        "role": "Citizen of the Capital",
+        "line": "Selamat malam, Exorcist! Berkat penjagaan kalian di dungeon, pasar malam kerajaan tetap aman dan lentera terus menyala hangat.",
+        "choices": [
+          { "text": "Di mana letak toko-toko di kota?", "to": "villager_shops" },
+          { "text": "Senang melihat kota tetap damai.", "to": "end" }
+        ]
+      },
+      "villager_shops": {
+        "speaker": "Elena",
+        "role": "Citizen of the Capital",
+        "line": "Di sisi barat ada Pandai Besi untuk Enhance dan Toko Senjata. Di sisi timur ada Aula Guild dan Apotek Ramuan. Gerbang Dungeon ada tepat di utara air mancur!",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "wandering_scholar": {
+    "start": "scholar_hello",
+    "nodes": {
+      "scholar_hello": {
+        "speaker": "Master Corvus",
+        "role": "Royal Arcanist",
+        "line": "Menarik sekali... energi dari gerbang utara beresonansi dengan senjata ofuda milikmu. Apakah kamu sudah membeli ramuan darurat?",
+        "choices": [
+          { "text": "Bagaimana cara memakai ramuan di dungeon?", "to": "scholar_potions" },
+          { "text": "Terima kasih atas sarannya.", "to": "end" }
+        ]
+      },
+      "scholar_potions": {
+        "speaker": "Master Corvus",
+        "role": "Royal Arcanist",
+        "line": "Saat bertempur di dungeon: tekan [Q] untuk meminum Vitality Vial (Heal), [E] untuk Arcane Fury (+40% Damage), dan [R] untuk Shadow Ward (Kecepatan & kebal sesaat)!",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "tavern_keeper": {
+    "start": "tavern_hello",
+    "nodes": {
+      "tavern_hello": {
+        "speaker": "Bram",
+        "role": "Moonlit Tankard Innkeeper",
+        "line": "Selamat datang di penginapan Moonlit Tankard! Malam ini para petualang berkumpul hangat sebelum menembus gerbang utara.",
+        "choices": [
+          { "text": "Bagaimana suasana kota malam ini?", "to": "tavern_mood" },
+          { "text": "Terima kasih, saya lanjut berkeliling.", "to": "end" }
+        ]
+      },
+      "tavern_mood": {
+        "speaker": "Bram",
+        "role": "Moonlit Tankard Innkeeper",
+        "line": "Tenang dan syahdu. Lentera menyala, Lyra memainkan kecapinya di alun-alun, dan para pedagang masih melayani hingga fajar.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "market_vendor": {
+    "start": "vendor_hello",
+    "nodes": {
+      "vendor_hello": {
+        "speaker": "Pip",
+        "role": "Night Market Merchant",
+        "line": "Pasar malam kerajaan buka semalam suntuk! Kalau butuh senjata baru mampir ke Armorer Seraphina, kalau butuh ramuan ada Alchemist Vespera di sebelah barat!",
+        "choices": [
+          { "text": "Cara cepat mencari Gold?", "to": "vendor_gold" },
+          { "text": "Sampai jumpa!", "to": "end" }
+        ]
+      },
+      "vendor_gold": {
+        "speaker": "Pip",
+        "role": "Night Market Merchant",
+        "line": "Selalu ambil misi dari Guildmaster Aldric sebelum masuk dungeon! Upah misi sesuai level Kartu Guild jauh lebih besar daripada sekadar berburu biasa.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "librarian": {
+    "start": "lib_hello",
+    "nodes": {
+      "lib_hello": {
+        "speaker": "Aurelia",
+        "role": "Royal Librarian",
+        "line": "Ssst... selamat datang di Perpustakaan Kerajaan. Arsip kuno kami mencatat sejarah sepuluh segel terkutuk di balik gerbang utara.",
+        "choices": [
+          { "text": "Apa rahasia di lantai terdalam dungeon?", "to": "lib_secret" },
+          { "text": "Saya hanya mampir membaca.", "to": "end" }
+        ]
+      },
+      "lib_secret": {
+        "speaker": "Aurelia",
+        "role": "Royal Librarian",
+        "line": "Di Level 10, Throne of the Crimson Moon, sang Oni Shogun menjaga segel terakhir. Pastikan senjata ofuda dan armor milikmu sudah ditempa tinggi!",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "noble_lord": {
+    "start": "noble_hello",
+    "nodes": {
+      "noble_hello": {
+        "speaker": "Lord Valerian",
+        "role": "Royal Nobleman",
+        "line": "Ah, sang Exorcist yang dibicarakan para pengawal! Masuklah, hangatnya perapian ini menenangkan malam yang dingin.",
+        "choices": [
+          { "text": "Bagaimana pandangan bangsawan soal Guild?", "to": "noble_guild" },
+          { "text": "Terima kasih atas jamuannya, Tuan.", "to": "end" }
+        ]
+      },
+      "noble_guild": {
+        "speaker": "Lord Valerian",
+        "role": "Royal Nobleman",
+        "line": "Kartu Guildmu adalah bukti kehormatan di kerajaan ini. Semakin tinggi peringkatnya, semakin besar penghargaan dan kepercayaan istana padamu.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "merchant_house": {
+    "start": "mira_hello",
+    "nodes": {
+      "mira_hello": {
+        "speaker": "Mira",
+        "role": "South Quarter Artisan",
+        "line": "Selamat malam! Saya menjahit jubah dan jimat pelindung untuk para pengembara di bagian selatan kota.",
+        "choices": [
+          { "text": "Ada tips bertahan di dungeon?", "to": "mira_tips" },
+          { "text": "Jaga dirimu malam ini, Mira.", "to": "end" }
+        ]
+      },
+      "mira_tips": {
+        "speaker": "Mira",
+        "role": "South Quarter Artisan",
+        "line": "Jangan lupa menahan Klik Kanan saat bergerak mundur agar bidikan ofuda tetap mengarah ke gerombolan musuh!",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "retired_knight": {
+    "start": "rowan_hello",
+    "nodes": {
+      "rowan_hello": {
+        "speaker": "Sir Rowan",
+        "role": "Retired Knight",
+        "line": "Haha, pedang dan perisaiku kini hanya kupajang di dinding rumah. Melihatmu mengingatkan masa mudaku menjaga perbatasan.",
+        "choices": [
+          { "text": "Ada wejangan bertarung, Sir Rowan?", "to": "rowan_advice" },
+          { "text": "Istirahatlah dengan tenang, Pak Tua.", "to": "end" }
+        ]
+      },
+      "rowan_advice": {
+        "speaker": "Sir Rowan",
+        "role": "Retired Knight",
+        "line": "Gunakan Shadow Step [Space] saat terkepung Oni! Dan jangan segan meminum Shadow Ward [R] ketika bos muncul.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "herbalist_nona": {
+    "start": "nona_hello",
+    "nodes": {
+      "nona_hello": {
+        "speaker": "Nona",
+        "role": "Night Botanist",
+        "line": "Aroma bunga bulan sangat harum malam ini... Sebagian besar bahan ramuan milik Vespera berasal dari kebun kecilku ini.",
+        "choices": [
+          { "text": "Bunga apa yang paling langka?", "to": "nona_flower" },
+          { "text": "Pondokmu sangat asri!", "to": "end" }
+        ]
+      },
+      "nona_flower": {
+        "speaker": "Nona",
+        "role": "Night Botanist",
+        "line": "Kelopak Crimson Dew! Hanya mekar tengah malam dan mampu memulihkan luka berat dalam sekejap.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "baker_otto": {
+    "start": "otto_hello",
+    "nodes": {
+      "otto_hello": {
+        "speaker": "Otto",
+        "role": "Midnight Baker",
+        "line": "Roti gandum hangat baru keluar dari tungku! Pengawal malam dan pedagang pasar selalu mampir ke sini sebelum tengah malam.",
+        "choices": [
+          { "text": "Aromanya menggugah selera!", "to": "otto_happy" },
+          { "text": "Semangat bekerja, Otto.", "to": "end" }
+        ]
+      },
+      "otto_happy": {
+        "speaker": "Otto",
+        "role": "Midnight Baker",
+        "line": "Haha, terima kasih! Kalau habis berburu di dungeon dan pulang selamat, pintu tokoku selalu terbuka hangat untukmu.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  }
+}

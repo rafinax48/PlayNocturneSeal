@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "crimson_tengu.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 27,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "a420ee065980688e64d42631cd8757451e5ef484f7bd431b2148005d927fe421"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "f3a70b12c312bcff0213a23c0798b830e1fe7c10195b71c245adf18b91999c2e"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "a420ee065980688e64d42631cd8757451e5ef484f7bd431b2148005d927fe421",
+      "f3a70b12c312bcff0213a23c0798b830e1fe7c10195b71c245adf18b91999c2e"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 6,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "f1c41b40c9409e26aa4e10102b4257252a042064fa53119380296b13e54c4095"
+  }
+}

@@ -1,0 +1,1003 @@
+extends Node3D
+
+const TEX_DIR := "res://assets/textures/hd2d/"
+
+const UPPER_Y := 0.0
+const LOWER_Y := -1.2
+
+const STAIR_Z_TOP := -1.0
+const STAIR_Z_BOT := 2.6
+
+const BUILDINGS := [
+	# Upper Row (fronts at Z = -12.6, sidewalk Z = -12.8..-11.2, doors at Z = -11.8)
+	{
+		"id": &"tavern", "name": "The Moonlit Tankard", "role": "Tavern & Inn",
+		"x": -20.6, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 5.8, "h": 6.4, "d": 4.4, "facade": "facade_timber", "roof": "crimson",
+		"awning": "crimson", "balcony": true, "accent": Color(0.98, 0.74, 0.44), "sign": "Tavern",
+		"tint": Color(1.0, 0.96, 0.92),
+	},
+	{
+		"id": &"blacksmith", "name": "Blacksmith Forge", "role": "Toko Enhance · Borin",
+		"x": -13.4, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 5.8, "h": 6.4, "d": 4.4, "facade": "facade_forge", "roof": "slate",
+		"awning": "gold", "balcony": false, "accent": Color(1.0, 0.65, 0.34), "sign": "Forge",
+		"tint": Color(1.0, 0.93, 0.88),
+	},
+	{
+		"id": &"noble_manor", "name": "Noble Manor House", "role": "Rumah Bangsawan",
+		"x": -6.2, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 6.0, "h": 6.8, "d": 4.5, "facade": "facade_grand", "roof": "slate",
+		"awning": "", "balcony": true, "accent": Color(0.98, 0.84, 0.42), "sign": "Manor",
+		"tint": Color(0.95, 0.96, 1.0),
+	},
+	{
+		"id": &"guild_hall", "name": "Adventurer's Guild Hall", "role": "Guild & Misi · Aldric",
+		"x": 6.2, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 6.2, "h": 7.0, "d": 4.6, "facade": "facade_grand", "roof": "crimson",
+		"awning": "", "balcony": true, "accent": Color(0.84, 0.52, 1.0), "sign": "Guild",
+		"tint": Color(1.0, 0.96, 0.98),
+	},
+	{
+		"id": &"library", "name": "Royal Library", "role": "Arsip Kerajaan",
+		"x": 13.4, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 5.8, "h": 6.5, "d": 4.4, "facade": "facade_timber", "roof": "slate",
+		"awning": "", "balcony": true, "accent": Color(0.72, 0.76, 1.0), "sign": "Archive",
+		"tint": Color(0.94, 0.96, 1.0),
+	},
+	{
+		"id": &"market_hall", "name": "Night Market Hall", "role": "Pasar Malam",
+		"x": 20.6, "y": UPPER_Y, "z_front": -12.6, "door_z": -11.8, "return_z": -10.5,
+		"w": 5.8, "h": 6.2, "d": 4.4, "facade": "facade_apothecary", "roof": "crimson",
+		"awning": "green", "balcony": false, "accent": Color(0.68, 0.92, 0.56), "sign": "Market",
+		"tint": Color(0.98, 1.0, 0.94),
+	},
+
+	# Lower Row (fronts at Z = +7.4, sidewalk Z = +7.2..+8.9, doors at Z = +8.2)
+	{
+		"id": &"cottage_sw", "name": "Pondok Botani Nona", "role": "Warga Kota",
+		"x": -20.6, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.4, "h": 4.4, "d": 3.6, "facade": "facade_apothecary", "roof": "slate",
+		"awning": "", "balcony": false, "accent": Color(0.56, 0.95, 0.74), "sign": "Botany",
+		"tint": Color(0.94, 0.99, 0.95),
+	},
+	{
+		"id": &"house_sw", "name": "Rumah Pengrajin Mira", "role": "Artisan",
+		"x": -13.4, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.4, "h": 4.5, "d": 3.6, "facade": "facade_timber", "roof": "crimson",
+		"awning": "", "balcony": false, "accent": Color(0.94, 0.78, 0.86), "sign": "Atelier",
+		"tint": Color(1.0, 0.95, 0.93),
+	},
+	{
+		"id": &"armory", "name": "Royal Armory", "role": "Toko Senjata · Seraphina",
+		"x": -6.2, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.8, "h": 4.6, "d": 3.8, "facade": "facade_forge", "roof": "slate",
+		"awning": "crimson", "balcony": true, "accent": Color(0.98, 0.82, 0.38), "sign": "Armory",
+		"tint": Color(0.97, 0.94, 0.90),
+	},
+	{
+		"id": &"apothecary", "name": "Alchemist Apothecary", "role": "Toko Ramuan · Vespera",
+		"x": 6.2, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.8, "h": 4.6, "d": 3.8, "facade": "facade_apothecary", "roof": "slate",
+		"awning": "green", "balcony": false, "accent": Color(0.42, 0.94, 0.78), "sign": "Alchemy",
+		"tint": Color(0.94, 0.99, 0.97),
+	},
+	{
+		"id": &"house_se", "name": "Rumah Ksatria", "role": "Sir Rowan",
+		"x": 13.4, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.4, "h": 4.5, "d": 3.6, "facade": "facade_grand", "roof": "slate",
+		"awning": "", "balcony": false, "accent": Color(0.76, 0.86, 0.98), "sign": "Knight",
+		"tint": Color(0.93, 0.96, 1.0),
+	},
+	{
+		"id": &"cottage_se", "name": "Toko Roti Malam Otto", "role": "Bakery",
+		"x": 20.6, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
+		"w": 5.4, "h": 4.4, "d": 3.6, "facade": "facade_timber", "roof": "crimson",
+		"awning": "gold", "balcony": false, "accent": Color(0.98, 0.82, 0.52), "sign": "Bakery",
+		"tint": Color(1.0, 0.96, 0.88),
+	},
+]
+
+var _mats: Dictionary = {}
+var _motes: Array[Dictionary] = []
+var _mist_wisps: Array[Dictionary] = []
+var _flame_nodes: Array[Dictionary] = []
+var _time_accum: float = 0.0
+var _collider_body: StaticBody3D
+
+
+func _ready() -> void:
+	_init_materials()
+	_collider_body = StaticBody3D.new()
+	_collider_body.name = "CityColliders"
+	_collider_body.collision_layer = 1
+	_collider_body.collision_mask = 0
+	add_child(_collider_body)
+
+	_build_terraces_and_stairs()
+	_build_plaza_ground_details()
+	_build_sidewalks()
+	_build_north_castle_rampart()
+	_build_distant_citadel_backdrop()
+	_build_all_townhouses()
+	_build_fountain()
+	_build_streetlamps_and_braziers()
+	_build_plaza_life()
+	_build_night_trees()
+	_build_foreground_eaves()
+	_build_dust_motes()
+	_build_night_mist()
+	_build_perimeter_walls()
+
+
+func _process(delta: float) -> void:
+	_time_accum += delta
+	for m in _motes:
+		var sp := m["node"] as Node3D
+		var base := m["base"] as Vector3
+		var ph := float(m["phase"])
+		var spd := float(m["speed"])
+		sp.position.x = base.x + sin(_time_accum * spd + ph) * 0.42
+		sp.position.y = base.y + fmod(_time_accum * 0.28 + ph, 2.0)
+		sp.position.z = base.z + cos(_time_accum * spd * 0.8 + ph) * 0.32
+		var pulse: float = 0.45 + 0.55 * absf(sin(_time_accum * 1.9 + ph))
+		sp.scale = Vector3.ONE * pulse
+
+	for w in _mist_wisps:
+		var wsp := w["sprite"] as Sprite3D
+		var wbase := w["base"] as Vector3
+		var wph := float(w["phase"])
+		var wspd := float(w["speed"])
+		wsp.position.x = wbase.x + sin(_time_accum * wspd * 0.3 + wph) * 2.0
+		wsp.modulate.a = 0.025 + 0.015 * sin(_time_accum * 0.65 + wph)
+
+	for fl in _flame_nodes:
+		var fn := fl["node"] as Node3D
+		var ph := float(fl["phase"])
+		var s: float = 1.0 + 0.12 * sin(_time_accum * 7.5 + ph) + 0.06 * cos(_time_accum * 12.2 + ph)
+		fn.scale = Vector3(s, s * 1.12, s)
+
+
+func get_building_entrances() -> Array:
+	var result: Array = []
+	for b in BUILDINGS:
+		result.append({
+			"id": b["id"],
+			"name": b["name"],
+			"role": b["role"],
+			"door_pos": Vector3(float(b["x"]), float(b["y"]) + 0.12, float(b["door_z"])),
+			"return_pos": Vector2(float(b["x"]), float(b["return_z"])),
+			"accent": b["accent"],
+		})
+	return result
+
+
+func get_ground_y_for_z(z: float) -> float:
+	if z <= STAIR_Z_TOP:
+		return UPPER_Y
+	if z >= STAIR_Z_BOT:
+		return LOWER_Y
+	var t: float = (z - STAIR_Z_TOP) / (STAIR_Z_BOT - STAIR_Z_TOP)
+	return lerpf(UPPER_Y, LOWER_Y, t)
+
+
+func _load_prop_tex(filename: String) -> Texture2D:
+	var path: String = TEX_DIR + "props/" + filename
+	var abs_path := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return load(path) as Texture2D
+
+
+func _add_contact_shadow(parent: Node3D, world_pos: Vector3, width: float, depth: float, alpha: float = 0.58) -> void:
+	var glow_tex := _load_tex("soft_glow.png")
+	var sh_mat := StandardMaterial3D.new()
+	sh_mat.albedo_color = Color(0.01, 0.01, 0.03, alpha)
+	if glow_tex != null:
+		sh_mat.albedo_texture = glow_tex
+	sh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sh_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sh_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var q := QuadMesh.new()
+	q.size = Vector2(width, depth)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = sh_mat
+	mi.position = Vector3(world_pos.x, world_pos.y + 0.025, world_pos.z)
+	mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
+func _add_ground_glow_pool(parent: Node3D, world_pos: Vector3, size: float, col: Color) -> void:
+	var glow_tex := _load_tex("soft_glow.png")
+	if glow_tex == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = glow_tex
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = mat
+	mi.position = Vector3(world_pos.x, world_pos.y + 0.035, world_pos.z)
+	mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
+func _add_diorama_prop(parent: Node3D, filename: String, world_pos: Vector3, target_height: float, flip_h: bool = false, shadow_w: float = 0.0) -> Sprite3D:
+	var tex := _load_prop_tex(filename)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var th: int = tex.get_height() if tex != null else 96
+	sp.pixel_size = target_height / float(maxi(1, th))
+	sp.position = Vector3(world_pos.x, world_pos.y + target_height * 0.5, world_pos.z)
+	sp.shaded = true
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.flip_h = flip_h
+	parent.add_child(sp)
+
+	var sw: float = shadow_w if shadow_w > 0.0 else target_height * 0.72
+	_add_contact_shadow(parent, world_pos, sw, sw * 0.68, 0.55)
+	return sp
+
+
+func _load_tex(filename: String) -> Texture2D:
+	var path: String = TEX_DIR + filename
+	var tex := load(path) as Texture2D
+	if tex != null and tex.get_width() >= 16:
+		return tex
+	var abs_path := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return tex
+
+
+func _make_pbr_mat(albedo_file: String, normal_file: String = "", emissive_file: String = "", uv_scale: Vector2 = Vector2.ONE, roughness_val: float = 0.78, normal_strength: float = 1.4, emission_energy: float = 1.65) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = _load_tex(albedo_file)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.roughness = roughness_val
+	mat.uv1_scale = Vector3(uv_scale.x, uv_scale.y, 1.0)
+	if normal_file != "":
+		mat.normal_enabled = true
+		mat.normal_texture = _load_tex(normal_file)
+		mat.normal_scale = normal_strength
+	if emissive_file != "":
+		mat.emission_enabled = true
+		mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		mat.emission_texture = _load_tex(emissive_file)
+		mat.emission = Color(1.0, 0.88, 0.68, 1.0)
+		mat.emission_energy_multiplier = emission_energy
+	return mat
+
+
+func _init_materials() -> void:
+	_mats["cobble_upper"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(4.0, 4.6), 0.76, 1.15)
+	_mats["cobble_lower"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(4.0, 3.0), 0.76, 1.15)
+	_mats["sidewalk"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(18.0, 1.0), 0.74, 1.1)
+	_mats["castle_stone"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(3.0, 2.0), 0.82, 1.25)
+	_mats["castle_step"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 0.5), 0.78, 1.1)
+	_mats["roof_slate"] = _make_pbr_mat("roof_slate_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.2)
+	_mats["roof_crimson"] = _make_pbr_mat("roof_crimson_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.1)
+	_mats["wood"] = _make_pbr_mat("wood_planks_albedo.png", "", "", Vector2(1.0, 1.0), 0.84)
+
+	var door_wood := _make_pbr_mat("wood_planks_albedo.png", "", "", Vector2(1.0, 1.4), 0.88)
+	door_wood.albedo_color = Color(0.28, 0.18, 0.12, 1.0)
+	_mats["door_wood"] = door_wood
+
+	var prom := _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(3.0, 9.0), 0.72, 1.05)
+	prom.albedo_color = Color(0.92, 0.88, 0.82, 1.0)
+	_mats["promenade"] = prom
+
+	var facade_kinds: Array[String] = ["facade_grand", "facade_timber", "facade_forge", "facade_apothecary"]
+	for kind in facade_kinds:
+		_mats[kind] = _make_pbr_mat(kind + "_albedo.png", kind + "_normal.png", kind + "_emissive.png", Vector2.ONE, 0.82, 1.05, 0.90)
+
+	var awning_kinds: Array[String] = ["awning_green", "awning_crimson", "awning_gold"]
+	for awn in awning_kinds:
+		var am := _make_pbr_mat(awn + "_albedo.png", "", "", Vector2.ONE, 0.88)
+		am.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		am.alpha_scissor_threshold = 0.5
+		am.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_mats[awn] = am
+
+	var trim := _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.5, 0.8), 0.82, 1.05)
+	trim.albedo_color = Color(0.76, 0.72, 0.76, 1.0)
+	_mats["trim_stone"] = trim
+
+	var dark_stone := _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 2.0), 0.88, 1.1)
+	dark_stone.albedo_color = Color(0.22, 0.21, 0.28, 1.0)
+	_mats["dark_stone"] = dark_stone
+
+	var lantern_glow := StandardMaterial3D.new()
+	lantern_glow.albedo_color = Color(0.92, 0.48, 0.12, 1.0)
+	lantern_glow.emission_enabled = true
+	lantern_glow.emission = Color(1.0, 0.46, 0.10, 1.0)
+	lantern_glow.emission_energy_multiplier = 0.85
+	_mats["lantern_glow"] = lantern_glow
+
+	var ember := StandardMaterial3D.new()
+	ember.albedo_color = Color(0.92, 0.34, 0.06, 1.0)
+	ember.emission_enabled = true
+	ember.emission = Color(1.0, 0.36, 0.06, 1.0)
+	ember.emission_energy_multiplier = 1.05
+	_mats["ember_glow"] = ember
+
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.14, 0.14, 0.18, 1.0)
+	iron.metallic = 0.65
+	iron.roughness = 0.48
+	_mats["iron"] = iron
+
+	var banner := StandardMaterial3D.new()
+	banner.albedo_color = Color(0.38, 0.10, 0.14, 1.0)
+	banner.roughness = 0.95
+	banner.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats["banner"] = banner
+
+
+func _add_box_mesh(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, cast_shadow_mode: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:
+	var box := BoxMesh.new()
+	box.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = box
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = cast_shadow_mode
+	parent.add_child(mi)
+	return mi
+
+
+func _add_cylinder_mesh(parent: Node3D, radius: float, height: float, pos: Vector3, mat: Material, cast_shadow_mode: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = height
+	cyl.radial_segments = 14
+	var mi := MeshInstance3D.new()
+	mi.mesh = cyl
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = cast_shadow_mode
+	parent.add_child(mi)
+	return mi
+
+
+func _add_box_collider(size: Vector3, pos: Vector3, rot_rad: Vector3 = Vector3.ZERO) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = pos
+	cs.rotation = rot_rad
+	_collider_body.add_child(cs)
+
+
+func _build_terraces_and_stairs() -> void:
+	var ground_root := Node3D.new()
+	ground_root.name = "Terraces"
+	add_child(ground_root)
+
+	var upper_x: Array[float] = [-20.0, 0.0, 20.0]
+	var upper_z: Array[float] = [-18.25, -6.75]
+	for cx in upper_x:
+		for cz in upper_z:
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(20.0, 11.5)
+			var mi := MeshInstance3D.new()
+			mi.mesh = plane
+			mi.material_override = _mats["cobble_upper"]
+			mi.position = Vector3(cx, UPPER_Y, cz)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ground_root.add_child(mi)
+	_add_box_collider(Vector3(60.0, 1.0, 23.0), Vector3(0.0, UPPER_Y - 0.5, -12.5))
+
+	var lower_z: Array[float] = [6.325, 13.775]
+	for cx in upper_x:
+		for cz in lower_z:
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(20.0, 7.45)
+			var mi := MeshInstance3D.new()
+			mi.mesh = plane
+			mi.material_override = _mats["cobble_lower"]
+			mi.position = Vector3(cx, LOWER_Y, cz)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ground_root.add_child(mi)
+	_add_box_collider(Vector3(60.0, 1.0, 15.0), Vector3(0.0, LOWER_Y - 0.5, 10.1))
+
+	var wall_segments: Array[Vector2] = [
+		Vector2(-30.0, -26.5),
+		Vector2(-23.5, -3.0),
+		Vector2(3.0, 23.5),
+		Vector2(26.5, 30.0),
+	]
+	for seg in wall_segments:
+		var x0: float = seg.x
+		var x1: float = seg.y
+		var seg_w: float = x1 - x0
+		var mid_x: float = (x0 + x1) * 0.5
+		_add_box_mesh(ground_root, Vector3(seg_w, 1.35, 3.6), Vector3(mid_x, -0.675, 0.8), _mats["castle_stone"])
+		_add_box_mesh(ground_root, Vector3(seg_w, 0.16, 0.36), Vector3(mid_x, 0.04, -0.88), _mats["trim_stone"])
+		_add_box_collider(Vector3(seg_w, 2.4, 3.6), Vector3(mid_x, 0.0, 0.8))
+
+	_build_staircase(ground_root, 0.0, 6.0)
+	_build_staircase(ground_root, -25.0, 3.0)
+	_build_staircase(ground_root, 25.0, 3.0)
+
+
+func _build_plaza_ground_details() -> void:
+	var pg := Node3D.new()
+	pg.name = "PlazaFloorDetails"
+	add_child(pg)
+
+	# Central Ceremonial Stone Promenade leading from stairs past Fountain straight to Dungeon Portal
+	_add_box_mesh(pg, Vector3(4.8, 0.036, 18.2), Vector3(0.0, UPPER_Y + 0.018, -10.1), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(pg, Vector3(0.24, 0.07, 18.2), Vector3(-2.48, UPPER_Y + 0.035, -10.1), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(pg, Vector3(0.24, 0.07, 18.2), Vector3(2.48, UPPER_Y + 0.035, -10.1), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Central Fountain Plaza Stone Medallion
+	_add_box_mesh(pg, Vector3(6.2, 0.04, 6.2), Vector3(0.0, UPPER_Y + 0.020, -5.8), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(pg, Vector3(5.6, 0.05, 5.6), Vector3(0.0, UPPER_Y + 0.026, -5.8), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Lower terrace center stone walkway extending south of stairs
+	_add_box_mesh(pg, Vector3(5.2, 0.036, 11.4), Vector3(0.0, LOWER_Y + 0.018, 8.3), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(pg, Vector3(0.24, 0.07, 11.4), Vector3(-2.68, LOWER_Y + 0.035, 8.3), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(pg, Vector3(0.24, 0.07, 11.4), Vector3(2.68, LOWER_Y + 0.035, 8.3), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
+func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
+	var steps: int = 8
+	var z_span: float = STAIR_Z_BOT - STAIR_Z_TOP
+	var dz: float = z_span / float(steps)
+	var dy: float = (UPPER_Y - LOWER_Y) / float(steps)
+	for i in steps:
+		var step_y_top: float = UPPER_Y - float(i) * dy
+		var step_h: float = step_y_top - LOWER_Y
+		var sz: float = STAIR_Z_TOP + (float(i) + 0.5) * dz
+		if step_h > 0.05:
+			_add_box_mesh(parent, Vector3(width, step_h, dz + 0.04), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), _mats["castle_step"])
+
+	var rail_angle: float = atan2(UPPER_Y - LOWER_Y, z_span)
+	var rail_dy: float = UPPER_Y - LOWER_Y
+	var rail_len: float = sqrt(z_span * z_span + rail_dy * rail_dy) + 0.25
+	var rail_sides: Array[float] = [-1.0, 1.0]
+	for side in rail_sides:
+		var rx: float = center_x + side * (width * 0.5 + 0.18)
+		_add_box_mesh(parent, Vector3(0.32, 0.65, rail_len), Vector3(rx, -0.28, 0.8), _mats["trim_stone"], Vector3(rad_to_deg(rail_angle), 0.0, 0.0))
+		_add_box_collider(Vector3(0.35, 1.4, rail_len), Vector3(rx, 0.0, 0.8))
+
+	var thick: float = 0.30
+	var ramp_center := Vector3(
+		center_x,
+		(UPPER_Y + LOWER_Y) * 0.5 - thick * 0.5 * cos(rail_angle),
+		(STAIR_Z_TOP + STAIR_Z_BOT) * 0.5 - thick * 0.5 * sin(rail_angle)
+	)
+	_add_box_collider(Vector3(width, thick, rail_len), ramp_center, Vector3(rail_angle, 0.0, 0.0))
+
+
+func _build_sidewalks() -> void:
+	var sw_root := Node3D.new()
+	sw_root.name = "Sidewalks"
+	add_child(sw_root)
+
+	_add_box_mesh(sw_root, Vector3(54.0, 0.14, 1.7), Vector3(0.0, UPPER_Y + 0.05, -11.95), _mats["sidewalk"])
+	_add_box_mesh(sw_root, Vector3(54.0, 0.14, 1.7), Vector3(0.0, LOWER_Y + 0.05, 8.05), _mats["sidewalk"])
+
+
+func _build_north_castle_rampart() -> void:
+	var cr := Node3D.new()
+	cr.name = "NorthCastleRampart"
+	add_child(cr)
+
+	_add_box_mesh(cr, Vector3(24.0, 6.2, 2.4), Vector3(-16.0, 3.1, -22.2), _mats["castle_stone"])
+	_add_box_mesh(cr, Vector3(24.0, 6.2, 2.4), Vector3(16.0, 3.1, -22.2), _mats["castle_stone"])
+	_add_box_mesh(cr, Vector3(8.5, 2.6, 2.6), Vector3(0.0, 5.4, -22.1), _mats["castle_stone"])
+
+	for cx in range(-26, 28, 2):
+		if absi(cx) > 2:
+			_add_box_mesh(cr, Vector3(1.1, 0.85, 0.55), Vector3(float(cx), 6.6, -21.2), _mats["trim_stone"])
+
+	var tower_xs: Array[float] = [-4.6, 4.6]
+	for sx in tower_xs:
+		_add_box_mesh(cr, Vector3(2.8, 8.2, 2.8), Vector3(sx, 4.1, -21.2), _mats["castle_stone"])
+		_add_box_mesh(cr, Vector3(3.1, 0.35, 3.1), Vector3(sx, 8.3, -21.2), _mats["trim_stone"])
+		_add_box_mesh(cr, Vector3(0.65, 2.2, 0.08), Vector3(sx, 4.8, -19.75), _mats["banner"])
+		_add_box_mesh(cr, Vector3(0.28, 0.42, 0.24), Vector3(sx, 2.2, -19.7), _mats["lantern_glow"])
+		_add_box_collider(Vector3(2.8, 6.0, 2.8), Vector3(sx, 3.0, -21.2))
+
+
+func _build_distant_citadel_backdrop() -> void:
+	var bg := Node3D.new()
+	bg.name = "DistantCitadelBackdrop"
+	add_child(bg)
+
+	# Dark inner archway corridor & wrought-iron portcullis behind the Dungeon Gate
+	_add_box_mesh(bg, Vector3(9.0, 0.25, 6.0), Vector3(0.0, 0.02, -23.5), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(bg, Vector3(1.2, 6.0, 6.5), Vector3(-4.0, 3.0, -24.2), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(bg, Vector3(1.2, 6.0, 6.5), Vector3(4.0, 3.0, -24.2), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for bar_i in range(-3, 4):
+		_add_box_mesh(bg, Vector3(0.10, 2.1, 0.10), Vector3(float(bar_i) * 0.78, 3.55, -22.2), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Towering distant gothic cathedral keep & pointed spires behind the rampart (replaces empty blue void)
+	var citadel_specs: Array[Dictionary] = [
+		{"x": -11.5, "z": -28.0, "w": 6.5, "h": 11.5, "d": 4.2, "spire_h": 4.2},
+		{"x": -4.2, "z": -29.5, "w": 5.4, "h": 13.5, "d": 4.6, "spire_h": 5.4},
+		{"x": 0.0, "z": -30.5, "w": 8.4, "h": 15.0, "d": 5.2, "spire_h": 6.2},
+		{"x": 4.6, "z": -29.0, "w": 5.2, "h": 12.8, "d": 4.4, "spire_h": 4.8},
+		{"x": 12.0, "z": -27.8, "w": 6.8, "h": 11.0, "d": 4.2, "spire_h": 3.8},
+	]
+	var spire_mat := StandardMaterial3D.new()
+	spire_mat.albedo_color = Color(0.08, 0.08, 0.14, 1.0)
+	spire_mat.roughness = 0.9
+
+	var win_glow := StandardMaterial3D.new()
+	win_glow.albedo_color = Color(0.95, 0.62, 0.24, 1.0)
+	win_glow.emission_enabled = true
+	win_glow.emission = Color(1.0, 0.56, 0.18, 1.0)
+	win_glow.emission_energy_multiplier = 0.95
+
+	for cs in citadel_specs:
+		var cx: float = float(cs["x"])
+		var cz: float = float(cs["z"])
+		var cw: float = float(cs["w"])
+		var ch: float = float(cs["h"])
+		var cd: float = float(cs["d"])
+		var sh: float = float(cs["spire_h"])
+
+		_add_box_mesh(bg, Vector3(cw, ch, cd), Vector3(cx, ch * 0.5, cz), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.08
+		cone.bottom_radius = cw * 0.48
+		cone.height = sh
+		cone.radial_segments = 6
+		var spire_mi := MeshInstance3D.new()
+		spire_mi.mesh = cone
+		spire_mi.material_override = spire_mat
+		spire_mi.position = Vector3(cx, ch + sh * 0.5, cz)
+		spire_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bg.add_child(spire_mi)
+
+		# Warm glowing cathedral lancet windows
+		var wxs: Array[float] = [-cw * 0.22, cw * 0.22]
+		for wx in wxs:
+			_add_box_mesh(bg, Vector3(0.42, 1.65, 0.12), Vector3(cx + wx, ch * 0.66, cz + cd * 0.51), win_glow, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Distant mountain ridge silhouettes + forest trees behind the walls
+	var ridge_mat := StandardMaterial3D.new()
+	ridge_mat.albedo_color = Color(0.045, 0.05, 0.09, 1.0)
+	ridge_mat.roughness = 0.95
+	var ridge_xs: Array[float] = [-24.0, -10.0, 8.0, 24.0]
+	for rx in ridge_xs:
+		_add_box_mesh(bg, Vector3(22.0, 9.5, 4.0), Vector3(rx, 4.2, -34.0), ridge_mat, Vector3(0.0, 0.0, 8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	var bg_trees: Array[Vector3] = [
+		Vector3(-22.0, 0.0, -25.0),
+		Vector3(-15.5, 0.0, -25.4),
+		Vector3(-7.8, 0.0, -25.2),
+		Vector3(7.8, 0.0, -25.2),
+		Vector3(15.5, 0.0, -25.4),
+		Vector3(22.0, 0.0, -25.0),
+	]
+	for tp in bg_trees:
+		_add_diorama_prop(bg, "prop_night_tree.png", tp, 6.2, tp.x > 0.0, 1.8)
+
+	# Soft Harvest Moon high in the background night sky
+	var moon_mat := StandardMaterial3D.new()
+	moon_mat.albedo_color = Color(0.98, 0.92, 0.78, 1.0)
+	moon_mat.emission_enabled = true
+	moon_mat.emission = Color(0.96, 0.88, 0.68, 1.0)
+	moon_mat.emission_energy_multiplier = 1.45
+	moon_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var moon_sph := SphereMesh.new()
+	moon_sph.radius = 1.65
+	moon_sph.height = 3.3
+	moon_sph.radial_segments = 18
+	moon_sph.rings = 10
+	var moon_mi := MeshInstance3D.new()
+	moon_mi.mesh = moon_sph
+	moon_mi.material_override = moon_mat
+	moon_mi.position = Vector3(11.5, 13.8, -33.5)
+	moon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bg.add_child(moon_mi)
+
+
+func _build_all_townhouses() -> void:
+	var root := Node3D.new()
+	root.name = "Townhouses"
+	add_child(root)
+	for b in BUILDINGS:
+		_build_townhouse(root, b)
+
+
+func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
+	var cx: float = float(cfg["x"])
+	var base_y: float = float(cfg["y"])
+	var z_front: float = float(cfg["z_front"])
+	var w: float = float(cfg["w"])
+	var h: float = float(cfg["h"])
+	var d: float = float(cfg["d"])
+	var z_center: float = z_front - d * 0.5
+	var accent: Color = cfg.get("accent", Color(0.95, 0.8, 0.42))
+
+	var b_node := Node3D.new()
+	b_node.name = "Bldg_" + str(cfg["id"])
+	parent.add_child(b_node)
+
+	_add_box_mesh(b_node, Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center), _mats["castle_stone"])
+	_add_box_collider(Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center))
+
+	# Distinct subtle facade tint per building so repeated architectural textures look varied
+	var base_facade := _mats[str(cfg["facade"])] as StandardMaterial3D
+	var f_mat := base_facade.duplicate() as StandardMaterial3D
+	f_mat.albedo_color = cfg.get("tint", Color.WHITE) as Color
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(w, h)
+	var facade_mi := MeshInstance3D.new()
+	facade_mi.mesh = quad
+	facade_mi.material_override = f_mat
+	facade_mi.position = Vector3(cx, base_y + h * 0.5, z_front + 0.025)
+	facade_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b_node.add_child(facade_mi)
+
+	# 3D protruding stone plinth base & corner pilasters (breaks flat facade card look)
+	_add_box_mesh(b_node, Vector3(w + 0.38, 0.55, 0.34), Vector3(cx, base_y + 0.275, z_front + 0.08), _mats["trim_stone"])
+	_add_box_mesh(b_node, Vector3(0.36, h, 0.34), Vector3(cx - w * 0.5 + 0.14, base_y + h * 0.5, z_front + 0.10), _mats["trim_stone"])
+	_add_box_mesh(b_node, Vector3(0.36, h, 0.34), Vector3(cx + w * 0.5 - 0.14, base_y + h * 0.5, z_front + 0.10), _mats["trim_stone"])
+
+	_add_box_mesh(b_node, Vector3(w + 0.34, 0.18, 0.34), Vector3(cx, base_y + h * 0.34, z_front + 0.10), _mats["trim_stone"])
+	_add_box_mesh(b_node, Vector3(w + 0.38, 0.22, 0.40), Vector3(cx, base_y + h - 0.06, z_front + 0.14), _mats["trim_stone"])
+
+	# 3D doorway surround + textured dark oak door + small warm orange door window + sconce lantern
+	_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx - 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
+	_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx + 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
+	_add_box_mesh(b_node, Vector3(1.66, 0.22, 0.30), Vector3(cx, base_y + 1.98, z_front + 0.14), _mats["wood"])
+	_add_box_mesh(b_node, Vector3(1.16, 1.76, 0.06), Vector3(cx, base_y + 0.92, z_front + 0.05), _mats["door_wood"])
+	_add_box_mesh(b_node, Vector3(0.42, 0.46, 0.05), Vector3(cx, base_y + 1.28, z_front + 0.09), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Doorway sconce lantern & warm sidewalk spill pool
+	_add_box_mesh(b_node, Vector3(0.18, 0.26, 0.18), Vector3(cx + 0.92, base_y + 1.92, z_front + 0.22), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 2.8, Color(1.0, 0.62, 0.22, 0.20))
+
+	# Overhanging wooden shop signboard bracket
+	var sign_mat := StandardMaterial3D.new()
+	sign_mat.albedo_color = accent.darkened(0.45)
+	sign_mat.roughness = 0.75
+	_add_box_mesh(b_node, Vector3(0.10, 0.10, 0.68), Vector3(cx - w * 0.28, base_y + 2.68, z_front + 0.34), _mats["wood"])
+	_add_box_mesh(b_node, Vector3(0.06, 0.42, 0.58), Vector3(cx - w * 0.28, base_y + 2.38, z_front + 0.46), sign_mat)
+
+	# Mounted heraldic facade banners for grand buildings (deep muted velvet cloth, zero glare)
+	if str(cfg["facade"]) == "facade_grand":
+		var b_mat := StandardMaterial3D.new()
+		b_mat.albedo_color = accent.darkened(0.68).lerp(Color(0.16, 0.12, 0.20), 0.42)
+		b_mat.roughness = 0.96
+		b_mat.metallic = 0.0
+		b_mat.emission_enabled = false
+		b_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var b_xs: Array[float] = [-w * 0.34, w * 0.34]
+		for bx in b_xs:
+			_add_box_mesh(b_node, Vector3(0.54, 1.85, 0.08), Vector3(cx + bx, base_y + h * 0.68, z_front + 0.12), b_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	var roof_mat: Material = _mats["roof_crimson"] if str(cfg["roof"]) == "crimson" else _mats["roof_slate"]
+	var pitch_deg: float = 36.0
+	var pitch_rad: float = deg_to_rad(pitch_deg)
+	var half_span: float = d * 0.5 + 0.45
+	var slope_len: float = half_span / cos(pitch_rad)
+	var roof_h: float = half_span * tan(pitch_rad)
+	var ridge_y: float = base_y + h + roof_h
+
+	_add_box_mesh(
+		b_node,
+		Vector3(w + 0.55, 0.18, slope_len),
+		Vector3(cx, base_y + h + roof_h * 0.5, z_center + half_span * 0.5),
+		roof_mat,
+		Vector3(pitch_deg, 0.0, 0.0)
+	)
+	_add_box_mesh(
+		b_node,
+		Vector3(w + 0.55, 0.18, slope_len),
+		Vector3(cx, base_y + h + roof_h * 0.5, z_center - half_span * 0.5),
+		roof_mat,
+		Vector3(-pitch_deg, 0.0, 0.0)
+	)
+	_add_box_mesh(b_node, Vector3(w + 0.65, 0.24, 0.28), Vector3(cx, ridge_y, z_center), _mats["trim_stone"])
+	var chim_h: float = 0.72 if base_y < -0.5 else 1.45
+	_add_box_mesh(b_node, Vector3(0.62, chim_h, 0.62), Vector3(cx + w * 0.28, ridge_y + chim_h * 0.28, z_center - 0.35), _mats["castle_stone"])
+
+	if bool(cfg.get("balcony", false)):
+		var bal_y: float = base_y + h * 0.36
+		_add_box_mesh(b_node, Vector3(w * 0.76, 0.16, 0.85), Vector3(cx, bal_y, z_front + 0.44), _mats["trim_stone"])
+		_add_box_mesh(b_node, Vector3(w * 0.76, 0.12, 0.12), Vector3(cx, bal_y + 0.58, z_front + 0.80), _mats["trim_stone"])
+		for p_i in range(-2, 3):
+			_add_box_mesh(b_node, Vector3(0.11, 0.56, 0.11), Vector3(cx + float(p_i) * (w * 0.16), bal_y + 0.32, z_front + 0.80), _mats["trim_stone"])
+
+	var awn_key: String = str(cfg.get("awning", ""))
+	if awn_key != "":
+		var awn_quad := QuadMesh.new()
+		awn_quad.size = Vector2(w * 0.52, 1.15)
+		var awn_mi := MeshInstance3D.new()
+		awn_mi.mesh = awn_quad
+		awn_mi.material_override = _mats["awning_" + awn_key]
+		awn_mi.position = Vector3(cx - w * 0.15, base_y + 2.35, z_front + 0.48)
+		awn_mi.rotation_degrees = Vector3(-56.0, 0.0, 0.0)
+		b_node.add_child(awn_mi)
+
+	var prop_x: float = cx - w * 0.36
+	_add_diorama_prop(b_node, "prop_barrels.png", Vector3(prop_x, base_y + 0.12, z_front + 0.58), 1.02)
+	if cfg["id"] in [&"market_hall", &"apothecary", &"cottage_se"]:
+		_add_diorama_prop(b_node, "prop_stall.png", Vector3(cx + w * 0.35, base_y + 0.12, z_front + 0.62), 1.38)
+
+
+func _build_fountain() -> void:
+	var f := Node3D.new()
+	f.name = "MoonlitFountain"
+	f.position = Vector3(0.0, UPPER_Y, -5.8)
+	add_child(f)
+
+	# Harmonized 2.25m height with 1.68m characters
+	_add_diorama_prop(f, "prop_fountain.png", Vector3.ZERO, 2.25, false, 2.2)
+
+	var water_glow := OmniLight3D.new()
+	water_glow.position = Vector3(0.0, 1.45, 0.85)
+	water_glow.light_color = Color(0.45, 0.76, 1.0, 1.0)
+	water_glow.light_energy = 1.65
+	water_glow.omni_range = 9.0
+	water_glow.omni_attenuation = 1.0
+	water_glow.shadow_enabled = false
+	f.add_child(water_glow)
+
+	_add_ground_glow_pool(f, Vector3(0.0, 0.02, 0.1), 5.6, Color(0.38, 0.72, 1.0, 0.22))
+
+	var col_shape := CylinderShape3D.new()
+	col_shape.radius = 1.25
+	col_shape.height = 1.6
+	var cs := CollisionShape3D.new()
+	cs.shape = col_shape
+	cs.position = Vector3(0.0, UPPER_Y + 0.8, -5.8)
+	_collider_body.add_child(cs)
+
+
+func _build_streetlamps_and_braziers() -> void:
+	var lamps_root := Node3D.new()
+	lamps_root.name = "StreetlampsAndBraziers"
+	add_child(lamps_root)
+
+	# 6 evenly balanced OmniLight3Ds (left, center, right on both terraces) respecting gl_compatibility limits
+	var placements: Array[Dictionary] = [
+		{"pos": Vector3(-16.0, UPPER_Y, -10.8), "light": true, "energy": 1.85},
+		{"pos": Vector3(-5.8, UPPER_Y, -10.8), "light": true, "energy": 1.85},
+		{"pos": Vector3(5.8, UPPER_Y, -10.8), "light": true, "energy": 1.85},
+		{"pos": Vector3(16.0, UPPER_Y, -10.8), "light": true, "energy": 1.85},
+		{"pos": Vector3(-8.8, LOWER_Y, 9.0), "light": true, "energy": 1.75},
+		{"pos": Vector3(8.8, LOWER_Y, 9.0), "light": true, "energy": 1.75},
+		{"pos": Vector3(-16.8, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+		{"pos": Vector3(16.8, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+	]
+
+	for p in placements:
+		var pos: Vector3 = p["pos"]
+		_add_diorama_prop(lamps_root, "prop_streetlamp.png", pos, 2.45, false, 0.95)
+		_add_ground_glow_pool(lamps_root, pos, 5.4, Color(1.0, 0.64, 0.24, 0.22))
+
+		if bool(p["light"]):
+			var om := OmniLight3D.new()
+			om.position = pos + Vector3(0.0, 2.35, 0.45)
+			om.light_color = Color(1.0, 0.72, 0.36, 1.0)
+			om.light_energy = float(p["energy"])
+			om.omni_range = 12.5
+			om.omni_attenuation = 1.15
+			om.shadow_enabled = false
+			lamps_root.add_child(om)
+
+	# Low 0.85m stone fire braziers (no obstructing front tall lampposts!) flanking stairs, gate, and eastern promenade
+	var braziers: Array[Vector3] = [
+		Vector3(-3.5, UPPER_Y, -1.3),
+		Vector3(3.5, UPPER_Y, -1.3),
+		Vector3(-3.7, UPPER_Y, -16.6),
+		Vector3(3.7, UPPER_Y, -16.6),
+		Vector3(16.5, UPPER_Y, -5.0),
+		Vector3(6.2, LOWER_Y, 10.8),
+	]
+	for bpos in braziers:
+		_add_fire_brazier(lamps_root, bpos)
+
+
+func _add_fire_brazier(parent: Node3D, pos: Vector3) -> void:
+	_add_cylinder_mesh(parent, 0.34, 0.18, pos + Vector3(0.0, 0.09, 0.0), _mats["trim_stone"])
+	_add_cylinder_mesh(parent, 0.22, 0.52, pos + Vector3(0.0, 0.42, 0.0), _mats["castle_stone"])
+	_add_cylinder_mesh(parent, 0.36, 0.16, pos + Vector3(0.0, 0.74, 0.0), _mats["iron"])
+	var flame := _add_cylinder_mesh(parent, 0.22, 0.20, pos + Vector3(0.0, 0.86, 0.0), _mats["ember_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_flame_nodes.append({"node": flame, "phase": pos.x * 1.1 + pos.z})
+	_add_ground_glow_pool(parent, pos, 4.2, Color(1.0, 0.62, 0.24, 0.30))
+	_add_box_collider(Vector3(0.75, 1.1, 0.75), pos + Vector3(0.0, 0.55, 0.0))
+
+
+func _build_plaza_life() -> void:
+	var life := Node3D.new()
+	life.name = "PlazaVillageProps"
+	add_child(life)
+
+	# Stone benches flanking central fountain promenade
+	var bench_xs: Array[float] = [-3.8, 3.8]
+	for bx in bench_xs:
+		_add_box_mesh(life, Vector3(0.65, 0.38, 1.85), Vector3(bx, UPPER_Y + 0.19, -5.8), _mats["trim_stone"])
+		_add_box_mesh(life, Vector3(0.55, 0.08, 1.95), Vector3(bx, UPPER_Y + 0.42, -5.8), _mats["wood"])
+		_add_box_collider(Vector3(0.70, 0.8, 1.95), Vector3(bx, UPPER_Y + 0.4, -5.8))
+
+	# Outdoor plaza wooden tables & stools (fills empty right, lower-right, and left courtyard spaces)
+	var table_spots: Array[Vector3] = [
+		Vector3(10.8, UPPER_Y, -5.4),
+		Vector3(14.6, UPPER_Y, -5.8),
+		Vector3(9.4, LOWER_Y, 11.4),
+		Vector3(13.8, LOWER_Y, 11.4),
+		Vector3(-11.8, LOWER_Y, 11.4),
+		Vector3(-8.4, LOWER_Y, 11.4),
+	]
+	for tpos in table_spots:
+		_build_plaza_table_set(life, tpos)
+
+	# Market booth & cargo crates on eastern plaza for rich visual balance
+	_add_diorama_prop(life, "prop_stall.png", Vector3(18.2, UPPER_Y, -5.8), 1.45, true, 1.6)
+	_add_diorama_prop(life, "prop_barrels.png", Vector3(17.8, LOWER_Y, 11.2), 1.05, true, 1.2)
+	_add_box_collider(Vector3(1.5, 1.4, 1.1), Vector3(18.2, UPPER_Y + 0.7, -5.8))
+
+
+func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
+	var table_y: float = pos.y
+	# Tabletop & legs
+	_add_box_mesh(parent, Vector3(1.55, 0.10, 0.92), Vector3(pos.x, table_y + 0.62, pos.z), _mats["wood"])
+	var leg_offsets: Array[Vector2] = [
+		Vector2(-0.62, -0.34),
+		Vector2(0.62, -0.34),
+		Vector2(-0.62, 0.34),
+		Vector2(0.62, 0.34),
+	]
+	for lo in leg_offsets:
+		_add_box_mesh(parent, Vector3(0.11, 0.60, 0.11), Vector3(pos.x + lo.x, table_y + 0.30, pos.z + lo.y), _mats["wood"])
+
+	# Two flanking stools
+	var stool_xs: Array[float] = [-0.45, 0.45]
+	for sx in stool_xs:
+		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z + 0.74), _mats["wood"])
+		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z - 0.74), _mats["wood"])
+
+	# Table candle lantern + warm ground spill
+	var candle := _add_box_mesh(parent, Vector3(0.14, 0.20, 0.14), Vector3(pos.x, table_y + 0.76, pos.z), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_flame_nodes.append({"node": candle, "phase": pos.x + pos.z * 0.7})
+	_add_ground_glow_pool(parent, pos, 3.0, Color(1.0, 0.72, 0.32, 0.18))
+	_add_box_collider(Vector3(1.65, 1.0, 1.35), Vector3(pos.x, table_y + 0.5, pos.z))
+
+
+func _build_night_trees() -> void:
+	var tr := Node3D.new()
+	tr.name = "NightOakTrees"
+	add_child(tr)
+
+	var spots: Array[Vector3] = [
+		Vector3(-25.8, UPPER_Y, -13.5),
+		Vector3(25.8, UPPER_Y, -13.5),
+		Vector3(-25.4, UPPER_Y, -3.4),
+		Vector3(25.4, UPPER_Y, -3.4),
+		Vector3(-17.0, UPPER_Y, -17.6),
+		Vector3(17.0, UPPER_Y, -17.6),
+		Vector3(-9.6, UPPER_Y, -17.4),
+		Vector3(9.6, UPPER_Y, -17.4),
+		Vector3(-25.6, LOWER_Y, 12.6),
+		Vector3(25.6, LOWER_Y, 12.6),
+		Vector3(-16.8, LOWER_Y, 14.2),
+		Vector3(16.8, LOWER_Y, 14.2),
+	]
+	for i in spots.size():
+		var h: float = 4.2 + float(i % 3) * 0.32
+		_add_diorama_prop(tr, "prop_night_tree.png", spots[i], h, (i % 2) == 1, 2.2)
+
+
+func _build_foreground_eaves() -> void:
+	var fg := Node3D.new()
+	fg.name = "ForegroundEaves"
+	add_child(fg)
+
+	# Cozy tilted medieval foreground roof eaves & dormer gables along Z = 16.0 (blurred cleanly by bottom DoF)
+	_add_box_mesh(fg, Vector3(60.0, 1.8, 2.6), Vector3(0.0, LOWER_Y + 0.85, 16.3), _mats["roof_slate"], Vector3(24.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(fg, Vector3(60.0, 0.24, 0.45), Vector3(0.0, LOWER_Y + 1.52, 15.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	var gable_xs: Array[float] = [-18.0, -7.5, 7.5, 18.0]
+	for idx in gable_xs.size():
+		var gx: float = gable_xs[idx]
+		var r_mat: Material = _mats["roof_crimson"] if (idx % 2 == 0) else _mats["roof_slate"]
+		_add_box_mesh(fg, Vector3(4.6, 2.4, 2.0), Vector3(gx, LOWER_Y + 1.4, 16.1), r_mat, Vector3(26.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
+func _build_dust_motes() -> void:
+	var motes_root := Node3D.new()
+	motes_root.name = "CrispGoldenFireflies"
+	add_child(motes_root)
+
+	var spark_mat := StandardMaterial3D.new()
+	spark_mat.albedo_color = Color(1.0, 0.90, 0.56, 0.92)
+	spark_mat.emission_enabled = true
+	spark_mat.emission = Color(1.0, 0.86, 0.48, 1.0)
+	spark_mat.emission_energy_multiplier = 1.6
+	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	var spark_quad := QuadMesh.new()
+	spark_quad.size = Vector2(0.065, 0.065)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 918273
+
+	for i in 36:
+		var mi := MeshInstance3D.new()
+		mi.mesh = spark_quad
+		mi.material_override = spark_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var bx: float = rng.randf_range(-24.0, 24.0)
+		var bz: float = rng.randf_range(-17.0, 11.5)
+		var by: float = get_ground_y_for_z(bz) + rng.randf_range(0.6, 2.9)
+		var base := Vector3(bx, by, bz)
+		mi.position = base
+		mi.rotation_degrees = Vector3(0.0, 0.0, 45.0)
+		motes_root.add_child(mi)
+		_motes.append({
+			"node": mi,
+			"base": base,
+			"phase": rng.randf_range(0.0, TAU),
+			"speed": rng.randf_range(0.5, 1.25),
+		})
+
+
+func _build_night_mist() -> void:
+	var mist_root := Node3D.new()
+	mist_root.name = "GroundMistRibbons"
+	add_child(mist_root)
+	var glow_tex := _load_tex("soft_glow.png")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 30491
+
+	for i in 12:
+		var sp := Sprite3D.new()
+		sp.texture = glow_tex
+		sp.pixel_size = rng.randf_range(0.07, 0.11)
+		sp.modulate = Color(0.46, 0.54, 0.72, 0.035)
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var bx: float = rng.randf_range(-22.0, 22.0)
+		var bz: float = rng.randf_range(-18.0, 12.0)
+		var by: float = get_ground_y_for_z(bz) + 0.14
+		var base := Vector3(bx, by, bz)
+		sp.position = base
+		sp.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		mist_root.add_child(sp)
+		_mist_wisps.append({
+			"sprite": sp,
+			"base": base,
+			"phase": rng.randf_range(0.0, TAU),
+			"speed": rng.randf_range(0.35, 0.75),
+		})
+
+
+func _build_perimeter_walls() -> void:
+	_add_box_collider(Vector3(1.0, 6.0, 42.0), Vector3(-27.8, 1.0, -4.0))
+	_add_box_collider(Vector3(1.0, 6.0, 42.0), Vector3(27.8, 1.0, -4.0))
+	_add_box_collider(Vector3(58.0, 6.0, 1.0), Vector3(0.0, 1.0, -21.2))
+	_add_box_collider(Vector3(58.0, 6.0, 1.0), Vector3(0.0, 0.0, 14.8))

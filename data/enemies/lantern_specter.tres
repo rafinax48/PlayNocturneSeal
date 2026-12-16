@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"lantern_specter"
+display_name = "Lantern Specter"
+max_hp = 54.0
+move_speed = 92.0
+contact_damage = 13.0
+xp_value = 11
+radius = 14.0
+primary_color = Color(0.88, 0.8, 0.72, 1)
+glow_color = Color(1, 0.65, 0.24, 1)
+visual_style = &"lantern"
+is_elite = false

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"oni_brute"
+display_name = "Oni Brute"
+max_hp = 190.0
+move_speed = 58.0
+contact_damage = 20.0
+xp_value = 45
+radius = 23.0
+primary_color = Color(0.42, 0.1, 0.18, 1)
+glow_color = Color(1.0, 0.35, 0.22, 1)
+visual_style = &"oni"
+is_elite = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"crimson_tengu"
+display_name = "Crimson Tengu"
+max_hp = 74.0
+move_speed = 128.0
+contact_damage = 16.0
+xp_value = 14
+radius = 15.0
+primary_color = Color(0.66, 0.12, 0.22, 1)
+glow_color = Color(0.96, 0.78, 0.3, 1)
+visual_style = &"tengu"
+is_elite = false

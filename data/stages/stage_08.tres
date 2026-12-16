@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 8
+id = &"stage_08"
+stage_name = "Abyssal Reliquary"
+subtitle = "Halls Beyond the Starless Rift"
+duration_seconds = 95.0
+bgm_path = "res://assets/audio/bgm/stage_08.wav"
+bgm_title = "Echoes of the Void"
+ambient_color = Color(0.24, 0.3, 0.52, 1)
+ground_tint = Color(0.62, 0.78, 1, 1)
+decor_tint = Color(0.58, 0.86, 1, 1)
+obstacle_tint = Color(0.64, 0.72, 0.98, 1)
+lantern_light_color = Color(0.35, 0.86, 1, 1)
+accent_color = Color(0.38, 0.86, 1, 1)
+layout_style = &"abyssal_hall"
+enemy_paths = Array[String](["res://data/enemies/void_stalker.tres", "res://data/enemies/lantern_specter.tres", "res://data/enemies/bone_samurai.tres"])
+elite_enemy_path = "res://data/enemies/dullahan_knight.tres"
+hp_multiplier = 2.95
+spawn_rate_multiplier = 1.65
+max_enemies = 130

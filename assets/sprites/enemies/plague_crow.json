@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "plague_crow.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 27,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "8efd91855ecba3fb0773fa1c8d27b0b487177fa762f98eaa50f8ae4bf09cae13"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "8edc276d12ab50f80eb23648c4d32e899ddd7e25c0751d4095146223f721e6e4"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "8efd91855ecba3fb0773fa1c8d27b0b487177fa762f98eaa50f8ae4bf09cae13",
+      "8edc276d12ab50f80eb23648c4d32e899ddd7e25c0751d4095146223f721e6e4"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 7,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "3a20817e69067c55a0b885f81a3cc76fab128215ba08af45f585c651d744cb85"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "kuroha_sheet.png",
+  "size": [
+    128,
+    64
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ],
+        [
+          64,
+          0,
+          32,
+          32
+        ],
+        [
+          96,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "walk": {
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          32,
+          32,
+          32
+        ],
+        [
+          32,
+          32,
+          32,
+          32
+        ],
+        [
+          64,
+          32,
+          32,
+          32
+        ],
+        [
+          96,
+          32,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 29,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "dc378e577b934e8742d23a3c8a74dc99540d25d4e34fb38939010889403ba8df"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "c4f45bc9cda57c5be9fd94244715df5ee49325124d6cf53a8af97ec7a9826cc1"
+    },
+    {
+      "index": 2,
+      "source": "frame_02.png",
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "sha256": "c421c2809f4f793c992839788c7c62bad2c7b3c68cef451fee6e5f8eca8f9b4f"
+    },
+    {
+      "index": 3,
+      "source": "frame_03.png",
+      "rect": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "sha256": "dc378e577b934e8742d23a3c8a74dc99540d25d4e34fb38939010889403ba8df"
+    },
+    {
+      "index": 4,
+      "source": "frame_04.png",
+      "rect": [
+        0,
+        32,
+        32,
+        32
+      ],
+      "sha256": "afe00568bd77126f7d2e7e360c863b92e0bdf1c4430b27917d9cd6bf0d145bdb"
+    },
+    {
+      "index": 5,
+      "source": "frame_05.png",
+      "rect": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "sha256": "378e874314f229f0b19482d7e6658383eecda2693f26adb2ed92a095bbded233"
+    },
+    {
+      "index": 6,
+      "source": "frame_06.png",
+      "rect": [
+        64,
+        32,
+        32,
+        32
+      ],
+      "sha256": "1aa72fecc6fcee6303cf5749eb4465430d5df2483c4b9cea7329ba2086ec1024"
+    },
+    {
+      "index": 7,
+      "source": "frame_07.png",
+      "rect": [
+        96,
+        32,
+        32,
+        32
+      ],
+      "sha256": "378e874314f229f0b19482d7e6658383eecda2693f26adb2ed92a095bbded233"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "dc378e577b934e8742d23a3c8a74dc99540d25d4e34fb38939010889403ba8df",
+      "c4f45bc9cda57c5be9fd94244715df5ee49325124d6cf53a8af97ec7a9826cc1",
+      "c421c2809f4f793c992839788c7c62bad2c7b3c68cef451fee6e5f8eca8f9b4f",
+      "dc378e577b934e8742d23a3c8a74dc99540d25d4e34fb38939010889403ba8df",
+      "afe00568bd77126f7d2e7e360c863b92e0bdf1c4430b27917d9cd6bf0d145bdb",
+      "378e874314f229f0b19482d7e6658383eecda2693f26adb2ed92a095bbded233",
+      "1aa72fecc6fcee6303cf5749eb4465430d5df2483c4b9cea7329ba2086ec1024",
+      "378e874314f229f0b19482d7e6658383eecda2693f26adb2ed92a095bbded233"
+    ],
+    "config": {
+      "cols": 4,
+      "rows": 2,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "idle": {
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "c23b5f4e011bced0d3a3194a9e09e81b36e75936a03663d6578ff0c246e8a89e"
+  }
+}

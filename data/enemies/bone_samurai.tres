@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"bone_samurai"
+display_name = "Bone Samurai"
+max_hp = 68.0
+move_speed = 82.0
+contact_damage = 14.0
+xp_value = 12
+radius = 15.0
+primary_color = Color(0.84, 0.8, 0.75, 1)
+glow_color = Color(0.45, 0.92, 1, 1)
+visual_style = &"samurai"
+is_elite = false

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"spirit_lanterns"
+display_name = "Spirit Lanterns"
+description = "Summons ghostly hitodama flames that orbit you and sear nearby fiends."
+accent_color = Color(0.36, 0.78, 0.98, 1)
+max_level = 5
+base_damage = 15.0
+base_cooldown = 0.4
+base_area = 1.0
+base_count = 2
+base_speed = 2.6
+base_pierce = 99
+level_descriptions = Array[String](["2 ghostly wisps orbit around you.", "+1 Spirit Wisp & +20% Damage", "Faster orbit & wider ward radius", "+1 Spirit Wisp & +25% Damage", "5 blazing hitodama wisps with rapid burn"])
+weapon_script_path = "res://weapons/spirit_lanterns_weapon.gd"

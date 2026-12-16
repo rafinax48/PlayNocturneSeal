@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PassiveData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/passive_data.gd" id="1_pas"]
+
+[resource]
+script = ExtResource("1_pas")
+id = &"cursed_ink"
+display_name = "Cursed Ink"
+description = "+15% Weapon Damage and +5% Crit Chance per level."
+accent_color = Color(0.82, 0.38, 0.98, 1)
+max_level = 5
+stat_key = &"damage_and_crit"
+value_per_level = 0.15
+is_percent = true

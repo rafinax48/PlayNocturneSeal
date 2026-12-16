@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "shadow_wisp.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 26,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "510ba38c8be5850db97585559cf69d83869c4a3a7e6f24dabdb7cc37023873b8"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "eb509e2d2dcc633a5d6b8895bbc3404dd46dec5de890169f9a912a80775b7aab"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "510ba38c8be5850db97585559cf69d83869c4a3a7e6f24dabdb7cc37023873b8",
+      "eb509e2d2dcc633a5d6b8895bbc3404dd46dec5de890169f9a912a80775b7aab"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 5,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "d2fe1cc19bdb14e9243440e69b13136d3e94ca202ff9fe8af908377c07ed68bf"
+  }
+}

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 10
+id = &"stage_10"
+stage_name = "Throne of the Crimson Moon"
+subtitle = "Final Seal of the Demon Shogun"
+duration_seconds = 120.0
+bgm_path = "res://assets/audio/bgm/stage_10.wav"
+bgm_title = "Requiem of the Blood Moon"
+ambient_color = Color(0.54, 0.24, 0.3, 1)
+ground_tint = Color(1, 0.66, 0.72, 1)
+decor_tint = Color(1, 0.78, 0.44, 1)
+obstacle_tint = Color(1, 0.62, 0.7, 1)
+lantern_light_color = Color(1, 0.26, 0.38, 1)
+accent_color = Color(1, 0.24, 0.38, 1)
+layout_style = &"crimson_throne"
+enemy_paths = Array[String](["res://data/enemies/void_stalker.tres", "res://data/enemies/jorogumo_weaver.tres", "res://data/enemies/soul_marionette.tres", "res://data/enemies/crimson_tengu.tres"])
+elite_enemy_path = "res://data/enemies/oni_shogun.tres"
+hp_multiplier = 4.0
+spawn_rate_multiplier = 1.88
+max_enemies = 145

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"oni_shogun"
+display_name = "Oni Shogun"
+max_hp = 480.0
+move_speed = 70.0
+contact_damage = 34.0
+xp_value = 90
+radius = 26.0
+primary_color = Color(0.24, 0.1, 0.26, 1)
+glow_color = Color(1, 0.8, 0.28, 1)
+visual_style = &"oni_shogun"
+is_elite = true

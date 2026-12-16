@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"ofuda_barrage"
+display_name = "Ofuda Barrage"
+description = "Fires consecrated paper talismans toward your manual aim."
+accent_color = Color(0.95, 0.3, 0.42, 1)
+max_level = 5
+base_damage = 19.0
+base_cooldown = 0.58
+base_area = 1.0
+base_count = 1
+base_speed = 540.0
+base_pierce = 1
+level_descriptions = Array[String](["Fires a focused talisman along your aim.", "+1 Talisman & +20% Damage", "+1 Pierce & faster seal chant", "+1 Talisman fan & +25% Damage", "+1 Pierce, +1 Talisman & rapid barrage"])
+weapon_script_path = "res://weapons/ofuda_barrage_weapon.gd"

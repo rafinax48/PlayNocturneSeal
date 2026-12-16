@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 6
+id = &"stage_06"
+stage_name = "Weeping Belltower"
+subtitle = "Chimes of Bound Marionettes"
+duration_seconds = 85.0
+bgm_path = "res://assets/audio/bgm/stage_06.wav"
+bgm_title = "Toll of Midnight"
+ambient_color = Color(0.36, 0.32, 0.56, 1)
+ground_tint = Color(0.84, 0.76, 1, 1)
+decor_tint = Color(0.92, 0.78, 1, 1)
+obstacle_tint = Color(0.8, 0.74, 0.98, 1)
+lantern_light_color = Color(0.76, 0.52, 1, 1)
+accent_color = Color(0.78, 0.5, 1, 1)
+layout_style = &"belltower"
+enemy_paths = Array[String](["res://data/enemies/soul_marionette.tres", "res://data/enemies/cursed_acolyte.tres", "res://data/enemies/plague_crow.tres"])
+elite_enemy_path = "res://data/enemies/dullahan_knight.tres"
+hp_multiplier = 2.2
+spawn_rate_multiplier = 1.48
+max_enemies = 120

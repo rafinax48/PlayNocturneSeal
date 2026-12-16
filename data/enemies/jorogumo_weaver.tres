@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"jorogumo_weaver"
+display_name = "Jorogumo Weaver"
+max_hp = 92.0
+move_speed = 114.0
+contact_damage = 18.0
+xp_value = 18
+radius = 15.0
+primary_color = Color(0.22, 0.08, 0.2, 1)
+glow_color = Color(0.7, 0.24, 0.88, 1)
+visual_style = &"jorogumo"
+is_elite = false

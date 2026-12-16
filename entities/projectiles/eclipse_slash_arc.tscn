@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/projectiles/eclipse_slash_arc.gd" id="1_slash"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 44.0
+
+[node name="EclipseSlashArc" type="Node2D"]
+script = ExtResource("1_slash")
+
+[node name="HitboxComponent" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 4
+monitoring = true
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent"]
+shape = SubResource("CircleShape2D_1")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"shadow_wisp"
+display_name = "Shadow Wisp"
+max_hp = 22.0
+move_speed = 105.0
+contact_damage = 8.0
+xp_value = 5
+radius = 12.0
+primary_color = Color(0.32, 0.2, 0.52, 1)
+glow_color = Color(0.78, 0.36, 0.98, 1)
+visual_style = &"wisp"
+is_elite = false

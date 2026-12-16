@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 7
+id = &"stage_07"
+stage_name = "Blood Spider Garden"
+subtitle = "Silk Labyrinth of Venom"
+duration_seconds = 90.0
+bgm_path = "res://assets/audio/bgm/stage_07.wav"
+bgm_title = "Silk & Venom"
+ambient_color = Color(0.44, 0.28, 0.48, 1)
+ground_tint = Color(0.92, 0.68, 0.94, 1)
+decor_tint = Color(0.96, 0.62, 0.88, 1)
+obstacle_tint = Color(0.88, 0.64, 0.86, 1)
+lantern_light_color = Color(0.9, 0.34, 0.95, 1)
+accent_color = Color(0.92, 0.36, 0.92, 1)
+layout_style = &"blood_garden"
+enemy_paths = Array[String](["res://data/enemies/jorogumo_weaver.tres", "res://data/enemies/soul_marionette.tres", "res://data/enemies/crimson_tengu.tres"])
+elite_enemy_path = "res://data/enemies/blood_priest.tres"
+hp_multiplier = 2.55
+spawn_rate_multiplier = 1.56
+max_enemies = 125

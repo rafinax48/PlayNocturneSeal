@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/stage_data.gd" id="1_stg"]
+
+[resource]
+script = ExtResource("1_stg")
+stage_number = 5
+id = &"stage_05"
+stage_name = "Crimson Torii Bridge"
+subtitle = "Crossing of the Tengu Gales"
+duration_seconds = 80.0
+bgm_path = "res://assets/audio/bgm/stage_05.wav"
+bgm_title = "Scarlet Gate"
+ambient_color = Color(0.5, 0.3, 0.38, 1)
+ground_tint = Color(1, 0.78, 0.84, 1)
+decor_tint = Color(1, 0.82, 0.82, 1)
+obstacle_tint = Color(1, 0.76, 0.82, 1)
+lantern_light_color = Color(1, 0.38, 0.44, 1)
+accent_color = Color(0.98, 0.32, 0.46, 1)
+layout_style = &"bridge"
+enemy_paths = Array[String](["res://data/enemies/crimson_tengu.tres", "res://data/enemies/kitsune_phantom.tres", "res://data/enemies/lantern_specter.tres"])
+elite_enemy_path = "res://data/enemies/blood_priest.tres"
+hp_multiplier = 1.9
+spawn_rate_multiplier = 1.4
+max_enemies = 115

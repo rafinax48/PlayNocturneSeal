@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PassiveData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/passive_data.gd" id="1_pas"]
+
+[resource]
+script = ExtResource("1_pas")
+id = &"crimson_rosary"
+display_name = "Crimson Rosary"
+description = "+20 Max HP and +0.6 HP/s bloodward regeneration per level."
+accent_color = Color(0.92, 0.24, 0.36, 1)
+max_level = 5
+stat_key = &"max_hp_and_regen"
+value_per_level = 20.0
+is_percent = false

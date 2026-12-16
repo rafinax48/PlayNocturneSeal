@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "soul_marionette.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 27,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "8244a5c6bb2ae1c6449aaf534f199c19f6f3c2c1a7a39a9c5387455a53fec640"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "c2d9876b00a4a7016b791b412c0bac46ba3e214e06d069a651b3579f2303b2a7"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "8244a5c6bb2ae1c6449aaf534f199c19f6f3c2c1a7a39a9c5387455a53fec640",
+      "c2d9876b00a4a7016b791b412c0bac46ba3e214e06d069a651b3579f2303b2a7"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 5,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "d2fe1cc19bdb14e9243440e69b13136d3e94ca202ff9fe8af908377c07ed68bf"
+  }
+}

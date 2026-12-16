@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://entities/projectiles/ofuda_bolt_3d.gd" id="1_bolt"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_card"]
+size = Vector3(0.24, 0.04, 0.56)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card"]
+albedo_color = Color(0.98, 0.9, 0.84, 1)
+emission_enabled = true
+emission = Color(0.96, 0.34, 0.46, 1)
+emission_energy_multiplier = 1.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_core"]
+size = Vector3(0.1, 0.05, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+albedo_color = Color(1, 0.85, 0.42, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.36, 1)
+emission_energy_multiplier = 2.6
+
+[node name="OfudaBolt3D" type="Node3D"]
+script = ExtResource("1_bolt")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="CardMesh" type="MeshInstance3D" parent="VisualPivot"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_card")
+surface_material_override/0 = SubResource("StandardMaterial3D_card")
+
+[node name="SealCore" type="MeshInstance3D" parent="VisualPivot"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_core")
+surface_material_override/0 = SubResource("StandardMaterial3D_core")

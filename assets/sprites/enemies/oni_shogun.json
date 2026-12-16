@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "oni_shogun.png",
+  "size": [
+    96,
+    48
+  ],
+  "cell": [
+    48,
+    48
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          48,
+          48
+        ],
+        [
+          48,
+          0,
+          48,
+          48
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 45,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "sha256": "c90f746b838d0b506b09097f7a66b026d7e59725bbf5788050fc9617fe1a90eb"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ],
+      "sha256": "eb57126d3f634f88e519c0f6f75d7a242a81003af42e09a14e9d9e495d6c8020"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "c90f746b838d0b506b09097f7a66b026d7e59725bbf5788050fc9617fe1a90eb",
+      "eb57126d3f634f88e519c0f6f75d7a242a81003af42e09a14e9d9e495d6c8020"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        48,
+        48
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 4,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "c759964a7dc415caf98af83c603277b630a790ce85daed94677f13c566afb922"
+  }
+}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/enemy_data.gd" id="1_enm"]
+
+[resource]
+script = ExtResource("1_enm")
+id = &"dullahan_knight"
+display_name = "Dullahan Knight"
+max_hp = 340.0
+move_speed = 76.0
+contact_damage = 28.0
+xp_value = 65
+radius = 24.0
+primary_color = Color(0.2, 0.22, 0.34, 1)
+glow_color = Color(0.55, 0.36, 1, 1)
+visual_style = &"dullahan"
+is_elite = true

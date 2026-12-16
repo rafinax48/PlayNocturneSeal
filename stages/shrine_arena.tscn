@@ -1,0 +1,105 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://stages/shrine_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://stages/shrine_map_3d.gd" id="2_map3d"]
+[ext_resource type="PackedScene" path="res://entities/player/player_3d.tscn" id="3_p3d"]
+[ext_resource type="Script" path="res://systems/hd2d_camera_3d.gd" id="4_cam3d"]
+[ext_resource type="Script" path="res://systems/wave_spawner_3d.gd" id="5_wave3d"]
+[ext_resource type="Script" path="res://systems/upgrade_system.gd" id="6_upg"]
+[ext_resource type="Shader" path="res://assets/shaders/hd2d_tilt_shift.gdshader" id="7_hd2d"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://ui/level_up_modal.tscn" id="9_lvl"]
+[ext_resource type="PackedScene" path="res://ui/pause_modal.tscn" id="10_pause"]
+[ext_resource type="PackedScene" path="res://ui/game_over_modal.tscn" id="11_over"]
+[ext_resource type="PackedScene" path="res://ui/stage_clear_modal.tscn" id="12_clear"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.02, 0.02, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.17, 0.34, 1)
+ambient_light_energy = 0.48
+tonemap_mode = 3
+tonemap_exposure = 0.98
+fog_enabled = true
+fog_light_color = Color(0.08, 0.09, 0.2, 1)
+fog_light_energy = 0.85
+fog_density = 0.024
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_arena_hd2d"]
+shader = ExtResource("7_hd2d")
+shader_parameter/focus_center = 0.5
+shader_parameter/focus_band = 0.26
+shader_parameter/top_blur_strength = 2.4
+shader_parameter/bottom_blur_strength = 4.2
+shader_parameter/bloom_threshold = 0.78
+shader_parameter/bloom_intensity = 0.22
+shader_parameter/vignette_strength = 0.58
+
+[node name="ShrineArena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 0)
+light_color = Color(0.58, 0.66, 0.95, 1)
+light_energy = 0.68
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_max_distance = 55.0
+
+[node name="ShrineMap3D" type="Node3D" parent="."]
+script = ExtResource("2_map3d")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Pickups" type="Node3D" parent="World"]
+
+[node name="Enemies" type="Node3D" parent="World"]
+
+[node name="Player3D" parent="World" instance=ExtResource("3_p3d")]
+
+[node name="Projectiles" type="Node3D" parent="World"]
+
+[node name="Effects" type="Node3D" parent="World"]
+
+[node name="HD2DCamera3D" type="Camera3D" parent="." node_paths=PackedStringArray("follow_target")]
+current = true
+fov = 33.0
+script = ExtResource("4_cam3d")
+follow_target = NodePath("../World/Player3D")
+min_bounds = Vector2(-13, -13)
+max_bounds = Vector2(13, 13)
+
+[node name="WaveSpawner3D" type="Node" parent="."]
+script = ExtResource("5_wave3d")
+
+[node name="UpgradeSystem" type="Node" parent="."]
+script = ExtResource("6_upg")
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="HD2DPostProcess" type="ColorRect" parent="PostProcessLayer"]
+material = SubResource("ShaderMaterial_arena_hd2d")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="HUD" parent="UILayer" instance=ExtResource("8_hud")]
+
+[node name="LevelUpModal" parent="UILayer" instance=ExtResource("9_lvl")]
+
+[node name="PauseModal" parent="UILayer" instance=ExtResource("10_pause")]
+
+[node name="GameOverModal" parent="UILayer" instance=ExtResource("11_over")]
+
+[node name="StageClearModal" parent="UILayer" instance=ExtResource("12_clear")]

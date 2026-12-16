@@ -1,0 +1,240 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
+[ext_resource type="Shader" path="res://assets/shaders/vignette_occult.gdshader" id="2_vig"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("2_vig")
+shader_parameter/danger_pulse = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp_bg"]
+bg_color = Color(0.08, 0.06, 0.14, 0.88)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp_fill"]
+bg_color = Color(0.56, 0.28, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.08, 0.05, 0.1, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.14, 0.24, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.86, 0.16, 0.32, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dash_fill"]
+bg_color = Color(0.32, 0.78, 0.96, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vignette")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="XPBar" type="ProgressBar" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 10.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_xp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_xp_fill")
+max_value = 15.0
+show_percentage = false
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 14.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+
+[node name="TopBar" type="HBoxContainer" parent="TopMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftColumn" type="VBoxContainer" parent="TopMargin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LevelLabel" type="Label" parent="TopMargin/TopBar/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "LV 1"
+
+[node name="EquipmentRow" type="HBoxContainer" parent="TopMargin/TopBar/LeftColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CenterColumn" type="VBoxContainer" parent="TopMargin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="StageLabel" type="Label" parent="TopMargin/TopBar/CenterColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.56, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "LEVEL 1 · Midnight Shrine"
+horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="TopMargin/TopBar/CenterColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "00:00 / 01:00"
+horizontal_alignment = 1
+
+[node name="RightColumn" type="VBoxContainer" parent="TopMargin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="KillsLabel" type="Label" parent="TopMargin/TopBar/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.45, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Exorcised: 0"
+horizontal_alignment = 2
+
+[node name="BgmLabel" type="Label" parent="TopMargin/TopBar/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.9, 0.88)
+theme_override_colors/font_outline_color = Color(0.04, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+text = "♪ Nocturne Bell"
+horizontal_alignment = 2
+
+[node name="BottomMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -98.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="PotionRow" type="HBoxContainer" parent="BottomMargin"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="PotionLabel" type="Label" parent="BottomMargin/PotionRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.96, 0.84, 0.95)
+theme_override_colors/font_outline_color = Color(0.04, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "[Q] Heal x1  |  [E] Fury x0  |  [R] Ward x0"
+horizontal_alignment = 2
+
+[node name="BottomLeft" type="VBoxContainer" parent="BottomMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HPBox" type="HBoxContainer" parent="BottomMargin/BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="HPBar" type="ProgressBar" parent="BottomMargin/BottomLeft/HPBox"]
+custom_minimum_size = Vector2(240, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 120.0
+value = 120.0
+show_percentage = false
+
+[node name="HPLabel" type="Label" parent="BottomMargin/BottomLeft/HPBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "120 / 120"
+
+[node name="DashBox" type="HBoxContainer" parent="BottomMargin/BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="DashBar" type="ProgressBar" parent="BottomMargin/BottomLeft/DashBox"]
+custom_minimum_size = Vector2(180, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_dash_fill")
+value = 100.0
+show_percentage = false
+
+[node name="DashLabel" type="Label" parent="BottomMargin/BottomLeft/DashBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.88, 0.98, 0.9)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+text = "Shadow Step Ready"
+
+[node name="HintLabel" type="Label" parent="BottomMargin/BottomLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.64, 0.78, 0.75)
+theme_override_font_sizes/font_size = 12
+text = "WASD Move  |  Mouse Aim  |  RMB Lock Aim  |  Space Dash  |  Esc Pause"

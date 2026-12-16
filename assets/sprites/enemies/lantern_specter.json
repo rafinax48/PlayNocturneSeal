@@ -1,0 +1,98 @@
+{
+  "schema": "sprite-forge/atlas-v2",
+  "image": "lantern_specter.png",
+  "size": [
+    64,
+    32
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "padding": 0,
+  "directions": null,
+  "states": {
+    "move": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ]
+      ],
+      "indices": [
+        0,
+        1
+      ]
+    }
+  },
+  "anchor": {
+    "feet_y": 28,
+    "pivot": [
+      0.5,
+      1.0
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "frame_00.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sha256": "3cb5a28f1a8e5ffa5d6eaa5ef8e83bd5eebf56e191dc05ffb1fb9f586aa67b89"
+    },
+    {
+      "index": 1,
+      "source": "frame_01.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "sha256": "8f0c05daad2009542931488eb7c91f56f55e2406d4c1fdc07612cdd710dcc040"
+    }
+  ],
+  "provenance": {
+    "generator": "sprite-forge/stitch_spritesheet.py",
+    "inputs_sha256": [
+      "3cb5a28f1a8e5ffa5d6eaa5ef8e83bd5eebf56e191dc05ffb1fb9f586aa67b89",
+      "8f0c05daad2009542931488eb7c91f56f55e2406d4c1fdc07612cdd710dcc040"
+    ],
+    "config": {
+      "cols": 2,
+      "rows": 1,
+      "cell": [
+        32,
+        32
+      ],
+      "padding": 0,
+      "fit": "origin",
+      "directions": null,
+      "states": {
+        "move": {
+          "fps": 5,
+          "loop": true
+        }
+      }
+    },
+    "config_sha256": "d2fe1cc19bdb14e9243440e69b13136d3e94ca202ff9fe8af908377c07ed68bf"
+  }
+}

@@ -289,8 +289,8 @@ func _make_pbr_mat(albedo_file: String, normal_file: String = "", emissive_file:
 
 
 func _init_materials() -> void:
-	_mats["cobble_upper"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(4.0, 4.6), 0.76, 1.15)
-	_mats["cobble_lower"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(4.0, 3.0), 0.76, 1.15)
+	_mats["cobble_upper"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 2.3), 0.76, 1.15)
+	_mats["cobble_lower"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 1.5), 0.76, 1.15)
 	_mats["sidewalk"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(18.0, 1.0), 0.74, 1.1)
 	_mats["castle_stone"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(3.0, 2.0), 0.82, 1.25)
 	_mats["castle_step"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 0.5), 0.78, 1.1)
@@ -396,12 +396,13 @@ func _build_terraces_and_stairs() -> void:
 	ground_root.name = "Terraces"
 	add_child(ground_root)
 
-	var upper_x: Array[float] = [-20.0, 0.0, 20.0]
-	var upper_z: Array[float] = [-18.25, -6.75]
+	# Subdivided 10m x 5.75m upper ground tiles (6x4 grid) so each mesh has a compact AABB for <= 8 OmniLight3D budget
+	var upper_x: Array[float] = [-25.0, -15.0, -5.0, 5.0, 15.0, 25.0]
+	var upper_z: Array[float] = [-21.125, -15.375, -9.625, -3.875]
 	for cx in upper_x:
 		for cz in upper_z:
 			var plane := PlaneMesh.new()
-			plane.size = Vector2(20.0, 11.5)
+			plane.size = Vector2(10.0, 5.75)
 			var mi := MeshInstance3D.new()
 			mi.mesh = plane
 			mi.material_override = _mats["cobble_upper"]
@@ -410,11 +411,12 @@ func _build_terraces_and_stairs() -> void:
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 23.0), Vector3(0.0, UPPER_Y - 0.5, -12.5))
 
-	var lower_z: Array[float] = [6.325, 13.775]
+	# Subdivided 10m x 3.725m lower ground tiles (6x4 grid)
+	var lower_z: Array[float] = [4.4625, 8.1875, 11.9125, 15.6375]
 	for cx in upper_x:
 		for cz in lower_z:
 			var plane := PlaneMesh.new()
-			plane.size = Vector2(20.0, 7.45)
+			plane.size = Vector2(10.0, 3.725)
 			var mi := MeshInstance3D.new()
 			mi.mesh = plane
 			mi.material_override = _mats["cobble_lower"]
@@ -642,6 +644,15 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 	b_node.name = "Bldg_" + str(cfg["id"])
 	parent.add_child(b_node)
 
+	var custom_scene_path: String = "res://scenes/buildings/%s/exterior.tscn" % str(cfg["id"])
+	if ResourceLoader.exists(custom_scene_path):
+		var ext_packed := load(custom_scene_path) as PackedScene
+		if ext_packed != null:
+			var ext_inst := ext_packed.instantiate() as Node3D
+			ext_inst.position = Vector3(cx, base_y, z_front)
+			b_node.add_child(ext_inst)
+			return
+
 	_add_box_mesh(b_node, Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center), _mats["castle_stone"])
 	_add_box_collider(Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center))
 
@@ -759,9 +770,9 @@ func _build_fountain() -> void:
 	var water_glow := OmniLight3D.new()
 	water_glow.position = Vector3(0.0, 1.45, 0.85)
 	water_glow.light_color = Color(0.45, 0.76, 1.0, 1.0)
-	water_glow.light_energy = 1.65
-	water_glow.omni_range = 9.0
-	water_glow.omni_attenuation = 1.0
+	water_glow.light_energy = 1.15
+	water_glow.omni_range = 8.0
+	water_glow.omni_attenuation = 1.25
 	water_glow.shadow_enabled = false
 	f.add_child(water_glow)
 
@@ -781,30 +792,30 @@ func _build_streetlamps_and_braziers() -> void:
 	lamps_root.name = "StreetlampsAndBraziers"
 	add_child(lamps_root)
 
-	# 6 evenly balanced OmniLight3Ds (left, center, right on both terraces) respecting gl_compatibility limits
+	# City light budget: 4 Upper + 3 Lower active OmniLight3Ds (<= 8 OmniLight3D per mesh even with Fountain/Gate/NightMarket)
 	var placements: Array[Dictionary] = [
-		{"pos": Vector3(-16.0, UPPER_Y, -10.8), "light": true, "energy": 1.85},
-		{"pos": Vector3(-5.8, UPPER_Y, -10.8), "light": true, "energy": 1.85},
-		{"pos": Vector3(5.8, UPPER_Y, -10.8), "light": true, "energy": 1.85},
-		{"pos": Vector3(16.0, UPPER_Y, -10.8), "light": true, "energy": 1.85},
-		{"pos": Vector3(-8.8, LOWER_Y, 9.0), "light": true, "energy": 1.75},
-		{"pos": Vector3(8.8, LOWER_Y, 9.0), "light": true, "energy": 1.75},
-		{"pos": Vector3(-16.8, LOWER_Y, 9.0), "light": false, "energy": 0.0},
-		{"pos": Vector3(16.8, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
+		{"pos": Vector3(-6.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
+		{"pos": Vector3(6.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
+		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
+		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.10},
+		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.10},
+		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.10},
+		{"pos": Vector3(-22.5, LOWER_Y, 9.0), "light": false, "energy": 0.0},
 	]
 
 	for p in placements:
 		var pos: Vector3 = p["pos"]
 		_add_diorama_prop(lamps_root, "prop_streetlamp.png", pos, 2.45, false, 0.95)
-		_add_ground_glow_pool(lamps_root, pos, 5.4, Color(1.0, 0.64, 0.24, 0.22))
+		_add_ground_glow_pool(lamps_root, pos, 5.0, Color(1.0, 0.64, 0.24, 0.20))
 
 		if bool(p["light"]):
 			var om := OmniLight3D.new()
 			om.position = pos + Vector3(0.0, 2.35, 0.45)
 			om.light_color = Color(1.0, 0.72, 0.36, 1.0)
 			om.light_energy = float(p["energy"])
-			om.omni_range = 12.5
-			om.omni_attenuation = 1.15
+			om.omni_range = 10.5
+			om.omni_attenuation = 1.30
 			om.shadow_enabled = false
 			lamps_root.add_child(om)
 

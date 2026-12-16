@@ -4,10 +4,10 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 
 uniform float focus_center : hint_range(0.25, 0.75) = 0.52;
 uniform float focus_band : hint_range(0.08, 0.40) = 0.22;
-uniform float top_blur_strength : hint_range(0.0, 14.0) = 3.2;
-uniform float bottom_blur_strength : hint_range(0.0, 16.0) = 4.2;
-uniform float bloom_threshold : hint_range(0.4, 1.0) = 0.86;
-uniform float bloom_intensity : hint_range(0.0, 1.0) = 0.16;
+uniform float top_blur_strength : hint_range(0.0, 14.0) = 2.6;
+uniform float bottom_blur_strength : hint_range(0.0, 16.0) = 3.6;
+uniform float bloom_threshold : hint_range(0.4, 1.0) = 0.92;
+uniform float bloom_intensity : hint_range(0.0, 1.0) = 0.10;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.34;
 
 void fragment() {

@@ -397,8 +397,6 @@ func save_progress() -> void:
 
 
 func load_progress() -> void:
-	if OS.get_environment("NOCTURNE_NO_SAVE") == "1":
-		return
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)

@@ -48,13 +48,13 @@ func _ready() -> void:
 	name_label.modulate = accent_color
 	name_label.modulate.a = 0.0
 	name_label.fixed_size = true
-	name_label.pixel_size = 0.00038
-	name_label.font_size = 18
+	name_label.pixel_size = 0.00052
+	name_label.font_size = 19
 	name_label.visible = false
 
 	prompt_label.fixed_size = true
-	prompt_label.pixel_size = 0.00038
-	prompt_label.font_size = 17
+	prompt_label.pixel_size = 0.00052
+	prompt_label.font_size = 18
 	prompt_label.visible = false
 
 	if is_gate:
@@ -63,8 +63,8 @@ func _ready() -> void:
 		prompt_label.position.y = 4.30
 	elif is_door:
 		prompt_label.text = door_prompt_text
-		name_label.position.y = 1.55
-		prompt_label.position.y = 1.95
+		name_label.position.y = 2.75
+		prompt_label.position.y = 3.22
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
 		name_label.position.y = 2.00
@@ -172,7 +172,7 @@ func _setup_visuals() -> void:
 	sprite.sprite_frames = sf
 	sprite.pixel_size = 1.68 / float(fh)
 	sprite.position.y = 0.84
-	sprite.modulate = Color(0.80, 0.79, 0.82, 1.0)
+	sprite.modulate = Color(0.84, 0.83, 0.86, 1.0)
 	sprite.play(&"idle")
 	_setup_contact_shadow()
 
@@ -353,8 +353,9 @@ func _process(delta: float) -> void:
 
 
 func _update_proximity_labels(delta: float) -> void:
-	var near: bool = _player_in_range or _is_highlighted
-	if not near and _proximity_area != null:
+	# Show ONLY ONE label at a time: the single closest highlighted target within Area3D range
+	var near: bool = _is_highlighted and _player_in_range
+	if _is_highlighted and not near and _proximity_area != null:
 		for body in _proximity_area.get_overlapping_bodies():
 			if body is Node3D and (body as Node3D).is_in_group(&"lobby_player"):
 				near = true
@@ -362,7 +363,7 @@ func _update_proximity_labels(delta: float) -> void:
 				break
 
 	var target_alpha: float = 1.0 if near else 0.0
-	name_label.modulate.a = move_toward(name_label.modulate.a, target_alpha, delta * 8.0)
+	name_label.modulate.a = move_toward(name_label.modulate.a, target_alpha, delta * 9.0)
 	name_label.visible = name_label.modulate.a > 0.02
 
 

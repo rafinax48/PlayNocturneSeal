@@ -326,6 +326,14 @@ func _init_materials() -> void:
 	dark_stone.albedo_color = Color(0.22, 0.21, 0.28, 1.0)
 	_mats["dark_stone"] = dark_stone
 
+	var door_glass := StandardMaterial3D.new()
+	door_glass.albedo_color = Color(0.42, 0.24, 0.10, 1.0)
+	door_glass.emission_enabled = true
+	door_glass.emission = Color(0.85, 0.42, 0.12, 1.0)
+	door_glass.emission_energy_multiplier = 0.55
+	door_glass.roughness = 0.35
+	_mats["door_glass"] = door_glass
+
 	var lantern_glow := StandardMaterial3D.new()
 	lantern_glow.albedo_color = Color(0.92, 0.48, 0.12, 1.0)
 	lantern_glow.emission_enabled = true
@@ -683,11 +691,16 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 	_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx + 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
 	_add_box_mesh(b_node, Vector3(1.66, 0.22, 0.30), Vector3(cx, base_y + 1.98, z_front + 0.14), _mats["wood"])
 	_add_box_mesh(b_node, Vector3(1.16, 1.76, 0.06), Vector3(cx, base_y + 0.92, z_front + 0.05), _mats["door_wood"])
-	_add_box_mesh(b_node, Vector3(0.42, 0.46, 0.05), Vector3(cx, base_y + 1.28, z_front + 0.09), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Recessed latticed door window (replaces plain yellow square)
+	_add_box_mesh(b_node, Vector3(0.40, 0.44, 0.04), Vector3(cx, base_y + 1.30, z_front + 0.08), _mats["door_glass"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(b_node, Vector3(0.44, 0.05, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
+	_add_box_mesh(b_node, Vector3(0.05, 0.48, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
+	_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.52, z_front + 0.09), _mats["wood"])
+	_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.08, z_front + 0.09), _mats["wood"])
 
-	# Doorway sconce lantern & warm sidewalk spill pool
-	_add_box_mesh(b_node, Vector3(0.18, 0.26, 0.18), Vector3(cx + 0.92, base_y + 1.92, z_front + 0.22), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 2.8, Color(1.0, 0.62, 0.22, 0.20))
+	# Doorway crafted iron wall lantern & warm sidewalk spill pool
+	_add_crafted_wall_lantern(b_node, Vector3(cx + 0.92, base_y + 1.88, z_front + 0.20))
+	_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 3.4, Color(1.0, 0.66, 0.24, 0.30))
 
 	# Overhanging wooden shop signboard bracket
 	var sign_mat := StandardMaterial3D.new()
@@ -770,9 +783,9 @@ func _build_fountain() -> void:
 	var water_glow := OmniLight3D.new()
 	water_glow.position = Vector3(0.0, 1.45, 0.85)
 	water_glow.light_color = Color(0.45, 0.76, 1.0, 1.0)
-	water_glow.light_energy = 1.15
-	water_glow.omni_range = 8.0
-	water_glow.omni_attenuation = 1.25
+	water_glow.light_energy = 1.60
+	water_glow.omni_range = 8.5
+	water_glow.omni_attenuation = 1.15
 	water_glow.shadow_enabled = false
 	f.add_child(water_glow)
 
@@ -794,33 +807,45 @@ func _build_streetlamps_and_braziers() -> void:
 
 	# City light budget: 4 Upper + 3 Lower active OmniLight3Ds (<= 8 OmniLight3D per mesh even with Fountain/Gate/NightMarket)
 	var placements: Array[Dictionary] = [
-		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
-		{"pos": Vector3(-6.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
-		{"pos": Vector3(6.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
-		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.15},
-		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.10},
-		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.10},
-		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.10},
+		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(-6.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(6.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(-22.5, LOWER_Y, 9.0), "light": false, "energy": 0.0},
 	]
 
+	var halo_tex := _load_tex("soft_glow.png")
 	for p in placements:
 		var pos: Vector3 = p["pos"]
 		_add_diorama_prop(lamps_root, "prop_streetlamp.png", pos, 2.45, false, 0.95)
-		_add_ground_glow_pool(lamps_root, pos, 5.0, Color(1.0, 0.64, 0.24, 0.20))
+		# Warm lantern halo around streetlamp head + two-layer ground light pool
+		if halo_tex != null:
+			var halo := Sprite3D.new()
+			halo.texture = halo_tex
+			halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			halo.pixel_size = 0.016
+			halo.modulate = Color(1.0, 0.72, 0.28, 0.42)
+			halo.position = pos + Vector3(0.0, 2.28, 0.06)
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lamps_root.add_child(halo)
+		_add_ground_glow_pool(lamps_root, pos, 6.2, Color(1.0, 0.68, 0.24, 0.42))
+		_add_ground_glow_pool(lamps_root, pos, 3.2, Color(1.0, 0.78, 0.34, 0.34))
 
 		if bool(p["light"]):
 			var om := OmniLight3D.new()
 			om.position = pos + Vector3(0.0, 2.35, 0.45)
-			om.light_color = Color(1.0, 0.72, 0.36, 1.0)
+			om.light_color = Color(1.0, 0.74, 0.38, 1.0)
 			om.light_energy = float(p["energy"])
-			om.omni_range = 10.5
-			om.omni_attenuation = 1.30
+			om.omni_range = 11.5
+			om.omni_attenuation = 1.15
 			om.shadow_enabled = false
 			lamps_root.add_child(om)
 
-	# Low 0.85m stone fire braziers (no obstructing front tall lampposts!) flanking stairs, gate, and eastern promenade
-	var braziers: Array[Vector3] = [
+	# Crafted stone-and-iron standing lanterns flanking stairs, gate, and courtyard (replaces round yellow blobs)
+	var lanterns: Array[Vector3] = [
 		Vector3(-3.5, UPPER_Y, -1.3),
 		Vector3(3.5, UPPER_Y, -1.3),
 		Vector3(-3.7, UPPER_Y, -16.6),
@@ -828,18 +853,36 @@ func _build_streetlamps_and_braziers() -> void:
 		Vector3(16.5, UPPER_Y, -5.0),
 		Vector3(6.2, LOWER_Y, 10.8),
 	]
-	for bpos in braziers:
-		_add_fire_brazier(lamps_root, bpos)
+	for lpos in lanterns:
+		_add_standing_lantern(lamps_root, lpos)
 
 
-func _add_fire_brazier(parent: Node3D, pos: Vector3) -> void:
-	_add_cylinder_mesh(parent, 0.34, 0.18, pos + Vector3(0.0, 0.09, 0.0), _mats["trim_stone"])
-	_add_cylinder_mesh(parent, 0.22, 0.52, pos + Vector3(0.0, 0.42, 0.0), _mats["castle_stone"])
-	_add_cylinder_mesh(parent, 0.36, 0.16, pos + Vector3(0.0, 0.74, 0.0), _mats["iron"])
-	var flame := _add_cylinder_mesh(parent, 0.22, 0.20, pos + Vector3(0.0, 0.86, 0.0), _mats["ember_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_flame_nodes.append({"node": flame, "phase": pos.x * 1.1 + pos.z})
-	_add_ground_glow_pool(parent, pos, 4.2, Color(1.0, 0.62, 0.24, 0.30))
-	_add_box_collider(Vector3(0.75, 1.1, 0.75), pos + Vector3(0.0, 0.55, 0.0))
+func _add_crafted_wall_lantern(parent: Node3D, pos: Vector3) -> void:
+	# Iron wall bracket + pitched cap + warm amber glass core + bottom finial
+	_add_box_mesh(parent, Vector3(0.06, 0.06, 0.22), pos + Vector3(0.0, 0.16, -0.06), _mats["iron"])
+	_add_box_mesh(parent, Vector3(0.24, 0.07, 0.24), pos + Vector3(0.0, 0.14, 0.02), _mats["iron"])
+	_add_box_mesh(parent, Vector3(0.14, 0.06, 0.14), pos + Vector3(0.0, 0.20, 0.02), _mats["iron"])
+	var glass := _add_cylinder_mesh(parent, 0.065, 0.20, pos + Vector3(0.0, 0.02, 0.02), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_flame_nodes.append({"node": glass, "phase": pos.x * 0.9 + pos.z})
+	_add_box_mesh(parent, Vector3(0.18, 0.05, 0.18), pos + Vector3(0.0, -0.10, 0.02), _mats["iron"])
+
+
+func _add_standing_lantern(parent: Node3D, pos: Vector3) -> void:
+	# Carved stone plinth + dark wrought-iron post + framed lantern cage + pitched iron roof
+	_add_box_mesh(parent, Vector3(0.56, 0.24, 0.56), pos + Vector3(0.0, 0.12, 0.0), _mats["trim_stone"])
+	_add_box_mesh(parent, Vector3(0.40, 0.42, 0.40), pos + Vector3(0.0, 0.45, 0.0), _mats["castle_stone"])
+	_add_box_mesh(parent, Vector3(0.46, 0.08, 0.46), pos + Vector3(0.0, 0.70, 0.0), _mats["iron"])
+	var glass := _add_box_mesh(parent, Vector3(0.26, 0.34, 0.26), pos + Vector3(0.0, 0.91, 0.0), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_flame_nodes.append({"node": glass, "phase": pos.x * 1.1 + pos.z})
+	# Corner iron cage ribs
+	var ribs: Array[Vector2] = [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]
+	for r in ribs:
+		_add_box_mesh(parent, Vector3(0.05, 0.36, 0.05), pos + Vector3(r.x, 0.91, r.y), _mats["iron"])
+	# Pitched lantern roof cap & finial
+	_add_box_mesh(parent, Vector3(0.52, 0.10, 0.52), pos + Vector3(0.0, 1.12, 0.0), _mats["iron"])
+	_add_box_mesh(parent, Vector3(0.26, 0.12, 0.26), pos + Vector3(0.0, 1.22, 0.0), _mats["iron"])
+	_add_ground_glow_pool(parent, pos, 4.8, Color(1.0, 0.64, 0.24, 0.34))
+	_add_box_collider(Vector3(0.68, 1.35, 0.68), pos + Vector3(0.0, 0.675, 0.0))
 
 
 func _build_plaza_life() -> void:

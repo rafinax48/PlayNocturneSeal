@@ -16,23 +16,23 @@ texture_filter = 0
 [node name="NameLabel" type="Label3D" parent="."]
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-pixel_size = 0.00038
+pixel_size = 0.00052
 billboard = 1
 no_depth_test = true
 fixed_size = true
 modulate = Color(0.98, 0.82, 0.42, 1)
 text = "NPC"
-font_size = 18
-outline_size = 5
+font_size = 19
+outline_size = 6
 
 [node name="PromptLabel" type="Label3D" parent="."]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
-pixel_size = 0.00038
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+pixel_size = 0.00052
 billboard = 1
 no_depth_test = true
 fixed_size = true
 modulate = Color(1, 0.94, 0.68, 1)
 text = "[E] Bicara"
-font_size = 17
-outline_size = 5
+font_size = 18
+outline_size = 6

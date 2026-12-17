@@ -9,6 +9,7 @@ const NPC_SPRITES := {
 	&"guildmaster": "res://assets/sprites/npcs/guildmaster.png",
 	&"royal_guard": "res://assets/sprites/npcs/royal_guard.png",
 	&"town_bard": "res://assets/sprites/npcs/town_bard.png",
+	&"botanist_nona": "res://assets/sprites/npcs/botanist_nona.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
@@ -63,8 +64,12 @@ func _ready() -> void:
 		prompt_label.position.y = 4.30
 	elif is_door:
 		prompt_label.text = door_prompt_text
-		name_label.position.y = 2.75
-		prompt_label.position.y = 3.22
+		if interaction_mode == &"exit_building":
+			name_label.position.y = 0.65
+			prompt_label.position.y = 1.08
+		else:
+			name_label.position.y = 2.75
+			prompt_label.position.y = 3.22
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
 		name_label.position.y = 2.00
@@ -178,24 +183,8 @@ func _setup_visuals() -> void:
 
 
 func _build_door_marker() -> void:
-	# Delicate hovering golden diamond marker shown ONLY when player approaches door
-	var diamond := BoxMesh.new()
-	diamond.size = Vector3(0.24, 0.24, 0.24)
-	var d_mat := StandardMaterial3D.new()
-	d_mat.albedo_color = accent_color
-	d_mat.emission_enabled = true
-	d_mat.emission = accent_color
-	d_mat.emission_energy_multiplier = 0.95
-	d_mat.roughness = 0.3
-
-	_door_ring = MeshInstance3D.new()
-	_door_ring.mesh = diamond
-	_door_ring.material_override = d_mat
-	_door_ring.position = Vector3(0.0, 1.15, 0.0)
-	_door_ring.rotation_degrees = Vector3(35.0, 45.0, 35.0)
-	_door_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_door_ring.visible = false
-	add_child(_door_ring)
+	# Doorway is already marked cleanly by lanterns and proximity labels; omit emissive 3D cube marker
+	_door_ring = null
 
 
 func _build_gate_portal() -> void:

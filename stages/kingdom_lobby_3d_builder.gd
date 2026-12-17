@@ -977,9 +977,9 @@ func _build_night_trees() -> void:
 		Vector3(17.0, UPPER_Y, -17.6),
 		Vector3(-9.6, UPPER_Y, -17.4),
 		Vector3(9.6, UPPER_Y, -17.4),
-		Vector3(-25.6, LOWER_Y, 12.6),
+		Vector3(-26.4, LOWER_Y, 9.8),
 		Vector3(25.6, LOWER_Y, 12.6),
-		Vector3(-16.8, LOWER_Y, 14.2),
+		Vector3(-26.2, LOWER_Y, 5.2),
 		Vector3(16.8, LOWER_Y, 14.2),
 	]
 	for i in spots.size():
@@ -988,19 +988,8 @@ func _build_night_trees() -> void:
 
 
 func _build_foreground_eaves() -> void:
-	var fg := Node3D.new()
-	fg.name = "ForegroundEaves"
-	add_child(fg)
-
-	# Cozy tilted medieval foreground roof eaves & dormer gables along Z = 16.0 (blurred cleanly by bottom DoF)
-	_add_box_mesh(fg, Vector3(60.0, 1.8, 2.6), Vector3(0.0, LOWER_Y + 0.85, 16.3), _mats["roof_slate"], Vector3(24.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(fg, Vector3(60.0, 0.24, 0.45), Vector3(0.0, LOWER_Y + 1.52, 15.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-
-	var gable_xs: Array[float] = [-18.0, -7.5, 7.5, 18.0]
-	for idx in gable_xs.size():
-		var gx: float = gable_xs[idx]
-		var r_mat: Material = _mats["roof_crimson"] if (idx % 2 == 0) else _mats["roof_slate"]
-		_add_box_mesh(fg, Vector3(4.6, 2.4, 2.0), Vector3(gx, LOWER_Y + 1.4, 16.1), r_mat, Vector3(26.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Omit intrusive foreground roofs/dormers along lower sidewalk so cottages, glasshouse, and player stay 100% unobstructed
+	return
 
 
 func _build_dust_motes() -> void:

@@ -89,7 +89,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Nona", "role": "Night Botanist", "sprite": &"town_bard", "mode": &"dialogue", "dialogue_id": "herbalist_nona", "accent": Color(0.56, 0.95, 0.74, 1.0)},
+		"npc": {"name": "Nona", "role": "Night Botanist", "sprite": &"botanist_nona", "mode": &"dialogue", "dialogue_id": "herbalist_nona", "accent": Color(0.56, 0.95, 0.74, 1.0)},
 	},
 	&"cottage_se": {
 		"title": "TOKO ROTI MALAM OTTO",

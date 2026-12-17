@@ -75,7 +75,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Mira", "role": "Artisan", "sprite": &"town_bard", "mode": &"dialogue", "dialogue_id": "merchant_house", "accent": Color(0.94, 0.78, 0.86, 1.0)},
+		"npc": {"name": "Mira", "role": "Artisan", "sprite": &"artisan_mira", "mode": &"dialogue", "dialogue_id": "merchant_house", "accent": Color(0.94, 0.78, 0.86, 1.0)},
 	},
 	&"house_se": {
 		"title": "RUMAH KSATRIA SIR ROWAN",

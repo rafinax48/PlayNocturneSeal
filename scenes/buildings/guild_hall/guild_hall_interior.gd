@@ -265,8 +265,8 @@ func _build_fireplace_and_trophy(hearth_pos: Vector3, stone_mat: Material, brick
 	# Step 4 Requirement: Replace geometric cone/triangle flames with shared LayeredOrganicFlame + pixel ember bed
 	var flame := LayeredOrganicFlame.new()
 	flame.name = "GuildHearthOrganicFlame"
-	flame.position = Vector3(hx, 0.38, fz + 0.35)
-	flame.configure(1.06, 0.72, 1.04, true, _hearth_light, 1.92)
+	flame.position = Vector3(hx, 0.34, fz + 0.48)
+	flame.configure(1.18, 0.84, 1.08, true, _hearth_light, 1.98)
 	add_child(flame)
 
 	# Stacked firewood logs neatly to the right of fireplace

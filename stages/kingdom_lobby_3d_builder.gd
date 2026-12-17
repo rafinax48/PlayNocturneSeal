@@ -831,7 +831,7 @@ func _build_streetlamps_and_braziers() -> void:
 		{"pos": Vector3(-9.8, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(9.9, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(-17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
@@ -922,8 +922,8 @@ func _build_plaza_life() -> void:
 		Vector3(14.6, UPPER_Y, -5.8),
 		Vector3(9.4, LOWER_Y, 11.4),
 		Vector3(13.8, LOWER_Y, 11.4),
-		Vector3(-11.8, LOWER_Y, 11.4),
-		Vector3(-8.4, LOWER_Y, 11.4),
+		Vector3(-9.6, LOWER_Y, 12.6),
+		Vector3(-7.6, LOWER_Y, 11.4),
 	]
 	for tpos in table_spots:
 		_build_plaza_table_set(life, tpos)

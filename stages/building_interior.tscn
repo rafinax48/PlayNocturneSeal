@@ -53,13 +53,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.8)
 
 [node name="HD2DCamera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.85, 0.52, 0, -0.52, 0.85, 0, 8.2, 13.4)
-fov = 32.0
+fov = 30.0
 current = true
 script = ExtResource("3_cam3d")
 follow_target = NodePath("../World/LobbyPlayer3D")
 follow_speed = 7.5
 min_bounds = Vector2(-4.5, -3.5)
 max_bounds = Vector2(4.5, 3.5)
+camera_fov = 30.0
 camera_offset = Vector3(0, 8.2, 13.4)
 look_offset = Vector3(0, 0.9, -0.4)
 

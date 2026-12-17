@@ -5,15 +5,16 @@ extends Camera3D
 @export var min_bounds: Vector2 = Vector2(-19.5, -15.8)
 @export var max_bounds: Vector2 = Vector2(19.5, 11.4)
 
-@export var camera_offset: Vector3 = Vector3(0.0, 11.2, 18.8)
-@export var look_offset: Vector3 = Vector3(0.0, 1.1, -0.6)
+@export var camera_fov: float = 28.0
+@export var camera_offset: Vector3 = Vector3(0.0, 8.8, 19.8)
+@export var look_offset: Vector3 = Vector3(0.0, 1.25, -1.0)
 
 var _tracked_focus: Vector3 = Vector3.ZERO
 var _trauma: float = 0.0
 
 
 func _ready() -> void:
-	fov = 33.0
+	fov = camera_fov
 	near = 0.2
 	far = 140.0
 	if EventBus.has_signal(&"camera_shake_requested"):

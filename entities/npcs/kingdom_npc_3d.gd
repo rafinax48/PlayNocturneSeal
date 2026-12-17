@@ -33,45 +33,75 @@ const SOFT_GLOW_TEX := "res://assets/textures/hd2d/soft_glow.png"
 @onready var prompt_label: Label3D = $PromptLabel
 
 var _is_highlighted: bool = false
+var _player_in_range: bool = false
 var _wp_index: int = 0
 var _pause_timer: float = 0.0
 var _pulse_time: float = 0.0
 
 var _door_ring: MeshInstance3D = null
-var _indicator_label: Label3D = null
-var _player_ref: Node3D = null
+var _proximity_area: Area3D = null
 
 
 func _ready() -> void:
 	add_to_group(&"lobby_interactable")
 	name_label.text = "%s\n[%s]" % [npc_name, npc_role]
 	name_label.modulate = accent_color
+	name_label.modulate.a = 0.0
 	name_label.fixed_size = true
+	name_label.pixel_size = 0.00052
+	name_label.font_size = 19
+	name_label.visible = false
+
 	prompt_label.fixed_size = true
+	prompt_label.pixel_size = 0.00052
+	prompt_label.font_size = 18
 	prompt_label.visible = false
 
 	if is_gate:
 		prompt_label.text = "[E] Masuk Gerbang"
-		name_label.pixel_size = 0.00062
-		name_label.font_size = 24
 		name_label.position.y = 3.85
-		prompt_label.position.y = 4.35
-		name_label.visible = true
+		prompt_label.position.y = 4.30
 	elif is_door:
 		prompt_label.text = door_prompt_text
-		name_label.position.y = 1.45
-		prompt_label.position.y = 1.95
-		name_label.modulate.a = 0.0
-		name_label.visible = false
+		name_label.position.y = 2.75
+		prompt_label.position.y = 3.22
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
-		name_label.position.y = 2.05
-		prompt_label.position.y = 2.58
-		name_label.modulate.a = 0.0
-		name_label.visible = false
-		_setup_indicator_label()
+		name_label.position.y = 2.00
+		prompt_label.position.y = 2.45
 
+	_setup_proximity_area()
 	_setup_visuals()
+
+
+func _setup_proximity_area() -> void:
+	_proximity_area = Area3D.new()
+	_proximity_area.name = "ProximityArea"
+	_proximity_area.collision_layer = 0
+	_proximity_area.collision_mask = 1
+	_proximity_area.monitoring = true
+	_proximity_area.monitorable = false
+
+	var col := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 3.6 if is_gate else 2.65
+	col.shape = sphere
+	col.position = Vector3(0.0, 0.8, 0.0)
+	_proximity_area.add_child(col)
+	add_child(_proximity_area)
+
+	_proximity_area.body_entered.connect(_on_proximity_body_entered)
+	_proximity_area.body_exited.connect(_on_proximity_body_exited)
+
+
+func _on_proximity_body_entered(body: Node3D) -> void:
+	if body != null and body.is_in_group(&"lobby_player"):
+		_player_in_range = true
+
+
+func _on_proximity_body_exited(body: Node3D) -> void:
+	if body != null and body.is_in_group(&"lobby_player"):
+		_player_in_range = false
 
 
 func _load_texture_safe(res_path: String, min_width: int = 32) -> Texture2D:
@@ -84,22 +114,6 @@ func _load_texture_safe(res_path: String, min_width: int = 32) -> Texture2D:
 		if img != null and not img.is_empty():
 			return ImageTexture.create_from_image(img)
 	return tex
-
-
-func _setup_indicator_label() -> void:
-	_indicator_label = Label3D.new()
-	_indicator_label.name = "IndicatorDots"
-	_indicator_label.text = "..."
-	_indicator_label.fixed_size = true
-	_indicator_label.pixel_size = 0.00045
-	_indicator_label.font_size = 18
-	_indicator_label.outline_size = 5
-	_indicator_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_indicator_label.no_depth_test = true
-	_indicator_label.modulate = Color(0.98, 0.94, 0.84, 0.90)
-	_indicator_label.position = Vector3(0.0, 1.95, 0.0)
-	_indicator_label.visible = false
-	add_child(_indicator_label)
 
 
 func _setup_contact_shadow() -> void:
@@ -158,7 +172,7 @@ func _setup_visuals() -> void:
 	sprite.sprite_frames = sf
 	sprite.pixel_size = 1.68 / float(fh)
 	sprite.position.y = 0.84
-	sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	sprite.modulate = Color(0.84, 0.83, 0.86, 1.0)
 	sprite.play(&"idle")
 	_setup_contact_shadow()
 
@@ -171,7 +185,7 @@ func _build_door_marker() -> void:
 	d_mat.albedo_color = accent_color
 	d_mat.emission_enabled = true
 	d_mat.emission = accent_color
-	d_mat.emission_energy_multiplier = 1.35
+	d_mat.emission_energy_multiplier = 0.95
 	d_mat.roughness = 0.3
 
 	_door_ring = MeshInstance3D.new()
@@ -204,7 +218,6 @@ func _build_gate_portal() -> void:
 	gold_trim.metallic = 0.55
 	gold_trim.roughness = 0.38
 
-	# Stepped dark stone dais
 	var dais := CylinderMesh.new()
 	dais.top_radius = 2.15
 	dais.bottom_radius = 2.30
@@ -229,7 +242,6 @@ func _build_gate_portal() -> void:
 	step_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(step_mi)
 
-	# Twin carved stone pillars with capitals & golden charm bands
 	var pillar_mesh := BoxMesh.new()
 	pillar_mesh.size = Vector3(0.48, 3.3, 0.48)
 	var cap_mesh := BoxMesh.new()
@@ -260,7 +272,6 @@ func _build_gate_portal() -> void:
 		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(band)
 
-	# Arched lintel cap connecting both pillars
 	var lintel := BoxMesh.new()
 	lintel.size = Vector3(3.65, 0.38, 0.62)
 	var lintel_mi := MeshInstance3D.new()
@@ -279,12 +290,10 @@ func _build_gate_portal() -> void:
 	crest_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(crest_mi)
 
-	# Translucent swirling occult vortex shader material
 	var portal_shader := load(PORTAL_VORTEX_SHADER) as Shader
 	var veil_mat := ShaderMaterial.new()
 	veil_mat.shader = portal_shader
 
-	# Vertical translucent vortex veil framed inside the stone arch
 	var veil := QuadMesh.new()
 	veil.size = Vector2(2.5, 2.9)
 	var veil_mi := MeshInstance3D.new()
@@ -294,7 +303,6 @@ func _build_gate_portal() -> void:
 	veil_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(veil_mi)
 
-	# Soft floor arcane rune projection at the dais center
 	var floor_disc := QuadMesh.new()
 	floor_disc.size = Vector2(2.5, 2.5)
 	var floor_mi := MeshInstance3D.new()
@@ -307,9 +315,9 @@ func _build_gate_portal() -> void:
 
 	var gate_light := OmniLight3D.new()
 	gate_light.light_color = Color(0.84, 0.46, 0.94, 1.0)
-	gate_light.light_energy = 1.9
-	gate_light.omni_range = 9.0
-	gate_light.omni_attenuation = 1.1
+	gate_light.light_energy = 1.25
+	gate_light.omni_range = 8.0
+	gate_light.omni_attenuation = 1.2
 	gate_light.position = Vector3(0.0, 1.85, 0.55)
 	add_child(gate_light)
 
@@ -345,35 +353,18 @@ func _process(delta: float) -> void:
 
 
 func _update_proximity_labels(delta: float) -> void:
-	if _player_ref == null or not is_instance_valid(_player_ref):
-		_player_ref = get_tree().get_first_node_in_group(&"lobby_player") as Node3D
+	# Show ONLY ONE label at a time: the single closest highlighted target within Area3D range
+	var near: bool = _is_highlighted and _player_in_range
+	if _is_highlighted and not near and _proximity_area != null:
+		for body in _proximity_area.get_overlapping_bodies():
+			if body is Node3D and (body as Node3D).is_in_group(&"lobby_player"):
+				near = true
+				_player_in_range = true
+				break
 
-	var dist: float = 999.0
-	if _player_ref != null:
-		var dx: float = _player_ref.global_position.x - global_position.x
-		var dz: float = _player_ref.global_position.z - global_position.z
-		dist = sqrt(dx * dx + dz * dz)
-
-	if is_gate:
-		var target_alpha: float = 1.0 if dist <= 16.0 else 0.0
-		name_label.modulate.a = move_toward(name_label.modulate.a, target_alpha, delta * 5.0)
-		name_label.visible = name_label.modulate.a > 0.02
-		return
-
-	if is_door:
-		var show_door_name: bool = _is_highlighted or dist <= 3.1
-		var target_a: float = 1.0 if show_door_name else 0.0
-		name_label.modulate.a = move_toward(name_label.modulate.a, target_a, delta * 6.5)
-		name_label.visible = name_label.modulate.a > 0.02
-		return
-
-	var show_full_name: bool = _is_highlighted or dist <= 3.2
-	var show_dots: bool = (not show_full_name) and (dist <= 8.5)
-	var target_npc_a: float = 1.0 if show_full_name else 0.0
-	name_label.modulate.a = move_toward(name_label.modulate.a, target_npc_a, delta * 7.0)
+	var target_alpha: float = 1.0 if near else 0.0
+	name_label.modulate.a = move_toward(name_label.modulate.a, target_alpha, delta * 9.0)
 	name_label.visible = name_label.modulate.a > 0.02
-	if _indicator_label != null:
-		_indicator_label.visible = show_dots
 
 
 func set_highlighted(active: bool) -> void:

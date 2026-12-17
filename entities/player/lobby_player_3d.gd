@@ -19,8 +19,8 @@ func _ready() -> void:
 	_setup_sprite()
 	_setup_contact_shadow()
 	if lantern != null:
-		lantern.omni_range = 6.5
-		lantern.light_energy = 0.55
+		lantern.omni_range = 4.6
+		lantern.light_energy = 0.22
 	floor_max_angle = 0.88
 	floor_snap_length = 0.6
 
@@ -66,7 +66,7 @@ func _setup_sprite() -> void:
 	sprite.sprite_frames = sf
 	sprite.pixel_size = 1.68 / float(fh)
 	sprite.position.y = 0.84
-	sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	sprite.modulate = Color(0.74, 0.73, 0.76, 1.0)
 	sprite.play(&"idle")
 
 
@@ -97,7 +97,7 @@ func _setup_contact_shadow() -> void:
 func _physics_process(delta: float) -> void:
 	_light_time += delta
 	if lantern != null:
-		lantern.light_energy = 0.55 + sin(_light_time * 2.7) * 0.04
+		lantern.light_energy = 0.22 + sin(_light_time * 2.7) * 0.02
 
 	if is_ui_locked:
 		velocity.x = 0.0

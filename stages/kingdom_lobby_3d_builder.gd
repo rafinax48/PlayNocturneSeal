@@ -745,8 +745,9 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 		Vector3(-pitch_deg, 0.0, 0.0)
 	)
 	_add_box_mesh(b_node, Vector3(w + 0.65, 0.24, 0.28), Vector3(cx, ridge_y, z_center), _mats["trim_stone"])
-	var chim_h: float = 0.72 if base_y < -0.5 else 1.45
-	_add_box_mesh(b_node, Vector3(0.62, chim_h, 0.62), Vector3(cx + w * 0.28, ridge_y + chim_h * 0.28, z_center - 0.35), _mats["castle_stone"])
+	if base_y >= -0.5:
+		var chim_h: float = 1.45
+		_add_box_mesh(b_node, Vector3(0.62, chim_h, 0.62), Vector3(cx + w * 0.28, ridge_y + chim_h * 0.28, z_center - 0.35), _mats["castle_stone"])
 
 	if bool(cfg.get("balcony", false)):
 		var bal_y: float = base_y + h * 0.36
@@ -809,8 +810,8 @@ func _build_streetlamps_and_braziers() -> void:
 	# City light budget: 4 Upper + 3 Lower active OmniLight3Ds (<= 8 OmniLight3D per mesh even with Fountain/Gate/NightMarket)
 	var placements: Array[Dictionary] = [
 		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-6.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(6.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(-9.8, UPPER_Y, -10.4), "light": true, "energy": 1.75},
+		{"pos": Vector3(9.9, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
@@ -898,9 +899,8 @@ func _build_plaza_life() -> void:
 		_add_box_mesh(life, Vector3(0.55, 0.08, 1.95), Vector3(bx, UPPER_Y + 0.42, -5.8), _mats["wood"])
 		_add_box_collider(Vector3(0.70, 0.8, 1.95), Vector3(bx, UPPER_Y + 0.4, -5.8))
 
-	# Outdoor plaza wooden tables & stools (fills empty right, lower-right, and left courtyard spaces)
+	# Outdoor plaza wooden tables & stools (kept clear of Guild Hall foreground sightline)
 	var table_spots: Array[Vector3] = [
-		Vector3(10.8, UPPER_Y, -5.4),
 		Vector3(14.6, UPPER_Y, -5.8),
 		Vector3(9.4, LOWER_Y, 11.4),
 		Vector3(13.8, LOWER_Y, 11.4),
@@ -935,9 +935,12 @@ func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
 		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z + 0.74), _mats["wood"])
 		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z - 0.74), _mats["wood"])
 
-	# Table candle lantern + warm ground spill
-	var candle := _add_box_mesh(parent, Vector3(0.14, 0.20, 0.14), Vector3(pos.x, table_y + 0.76, pos.z), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Crafted wrought-iron mini lantern on table + warm ground spill (replaces plain yellow box)
+	_add_box_mesh(parent, Vector3(0.20, 0.04, 0.20), Vector3(pos.x, table_y + 0.69, pos.z), _mats["iron"])
+	var candle := _add_cylinder_mesh(parent, 0.055, 0.14, Vector3(pos.x, table_y + 0.78, pos.z), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_flame_nodes.append({"node": candle, "phase": pos.x + pos.z * 0.7})
+	_add_box_mesh(parent, Vector3(0.22, 0.05, 0.22), Vector3(pos.x, table_y + 0.87, pos.z), _mats["iron"])
+	_add_box_mesh(parent, Vector3(0.12, 0.05, 0.12), Vector3(pos.x, table_y + 0.92, pos.z), _mats["iron"])
 	_add_ground_glow_pool(parent, pos, 3.0, Color(1.0, 0.72, 0.32, 0.18))
 	_add_box_collider(Vector3(1.65, 1.0, 1.35), Vector3(pos.x, table_y + 0.5, pos.z))
 

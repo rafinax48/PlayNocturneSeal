@@ -28,8 +28,8 @@ func _ready() -> void:
 
 	camera_config.set_meta(&"min_cam", Vector2(-2.2, -1.5))
 	camera_config.set_meta(&"max_cam", Vector2(2.2, 1.5))
-	camera_config.set_meta(&"camera_offset", Vector3(0.0, 9.2, 14.8))
-	camera_config.set_meta(&"look_offset", Vector3(0.0, 0.85, -0.55))
+	camera_config.set_meta(&"camera_offset", Vector3(0.0, 9.6, 16.6))
+	camera_config.set_meta(&"look_offset", Vector3(0.0, 1.35, -1.15))
 
 	_build_interior()
 
@@ -57,7 +57,9 @@ func _process(delta: float) -> void:
 func _load_tex(path: String) -> Texture2D:
 	if _tex_cache.has(path):
 		return _tex_cache[path] as Texture2D
-	var tex := load(path) as Texture2D
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
 	if tex == null or tex.get_width() < 16:
 		var abs_path: String = ProjectSettings.globalize_path(path)
 		if FileAccess.file_exists(abs_path):
@@ -96,11 +98,11 @@ func _build_interior() -> void:
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.0, 2.0, Color(0.95, 0.88, 0.78, 1.0), 0.78)
 	var brick_mat := _mat_surf("brick_red_oven.png", 2.4, 1.6, Color.WHITE, 0.88)
 	var rug_mat := _mat_surf("carpet_guild_purple.png", 2.0, 2.0, Color.WHITE, 0.95)
-	var win_mat := _mat_surf("window_leaded_glass.png", 2.0, 2.0, Color.WHITE, 0.25, Color(1.0, 0.68, 0.28, 1.0), 0.75)
+	var win_mat := _mat_surf("window_leaded_glass.png", 2.0, 2.0, Color(0.84, 0.70, 0.48, 1.0), 0.25, Color(0.95, 0.56, 0.18, 1.0), 0.45)
 
 	var iron_mat := _mat_solid(Color(0.15, 0.15, 0.19, 1.0), 0.45, 0.72)
 	var gold_mat := _mat_solid(Color(0.78, 0.62, 0.30, 1.0), 0.36, 0.58)
-	var parchment_mat := _mat_solid(Color(0.86, 0.78, 0.60, 1.0), 0.88)
+	var parchment_mat := _mat_solid(Color(0.68, 0.58, 0.42, 1.0), 0.90)
 	var wax_red := _mat_solid(Color(0.58, 0.14, 0.18, 1.0), 0.55)
 	var fire_mat := _mat_solid(Color(1.0, 0.46, 0.12, 1.0), 0.3, 0.0, 1.05, Color(1.0, 0.44, 0.10, 1.0))
 	var leather_mat := _mat_solid(Color(0.42, 0.24, 0.14, 1.0), 0.82)
@@ -218,31 +220,31 @@ func _build_t_walls(stone_mat: Material, plaster_mat: Material, wood_mat: Materi
 
 
 func _build_fireplace_and_trophy(stone_mat: Material, brick_mat: Material, wood_mat: Material, iron_mat: Material, fire_mat: Material, ivory_mat: Material) -> void:
-	var fz: float = HALL_Z_MIN + 0.55  # -4.05
-	# Stone & red-brick hearth base, side cheeks, stepped chimney hood & mantlepiece
-	_add_box(Vector3(2.65, 0.16, 1.15), Vector3(0.0, 0.08, fz + 0.12), stone_mat)
-	_add_box(Vector3(2.35, 1.55, 0.96), Vector3(0.0, 0.85, fz), brick_mat)
-	# Dark recessed firebox opening framed in stone
-	_add_box(Vector3(1.38, 0.96, 0.30), Vector3(0.0, 0.58, fz + 0.38), _mat_solid(Color(0.08, 0.06, 0.07), 0.95))
-	_add_box(Vector3(2.55, 0.18, 1.12), Vector3(0.0, 1.66, fz + 0.06), wood_mat)
-	_add_box(Vector3(1.65, 1.85, 0.82), Vector3(0.0, 2.66, fz - 0.06), stone_mat)
+	var fz: float = HALL_Z_MIN + 0.40  # -4.20 (well behind Aldric at -2.55)
+	# Raised stone hearth pedestal + brick surround + chimney breast
+	_add_box(Vector3(2.80, 0.36, 1.05), Vector3(0.0, 0.18, fz + 0.14), stone_mat)
+	_add_box(Vector3(2.45, 1.45, 0.84), Vector3(0.0, 1.08, fz), brick_mat)
+	# Dark recessed firebox raised to y=0.45..1.45 so crackling flames glow clearly beside/above Aldric's shoulders
+	_add_box(Vector3(1.56, 1.02, 0.28), Vector3(0.0, 0.92, fz + 0.34), _mat_solid(Color(0.08, 0.06, 0.07), 0.95))
+	_add_box(Vector3(2.65, 0.18, 1.00), Vector3(0.0, 1.86, fz + 0.06), wood_mat)
+	_add_box(Vector3(1.65, 1.55, 0.78), Vector3(0.0, 2.72, fz - 0.04), stone_mat)
 
-	# Firewood logs & animated orange flames inside hearth
-	_add_cylinder(0.11, 0.78, Vector3(-0.18, 0.24, fz + 0.40), wood_mat, Vector3(0.0, 0.0, 84.0))
-	_add_cylinder(0.11, 0.78, Vector3(0.18, 0.24, fz + 0.40), wood_mat, Vector3(0.0, 0.0, -82.0))
-	var f_xs: Array[float] = [-0.24, 0.0, 0.24]
+	# Firewood logs & raised warm orange flames visible inside firebox
+	_add_cylinder(0.11, 0.82, Vector3(-0.22, 0.52, fz + 0.38), wood_mat, Vector3(0.0, 0.0, 84.0))
+	_add_cylinder(0.11, 0.82, Vector3(0.22, 0.52, fz + 0.38), wood_mat, Vector3(0.0, 0.0, -82.0))
+	var f_xs: Array[float] = [-0.40, -0.15, 0.15, 0.40]
 	for i in range(f_xs.size()):
-		var fl := _add_cone(0.15, 0.44 if i == 1 else 0.34, Vector3(f_xs[i], 0.50, fz + 0.42), fire_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var fl := _add_cone(0.16, 0.52 if (i == 1 or i == 2) else 0.40, Vector3(f_xs[i], 0.84, fz + 0.40), fire_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		_animated_flames.append({"node": fl, "phase": float(i) * 1.4, "scale": 1.0})
 
 	# Stacked firewood logs neatly to the right of fireplace
 	for li in range(3):
-		_add_cylinder(0.09, 0.65, Vector3(1.52 + float(li) * 0.18, 0.10, fz + 0.20), wood_mat, Vector3(90.0, 0.0, 0.0))
+		_add_cylinder(0.09, 0.65, Vector3(1.56 + float(li) * 0.18, 0.10, fz + 0.20), wood_mat, Vector3(90.0, 0.0, 0.0))
 	for li in range(2):
-		_add_cylinder(0.09, 0.65, Vector3(1.61 + float(li) * 0.18, 0.25, fz + 0.20), wood_mat, Vector3(90.0, 0.0, 0.0))
+		_add_cylinder(0.09, 0.65, Vector3(1.65 + float(li) * 0.18, 0.25, fz + 0.20), wood_mat, Vector3(90.0, 0.0, 0.0))
 
-	# Pair of Symmetrical Monster Horns Trophy mounted on chimney breast (y = 2.48)
-	var t_pos := Vector3(0.0, 2.48, fz + 0.38)
+	# Pair of Symmetrical Monster Horns Trophy clearly visible at y = 2.45
+	var t_pos := Vector3(0.0, 2.45, fz + 0.38)
 	_add_box(Vector3(0.76, 0.64, 0.10), t_pos, wood_mat)
 	_add_box(Vector3(0.24, 0.22, 0.14), t_pos + Vector3(0.0, -0.04, 0.06), iron_mat)
 	var side_dirs: Array[float] = [-1.0, 1.0]
@@ -300,9 +302,9 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	_add_box(Vector3(0.24, 1.0, 0.22), Vector3(-2.6, 3.62, HALL_Z_MIN + 0.35), wood_mat, Vector3(0.0, 0.0, -28.0))
 	_add_box(Vector3(0.24, 1.0, 0.22), Vector3(2.6, 3.62, HALL_Z_MIN + 0.35), wood_mat, Vector3(0.0, 0.0, 28.0))
 
-	# High Wrought-Iron Chandelier over the rear hearth/counter zone (y = 3.45, z = -3.35)
-	var ch_pos := Vector3(0.0, 3.42, -3.35)
-	_add_cylinder(0.04, 0.65, ch_pos + Vector3(0.0, 0.32, 0.0), iron_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# High Wrought-Iron Chandelier suspended over rear-right hall area (y = 2.95, x = 2.2, z = -3.1) cleanly visible without covering Aldric/Kuroha
+	var ch_pos := Vector3(2.15, 2.95, -3.15)
+	_add_cylinder(0.04, 0.55, ch_pos + Vector3(0.0, 0.28, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.62
 	ring.outer_radius = 0.74
@@ -317,7 +319,7 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	for ci in range(6):
 		var ang: float = float(ci) * TAU / 6.0
 		var cp := ch_pos + Vector3(cos(ang) * 0.68, 0.12, sin(ang) * 0.68)
-		_add_cylinder(0.045, 0.16, cp, candle_wax, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_cylinder(0.045, 0.16, cp, candle_wax, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		var fl := _add_cone(0.04, 0.11, cp + Vector3(0.0, 0.13, 0.0), fire_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		_animated_flames.append({"node": fl, "phase": float(ci) * 0.9, "scale": 1.0})
 

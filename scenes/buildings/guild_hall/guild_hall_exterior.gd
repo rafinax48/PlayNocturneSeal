@@ -16,7 +16,9 @@ func _ready() -> void:
 func _load_tex(path: String) -> Texture2D:
 	if _tex_cache.has(path):
 		return _tex_cache[path] as Texture2D
-	var tex := load(path) as Texture2D
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
 	if tex == null or tex.get_width() < 16:
 		var abs_path: String = ProjectSettings.globalize_path(path)
 		if FileAccess.file_exists(abs_path):
@@ -42,7 +44,7 @@ func _build_exterior() -> void:
 	var wood_trim := _mat_box("wood_dark_beams.png", 2.8, 0.4)
 	var roof_mat := _mat_box("roof_slate_blue.png", 3.4, 4.9, Color.WHITE, 0.82)
 	var banner_mat := _mat_box("carpet_guild_purple.png", 2.0, 2.0, Color.WHITE, 0.94)
-	var win_mat := _mat_box("window_leaded_glass.png", 2.0, 2.0, Color.WHITE, 0.25, Color(1.0, 0.68, 0.28, 1.0), 0.72)
+	var win_mat := _mat_box("window_leaded_glass.png", 2.0, 2.0, Color(0.84, 0.70, 0.48, 1.0), 0.25, Color(0.95, 0.56, 0.18, 1.0), 0.42)
 
 	var iron_mat := StandardMaterial3D.new()
 	iron_mat.albedo_color = Color(0.14, 0.14, 0.18, 1.0)
@@ -87,9 +89,9 @@ func _build_exterior() -> void:
 		_add_box(Vector3(0.14, 2.24, 0.18), Vector3(-LOT_W * 0.5 + 0.02, 3.72, sz), wood_beam)
 		_add_box(Vector3(0.14, 2.24, 0.18), Vector3(LOT_W * 0.5 - 0.02, 3.72, sz), wood_beam)
 
-	# Angled timber cross-braces on outer bays
-	_add_box(Vector3(0.13, 1.55, 0.12), Vector3(-2.30, 3.72, 0.02), wood_beam, Vector3(0.0, 0.0, 34.0))
-	_add_box(Vector3(0.13, 1.55, 0.12), Vector3(2.30, 3.72, 0.02), wood_beam, Vector3(0.0, 0.0, -34.0))
+	# Angled timber cross-braces cleanly inside solid bays without overlapping upper windows
+	_add_box(Vector3(0.11, 1.35, 0.12), Vector3(-1.06, 3.72, 0.01), wood_beam, Vector3(0.0, 0.0, 32.0))
+	_add_box(Vector3(0.11, 1.35, 0.12), Vector3(1.06, 3.72, 0.01), wood_beam, Vector3(0.0, 0.0, -32.0))
 
 	# 3. Twin Gable Roof (two parallel forward-facing gables at x=-1.55 & x=+1.55, NO terrace/fence)
 	_build_twin_gable_roof(plaster_gable, roof_mat, wood_trim, stone_plinth)
@@ -110,15 +112,15 @@ func _build_exterior() -> void:
 	_add_box(Vector3(0.11, 0.11, 0.04), Vector3(-0.14, 0.96, 0.07), brass_mat)
 	_add_box(Vector3(0.11, 0.11, 0.04), Vector3(0.14, 0.96, 0.07), brass_mat)
 
-	# 5. Large Guild Crossed-Swords Shield Crest mounted prominently at center upper wall
-	_add_box(Vector3(0.78, 0.88, 0.10), Vector3(0.0, 4.74, 0.14), wood_trim)
+	# 5. Large Guild Crossed-Swords Shield Crest mounted prominently at center upper wall (forward of roof valley)
+	_add_box(Vector3(0.82, 0.92, 0.12), Vector3(0.0, 4.58, 0.24), wood_trim)
 	var crest_tex := _load_tex(CREST_PATH)
 	if crest_tex != null:
 		var sp := Sprite3D.new()
 		sp.name = "GuildCrossedSwordCrest"
 		sp.texture = crest_tex
-		sp.pixel_size = 1.32 / float(maxi(1, crest_tex.get_height()))
-		sp.position = Vector3(0.0, 4.76, 0.23)
+		sp.pixel_size = 1.44 / float(maxi(1, crest_tex.get_height()))
+		sp.position = Vector3(0.0, 4.62, 0.34)
 		sp.shaded = false
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST

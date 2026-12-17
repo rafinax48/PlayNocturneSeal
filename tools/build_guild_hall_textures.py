@@ -1,372 +1,165 @@
-import math
 import pathlib
-import random
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter
 
+STYLE_SHEET = pathlib.Path("assets/buildings/style_sheet/style_sheet_nocturne_hd2d.png")
 OUT_DIR = pathlib.Path("assets/buildings/textures")
-TEST_OUT = pathlib.Path(r"C:\Users\HERITAGE\.gemini\antigravity\brain\34008e0e-88ad-4812-9534-610d0b613787\guild_hall_textures_3x3.png")
-W, H = 64, 64
+TEST_OUT = pathlib.Path(
+    r"C:\Users\HERITAGE\.gemini\antigravity\brain\34008e0e-88ad-4812-9534-610d0b613787\guild_hall_textures_v2_3x3.png"
+)
+TARGET_SIZE = 64
+
+# Measured exact periodic crop boxes (y0, y1, x0, x1) from style_sheet_nocturne_hd2d.png (1344x756)
+# Found via cross-boundary L1 error minimization so courses/shingles/mortar wrap cleanly.
+PERIODIC_CROPS: dict[str, tuple[int, int, int, int]] = {
+    "stone_foundation_dark.png": (338, 429, 281, 353),
+    "plaster_aged_cream.png": (332, 414, 615, 703),
+    "wood_floor_warm.png": (314, 429, 812, 908),
+    "wood_dark_beams.png": (337, 431, 958, 1042),
+    "brick_red_oven.png": (314, 429, 1158, 1249),
+    "roof_slate_blue.png": (520, 646, 476, 568),
+    # Framed 1:1 assets (window glass core & ornate bordered rug)
+    "window_leaded_glass.png": (514, 628, 976, 1096),
+    "carpet_guild_purple.png": (494, 646, 1150, 1302),
+}
 
 
-def clamp(v: float, lo: int = 0, hi: int = 255) -> int:
-    return max(lo, min(hi, int(round(v))))
+def overlap_crossfade_tile(sheet: np.ndarray, y0: int, y1: int, x0: int, x1: int, blend_px: int = 5) -> np.ndarray:
+    """
+    Create a seamless tile by smoothly cross-fading a narrow strip just outside (x1, y1)
+    onto the start edge (x0, y0) — preserves 100% authentic artist pixel-art strokes with zero mirror ghosting.
+    """
+    h = y1 - y0
+    w = x1 - x0
+    core = sheet[y0:y1, x0:x1].astype(np.float32).copy()
+
+    # Horizontal wrap blend using pixel strip immediately to the right of x1 blended onto x0..x0+blend_px
+    b = min(blend_px, w // 6)
+    right_ext = sheet[y0:y1, x1 : x1 + b].astype(np.float32)
+    if right_ext.shape[1] == b:
+        for i in range(b):
+            t = 1.0 - (i / float(b))  # 1.0 at x=0 -> 0.0 at x=b
+            core[:, i, :] = core[:, i, :] * (1.0 - 0.7 * t) + right_ext[:, i, :] * (0.7 * t)
+
+    # Vertical wrap blend using pixel strip immediately below y1 blended onto y0..y0+blend_px
+    b_y = min(blend_px, h // 6)
+    bottom_ext = sheet[y1 : y1 + b_y, x0:x1].astype(np.float32)
+    if bottom_ext.shape[0] == b_y:
+        for i in range(b_y):
+            t = 1.0 - (i / float(b_y))
+            core[i, :, :] = core[i, :, :] * (1.0 - 0.7 * t) + bottom_ext[i, :, :] * (0.7 * t)
+
+    return np.clip(np.round(core), 0, 255).astype(np.uint8)
 
 
-def lerp_col(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
-    return (
-        clamp(a[0] + (b[0] - a[0]) * t),
-        clamp(a[1] + (b[1] - a[1]) * t),
-        clamp(a[2] + (b[2] - a[2]) * t),
-    )
+def quantize_crisp(img: Image.Image, n_colors: int = 24) -> Image.Image:
+    pal = img.convert("RGB").quantize(colors=n_colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    return pal.convert("RGBA")
 
 
-def add_noise(c: tuple[int, int, int], delta: int) -> tuple[int, int, int]:
-    return (clamp(c[0] + delta), clamp(c[1] + delta), clamp(c[2] + delta))
+def build_from_sheet(
+    sheet: np.ndarray,
+    fname: str,
+    seamless: bool = True,
+    n_colors: int = 22,
+    brightness: float = 1.0,
+    contrast: float = 1.08,
+) -> Image.Image:
+    y0, y1, x0, x1 = PERIODIC_CROPS[fname]
+    if seamless:
+        patch = overlap_crossfade_tile(sheet, y0, y1, x0, x1, blend_px=4)
+    else:
+        patch = sheet[y0:y1, x0:x1].copy()
+
+    im = Image.fromarray(patch, mode="RGB")
+    im = im.resize((TARGET_SIZE, TARGET_SIZE), Image.Resampling.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=0.75, percent=110, threshold=2))
+    if contrast != 1.0:
+        im = ImageEnhance.Contrast(im).enhance(contrast)
+    if brightness != 1.0:
+        im = ImageEnhance.Brightness(im).enhance(brightness)
+
+    return quantize_crisp(im, n_colors=n_colors)
 
 
-def p_hash(x: int, y: int, seed: int) -> float:
-    # Deterministic periodic hash (exact wrap mod 64)
-    wx = x % W
-    wy = y % H
-    n = (wx * 374761393 + wy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+def recolor_rug_muted_purple(img: Image.Image) -> Image.Image:
+    """Shift crimson rug tones to muted deep twilight purple (#4A365A) while preserving antique-gold trim."""
+    arr = np.array(img.convert("RGBA"), dtype=np.float32)
+    r, g, b, a = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
+    is_gold = (r > 125) & (g > 100) & ((r - g) < 55) & (b < 115)
+    is_red_cloth = (~is_gold) & (r > b + 6.0) & (r > g + 8.0)
 
+    luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    pr = np.clip(luma * 142.0 + 14.0, 24.0, 108.0)
+    pg = np.clip(luma * 98.0 + 10.0, 16.0, 76.0)
+    pb = np.clip(luma * 178.0 + 24.0, 36.0, 136.0)
 
-def build_stone_foundation_dark() -> Image.Image:
-    # Palette from style sheet: mortar #1C2029, base #3B414D, highlight #545D6B, bevel shadow #2A2F39
-    mortar = (28, 32, 41)
-    shadow = (42, 47, 57)
-    base = (59, 65, 77)
-    hi = (86, 95, 108)
+    r_out = np.where(is_red_cloth, pr, np.where(is_gold, r * 0.84, r * 0.68))
+    g_out = np.where(is_red_cloth, pg, np.where(is_gold, g * 0.82, g * 0.64))
+    b_out = np.where(is_red_cloth, pb, np.where(is_gold, b * 0.78, np.minimum(255.0, b * 0.88 + 8.0)))
 
-    img = Image.new("RGBA", (W, H), (*mortar, 255))
-    px = img.load()
-
-    rows = 4  # 16px tall per course
-    cols = 2  # 32px wide per block
-    row_h = H // rows
-    col_w = W // cols
-
-    for y in range(H):
-        course = y // row_h
-        ly = y % row_h
-        offset = (col_w // 2) if (course % 2 == 1) else 0
-        for x in range(W):
-            sx = (x + offset) % W
-            block_id = sx // col_w
-            lx = sx % col_w
-
-            # Clean 1px mortar seam on top (ly==0) and left (lx==0), plus rounded corners
-            is_mortar = (ly == 0) or (lx == 0) or (ly == 1 and (lx == 1 or lx == col_w - 1)) or (ly == row_h - 1 and (lx == 1 or lx == col_w - 1))
-            if is_mortar:
-                c = add_noise(mortar, -2 if p_hash(x, y, 11) < 0.4 else 2)
-            elif ly == 1 or lx == 1:
-                c = hi
-            elif ly == row_h - 1 or lx == col_w - 1:
-                c = shadow
-            else:
-                n = p_hash(x, y, 17 + course * 5 + block_id)
-                tone = (p_hash(block_id, course, 99) - 0.5) * 12
-                c = add_noise(base, int(tone + (n - 0.5) * 10))
-                # Subtle stone pit pixel
-                if n < 0.08:
-                    c = shadow
-                elif n > 0.94:
-                    c = hi
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_brick_red_oven() -> Image.Image:
-    # Style sheet red brick & mortar: mortar #2B2428, dark #6B2A26, mid #964137, light #B45747
-    mortar = (43, 36, 40)
-    shadow = (107, 42, 38)
-    base = (150, 65, 55)
-    hi = (180, 87, 71)
-
-    img = Image.new("RGBA", (W, H), (*mortar, 255))
-    px = img.load()
-
-    rows = 8  # 8px tall per brick row
-    cols = 4  # 16px wide per brick
-    row_h = H // rows
-    col_w = W // cols
-
-    for y in range(H):
-        course = y // row_h
-        ly = y % row_h
-        offset = (col_w // 2) if (course % 2 == 1) else 0
-        for x in range(W):
-            sx = (x + offset) % W
-            bid = sx // col_w
-            lx = sx % col_w
-            if ly == 0 or lx == 0:
-                c = add_noise(mortar, 2 if p_hash(x, y, 21) > 0.5 else -2)
-            elif ly == 1 or lx == 1:
-                c = lerp_col(base, hi, 0.75)
-            elif ly == row_h - 1 or lx == col_w - 1:
-                c = shadow
-            else:
-                bvar = (p_hash(bid, course, 43) - 0.5) * 18
-                n = (p_hash(x, y, 31) - 0.5) * 8
-                c = add_noise(base, int(bvar + n))
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_plaster_aged_cream() -> Image.Image:
-    # Style sheet weathered cream plaster: #D9CCAE base, #ECE1C6 highlight, #B8A788 shadow, #8F7C60 cracks
-    base = (217, 204, 174)
-    hi = (232, 221, 196)
-    sh = (184, 167, 136)
-    crack = (140, 121, 95)
-
-    img = Image.new("RGBA", (W, H), (*base, 255))
-    px = img.load()
-
-    # Periodic subtle mottled patches using seamless trig harmonics
-    for y in range(H):
-        vy = y * 2.0 * math.pi / H
-        for x in range(W):
-            vx = x * 2.0 * math.pi / W
-            wave = (
-                math.sin(vx * 2.0 + math.cos(vy * 2.0)) * 0.4
-                + math.cos(vy * 3.0 - vx) * 0.35
-                + math.sin((vx + vy) * 2.0) * 0.25
-            )
-            n = p_hash(x, y, 55)
-            if wave > 0.38:
-                c = lerp_col(base, hi, 0.6)
-            elif wave < -0.35:
-                c = lerp_col(base, sh, 0.55)
-            else:
-                c = base
-            c = add_noise(c, int((n - 0.5) * 8))
-            px[x, y] = (*c, 255)
-
-    # Periodic hairline cracks (mod 64 wrapped!)
-    rng = random.Random(707)
-    for _ in range(4):
-        cx = rng.randrange(W)
-        cy = rng.randrange(H)
-        for step in range(9):
-            px[cx % W, cy % H] = (*crack, 255)
-            cx += rng.choice([-1, 0, 1, 1])
-            cy += rng.choice([0, 1])
-    return img
-
-
-def build_wood_dark_beams() -> Image.Image:
-    # Dark oak timber from style sheet: #3D2B1F dark, #573E2C mid, #6E513A hi, #2A1C14 seam
-    seam = (42, 28, 20)
-    dark = (61, 43, 31)
-    mid = (87, 62, 44)
-    hi = (110, 81, 58)
-
-    img = Image.new("RGBA", (W, H), (*mid, 255))
-    px = img.load()
-    plank_h = 16
-    for y in range(H):
-        ly = y % plank_h
-        p_idx = y // plank_h
-        for x in range(W):
-            if ly == 0:
-                c = seam
-            elif ly == 1:
-                c = hi
-            elif ly == plank_h - 1:
-                c = dark
-            else:
-                grain = math.sin((y * 0.9 + math.sin(x * 2.0 * math.pi / W) * 1.4 + p_idx * 2.1))
-                n = p_hash(x, y, 81 + p_idx)
-                if grain > 0.45:
-                    c = lerp_col(mid, hi, 0.45)
-                elif grain < -0.5:
-                    c = lerp_col(mid, dark, 0.55)
-                else:
-                    c = mid
-                c = add_noise(c, int((n - 0.5) * 6))
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_wood_floor_warm() -> Image.Image:
-    # Warm wooden floorboards from style sheet: seam #472E1D, dark #6B492D, base #8F633E, hi #AC7A4F
-    seam = (69, 45, 29)
-    dark = (107, 73, 45)
-    base = (143, 99, 62)
-    hi = (172, 122, 79)
-
-    img = Image.new("RGBA", (W, H), (*base, 255))
-    px = img.load()
-
-    rows = 8  # 8px tall planks
-    plank_w = 32
-    for y in range(H):
-        row = y // rows
-        ly = y % rows
-        offset = (row * 19) % plank_w
-        for x in range(W):
-            sx = (x + offset) % W
-            bid = sx // plank_w
-            lx = sx % plank_w
-            if ly == 0 or lx == 0:
-                c = seam
-            elif ly == 1:
-                c = lerp_col(base, hi, 0.6)
-            elif ly == rows - 1:
-                c = dark
-            else:
-                bvar = (p_hash(bid, row, 105) - 0.5) * 14
-                grain = (p_hash(x // 3, y, 111) - 0.5) * 10
-                c = add_noise(base, int(bvar + grain))
-                # Nail dots near board ends
-                if lx in (2, plank_w - 2) and ly in (2, rows - 2):
-                    c = seam
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_roof_slate_blue() -> Image.Image:
-    # Overlapping blue-slate roof shingles from style sheet: shadow #262E3D, dark #3E4A5E, base #56657D, hi #70829C
-    edge = (38, 46, 61)
-    dark = (62, 74, 94)
-    base = (86, 101, 125)
-    hi = (112, 130, 156)
-
-    img = Image.new("RGBA", (W, H), (*base, 255))
-    px = img.load()
-
-    rows = 4  # 16px per shingle row
-    cols = 4  # 16px wide per shingle
-    row_h = H // rows
-    col_w = W // cols
-
-    for y in range(H):
-        row = y // row_h
-        ly = y % row_h
-        offset = (col_w // 2) if (row % 2 == 1) else 0
-        for x in range(W):
-            sx = (x + offset) % W
-            cid = sx // col_w
-            lx = sx % col_w
-            # Rounded bottom tip of overlapping shingle
-            tip_cut = row_h - 1 - (1 if lx in (0, col_w - 1) else 0)
-            if lx == 0 or ly == tip_cut:
-                c = edge
-            elif ly == tip_cut - 1:
-                c = dark
-            elif ly == 0:
-                c = edge
-            elif ly == 1:
-                c = hi
-            else:
-                svar = (p_hash(cid, row, 141) - 0.5) * 14
-                n = (p_hash(x, y, 149) - 0.5) * 8
-                c = add_noise(base, int(svar + n))
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_carpet_guild_purple() -> Image.Image:
-    # Muted dusty purple cloth with antique-gold woven border motif (zero neon)
-    deep_p = (45, 27, 70)    # #2D1B46
-    muted_p = (94, 69, 112)  # #5E4570
-    soft_p = (118, 89, 134)
-    gold = (176, 145, 76)
-
-    img = Image.new("RGBA", (W, H), (*muted_p, 255))
-    px = img.load()
-    for y in range(H):
-        for x in range(W):
-            if x in (0, W - 1) or y in (0, H - 1):
-                c = deep_p
-            elif x in (3, W - 4) or y in (3, H - 4):
-                c = gold if ((x + y) % 2 == 0) else deep_p
-            elif x in (5, W - 6) or y in (5, H - 6):
-                c = deep_p
-            else:
-                # Subtle diagonal diamond weave
-                dx = abs((x % 16) - 8)
-                dy = abs((y % 16) - 8)
-                if dx + dy == 6:
-                    c = soft_p
-                elif dx + dy == 0:
-                    c = gold
-                else:
-                    c = add_noise(muted_p, int((p_hash(x, y, 201) - 0.5) * 10))
-            px[x, y] = (*c, 255)
-    return img
-
-
-def build_window_leaded_glass() -> Image.Image:
-    # Diamond-leaded glass window pane with warm amber glow center and muted edge falloff
-    lead = (38, 32, 42)
-    amber_outer = (178, 108, 44)
-    amber_mid = (224, 152, 66)
-    amber_core = (242, 198, 108)
-
-    img = Image.new("RGBA", (W, H), (*lead, 255))
-    px = img.load()
-    cx, cy = W * 0.5, H * 0.5
-    for y in range(H):
-        for x in range(W):
-            if x < 2 or x >= W - 2 or y < 2 or y >= H - 2:
-                c = lead
-            else:
-                # Diamond lattice lines every 16px
-                d1 = abs((x + y) % 16 - 8)
-                d2 = abs((x - y) % 16 - 8)
-                if d1 == 0 or d2 == 0:
-                    c = lead
-                else:
-                    dist = math.hypot((x - cx) / (W * 0.55), (y - cy) / (H * 0.55))
-                    t = max(0.0, min(1.0, 1.0 - dist))
-                    c = lerp_col(amber_outer, amber_mid, min(1.0, t * 1.3))
-                    if t > 0.55:
-                        c = lerp_col(c, amber_core, (t - 0.55) / 0.45)
-                    c = add_noise(c, int((p_hash(x, y, 233) - 0.5) * 8))
-            px[x, y] = (*c, 255)
-    return img
+    out = np.stack([r_out, g_out, b_out, a], axis=2)
+    res = Image.fromarray(np.clip(np.round(out), 0, 255).astype(np.uint8), mode="RGBA")
+    return quantize_crisp(res, n_colors=24)
 
 
 def tile_3x3(img: Image.Image) -> Image.Image:
-    out = Image.new("RGBA", (W * 3, H * 3))
+    out = Image.new("RGBA", (TARGET_SIZE * 3, TARGET_SIZE * 3))
     for gy in range(3):
         for gx in range(3):
-            out.paste(img, (gx * W, gy * H))
+            out.paste(img, (gx * TARGET_SIZE, gy * TARGET_SIZE))
     return out
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    builders = {
-        "stone_foundation_dark.png": build_stone_foundation_dark,
-        "brick_red_oven.png": build_brick_red_oven,
-        "plaster_aged_cream.png": build_plaster_aged_cream,
-        "wood_dark_beams.png": build_wood_dark_beams,
-        "wood_floor_warm.png": build_wood_floor_warm,
-        "roof_slate_blue.png": build_roof_slate_blue,
-        "carpet_guild_purple.png": build_carpet_guild_purple,
-        "window_leaded_glass.png": build_window_leaded_glass,
+    sheet = np.array(Image.open(STYLE_SHEET).convert("RGB"))
+
+    tiles: dict[str, Image.Image] = {
+        "stone_foundation_dark.png": build_from_sheet(sheet, "stone_foundation_dark.png", seamless=True, n_colors=22, brightness=0.96, contrast=1.10),
+        "plaster_aged_cream.png": build_from_sheet(sheet, "plaster_aged_cream.png", seamless=True, n_colors=18, brightness=0.95, contrast=1.08),
+        # Revision 7: dark oak wooden floor
+        "wood_floor_warm.png": build_from_sheet(sheet, "wood_floor_warm.png", seamless=True, n_colors=20, brightness=0.68, contrast=1.12),
+        "wood_dark_beams.png": build_from_sheet(sheet, "wood_dark_beams.png", seamless=True, n_colors=18, brightness=0.94, contrast=1.10),
+        "brick_red_oven.png": build_from_sheet(sheet, "brick_red_oven.png", seamless=True, n_colors=22, brightness=0.94, contrast=1.10),
+        "roof_slate_blue.png": build_from_sheet(sheet, "roof_slate_blue.png", seamless=True, n_colors=22, brightness=0.96, contrast=1.12),
+        "window_leaded_glass.png": build_from_sheet(sheet, "window_leaded_glass.png", seamless=False, n_colors=22, brightness=0.98, contrast=1.08),
+        "carpet_guild_purple.png": recolor_rug_muted_purple(
+            build_from_sheet(sheet, "carpet_guild_purple.png", seamless=False, n_colors=24, brightness=0.86, contrast=1.06)
+        ),
     }
-    generated = {}
-    for fname, fn in builders.items():
-        im = fn()
+
+    for fname, im in tiles.items():
         im.save(OUT_DIR / fname, format="PNG")
-        generated[fname] = im
         print("WROTE:", OUT_DIR / fname, im.size)
 
-    # Save 3x3 tiling verification sheet for wall, brick, floor, roof
-    grid = Image.new("RGBA", (W * 6 + 24, H * 6 + 24), (20, 18, 28, 255))
-    grid.paste(tile_3x3(generated["stone_foundation_dark.png"]), (0, 0))
-    grid.paste(tile_3x3(generated["brick_red_oven.png"]), (W * 3 + 24, 0))
-    grid.paste(tile_3x3(generated["wood_floor_warm.png"]), (0, H * 3 + 24))
-    grid.paste(tile_3x3(generated["roof_slate_blue.png"]), (W * 3 + 24, H * 3 + 24))
-    grid = grid.resize((grid.width * 2, grid.height * 2), Image.Resampling.NEAREST)
-    grid.save(TEST_OUT, format="PNG")
-    print("WROTE_3X3_TEST:", TEST_OUT, grid.size)
+    names = [
+        "stone_foundation_dark.png",
+        "plaster_aged_cream.png",
+        "wood_floor_warm.png",
+        "wood_dark_beams.png",
+        "brick_red_oven.png",
+        "roof_slate_blue.png",
+        "window_leaded_glass.png",
+        "carpet_guild_purple.png",
+    ]
+    bw = TARGET_SIZE * 3
+    bh = TARGET_SIZE * 3
+    pad = 12
+    sheet_out = Image.new("RGBA", (bw * 4 + pad * 5, bh * 2 + pad * 3), (18, 16, 26, 255))
+    for idx, fname in enumerate(names):
+        col = idx % 4
+        row = idx // 4
+        if fname in ("window_leaded_glass.png", "carpet_guild_purple.png"):
+            # Show as 1:1 framed asset centered inside 3x3 slot
+            tile_view = tiles[fname].resize((bw, bh), Image.Resampling.NEAREST)
+        else:
+            tile_view = tile_3x3(tiles[fname])
+        sheet_out.paste(tile_view, (pad + col * (bw + pad), pad + row * (bh + pad)))
+
+    sheet_out = sheet_out.resize((sheet_out.width * 2, sheet_out.height * 2), Image.Resampling.NEAREST)
+    sheet_out.save(TEST_OUT, format="PNG")
+    print("WROTE_3X3_V2:", TEST_OUT, sheet_out.size)
 
 
 if __name__ == "__main__":

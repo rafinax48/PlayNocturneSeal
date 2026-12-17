@@ -21,6 +21,12 @@
 - [ ] **(d) Posisi label pintu (`scenes/buildings/pondok_botani/pondok_botani_exterior.gd` / `pondok_botani_interior.gd`)**:
   - Posisi `Label3D` pintu keluar/masuk perlu disejajarkan lebih presisi tepat di area pintu tanpa bertabrakan dengan elemen sekitar.
 
+## Utang Polesan Tahap 3 — Rumah Kerajinan Mira (`house_sw`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Genteng eksterior terlalu gelap di malam hari (`scenes/buildings/house_sw/house_sw_exterior.gd` / `assets/buildings/textures/roof_clay_terracotta.png`)**:
+  - Genteng terakota pada atap Rumah Kerajinan tampak terlalu gelap di pencahayaan malam kota; perlu dinaikkan keterbacaan/kontras sisiknya tanpa membuat silau.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.

@@ -102,6 +102,7 @@ var _mats: Dictionary = {}
 var _motes: Array[Dictionary] = []
 var _mist_wisps: Array[Dictionary] = []
 var _flame_nodes: Array[Dictionary] = []
+var _custom_exteriors: Dictionary = {}
 var _time_accum: float = 0.0
 var _collider_body: StaticBody3D
 
@@ -161,12 +162,24 @@ func _process(delta: float) -> void:
 func get_building_entrances() -> Array:
 	var result: Array = []
 	for b in BUILDINGS:
+		var b_id: StringName = b["id"]
+		var d_pos := Vector3(float(b["x"]), float(b["y"]) + 0.12, float(b["door_z"]))
+		var r_pos := Vector2(float(b["x"]), float(b["return_z"]))
+		if _custom_exteriors.has(b_id):
+			var ext := _custom_exteriors[b_id] as Node3D
+			if ext != null:
+				var da := ext.get_node_or_null("DoorAnchor") as Node3D
+				if da != null:
+					d_pos = Vector3(ext.position.x + da.position.x, ext.position.y + da.position.y, ext.position.z + da.position.z)
+				var ra := ext.get_node_or_null("ReturnAnchor") as Node3D
+				if ra != null:
+					r_pos = Vector2(ext.position.x + ra.position.x, ext.position.z + ra.position.z)
 		result.append({
-			"id": b["id"],
+			"id": b_id,
 			"name": b["name"],
 			"role": b["role"],
-			"door_pos": Vector3(float(b["x"]), float(b["y"]) + 0.12, float(b["door_z"])),
-			"return_pos": Vector2(float(b["x"]), float(b["return_z"])),
+			"door_pos": d_pos,
+			"return_pos": r_pos,
 			"accent": b["accent"],
 		})
 	return result
@@ -659,7 +672,12 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 			var ext_inst := ext_packed.instantiate() as Node3D
 			ext_inst.position = Vector3(cx, base_y, z_front)
 			b_node.add_child(ext_inst)
-			_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 3.4, Color(1.0, 0.66, 0.24, 0.30))
+			_custom_exteriors[cfg["id"]] = ext_inst
+			var glow_pos := Vector3(cx, base_y + 0.12, float(cfg["door_z"]))
+			var da := ext_inst.get_node_or_null("DoorAnchor") as Node3D
+			if da != null:
+				glow_pos = Vector3(cx + da.position.x, base_y + 0.12, z_front + da.position.z)
+			_add_ground_glow_pool(b_node, glow_pos, 3.4, Color(1.0, 0.66, 0.24, 0.30))
 			return
 
 	_add_box_mesh(b_node, Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center), _mats["castle_stone"])
@@ -816,7 +834,7 @@ func _build_streetlamps_and_braziers() -> void:
 		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(-22.5, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
 	]
 
 	var halo_tex := _load_tex("soft_glow.png")

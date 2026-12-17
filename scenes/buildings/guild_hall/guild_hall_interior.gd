@@ -18,6 +18,7 @@ const FOYER_Z_MAX := 4.6
 var _tex_cache: Dictionary = {}
 var _animated_flames: Array[Dictionary] = []
 var _dust_motes: Array[Dictionary] = []
+var _hearth_light: OmniLight3D = null
 var _time_elapsed: float = 0.0
 var _omni_count: int = 0
 
@@ -40,8 +41,15 @@ func _process(delta: float) -> void:
 	for entry in _animated_flames:
 		var node := entry["node"] as Node3D
 		var phase: float = float(entry["phase"])
-		var f: float = 1.0 + 0.11 * sin(_time_elapsed * 7.2 + phase) + 0.06 * cos(_time_elapsed * 12.1 + phase * 1.4)
-		node.scale = Vector3(f, f * 1.15, f)
+		var base_scale: float = float(entry.get("scale", 1.0))
+		var base_y: float = float(entry.get("base_y", node.position.y))
+		var f: float = 1.0 + 0.14 * sin(_time_elapsed * 6.8 + phase) + 0.07 * cos(_time_elapsed * 11.7 + phase * 1.3)
+		var sway_y: float = 0.025 * sin(_time_elapsed * 8.4 + phase * 1.1)
+		node.scale = Vector3(base_scale * (0.94 + 0.08 * f), base_scale * f * 1.18, base_scale * (0.94 + 0.08 * f))
+		node.position.y = base_y + sway_y
+
+	if _hearth_light != null:
+		_hearth_light.light_energy = 1.92 + 0.16 * sin(_time_elapsed * 7.4) + 0.08 * cos(_time_elapsed * 13.1)
 
 	for mote in _dust_motes:
 		var m_node := mote["node"] as Node3D
@@ -89,9 +97,9 @@ func _mat_solid(col: Color, roughness: float = 0.85, metallic: float = 0.0, emis
 
 
 func _build_interior() -> void:
-	# Revision 7: significantly darker warm oak plank floor + single muted deep-purple foyer runner
-	var floor_hall_mat := _mat_surf("wood_floor_warm.png", HALL_HALF_W * 2.0, HALL_Z_MID - HALL_Z_MIN, Color(0.58, 0.50, 0.44, 1.0), 0.86)
-	var floor_foyer_mat := _mat_surf("wood_floor_warm.png", FOYER_HALF_W * 2.0, FOYER_Z_MAX - HALL_Z_MID, Color(0.58, 0.50, 0.44, 1.0), 0.86)
+	# Polesan 3: warmer interior atmosphere while keeping wood floorboards dark
+	var floor_hall_mat := _mat_surf("wood_floor_warm.png", HALL_HALF_W * 2.0, HALL_Z_MID - HALL_Z_MIN, Color(0.46, 0.39, 0.34, 1.0), 0.88)
+	var floor_foyer_mat := _mat_surf("wood_floor_warm.png", FOYER_HALF_W * 2.0, FOYER_Z_MAX - HALL_Z_MID, Color(0.46, 0.39, 0.34, 1.0), 0.88)
 	var plinth_mat := _mat_surf("stone_foundation_dark.png", 16.0, 1.0, Color(0.70, 0.72, 0.78, 1.0), 0.92)
 	var wall_stone := _mat_surf("stone_foundation_dark.png", 6.0, 2.0, Color(0.84, 0.86, 0.92, 1.0), 0.88)
 	var plaster_mat := _mat_surf("plaster_aged_cream.png", 4.0, 1.5, Color(0.86, 0.82, 0.76, 1.0), 0.88)
@@ -158,10 +166,10 @@ func _build_interior() -> void:
 	_build_right_tables_wing(wood_warm, wood_dark, iron_mat, gold_mat, fire_mat, parchment_mat)
 
 	# 11. Strict <= 4 Shadowless OmniLight3D Budget (3 room lights + 1 player lantern = 4 max)
-	# Balanced light on Aldric/center counter + soft fill on left mission board & right hearth/tables
-	_add_room_omni(Vector3(-0.2, 2.15, -2.55), Color(1.0, 0.78, 0.52, 1.0), 1.45, 9.0)
-	_add_room_omni(Vector3(-4.2, 1.95, -2.2), Color(1.0, 0.74, 0.40, 1.0), 1.25, 7.5)
-	_add_room_omni(Vector3(3.6, 1.75, -2.2), Color(1.0, 0.62, 0.28, 1.0), 1.50, 8.0)
+	# Polesan 1 & 3: slightly brighter warm interior lights + dedicated animated warm hearth glow
+	_add_room_omni(Vector3(0.0, 2.15, -2.45), Color(1.0, 0.78, 0.48, 1.0), 1.78, 9.2)
+	_add_room_omni(Vector3(-4.0, 1.95, -2.10), Color(1.0, 0.74, 0.38, 1.0), 1.52, 7.8)
+	_hearth_light = _add_room_omni(Vector3(2.55, 1.12, -3.35), Color(1.0, 0.56, 0.20, 1.0), 1.92, 8.6)
 
 	# 12. Subtle Warm Hearth Dust Sparks
 	_spawn_dust_sparks()
@@ -227,16 +235,16 @@ func _build_t_walls(stone_mat: Material, plaster_mat: Material, wood_mat: Materi
 
 
 func _build_center_guild_backdrop(wood_dark: Material, gold_mat: Material) -> void:
-	# Cool dark stone + dark oak wainscot panel & Crossed-Swords Crest behind Aldric (x = -0.2), clear below chandelier
-	_add_box(Vector3(2.40, 1.50, 0.12), Vector3(-0.20, 1.52, HALL_Z_MIN + 0.04), wood_dark)
-	_add_box(Vector3(2.50, 0.10, 0.16), Vector3(-0.20, 2.28, HALL_Z_MIN + 0.06), gold_mat)
+	# Centered behind Aldric (x = 0.0) so Crossed-Swords Crest frames him clearly, 100% separate from chandelier
+	_add_box(Vector3(2.35, 1.50, 0.12), Vector3(0.0, 1.52, HALL_Z_MIN + 0.04), wood_dark)
+	_add_box(Vector3(2.45, 0.10, 0.16), Vector3(0.0, 2.28, HALL_Z_MIN + 0.06), gold_mat)
 	var crest_tex := _load_tex(CREST_PATH)
 	if crest_tex != null:
 		var sp := Sprite3D.new()
 		sp.name = "GuildBackdropCrest"
 		sp.texture = crest_tex
-		sp.pixel_size = 0.84 / float(maxi(1, crest_tex.get_height()))
-		sp.position = Vector3(-0.20, 1.62, HALL_Z_MIN + 0.14)
+		sp.pixel_size = 0.86 / float(maxi(1, crest_tex.get_height()))
+		sp.position = Vector3(0.0, 1.72, HALL_Z_MIN + 0.14)
 		sp.shaded = false
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -253,13 +261,35 @@ func _build_fireplace_and_trophy(hearth_pos: Vector3, stone_mat: Material, brick
 	_add_box(Vector3(2.34, 0.16, 0.92), Vector3(hx, 1.62, fz + 0.06), wood_mat)
 	_add_box(Vector3(1.48, 1.24, 0.70), Vector3(hx, 2.32, fz - 0.04), stone_mat)
 
-	# Firewood logs & warm orange flames
-	_add_cylinder(0.095, 0.72, Vector3(hx - 0.18, 0.45, fz + 0.35), wood_mat, Vector3(0.0, 0.0, 84.0))
-	_add_cylinder(0.095, 0.72, Vector3(hx + 0.18, 0.45, fz + 0.35), wood_mat, Vector3(0.0, 0.0, -82.0))
-	var f_xs: Array[float] = [-0.34, -0.12, 0.12, 0.34]
-	for i in range(f_xs.size()):
-		var fl := _add_cone(0.14, 0.44 if (i == 1 or i == 2) else 0.34, Vector3(hx + f_xs[i], 0.72, fz + 0.37), fire_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_animated_flames.append({"node": fl, "phase": float(i) * 1.4, "scale": 1.0})
+	# Polesan 1: Glowing ember bed + firewood logs + 3-layered animated flames (red outer, orange mid, golden core)
+	var ember_mat := _mat_solid(Color(0.86, 0.20, 0.06, 1.0), 0.4, 0.0, 0.95, Color(0.95, 0.24, 0.06, 1.0))
+	var flame_outer_mat := _mat_solid(Color(0.95, 0.26, 0.08, 1.0), 0.25, 0.0, 1.15, Color(0.95, 0.24, 0.06, 1.0))
+	var flame_mid_mat := _mat_solid(Color(1.0, 0.54, 0.14, 1.0), 0.22, 0.0, 1.45, Color(1.0, 0.52, 0.12, 1.0))
+	var flame_core_mat := _mat_solid(Color(1.0, 0.86, 0.36, 1.0), 0.18, 0.0, 1.75, Color(1.0, 0.86, 0.34, 1.0))
+
+	_add_box(Vector3(0.96, 0.07, 0.24), Vector3(hx, 0.41, fz + 0.36), ember_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_cylinder(0.095, 0.72, Vector3(hx - 0.18, 0.46, fz + 0.36), wood_mat, Vector3(0.0, 0.0, 84.0))
+	_add_cylinder(0.095, 0.72, Vector3(hx + 0.18, 0.46, fz + 0.36), wood_mat, Vector3(0.0, 0.0, -82.0))
+
+	var outer_xs: Array[float] = [-0.34, -0.14, 0.0, 0.14, 0.34]
+	for i in range(outer_xs.size()):
+		var h_out: float = 0.42 if i == 2 else (0.36 if (i == 1 or i == 3) else 0.28)
+		var base_y_out: float = 0.58 + h_out * 0.28
+		var fl_out := _add_cone(0.145, h_out, Vector3(hx + outer_xs[i], base_y_out, fz + 0.36), flame_outer_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_animated_flames.append({"node": fl_out, "phase": float(i) * 1.1, "scale": 1.0, "base_y": base_y_out})
+
+	var mid_xs: Array[float] = [-0.22, 0.0, 0.22]
+	for i in range(mid_xs.size()):
+		var h_mid: float = 0.38 if i == 1 else 0.30
+		var base_y_mid: float = 0.58 + h_mid * 0.30
+		var fl_mid := _add_cone(0.11, h_mid, Vector3(hx + mid_xs[i], base_y_mid, fz + 0.39), flame_mid_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_animated_flames.append({"node": fl_mid, "phase": float(i) * 1.7 + 0.5, "scale": 1.0, "base_y": base_y_mid})
+
+	var core_xs: Array[float] = [-0.10, 0.10]
+	for i in range(core_xs.size()):
+		var base_y_core: float = 0.60
+		var fl_core := _add_cone(0.075, 0.24, Vector3(hx + core_xs[i], base_y_core, fz + 0.42), flame_core_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_animated_flames.append({"node": fl_core, "phase": float(i) * 2.1 + 1.2, "scale": 1.0, "base_y": base_y_core})
 
 	# Stacked firewood logs neatly to the right of fireplace
 	for li in range(3):
@@ -329,10 +359,10 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	_add_box(Vector3(0.22, 0.85, 0.20), Vector3(-2.6, 2.86, HALL_Z_MIN + 0.32), wood_mat, Vector3(0.0, 0.0, -28.0))
 	_add_box(Vector3(0.22, 0.85, 0.20), Vector3(2.6, 2.86, HALL_Z_MIN + 0.32), wood_mat, Vector3(0.0, 0.0, 28.0))
 
-	# Cross beam & Wrought-Iron Chandelier suspended slightly right of crest (x = 0.55, y = 2.40, z = -2.85) so Crest & Chandelier stay distinct and 100% below HUD!
-	_add_box(Vector3(0.20, 0.18, 1.75), Vector3(0.55, 2.90, HALL_Z_MIN + 1.05), wood_mat)
+	# Polesan 2: Chandelier placed cleanly in left-center open gap (x = -1.72, y = 2.36, z = -2.75) so ZERO overlap with Guild Crest, Mission Board, or characters!
+	_add_box(Vector3(0.20, 0.18, 1.85), Vector3(-1.72, 2.90, HALL_Z_MIN + 1.12), wood_mat)
 
-	var ch_pos := Vector3(0.55, 2.38, -2.85)
+	var ch_pos := Vector3(-1.72, 2.36, -2.75)
 	_add_cylinder(0.035, 0.48, ch_pos + Vector3(0.0, 0.24, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.50
@@ -453,12 +483,13 @@ func _add_mini_lantern(pos: Vector3, iron_mat: Material, glass_mat: Material) ->
 	_add_box(Vector3(0.12, 0.06, 0.12), pos + Vector3(0.0, 0.26, 0.0), iron_mat)
 
 
-func _add_room_omni(pos: Vector3, col: Color, energy: float, light_range: float) -> void:
+func _add_room_omni(pos: Vector3, col: Color, energy: float, light_range: float) -> OmniLight3D:
 	if _omni_count >= 3:
-		return
+		return null
 	var light := BuildingStandards.configure_shadowless_omni(pos, col, energy, light_range, 1.25)
 	add_child(light)
 	_omni_count += 1
+	return light
 
 
 func _spawn_dust_sparks() -> void:

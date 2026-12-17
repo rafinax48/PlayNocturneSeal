@@ -29,9 +29,15 @@ func _load_tex(path: String) -> Texture2D:
 	return tex
 
 
-func _mat_box(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false) -> StandardMaterial3D:
+func _mat_box(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false, explicit_uv: Vector2 = Vector2.ZERO) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
-	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
+	var uvs: Vector2
+	if explicit_uv != Vector2.ZERO:
+		uvs = explicit_uv
+	elif one_to_one:
+		uvs = Vector2.ONE
+	else:
+		uvs = BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
@@ -42,8 +48,11 @@ func _build_exterior() -> void:
 	var plaster_gable := _mat_box("plaster_aged_cream.png", 2.0, 1.6, Color(0.95, 0.92, 0.86, 1.0))
 	var wood_beam := _mat_box("wood_dark_beams.png", 1.2, 1.8)
 	var wood_trim := _mat_box("wood_dark_beams.png", 2.8, 0.4)
-	var roof_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color.WHITE, 0.84)
-	var banner_mat := _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(0.88, 0.84, 0.92, 1.0), 0.94, Color.BLACK, 0.0, true)
+	# Polesan 5: crisp per-plane roof UV scales so blue-slate shingle scales read clearly without stretching
+	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color.WHITE, 0.84, Color.BLACK, 0.0, false, Vector2(4.2, 2.1))
+	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color.WHITE, 0.84, Color.BLACK, 0.0, false, Vector2(1.8, 2.0))
+	# Polesan 4: clearer muted twilight purple banner cloth (high contrast vs dark stone, zero neon)
+	var banner_mat := _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(1.18, 1.10, 1.26, 1.0), 0.92, Color(0.32, 0.22, 0.42, 1.0), 0.14, true)
 
 	# 3 brightness tiers for leaded windows (Revision 5)
 	var win_warm := _mat_box("window_leaded_glass.png", 1.0, 1.0, Color(0.90, 0.76, 0.54, 1.0), 0.25, Color(0.95, 0.58, 0.20, 1.0), 0.42, true)
@@ -96,7 +105,7 @@ func _build_exterior() -> void:
 	_add_box(Vector3(0.10, 1.05, 0.10), Vector3(0.34, 2.74, 0.01), wood_beam, Vector3(0.0, 0.0, -24.0))
 
 	# 3. Compact Twin-Gable + Cross-Ridge Blue-Slate Roof (total top ~5.12m — fully visible below HUD!)
-	_build_twin_gable_roof(plaster_gable, roof_mat, wood_trim, stone_plinth)
+	_build_twin_gable_roof(plaster_gable, roof_main_mat, roof_gable_mat, wood_trim, stone_plinth)
 
 	# 4. Grand Double-Door Entrance at center (1.76m tall > Kuroha 1.68m, no stair platform)
 	_add_box(Vector3(1.96, 0.08, 0.28), Vector3(0.0, 0.04, 0.14), stone_plinth)
@@ -129,11 +138,14 @@ func _build_exterior() -> void:
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sp)
 
-	# 6. Muted Dusty-Purple Woven Guild Banners flanking entrance (zero emission)
+	# 6. Legible Muted Dusty-Purple Woven Guild Banners flanking entrance with antique brass trim & diamond emblem
 	var banner_xs: Array[float] = [-1.22, 1.22]
 	for bx in banner_xs:
-		_add_box(Vector3(0.54, 0.06, 0.08), Vector3(bx, 2.02, 0.13), wood_trim)
-		_add_box(Vector3(0.46, 1.18, 0.04), Vector3(bx, 1.40, 0.11), banner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box(Vector3(0.56, 0.07, 0.09), Vector3(bx, 2.02, 0.14), wood_trim)
+		_add_box(Vector3(0.48, 1.16, 0.045), Vector3(bx, 1.40, 0.12), banner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box(Vector3(0.48, 0.055, 0.055), Vector3(bx, 1.94, 0.125), brass_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box(Vector3(0.48, 0.055, 0.055), Vector3(bx, 0.86, 0.125), brass_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box(Vector3(0.14, 0.14, 0.06), Vector3(bx, 1.42, 0.13), brass_mat, Vector3(0.0, 0.0, 45.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 7. Crafted Wrought-Iron Wall Lanterns beside entrance (zero extra OmniLight3D)
 	var lantern_xs: Array[float] = [-0.95, 0.95]
@@ -164,7 +176,7 @@ func _build_exterior() -> void:
 	add_child(body)
 
 
-func _build_twin_gable_roof(plaster_mat: Material, roof_mat: Material, wood_mat: Material, stone_mat: Material) -> void:
+func _build_twin_gable_roof(plaster_mat: Material, roof_main_mat: Material, roof_gable_mat: Material, wood_mat: Material, stone_mat: Material) -> void:
 	# Main cross-gable blue-slate roof behind twin front gables so slate shingles are CLEARLY visible from front camera!
 	var eaves_y: float = 3.52
 	var cross_h: float = 1.56
@@ -177,13 +189,13 @@ func _build_twin_gable_roof(plaster_mat: Material, roof_mat: Material, wood_mat:
 	_add_box(
 		Vector3(LOT_W + 0.58, 0.16, cross_slope_len),
 		Vector3(0.0, eaves_y + cross_h * 0.5, z_mid + cross_half_z * 0.5),
-		roof_mat,
+		roof_main_mat,
 		Vector3(cross_pitch_deg, 0.0, 0.0)
 	)
 	_add_box(
 		Vector3(LOT_W + 0.58, 0.16, cross_slope_len),
 		Vector3(0.0, eaves_y + cross_h * 0.5, z_mid - cross_half_z * 0.5),
-		roof_mat,
+		roof_main_mat,
 		Vector3(-cross_pitch_deg, 0.0, 0.0)
 	)
 	# Main ridge beam across width (peaks at y = 5.08m — well below top HUD!)
@@ -208,13 +220,13 @@ func _build_twin_gable_roof(plaster_mat: Material, roof_mat: Material, wood_mat:
 		_add_box(
 			Vector3(g_slope_len, 0.15, g_depth),
 			Vector3(gx - half_span * 0.5, eaves_y + gable_h * 0.5, g_z_center),
-			roof_mat,
+			roof_gable_mat,
 			Vector3(0.0, 0.0, g_pitch_deg)
 		)
 		_add_box(
 			Vector3(g_slope_len, 0.15, g_depth),
 			Vector3(gx + half_span * 0.5, eaves_y + gable_h * 0.5, g_z_center),
-			roof_mat,
+			roof_gable_mat,
 			Vector3(0.0, 0.0, -g_pitch_deg)
 		)
 

@@ -162,9 +162,23 @@ func _ready() -> void:
 	if hd2d_camera != null:
 		var cam_min := Vector2(-maxf(1.2, half_w - 4.0), -maxf(1.0, half_d - 2.8))
 		var cam_max := Vector2(maxf(1.2, half_w - 4.0), maxf(1.0, half_d - 2.4))
+		var cam_off := Vector3(0.0, 7.8, 12.6)
+		var look_off := Vector3(0.0, 0.85, -0.45)
+		var custom_int := room_root.get_child(0) if room_root.get_child_count() > 0 else null
+		if custom_int != null:
+			var cam_cfg := custom_int.get_node_or_null("CameraConfig")
+			if cam_cfg != null:
+				if cam_cfg.has_meta(&"min_cam"):
+					cam_min = cam_cfg.get_meta(&"min_cam") as Vector2
+				if cam_cfg.has_meta(&"max_cam"):
+					cam_max = cam_cfg.get_meta(&"max_cam") as Vector2
+				if cam_cfg.has_meta(&"camera_offset"):
+					cam_off = cam_cfg.get_meta(&"camera_offset") as Vector3
+				if cam_cfg.has_meta(&"look_offset"):
+					look_off = cam_cfg.get_meta(&"look_offset") as Vector3
+		hd2d_camera.set(&"camera_offset", cam_off)
+		hd2d_camera.set(&"look_offset", look_off)
 		hd2d_camera.call(&"set_bounds", cam_min, cam_max)
-		hd2d_camera.set(&"camera_offset", Vector3(0.0, 7.8, 12.6))
-		hd2d_camera.set(&"look_offset", Vector3(0.0, 0.85, -0.45))
 		hd2d_camera.call(&"snap_to_target")
 
 	lobby_hud.connect(&"guild_card_requested", Callable(self, &"_open_guild_card"))

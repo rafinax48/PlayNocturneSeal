@@ -26,11 +26,11 @@ func _ready() -> void:
 	walk_bounds.set_meta(&"min_xz", Vector2(LEFT_X_MIN + 0.55, Z_BACK + 0.62))
 	walk_bounds.set_meta(&"max_xz", Vector2(RIGHT_X_MAX - 0.55, Z_RIGHT_FRONT - 0.55))
 
-	# Camera frames BOTH L-wings cleanly inside viewport without HUD overlap
+	# Camera frames BOTH L-wings cleanly inside viewport with clear headroom below top HUD
 	camera_config.set_meta(&"min_cam", Vector2(-0.9, -0.9))
 	camera_config.set_meta(&"max_cam", Vector2(0.9, 0.9))
-	camera_config.set_meta(&"camera_offset", Vector3(0.0, 11.6, 23.2))
-	camera_config.set_meta(&"look_offset", Vector3(0.0, 1.85, -1.25))
+	camera_config.set_meta(&"camera_offset", Vector3(0.0, 12.2, 24.4))
+	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.05, -1.45))
 
 	_build_interior()
 
@@ -70,9 +70,15 @@ func _load_tex(path: String) -> Texture2D:
 	return tex
 
 
-func _mat_surf(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false) -> StandardMaterial3D:
+func _mat_surf(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false, explicit_uv: Vector2 = Vector2.ZERO) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
-	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
+	var uvs: Vector2
+	if explicit_uv != Vector2.ZERO:
+		uvs = explicit_uv
+	elif one_to_one:
+		uvs = Vector2.ONE
+	else:
+		uvs = BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
@@ -104,11 +110,11 @@ func _mat_clear_glass() -> StandardMaterial3D:
 
 
 func _build_interior() -> void:
-	var wood_floor := _mat_surf("wood_floor_warm.png", 6.8, 5.4, Color(0.48, 0.41, 0.35, 1.0), 0.86)
-	var cobble_floor := _mat_surf("floor_cobble_mossy.png", 5.4, 7.4, Color(0.86, 0.90, 0.88, 1.0), 0.90)
+	var wood_floor := _mat_surf("wood_floor_warm.png", 6.8, 5.4, Color(0.46, 0.39, 0.34, 1.0), 0.86)
+	var cobble_floor := _mat_surf("floor_cobble_mossy.png", 5.4, 7.4, Color(0.84, 0.88, 0.86, 1.0), 0.90, Color.BLACK, 0.0, false, Vector2(5.2, 7.0))
 	var plinth_mat := _mat_surf("stone_foundation_dark.png", 12.0, 1.0, Color(0.72, 0.74, 0.80, 1.0), 0.92)
-	var wall_stone := _mat_surf("stone_foundation_dark.png", 6.8, 2.2, Color(0.86, 0.88, 0.94, 1.0), 0.88)
-	var plaster_mat := _mat_surf("plaster_aged_cream.png", 4.0, 1.5, Color(0.86, 0.82, 0.76, 1.0), 0.88)
+	var wall_stone := _mat_surf("stone_foundation_dark.png", 6.8, 2.2, Color(0.84, 0.86, 0.92, 1.0), 0.88)
+	var plaster_mat := _mat_surf("plaster_aged_cream.png", 4.0, 1.5, Color(0.68, 0.64, 0.58, 1.0), 0.90)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.88, 0.84, 0.80, 1.0), 0.84)
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.0, 2.0, Color(0.88, 0.80, 0.70, 1.0), 0.78)
 	var win_moon := _mat_tex_moon_window()
@@ -284,17 +290,16 @@ func _build_left_workspace(wood_dark: Material, wood_warm: Material, parchment: 
 	_add_mini_lantern(wb_pos + Vector3(-0.92, 0.86, 0.12), iron, fire_mat)
 	_add_collider(Vector3(2.45, 1.1, 1.02), wb_pos + Vector3(0.0, 0.55, 0.0))
 
-	# 2. Rear Left & East-Left Apothecary Shelves with Herb Jars (above crates, zero collision block)
-	_build_jar_shelf(Vector3(-4.95, 1.56, Z_BACK + 0.18), wood_warm, wood_dark, glass_bottle, potion_purple, pot_clay)
-	_build_jar_shelf(Vector3(-0.45, 1.56, Z_BACK + 0.18), wood_warm, wood_dark, potion_purple, glass_bottle, pot_clay)
+	# 2. Rear Left & East-Left Apothecary Shelves with Herb Jars (lowered cleanly below top-left HUD)
+	_build_jar_shelf(Vector3(-4.85, 1.38, Z_BACK + 0.18), wood_warm, wood_dark, glass_bottle, potion_purple, pot_clay)
+	_build_jar_shelf(Vector3(-0.45, 1.38, Z_BACK + 0.18), wood_warm, wood_dark, potion_purple, glass_bottle, pot_clay)
 
-	# 3. High Oak Crossbeam & Hanging Dried Herb Bundles (Herba Gantung) along back left (y = 2.15, zero character cover!)
-	_add_box(Vector3(6.6, 0.16, 0.16), Vector3(-2.8, 2.52, Z_BACK + 0.72), wood_dark)
+	# 3. High Oak Crossbeam & Tapered Hanging Dried Herb Bundles (Herba Gantung) cleanly below ceiling beam
+	_add_box(Vector3(6.6, 0.16, 0.16), Vector3(-2.8, 2.48, Z_BACK + 0.85), wood_dark)
 	var herb_xs: Array[float] = [-4.55, -4.12, -3.72, -1.10, -0.68]
 	for i in range(herb_xs.size()):
 		var hmat: Material = flower_purple if i == 2 else (herb_sage if i % 2 == 1 else herb_green)
-		_add_cylinder(0.08, 0.40, Vector3(herb_xs[i], 2.24, Z_BACK + 0.72), hmat)
-		_add_box(Vector3(0.05, 0.14, 0.05), Vector3(herb_xs[i], 2.44, Z_BACK + 0.72), parchment)
+		_add_cone_bundle(Vector3(herb_xs[i], 2.18, Z_BACK + 0.85), hmat, parchment)
 
 	# West wall hanging herb rack
 	_add_box(Vector3(0.10, 0.12, 1.55), Vector3(LEFT_X_MIN + 0.08, 1.88, -1.45), wood_dark)
@@ -390,10 +395,13 @@ func _build_planter_box(pos: Vector3, sz: Vector3, wood_dark: Material, soil_mat
 	var count: int = 3
 	for i in range(count):
 		var t: float = -0.32 + float(i) * 0.32
-		var off := Vector3(t * sz.x, sz.y + 0.14, 0.0) if sz.x > sz.z else Vector3(0.0, sz.y + 0.14, t * sz.z)
-		_add_box(Vector3(0.24, 0.24, 0.24), pos + off, leaf_mat, Vector3(0.0, float(i) * 22.0, 0.0))
+		var off := Vector3(t * sz.x, sz.y + 0.04, 0.0) if sz.x > sz.z else Vector3(0.0, sz.y + 0.04, t * sz.z)
+		var base_p: Vector3 = pos + off
+		_add_box(Vector3(0.24, 0.22, 0.06), base_p + Vector3(0.0, 0.09, 0.0), leaf_mat, Vector3(16.0, float(i) * 35.0, 12.0))
+		_add_box(Vector3(0.24, 0.22, 0.06), base_p + Vector3(0.0, 0.09, 0.0), leaf_mat, Vector3(-16.0, float(i) * 35.0 + 70.0, -12.0))
 		if i == 1:
-			_add_box(Vector3(0.11, 0.11, 0.11), pos + off + Vector3(0.0, 0.15, 0.0), bloom_mat)
+			_add_box(Vector3(0.08, 0.08, 0.08), base_p + Vector3(-0.05, 0.20, 0.03), bloom_mat)
+			_add_box(Vector3(0.07, 0.07, 0.07), base_p + Vector3(0.06, 0.22, -0.02), bloom_mat)
 	_add_collider(Vector3(sz.x + 0.08, 0.8, sz.z + 0.08), pos + Vector3(0.0, 0.4, 0.0))
 
 
@@ -431,9 +439,29 @@ func _add_local_pot(parent: Node3D, pos: Vector3, radius: float, pot_mat: Materi
 	pot_mi.position = pos + Vector3(0.0, radius * 0.75, 0.0)
 	parent.add_child(pot_mi)
 	parent.add_child(_make_box_node(Vector3(radius * 1.5, 0.04, radius * 1.5), pos + Vector3(0.0, radius * 1.48, 0.0), soil_mat))
-	parent.add_child(_make_box_node(Vector3(radius * 1.7, radius * 1.3, radius * 1.5), pos + Vector3(0.0, radius * 2.1, 0.0), leaf_mat))
+	# Crossed angled leaf blades for organic plant silhouette instead of a single cube
+	for ang in [-35.0, 25.0, 85.0]:
+		var leaf_mi := _make_box_node(Vector3(radius * 1.6, radius * 1.3, radius * 0.34), pos + Vector3(0.0, radius * 2.1, 0.0), leaf_mat)
+		leaf_mi.rotation_degrees = Vector3(14.0, ang, ang * 0.2)
+		parent.add_child(leaf_mi)
 	if bloom_mat != leaf_mat:
-		parent.add_child(_make_box_node(Vector3(radius * 0.7, radius * 0.7, radius * 0.7), pos + Vector3(0.0, radius * 2.85, 0.0), bloom_mat))
+		parent.add_child(_make_box_node(Vector3(radius * 0.50, radius * 0.50, radius * 0.50), pos + Vector3(-radius * 0.25, radius * 2.75, 0.03), bloom_mat))
+		parent.add_child(_make_box_node(Vector3(radius * 0.44, radius * 0.44, radius * 0.44), pos + Vector3(radius * 0.22, radius * 2.82, -0.03), bloom_mat))
+
+
+func _add_cone_bundle(pos: Vector3, leaf_mat: Material, tie_mat: Material) -> void:
+	# Tapered hanging herb bundle tied with parchment twine
+	_add_cylinder(0.035, 0.12, pos + Vector3(0.0, 0.24, 0.0), tie_mat)
+	var mi := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.035
+	cone.bottom_radius = 0.11
+	cone.height = 0.38
+	cone.radial_segments = 8
+	mi.mesh = cone
+	mi.material_override = leaf_mat
+	mi.position = pos
+	add_child(mi)
 
 
 func _add_mini_lantern(pos: Vector3, iron_mat: Material, glass_mat: Material) -> void:

@@ -85,7 +85,7 @@ func _build_exterior() -> void:
 	var iron_mat := _mat_solid(Color(0.13, 0.14, 0.18, 1.0), 0.45, 0.68)
 	var brass_mat := _mat_solid(Color(0.76, 0.60, 0.28, 1.0), 0.38, 0.55)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.25, 0.0, 0.90, Color(1.0, 0.58, 0.18, 1.0))
-	var glasshouse_bg := _mat_solid(Color(0.74, 0.56, 0.34, 1.0), 0.75, 0.0, 0.38, Color(0.96, 0.68, 0.30, 1.0))
+	var glasshouse_bg := _mat_solid(Color(0.26, 0.23, 0.19, 1.0), 0.85, 0.0, 0.22, Color(0.92, 0.58, 0.22, 1.0))
 	var ivy_green := _mat_solid(Color(0.24, 0.42, 0.22, 1.0), 0.90)
 	var flower_purple := _mat_solid(Color(0.46, 0.30, 0.56, 1.0), 0.85)
 	var pot_clay := _mat_solid(Color(0.56, 0.30, 0.20, 1.0), 0.88)
@@ -294,9 +294,14 @@ func _add_herb_pot(pos: Vector3, radius: float, pot_mat: Material, leaf_mat: Mat
 	pot_mi.position = pos + Vector3(0.0, radius * 0.8, 0.0)
 	add_child(pot_mi)
 
-	_add_box(Vector3(radius * 1.6, radius * 1.2, radius * 1.4), pos + Vector3(0.0, radius * 1.85, 0.0), leaf_mat, Vector3(0.0, 20.0, 0.0))
+	# Organic clustered crossed leaf blades instead of a single cube
+	var leaf_angles: Array[float] = [-28.0, 0.0, 32.0]
+	for i in range(leaf_angles.size()):
+		var ang: float = leaf_angles[i]
+		_add_box(Vector3(radius * 1.35, radius * 1.15, radius * 0.32), pos + Vector3(0.0, radius * 1.92, 0.0), leaf_mat, Vector3(14.0, ang * 2.0, ang * 0.4))
 	if bloom_mat != leaf_mat:
-		_add_box(Vector3(radius * 0.65, radius * 0.65, radius * 0.65), pos + Vector3(0.0, radius * 2.55, 0.0), bloom_mat)
+		_add_box(Vector3(radius * 0.42, radius * 0.42, radius * 0.42), pos + Vector3(-radius * 0.22, radius * 2.48, 0.04), bloom_mat)
+		_add_box(Vector3(radius * 0.38, radius * 0.38, radius * 0.38), pos + Vector3(radius * 0.20, radius * 2.55, -0.04), bloom_mat)
 
 
 func _build_leaf_sign(pos: Vector3, iron_mat: Material) -> void:

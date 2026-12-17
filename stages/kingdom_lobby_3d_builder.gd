@@ -659,6 +659,7 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 			var ext_inst := ext_packed.instantiate() as Node3D
 			ext_inst.position = Vector3(cx, base_y, z_front)
 			b_node.add_child(ext_inst)
+			_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 3.4, Color(1.0, 0.66, 0.24, 0.30))
 			return
 
 	_add_box_mesh(b_node, Vector3(w, h, d), Vector3(cx, base_y + h * 0.5, z_center), _mats["castle_stone"])

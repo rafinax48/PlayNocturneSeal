@@ -31,7 +31,7 @@ func _load_tex(path: String) -> Texture2D:
 
 func _mat_box(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
-	var uvs: Vector3 = Vector3.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
+	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
@@ -236,9 +236,9 @@ func _build_twin_gable_roof(plaster_mat: Material, roof_mat: Material, wood_mat:
 		_add_box(Vector3(0.20, 0.18, g_depth + 0.08), Vector3(gx, eaves_y + gable_h + 0.02, g_z_center), wood_mat)
 		_add_box(Vector3(0.14, 0.30, 0.14), Vector3(gx, eaves_y + gable_h + 0.18, g_z_front - 0.04), wood_mat)
 
-	# Compact stone chimney on back-right slope (aligns with interior fireplace moved to back-right!)
-	_add_box(Vector3(0.58, 1.05, 0.58), Vector3(2.25, 4.78, -3.55), stone_mat)
-	_add_box(Vector3(0.72, 0.16, 0.72), Vector3(2.25, 5.32, -3.55), stone_mat)
+	# Compact stone chimney on back-right slope (kept well inside frame below HUD)
+	_add_box(Vector3(0.56, 0.86, 0.56), Vector3(2.25, 4.54, -3.55), stone_mat)
+	_add_box(Vector3(0.70, 0.14, 0.70), Vector3(2.25, 4.98, -3.55), stone_mat)
 
 
 func _add_triangle_gable(base_center: Vector3, half_w: float, height: float, face_front: bool, mat: Material) -> void:

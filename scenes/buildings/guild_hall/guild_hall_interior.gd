@@ -26,11 +26,11 @@ func _ready() -> void:
 	walk_bounds.set_meta(&"min_xz", Vector2(-HALL_HALF_W + 0.65, HALL_Z_MIN + 0.72))
 	walk_bounds.set_meta(&"max_xz", Vector2(HALL_HALF_W - 0.65, FOYER_Z_MAX - 0.55))
 
-	# Pull camera back & lift look target slightly so back wall, mission board, trophy & chandelier sit cleanly BELOW top HUD
+	# Frame full T-plan room below top HUD with clean headroom above rafters, mission board, trophy & chandelier
 	camera_config.set_meta(&"min_cam", Vector2(-2.2, -1.5))
 	camera_config.set_meta(&"max_cam", Vector2(2.2, 1.5))
-	camera_config.set_meta(&"camera_offset", Vector3(0.0, 10.6, 20.6))
-	camera_config.set_meta(&"look_offset", Vector3(0.0, 1.72, -1.65))
+	camera_config.set_meta(&"camera_offset", Vector3(0.0, 11.2, 22.4))
+	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.15, -2.25))
 
 	_build_interior()
 
@@ -72,7 +72,7 @@ func _load_tex(path: String) -> Texture2D:
 
 func _mat_surf(fname: String, surf_w: float, surf_h: float, tint: Color = Color.WHITE, roughness: float = 0.86, emission: Color = Color.BLACK, emission_energy: float = 0.0, one_to_one: bool = false) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
-	var uvs: Vector3 = Vector3.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
+	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
@@ -98,7 +98,7 @@ func _build_interior() -> void:
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.88, 0.84, 0.80, 1.0), 0.84)
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.0, 2.0, Color(0.84, 0.76, 0.68, 1.0), 0.78)
 	var brick_mat := _mat_surf("brick_red_oven.png", 2.4, 1.6, Color(0.92, 0.88, 0.86, 1.0), 0.88)
-	var rug_mat := _mat_surf("carpet_guild_purple.png", 1.55, 1.85, Color(0.84, 0.78, 0.90, 1.0), 0.95, Color.BLACK, 0.0, true)
+	var rug_mat := _mat_surf("carpet_guild_purple.png", 1.55, 1.85, Color(0.95, 0.90, 1.02, 1.0), 0.95, Color.BLACK, 0.0, true)
 
 	# Varied brightness recessed window materials (Revision 5)
 	var win_warm := _mat_surf("window_leaded_glass.png", 1.0, 1.0, Color(0.90, 0.76, 0.54, 1.0), 0.25, Color(0.95, 0.56, 0.18, 1.0), 0.42, true)
@@ -137,11 +137,11 @@ func _build_interior() -> void:
 	# 4. Fireplace + Twin Curved Ivory Horn Trophy moved to Back-Right (x = +2.55, z = -4.22, Revision 4)
 	_build_fireplace_and_trophy(Vector3(2.55, 0.0, HALL_Z_MIN + 0.38), wall_stone, brick_mat, wood_dark, iron_mat, fire_mat, ivory_mat)
 
-	# 5. Mission Board on Back Wall, LEFT of center (x = -3.75, y = 1.44, cleanly BELOW top-left HUD, Revision 1)
-	_build_mission_board(Vector3(-3.75, 1.44, HALL_Z_MIN + 0.16), wood_dark, wood_warm, parchment_mat, wax_red, gold_mat)
+	# 5. Mission Board on Back Wall, LEFT of center (shifted slightly right/lower so 100% clear of top-left HUD)
+	_build_mission_board(Vector3(-3.45, 1.30, HALL_Z_MIN + 0.16), wood_dark, wood_warm, parchment_mat, wax_red, gold_mat)
 
 	# 6. Smaller, Recessed Varied-Brightness Interior Windows (Revision 5)
-	_build_interior_window(Vector3(5.35, 1.62, HALL_Z_MIN + 0.02), Vector2(0.54, 0.68), wood_dark, iron_mat, win_warm, 0.0)
+	_build_interior_window(Vector3(5.35, 1.48, HALL_Z_MIN + 0.02), Vector2(0.54, 0.68), wood_dark, iron_mat, win_warm, 0.0)
 	_build_interior_window(Vector3(-HALL_HALF_W + 0.02, 1.62, -1.8), Vector2(0.54, 0.68), wood_dark, iron_mat, win_dim, 90.0)
 	_build_interior_window(Vector3(HALL_HALF_W - 0.02, 1.62, -1.8), Vector2(0.54, 0.68), wood_dark, iron_mat, win_dark, -90.0)
 
@@ -227,16 +227,16 @@ func _build_t_walls(stone_mat: Material, plaster_mat: Material, wood_mat: Materi
 
 
 func _build_center_guild_backdrop(wood_dark: Material, gold_mat: Material) -> void:
-	# Cool dark stone + dark oak wainscot panel & Crossed-Swords Crest behind Aldric (x = -0.2) for clean contrast
-	_add_box(Vector3(2.40, 1.55, 0.12), Vector3(-0.20, 1.55, HALL_Z_MIN + 0.04), wood_dark)
-	_add_box(Vector3(2.50, 0.10, 0.16), Vector3(-0.20, 2.34, HALL_Z_MIN + 0.06), gold_mat)
+	# Cool dark stone + dark oak wainscot panel & Crossed-Swords Crest behind Aldric (x = -0.2), clear below chandelier
+	_add_box(Vector3(2.40, 1.50, 0.12), Vector3(-0.20, 1.52, HALL_Z_MIN + 0.04), wood_dark)
+	_add_box(Vector3(2.50, 0.10, 0.16), Vector3(-0.20, 2.28, HALL_Z_MIN + 0.06), gold_mat)
 	var crest_tex := _load_tex(CREST_PATH)
 	if crest_tex != null:
 		var sp := Sprite3D.new()
 		sp.name = "GuildBackdropCrest"
 		sp.texture = crest_tex
-		sp.pixel_size = 0.88 / float(maxi(1, crest_tex.get_height()))
-		sp.position = Vector3(-0.20, 1.88, HALL_Z_MIN + 0.14)
+		sp.pixel_size = 0.84 / float(maxi(1, crest_tex.get_height()))
+		sp.position = Vector3(-0.20, 1.62, HALL_Z_MIN + 0.14)
 		sp.shaded = false
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -329,11 +329,10 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	_add_box(Vector3(0.22, 0.85, 0.20), Vector3(-2.6, 2.86, HALL_Z_MIN + 0.32), wood_mat, Vector3(0.0, 0.0, -28.0))
 	_add_box(Vector3(0.22, 0.85, 0.20), Vector3(2.6, 2.86, HALL_Z_MIN + 0.32), wood_mat, Vector3(0.0, 0.0, 28.0))
 
-	# Cross beam jutting forward slightly at center (supports chandelier rod without covering any character!)
-	_add_box(Vector3(0.20, 0.18, 1.55), Vector3(-0.20, 2.90, HALL_Z_MIN + 0.95), wood_mat)
+	# Cross beam & Wrought-Iron Chandelier suspended slightly right of crest (x = 0.55, y = 2.40, z = -2.85) so Crest & Chandelier stay distinct and 100% below HUD!
+	_add_box(Vector3(0.20, 0.18, 1.75), Vector3(0.55, 2.90, HALL_Z_MIN + 1.05), wood_mat)
 
-	# Wrought-Iron Chandelier suspended in center clear space (x = -0.20, y = 2.42, z = -3.10): 100% visible, zero HUD overlap!
-	var ch_pos := Vector3(-0.20, 2.42, -3.10)
+	var ch_pos := Vector3(0.55, 2.38, -2.85)
 	_add_cylinder(0.035, 0.48, ch_pos + Vector3(0.0, 0.24, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.50

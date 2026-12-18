@@ -27,7 +27,24 @@
 - [ ] **(a) Genteng eksterior terlalu gelap di malam hari (`scenes/buildings/house_sw/house_sw_exterior.gd` / `assets/buildings/textures/roof_clay_terracotta.png`)**:
   - Genteng terakota pada atap Rumah Kerajinan tampak terlalu gelap di pencahayaan malam kota; perlu dinaikkan keterbacaan/kontras sisiknya tanpa membuat silau.
 
+## Utang Polesan Tahap 4 — Royal Armory (`armory`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Label pintu armory menutupi lambang (`scenes/buildings/armory/armory_exterior.gd` / `entities/npcs/kingdom_npc_3d.gd`)**:
+  - Saat pemain berada di dekat pintu luar, `Label3D` (`[E] Masuk · Royal Armory`) menumpuk di atas lambang perisai; perlu penyesuaian ketinggian/offset label atau lambang.
+- [ ] **(b) Dinding luar dan lantai dalam terlalu biru (`assets/buildings/textures/stone_armory_ashlar.png` / `floor_armory_flagstone.png` / tint material)**:
+  - Tone batu dinding luar dan lantai batu dalam condong terlalu kebiruan; perlu dinetralkan ke abu-abu batu tua hangus hangat/gelap agar selaras dengan palet kota.
+- [ ] **(c) Lantai kayu terlalu merah-oranye (`scenes/buildings/armory/armory_interior.gd`)**:
+  - Dek lantai kayu di sisi kiri dan kanan interior masih tampak terlalu merah-oranye mencolok; perlu digelapkan dan diredam saturasinya.
+- [ ] **(d) Karpet kebesaran (`scenes/buildings/armory/armory_interior.gd`)**:
+  - Hamparan karpet merah jalur masuk tengah terlihat terlalu lebar dan memanjang mendominasi lantai batu.
+- [ ] **(e) Gerigi kurang tinggi (`scenes/buildings/armory/armory_exterior.gd`)**:
+  - Merlon/gerigi parapet atap datar benteng perlu ditinggikan sedikit agar siluet bentengnya terbaca lebih tegas.
+- [ ] **(f) Polesan anti-slop (`scenes/buildings/armory/armory_exterior.gd` & `armory_interior.gd`)**:
+  - Tambahkan tanda pemakaian nyata (baret/jelaga/stone chipping), asimetri tata letak agar tidak serba simetris kaku, isi rak senjata yang berbeda-beda antar rak (tidak mengulang `prop_armory_sword_rack` identik), dan gantungan busur pada kait kayu individual.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.
+- **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan terasa hidup dan tidak simetris/duplikatif kaku.
 

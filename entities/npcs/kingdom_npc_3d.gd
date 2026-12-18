@@ -11,6 +11,7 @@ const NPC_SPRITES := {
 	&"town_bard": "res://assets/sprites/npcs/town_bard.png",
 	&"botanist_nona": "res://assets/sprites/npcs/botanist_nona.png",
 	&"artisan_mira": "res://assets/sprites/npcs/artisan_mira.png",
+	&"armorer_seraphina": "res://assets/sprites/npcs/armorer_seraphina.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"

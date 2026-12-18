@@ -922,8 +922,7 @@ func _build_plaza_life() -> void:
 		Vector3(14.6, UPPER_Y, -5.8),
 		Vector3(9.4, LOWER_Y, 11.4),
 		Vector3(13.8, LOWER_Y, 11.4),
-		Vector3(-9.6, LOWER_Y, 12.6),
-		Vector3(-7.6, LOWER_Y, 11.4),
+		Vector3(-9.8, LOWER_Y, 12.4),
 	]
 	for tpos in table_spots:
 		_build_plaza_table_set(life, tpos)

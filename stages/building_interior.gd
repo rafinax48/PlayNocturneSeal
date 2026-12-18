@@ -96,7 +96,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"blacksmith", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
+		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"baker_otto", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
 	},
 }
 

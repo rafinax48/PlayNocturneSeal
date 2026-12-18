@@ -165,9 +165,11 @@ func get_building_entrances() -> Array:
 		var b_id: StringName = b["id"]
 		var d_pos := Vector3(float(b["x"]), float(b["y"]) + 0.12, float(b["door_z"]))
 		var r_pos := Vector2(float(b["x"]), float(b["return_z"]))
+		var label_y: float = -1.0
 		if _custom_exteriors.has(b_id):
 			var ext := _custom_exteriors[b_id] as Node3D
 			if ext != null:
+				label_y = float(ext.get_meta(&"door_label_y", -1.0))
 				var da := ext.get_node_or_null("DoorAnchor") as Node3D
 				if da != null:
 					d_pos = Vector3(ext.position.x + da.position.x, ext.position.y + da.position.y, ext.position.z + da.position.z)
@@ -180,6 +182,7 @@ func get_building_entrances() -> Array:
 			"role": b["role"],
 			"door_pos": d_pos,
 			"return_pos": r_pos,
+			"label_y": label_y,
 			"accent": b["accent"],
 		})
 	return result

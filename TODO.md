@@ -43,6 +43,14 @@
 - [ ] **(f) Polesan anti-slop (`scenes/buildings/armory/armory_exterior.gd` & `armory_interior.gd`)**:
   - Tambahkan tanda pemakaian nyata (baret/jelaga/stone chipping), asimetri tata letak agar tidak serba simetris kaku, isi rak senjata yang berbeda-beda antar rak (tidak mengulang `prop_armory_sword_rack` identik), dan gantungan busur pada kait kayu individual.
 
+## Utang Polesan Tahap 5 — Alchemist Apothecary (`apothecary`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Dinding batu interior buram / terlalu hijau (`scenes/buildings/apothecary/apothecary_interior.gd` / `assets/buildings/textures/stone_apothecary_tower.png`)**:
+  - Tekstur dinding batu bagian dalam tampak agak buram dan bernuansa terlalu kehijauan; perlu diperjelas detail batunya dan dinetralkan warnanya.
+- [ ] **(b) Dua rak samping depan terlihat miring (`scenes/buildings/apothecary/apothecary_interior.gd`)**:
+  - Dua rak buku pada sisi samping depan interior tampak miring terhadap sudut pandang kamera; perlu dirapikan orientasi dan posisinya.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.

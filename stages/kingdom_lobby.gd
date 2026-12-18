@@ -68,6 +68,8 @@ func _spawn_building_doors() -> void:
 		door.set(&"interaction_mode", &"enter_building")
 		door.set(&"door_prompt_text", "[E] Masuk")
 		door.set(&"accent_color", entry["accent"] as Color)
+		if float(entry.get("label_y", -1.0)) >= 0.0:
+			door.set(&"door_label_y_override", float(entry["label_y"]))
 		door.set_meta(&"return_pos", entry["return_pos"])
 		world.add_child(door)
 

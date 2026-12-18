@@ -5,13 +5,13 @@ const PROP_DIR := "res://assets/buildings/props/"
 const SIGN_PATH := "res://assets/buildings/props/sign_potion_flask.png"
 const SOFT_GLOW_PATH := "res://assets/textures/hd2d/soft_glow.png"
 
-# Fits exact apothecary lot: 5.8m (-2.90..+2.90) x 3.8m (0.0..-3.80), peak <= 4.6m
-# Exterior narrow leaning stone tower drum diameter = ~3.16m (expands inside to ~9.0m walkable octagonal room)
+# Fits exact apothecary lot: 5.8m (-2.90..+2.90) x 3.8m (0.0..-3.80), spire peaks at ~5.76m (under neighbor ridge)
+# Exterior narrow leaning stone tower drum diameter = ~3.00m (expands inside to ~9.2m walkable octagonal room)
 const LOT_W := 5.80
 const LOT_D := 3.80
 const TOWER_CX := 0.45
 const TOWER_CZ := -1.85
-const TOWER_R := 1.56
+const TOWER_R := 1.48
 
 var _tex_cache: Dictionary = {}
 var _lantern_flame: MeshInstance3D = null
@@ -20,6 +20,7 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
+	set_meta(&"door_label_y", 1.15)
 	_build_exterior()
 
 
@@ -77,20 +78,20 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _build_exterior() -> void:
-	# Neutral weathered ashlar tower stone & deep purple roof scales (1:1 material on SurfaceTool meshes!)
-	var stone_drum_1x1 := _mat_tex("stone_apothecary_tower.png", 2.0, 2.0, Color(1.18, 1.19, 1.18, 1.0), 0.90, Color.BLACK, 0.0, true)
-	var roof_purple_1x1 := _mat_tex("roof_purple_scales.png", 2.0, 2.0, Color(1.38, 1.28, 1.44, 1.0), 0.80, Color.BLACK, 0.0, true)
-	var roof_eave_mat := _mat_tex("roof_purple_scales.png", 2.0, 1.6, Color(1.06, 1.00, 1.12, 1.0), 0.84)
-	var stone_trim := _mat_tex("stone_apothecary_tower.png", 1.8, 0.6, Color(0.98, 0.99, 0.98, 1.0), 0.92)
-	var stone_soot := _mat_tex("stone_apothecary_tower.png", 1.2, 1.0, Color(0.72, 0.70, 0.68, 1.0), 0.95)
-	var wood_dark := _mat_tex("wood_dark_beams.png", 1.2, 1.8, Color(0.86, 0.82, 0.78, 1.0), 0.88)
-	var wood_warm := _mat_tex("wood_floor_warm.png", 1.4, 1.4, Color(0.84, 0.76, 0.68, 1.0), 0.86)
+	# Weathered ashlar tower stone & vivid dark-purple roof scales tuned for clear night legibility
+	var stone_drum_1x1 := _mat_tex("stone_apothecary_tower.png", 2.0, 2.0, Color(1.32, 1.30, 1.28, 1.0), 0.88, Color.BLACK, 0.0, true)
+	var roof_purple_1x1 := _mat_tex("roof_purple_scales.png", 2.0, 2.0, Color(1.48, 1.32, 1.58, 1.0), 0.78, Color.BLACK, 0.0, true)
+	var roof_eave_mat := _mat_tex("roof_purple_scales.png", 2.0, 1.6, Color(1.22, 1.12, 1.32, 1.0), 0.82)
+	var stone_trim := _mat_tex("stone_apothecary_tower.png", 1.8, 0.6, Color(1.18, 1.16, 1.14, 1.0), 0.90)
+	var stone_soot := _mat_tex("stone_apothecary_tower.png", 1.2, 1.0, Color(0.86, 0.84, 0.82, 1.0), 0.94)
+	var wood_dark := _mat_tex("wood_dark_beams.png", 1.2, 1.8, Color(0.88, 0.84, 0.80, 1.0), 0.88)
+	var wood_door_mat := _mat_tex("wood_dark_beams.png", 1.2, 1.6, Color(0.68, 0.54, 0.42, 1.0), 0.88)
 
 	var iron_mat := _mat_solid(Color(0.15, 0.16, 0.19, 1.0), 0.48, 0.68)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.24, 0.0, 0.88, Color(1.0, 0.56, 0.18, 1.0))
 
 	# ---------------------------------------------------------
-	# 1. SLIGHTLY LEANING NARROW STONE TOWER DRUM (x=+0.45, tilted -3.2 deg, ZERO plaster/cross-bracing!)
+	# 1. SLIGHTLY LEANING NARROW STONE TOWER DRUM (x=+0.45, tilted -3.2 deg, CW front-facing!)
 	# ---------------------------------------------------------
 	var pivot := Node3D.new()
 	pivot.name = "TowerPivot"
@@ -99,69 +100,72 @@ func _build_exterior() -> void:
 	add_child(pivot)
 
 	# Battered stone foundation plinth ring + main stone drum (circumference-true 32 px/m UVs!)
-	_build_cylinder_ring(pivot, TOWER_R + 0.14, TOWER_R + 0.04, 0.40, 0.0, 16, stone_drum_1x1)
-	_build_cylinder_ring(pivot, TOWER_R, TOWER_R - 0.04, 2.02, 0.38, 16, stone_drum_1x1)
+	_build_cylinder_ring(pivot, TOWER_R + 0.14, TOWER_R + 0.04, 0.44, 0.0, 16, stone_drum_1x1)
+	_build_cylinder_ring(pivot, TOWER_R, TOWER_R - 0.04, 2.48, 0.42, 16, stone_drum_1x1)
 
 	# Under-eave wooden corbel brackets around tower top
 	for ci in range(8):
 		var ang: float = float(ci) * TAU / 8.0 + 0.2
-		var corbel := _make_box(Vector3(0.12, 0.24, 0.24), Vector3(sin(ang) * (TOWER_R + 0.03), 2.28, cos(ang) * (TOWER_R + 0.03)), wood_dark)
+		var corbel := _make_box(Vector3(0.12, 0.24, 0.24), Vector3(sin(ang) * (TOWER_R + 0.03), 2.78, cos(ang) * (TOWER_R + 0.03)), wood_dark)
 		corbel.rotation_degrees = Vector3(0.0, rad_to_deg(ang), 0.0)
 		pivot.add_child(corbel)
 
 	# ---------------------------------------------------------
-	# 2. TALL CONICAL DARK-PURPLE SHINGLE SPIRE ROOF (4-ring circumference-true 32 px/m UV!)
+	# 2. TALL CONICAL DARK-PURPLE SHINGLE SPIRE ROOF (5-ring CW circumference-true 32 px/m UV!)
 	# ---------------------------------------------------------
-	_build_conical_spire_roof(pivot, TOWER_R + 0.34, 0.10, 2.34, 4.34, 16, 4, roof_purple_1x1)
-	# Dark iron spire collar & slightly crooked alchemical crescent finial (peaks at ~4.58m!)
-	_add_child_cyl(pivot, 0.14, 0.16, Vector3(0.0, 4.38, 0.0), iron_mat)
-	_add_child_cyl(pivot, 0.025, 0.34, Vector3(0.02, 4.56, 0.0), iron_mat, Vector3(0.0, 0.0, -5.0))
-	_add_child_box(pivot, Vector3(0.24, 0.035, 0.035), Vector3(0.03, 4.54, 0.0), iron_mat, Vector3(0.0, 0.0, -4.0))
+	_build_conical_spire_roof(pivot, TOWER_R + 0.38, 0.08, 2.84, 5.42, 16, 5, roof_purple_1x1)
+	# Dark iron spire collar & slightly crooked alchemical crescent finial (peaks at ~5.76m!)
+	_add_child_cyl(pivot, 0.14, 0.18, Vector3(0.0, 5.46, 0.0), iron_mat)
+	_add_child_cyl(pivot, 0.025, 0.36, Vector3(0.02, 5.64, 0.0), iron_mat, Vector3(0.0, 0.0, -5.0))
+	_add_child_box(pivot, Vector3(0.24, 0.035, 0.035), Vector3(0.03, 5.62, 0.0), iron_mat, Vector3(0.0, 0.0, -4.0))
 
 	# ---------------------------------------------------------
-	# 3. CROOKED STONE-AND-BRICK CHIMNEY WITH SOOT (sisi kiri atap kerucut, terbaca jelas)
+	# 3. CROOKED STONE CHIMNEY WITH SOOT (sisi kiri atap kerucut, terbaca jelas)
 	# ---------------------------------------------------------
-	var ch_base := Vector3(-1.08, 2.62, 0.05)
-	_add_child_box(pivot, Vector3(0.46, 0.85, 0.46), ch_base + Vector3(0.0, 0.38, 0.0), stone_trim, Vector3(0.0, 0.0, 12.0))
-	_add_child_box(pivot, Vector3(0.42, 0.72, 0.42), ch_base + Vector3(-0.20, 1.04, 0.0), stone_soot, Vector3(0.0, 0.0, -9.0))
-	_add_child_box(pivot, Vector3(0.52, 0.12, 0.52), ch_base + Vector3(-0.25, 1.42, 0.0), stone_soot, Vector3(0.0, 0.0, -6.0))
+	var ch_base := Vector3(-1.05, 3.12, 0.08)
+	_add_child_box(pivot, Vector3(0.46, 0.90, 0.46), ch_base + Vector3(0.0, 0.42, 0.0), stone_trim, Vector3(0.0, 0.0, 12.0))
+	_add_child_box(pivot, Vector3(0.42, 0.78, 0.42), ch_base + Vector3(-0.20, 1.12, 0.0), stone_soot, Vector3(0.0, 0.0, -9.0))
+	_add_child_box(pivot, Vector3(0.54, 0.12, 0.54), ch_base + Vector3(-0.25, 1.52, 0.0), stone_soot, Vector3(0.0, 0.0, -6.0))
 
 	# ---------------------------------------------------------
-	# 4. ASYMMETRICAL ROUND CIRCULAR WINDOWS (`jendela bundar` — 3 varied sizes/heights!)
+	# 4. ASYMMETRICAL ROUND CIRCULAR WINDOWS + WARM GLOW (`jendela bundar`)
 	# ---------------------------------------------------------
-	_add_round_window(pivot, -0.58, 1.38, TOWER_R + 0.01, 0.68)  # Mid-left large porthole
-	_add_round_window(pivot, -1.04, 0.76, TOWER_R + 0.01, 0.46)  # Low-left small porthole
-	_add_round_window(pivot, 0.54, 1.82, TOWER_R + 0.01, 0.58)   # High-right medium porthole
+	_add_round_window(pivot, -0.62, 1.88, TOWER_R + 0.01, 0.70)  # Mid-left large porthole
+	_add_round_window(pivot, -1.04, 1.02, TOWER_R + 0.01, 0.48)  # Low-left small porthole
+	_add_round_window(pivot, 0.56, 2.18, TOWER_R + 0.01, 0.60)   # High-right medium porthole
 
 	# ---------------------------------------------------------
-	# 5. WEATHERED OAK DOOR + UNEVEN MOSSY STEPS + CROOKED LANTERN + SOFT POTION SIGN
+	# 5. ARCHED FLUSH OAK DOOR (FREED DOORWAY!) + CROOKED LANTERN + SOFT POTION SIGN
 	# ---------------------------------------------------------
-	var door_off := Vector3(0.0, 0.0, TOWER_R - 0.03)
-	_add_child_box(pivot, Vector3(0.92, 1.46, 0.16), door_off + Vector3(0.0, 0.73, 0.0), stone_trim)
-	_add_child_box(pivot, Vector3(0.76, 0.22, 0.18), door_off + Vector3(0.0, 1.50, 0.0), stone_trim)
-	_add_child_box(pivot, Vector3(0.70, 1.34, 0.08), door_off + Vector3(0.0, 0.69, 0.05), wood_warm)
-	_add_child_box(pivot, Vector3(0.52, 0.045, 0.03), door_off + Vector3(-0.04, 0.40, 0.10), iron_mat)
-	_add_child_box(pivot, Vector3(0.52, 0.045, 0.03), door_off + Vector3(-0.04, 1.06, 0.10), iron_mat)
-	_add_child_box(pivot, Vector3(0.08, 0.08, 0.04), door_off + Vector3(0.22, 0.70, 0.10), iron_mat)
+	var door_off := Vector3(0.0, 0.0, TOWER_R - 0.05)
+	_add_child_box(pivot, Vector3(0.20, 1.38, 0.14), door_off + Vector3(-0.38, 0.69, 0.01), stone_trim)
+	_add_child_box(pivot, Vector3(0.20, 1.38, 0.14), door_off + Vector3(0.38, 0.69, 0.01), stone_trim)
+	_add_child_box(pivot, Vector3(0.96, 0.18, 0.15), door_off + Vector3(0.0, 1.44, 0.01), stone_trim)
+	_add_child_box(pivot, Vector3(0.68, 0.14, 0.16), door_off + Vector3(0.0, 1.56, 0.01), stone_trim)
+	_add_child_box(pivot, Vector3(0.30, 0.12, 0.17), door_off + Vector3(0.0, 1.62, 0.02), stone_trim)
 
-	# Uneven 2-step worn mossy doorstep grounded outside lean pivot
-	_add_box(Vector3(1.16, 0.10, 0.46), Vector3(TOWER_CX - 0.02, 0.05, -0.14), stone_trim, Vector3(0.0, 1.5, 0.0))
-	_add_box(Vector3(0.96, 0.08, 0.28), Vector3(TOWER_CX + 0.04, 0.13, -0.26), stone_trim, Vector3(0.0, -2.0, 0.0))
+	_add_child_box(pivot, Vector3(0.64, 1.34, 0.06), door_off + Vector3(0.0, 0.68, -0.01), wood_door_mat)
+	_add_child_box(pivot, Vector3(0.48, 0.045, 0.03), door_off + Vector3(-0.04, 0.40, 0.03), iron_mat)
+	_add_child_box(pivot, Vector3(0.48, 0.045, 0.03), door_off + Vector3(-0.04, 1.04, 0.03), iron_mat)
+	_add_child_box(pivot, Vector3(0.08, 0.08, 0.04), door_off + Vector3(0.20, 0.68, 0.03), iron_mat)
+
+	# Flush low stone threshold step tucked right against tower base (no protruding steps or crates in doorway!)
+	_add_box(Vector3(1.06, 0.08, 0.34), Vector3(TOWER_CX, 0.04, -0.30), stone_trim, Vector3(0.0, 1.0, 0.0))
 
 	# Slightly crooked wrought-iron wall lantern left of door + compact warm shadowless door spill
-	_build_crooked_wall_lantern(pivot, Vector3(-0.62, 1.10, TOWER_R + 0.04), iron_mat, lantern_glow)
+	_build_crooked_wall_lantern(pivot, Vector3(-0.62, 1.32, TOWER_R + 0.04), iron_mat, lantern_glow)
 	var lantern_omni := BuildingStandards.configure_shadowless_omni(
-		Vector3(-0.58, 1.25, TOWER_R + 0.55),
-		Color(1.0, 0.76, 0.42, 1.0),
-		1.25,
-		5.4,
-		1.2
+		Vector3(-0.35, 1.45, TOWER_R + 0.78),
+		Color(1.0, 0.76, 0.40, 1.0),
+		1.45,
+		6.4,
+		1.15
 	)
 	pivot.add_child(lantern_omni)
 
 	# Soft-glowing Wrought-Iron Potion Bottle Sign on right side of tower (Requirement 5 — zero HDR glare!)
-	_add_child_box(pivot, Vector3(0.46, 0.05, 0.05), Vector3(TOWER_R + 0.18, 1.72, 0.48), iron_mat)
-	var sign_sp := _add_prop_sprite(pivot, SIGN_PATH, Vector3(TOWER_R + 0.22, 1.70, 0.50), 0.78, "top", false, Color(0.94, 0.98, 0.94, 1.0))
+	_add_child_box(pivot, Vector3(0.46, 0.05, 0.05), Vector3(TOWER_R + 0.18, 1.76, 0.48), iron_mat)
+	var sign_sp := _add_prop_sprite(pivot, SIGN_PATH, Vector3(TOWER_R + 0.22, 1.74, 0.50), 0.78, "top", false, Color(0.94, 0.98, 0.94, 1.0))
 	if sign_sp != null:
 		sign_sp.shaded = false  # crisp readability without white specular blow-out
 	var halo_tex := _load_tex(SOFT_GLOW_PATH)
@@ -170,12 +174,12 @@ func _build_exterior() -> void:
 		_sign_halo.texture = halo_tex
 		_sign_halo.pixel_size = 0.0085
 		_sign_halo.modulate = Color(0.30, 0.88, 0.58, 0.20)
-		_sign_halo.position = Vector3(TOWER_R + 0.22, 1.24, 0.52)
+		_sign_halo.position = Vector3(TOWER_R + 0.22, 1.28, 0.52)
 		_sign_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pivot.add_child(_sign_halo)
 
 	# ---------------------------------------------------------
-	# 6. ASYMMETRIC LEFT TIMBER STOOP + CRATES, HERBS & CARBOYS (Tanda Pemakaian!)
+	# 6. ASYMMETRIC LEFT TIMBER STOOP + CRATES, HERBS & CARBOYS (Peti & botol rapi di teras kiri!)
 	# ---------------------------------------------------------
 	var st_x0: float = -2.68
 	var st_x1: float = -1.05
@@ -190,11 +194,11 @@ func _build_exterior() -> void:
 	# Slanted purple eave roof over storage stoop
 	_add_box(Vector3(st_w + 0.34, 0.10, st_d + 0.24), Vector3(st_cx - 0.06, 1.56, st_cz), roof_eave_mat, Vector3(0.0, 0.0, 18.0))
 
-	# Anti-slop storage crates, hanging herbs, and sidewalk potion jars on left stoop ONLY
-	_add_prop_sprite(self, PROP_DIR + "prop_apoth_crates_carboys.png", Vector3(-1.95, 0.16, -1.72), 0.92, "bottom", true, Color(0.94, 0.92, 0.90, 1.0))
-	_add_prop_sprite(self, PROP_DIR + "prop_hanging_herbs.png", Vector3(-2.10, 1.34, -0.82), 0.48, "top", false, Color(0.92, 0.92, 0.90, 1.0))
-	_add_prop_sprite(self, PROP_DIR + "prop_apoth_mushrooms.png", Vector3(-1.45, 1.48, -0.82), 0.44, "top", false, Color(0.92, 0.92, 0.90, 1.0))
-	_add_prop_sprite(self, PROP_DIR + "prop_apoth_bottles_b.png", Vector3(-0.78, 0.0, -0.42), 0.46, "bottom", true, Color(0.94, 0.94, 0.94, 1.0))
+	# Anti-slop storage crates, hanging herbs, and potion jars neatly grouped on left stoop ONLY
+	_add_prop_sprite(self, PROP_DIR + "prop_apoth_crates_carboys.png", Vector3(-1.95, 0.16, -1.72), 0.92, "bottom", true, Color(0.96, 0.94, 0.92, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_hanging_herbs.png", Vector3(-2.10, 1.34, -0.82), 0.48, "top", false, Color(0.94, 0.94, 0.92, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_apoth_mushrooms.png", Vector3(-1.45, 1.48, -0.82), 0.44, "top", false, Color(0.94, 0.94, 0.92, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_apoth_bottles_b.png", Vector3(-1.75, 0.0, -0.62), 0.46, "bottom", true, Color(0.96, 0.96, 0.96, 1.0))
 
 	# ---------------------------------------------------------
 	# 7. FULL-LOT PHYSICS COLLIDER (Covers tower + side stoop)
@@ -230,13 +234,14 @@ func _build_cylinder_ring(parent: Node3D, r_bot: float, r_top: float, h: float, 
 		var u1: float = (float(i + 1) * seg_arc) / 2.0
 		var v_bot: float = h / 2.0
 
+		# CW front-facing winding in Godot 4
 		st.set_normal(n0); st.set_uv(Vector2(u0, v_bot)); st.add_vertex(p_bl)
-		st.set_normal(n1); st.set_uv(Vector2(u1, v_bot)); st.add_vertex(p_br)
+		st.set_normal(n0); st.set_uv(Vector2(u0, 0.0)); st.add_vertex(p_tl)
 		st.set_normal(n1); st.set_uv(Vector2(u1, 0.0)); st.add_vertex(p_tr)
 
 		st.set_normal(n0); st.set_uv(Vector2(u0, v_bot)); st.add_vertex(p_bl)
 		st.set_normal(n1); st.set_uv(Vector2(u1, 0.0)); st.add_vertex(p_tr)
-		st.set_normal(n0); st.set_uv(Vector2(u0, 0.0)); st.add_vertex(p_tl)
+		st.set_normal(n1); st.set_uv(Vector2(u1, v_bot)); st.add_vertex(p_br)
 
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -255,7 +260,7 @@ func _build_conical_spire_roof(
 	rings: int,
 	mat: Material
 ) -> void:
-	# Multi-ring frustum cone with circumference-true 32 px/m UVs so shingles NEVER squash or pinch at spire tip!
+	# Multi-ring frustum cone with CW winding & snapped circumference UVs so shingles NEVER shear or pinch!
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var total_slope: float = sqrt((r_base - r_tip) * (r_base - r_tip) + (y_top - y_bot) * (y_top - y_bot))
@@ -270,10 +275,8 @@ func _build_conical_spire_roof(
 		var vb: float = (1.0 - t_bot) * total_slope / 2.0
 		var vt: float = (1.0 - t_top) * total_slope / 2.0
 
-		var arc_b: float = (TAU * rb) / float(segs)
-		var arc_t: float = (TAU * rt) / float(segs)
-		var half_ub: float = (arc_b / 2.0) * 0.5
-		var half_ut: float = (arc_t / 2.0) * 0.5
+		var r_mid: float = 0.5 * (rb + rt)
+		var ring_u_tiles: float = maxf(0.5, round((TAU * r_mid / 2.0) * 4.0) / 4.0)
 
 		for i in range(segs):
 			var a0: float = float(i) * TAU / float(segs)
@@ -283,18 +286,19 @@ func _build_conical_spire_roof(
 			var p_tr := Vector3(sin(a1) * rt, yt, cos(a1) * rt)
 			var p_tl := Vector3(sin(a0) * rt, yt, cos(a0) * rt)
 
-			var n0 := Vector3(sin(a0) * 0.82, 1.05, cos(a0) * 0.82).normalized()
-			var n1 := Vector3(sin(a1) * 0.82, 1.05, cos(a1) * 0.82).normalized()
+			var n0 := Vector3(sin(a0), 0.78, cos(a0)).normalized()
+			var n1 := Vector3(sin(a1), 0.78, cos(a1)).normalized()
 
-			# Subtle per-sector phase shift (0.5 tile offset on alternate sectors keeps shingle laps staggered)
-			var u_shift: float = 0.25 * float(i % 2)
-			st.set_normal(n0); st.set_uv(Vector2(u_shift + 0.5 - half_ub, vb)); st.add_vertex(p_bl)
-			st.set_normal(n1); st.set_uv(Vector2(u_shift + 0.5 + half_ub, vb)); st.add_vertex(p_br)
-			st.set_normal(n1); st.set_uv(Vector2(u_shift + 0.5 + half_ut, vt)); st.add_vertex(p_tr)
+			var u0: float = (float(i) / float(segs)) * ring_u_tiles
+			var u1: float = (float(i + 1) / float(segs)) * ring_u_tiles
 
-			st.set_normal(n0); st.set_uv(Vector2(u_shift + 0.5 - half_ub, vb)); st.add_vertex(p_bl)
-			st.set_normal(n1); st.set_uv(Vector2(u_shift + 0.5 + half_ut, vt)); st.add_vertex(p_tr)
-			st.set_normal(n0); st.set_uv(Vector2(u_shift + 0.5 - half_ut, vt)); st.add_vertex(p_tl)
+			st.set_normal(n0); st.set_uv(Vector2(u0, vb)); st.add_vertex(p_bl)
+			st.set_normal(n0); st.set_uv(Vector2(u0, vt)); st.add_vertex(p_tl)
+			st.set_normal(n1); st.set_uv(Vector2(u1, vt)); st.add_vertex(p_tr)
+
+			st.set_normal(n0); st.set_uv(Vector2(u0, vb)); st.add_vertex(p_bl)
+			st.set_normal(n1); st.set_uv(Vector2(u1, vt)); st.add_vertex(p_tr)
+			st.set_normal(n1); st.set_uv(Vector2(u1, vb)); st.add_vertex(p_br)
 
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -313,11 +317,23 @@ func _add_round_window(parent: Node3D, yaw_rad: float, y_pos: float, radius_pos:
 	sp.position = Vector3(sin(yaw_rad) * radius_pos, y_pos, cos(yaw_rad) * radius_pos)
 	sp.rotation_degrees = Vector3(0.0, rad_to_deg(yaw_rad), 0.0)
 	sp.shaded = false
-	sp.modulate = Color(0.95, 0.92, 0.88, 1.0)
+	sp.modulate = Color(1.12, 1.02, 0.86, 1.0)
 	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(sp)
+
+	var glow_tex := _load_tex(SOFT_GLOW_PATH)
+	if glow_tex != null:
+		var glow := Sprite3D.new()
+		glow.texture = glow_tex
+		glow.pixel_size = diam_m * 0.015
+		glow.position = Vector3(sin(yaw_rad) * (radius_pos + 0.03), y_pos, cos(yaw_rad) * (radius_pos + 0.03))
+		glow.rotation_degrees = Vector3(0.0, rad_to_deg(yaw_rad), 0.0)
+		glow.shaded = false
+		glow.modulate = Color(1.0, 0.72, 0.30, 0.42)
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(glow)
 
 
 func _build_crooked_wall_lantern(parent: Node3D, pos: Vector3, iron_mat: Material, glow_mat: Material) -> void:

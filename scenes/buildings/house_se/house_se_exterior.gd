@@ -6,22 +6,22 @@ const SOFT_GLOW_PATH := "res://assets/textures/hd2d/soft_glow.png"
 
 # Exact city lot house_se: 5.40m (-2.70..+2.70) x 3.60m (0.0..-3.60)
 # Priority inside 5.4m width:
-# - Symmetrical 2-story warm gray stone hall (w = 3.20m, HALL_CX = -0.05) + pitched gable roof (peak 4.98m)
-# - Back-left stone corner watchtower (w = 1.12m x 1.32m, pyramidal slate roof peak 5.78m + iron spire 5.98m)
-# - Compact wooden-fenced right training yard (w = 1.13m x 2.55m)
+# - Symmetrical 2-story warm gray stone hall (w = 2.86m, HALL_CX = -0.15) + pitched gable roof (peak 4.72m)
+# - Prominent back-left stone corner watchtower (w = 1.24m x 1.46m, pyramidal slate roof peak 5.55m + spire 5.75m)
+# - Clear wooden-fenced right training yard (w = 1.40m x 2.70m)
 const LOT_W := 5.40
 const LOT_D := 3.60
-const HALL_CX := -0.05
-const HALL_W := 3.20
-const HALL_D := 3.10
-const HALL_CZ := -1.80
-const HALL_H := 3.30
+const HALL_CX := -0.15
+const HALL_W := 2.86
+const HALL_D := 3.00
+const HALL_CZ := -1.78
+const HALL_H := 3.05
 
 var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 0.95)
+	set_meta(&"door_label_y", 0.42)
 	_build_exterior()
 
 
@@ -66,115 +66,122 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_exterior() -> void:
-	# Warm taupe-limestone gray stone & charcoal-slate gable roof (ZERO blue cast, ZERO crenellations!)
-	var stone_wall := _mat_tex("stone_knight_warm_gray.png", HALL_W, HALL_H, Color(0.94, 0.90, 0.85, 1.0), 0.90)
-	var stone_gable_proj := _mat_tex("stone_knight_warm_gray.png", 1.72, HALL_H, Color(0.94, 0.90, 0.85, 1.0), 0.90)
-	var stone_tower := _mat_tex("stone_knight_warm_gray.png", 1.12, 4.50, Color(0.96, 0.92, 0.87, 1.0), 0.90)
-	var stone_1x1 := _mat_tex("stone_knight_warm_gray.png", 2.0, 2.0, Color(0.94, 0.90, 0.85, 1.0), 0.90, Color.BLACK, 0.0, true)
-	var stone_trim := _mat_tex("stone_knight_warm_gray.png", 1.6, 0.4, Color(0.80, 0.77, 0.72, 1.0), 0.92)
-	var roof_slate_1x1 := _mat_tex("roof_knight_slate.png", 2.0, 2.0, Color(1.48, 1.54, 1.66, 1.0), 0.80, Color.BLACK, 0.0, true)
-	var roof_ridge := _mat_tex("roof_knight_slate.png", 3.5, 0.4, Color(1.20, 1.24, 1.34, 1.0), 0.84)
-	var yard_floor := _mat_tex("floor_knight_stone.png", 1.2, 2.5, Color(0.92, 0.90, 0.86, 1.0), 0.95)
-	var wood_fence := _mat_tex("wood_knight_planks.png", 1.2, 0.8, Color(1.18, 1.12, 1.04, 1.0), 0.90)
-	var wood_door := _mat_tex("wood_knight_planks.png", 0.9, 1.4, Color(1.06, 0.96, 0.84, 1.0), 0.88)
+	# Crisp 32 px/m running-bond warm gray stone & darker slate gable roof matching concept (ZERO crenellations!)
+	var stone_wall := _mat_tex("stone_knight_exterior.png", HALL_W, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
+	var stone_gable_proj := _mat_tex("stone_knight_exterior.png", 1.62, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
+	var stone_tower := _mat_tex("stone_knight_exterior.png", 1.24, 4.15, Color(1.02, 1.00, 0.96, 1.0), 0.90)
+	var stone_1x1 := _mat_tex("stone_knight_exterior.png", 2.0, 2.0, Color(1.00, 0.98, 0.95, 1.0), 0.90, Color.BLACK, 0.0, true)
+	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.6, 0.4, Color(0.84, 0.81, 0.77, 1.0), 0.92)
+	var roof_slate_1x1 := _mat_tex("roof_knight_slate.png", 2.0, 2.0, Color(0.76, 0.80, 0.88, 1.0), 0.86, Color.BLACK, 0.0, true)
+	var roof_ridge := _mat_tex("roof_knight_slate.png", 3.4, 0.4, Color(0.62, 0.66, 0.74, 1.0), 0.88)
+	var yard_floor := _mat_tex("floor_knight_stone.png", 1.4, 2.7, Color(1.24, 1.18, 1.10, 1.0), 0.94)
+	var wood_fence := _mat_tex("wood_knight_planks.png", 1.2, 0.8, Color(1.38, 1.24, 1.06, 1.0), 0.90)
+	var wood_door := _mat_tex("wood_knight_planks.png", 0.9, 1.4, Color(1.08, 0.98, 0.86, 1.0), 0.88)
+	var verge_wood := _mat_solid(Color(0.20, 0.16, 0.14, 1.0), 0.88)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
 
 	# ---------------------------------------------------------
-	# 1. SYMMETRICAL 2-STORY WARM-GRAY STONE MANOR HALL (3.20m x 3.10m x 3.30m)
+	# 1. SYMMETRICAL 2-STORY WARM-GRAY STONE MANOR HALL (2.86m x 3.00m x 3.05m)
 	# ---------------------------------------------------------
 	_add_box(Vector3(HALL_W, HALL_H, HALL_D), Vector3(HALL_CX, HALL_H * 0.5, HALL_CZ), stone_wall)
-	# Battered stone plinth foundation + floor-division stringcourse + eave cornice
-	_add_box(Vector3(HALL_W + 0.18, 0.38, HALL_D + 0.16), Vector3(HALL_CX, 0.19, HALL_CZ), stone_trim)
-	_add_box(Vector3(HALL_W + 0.14, 0.14, HALL_D + 0.14), Vector3(HALL_CX, 1.68, HALL_CZ), stone_trim)
+	_add_box(Vector3(HALL_W + 0.16, 0.34, HALL_D + 0.14), Vector3(HALL_CX, 0.17, HALL_CZ), stone_trim)
+	_add_box(Vector3(HALL_W + 0.12, 0.12, HALL_D + 0.12), Vector3(HALL_CX, 1.54, HALL_CZ), stone_trim)
 	_add_box(Vector3(HALL_W + 0.14, 0.14, HALL_D + 0.14), Vector3(HALL_CX, HALL_H - 0.04, HALL_CZ), stone_trim)
-	# Front corner stone pilasters for symmetrical military manor depth
 	for sx in [-1.0, 1.0]:
-		_add_box(Vector3(0.24, HALL_H, 0.22), Vector3(HALL_CX + sx * (HALL_W * 0.5 - 0.10), HALL_H * 0.5, HALL_CZ + HALL_D * 0.5 - 0.04), stone_trim)
+		_add_box(Vector3(0.22, HALL_H, 0.20), Vector3(HALL_CX + sx * (HALL_W * 0.5 - 0.09), HALL_H * 0.5, HALL_CZ + HALL_D * 0.5 - 0.03), stone_trim)
 
 	# ---------------------------------------------------------
-	# 2. PITCHED SLATE GABLE ROOF + FRONT CROSS-GABLE (NO crenellations!)
+	# 2. PITCHED SLATE GABLE ROOF + CRISP FRONT CROSS-GABLE + VERGE FASCIAS
 	# ---------------------------------------------------------
-	var hx0: float = HALL_CX - HALL_W * 0.5 - 0.18
-	var hx1: float = HALL_CX + HALL_W * 0.5 + 0.18
-	var zf: float = HALL_CZ + HALL_D * 0.5 + 0.16
-	var zb: float = HALL_CZ - HALL_D * 0.5 - 0.16
-	var eave_y: float = HALL_H - 0.02
-	var ridge_y: float = 4.72
+	var hx0: float = HALL_CX - HALL_W * 0.5 - 0.22
+	var hx1: float = HALL_CX + HALL_W * 0.5 + 0.22
+	var zf: float = HALL_CZ + HALL_D * 0.5 + 0.20
+	var zb: float = HALL_CZ - HALL_D * 0.5 - 0.18
+	var eave_y: float = HALL_H - 0.05
+	var ridge_y: float = 4.56
 
-	# Main pitched roof slopes (front facing +Z/+Y, rear facing -Z/+Y)
 	_add_quad_cw(Vector3(hx0, eave_y, zf), Vector3(hx1, eave_y, zf), Vector3(hx1, ridge_y, HALL_CZ), Vector3(hx0, ridge_y, HALL_CZ), roof_slate_1x1)
 	_add_quad_cw(Vector3(hx1, eave_y, zb), Vector3(hx0, eave_y, zb), Vector3(hx0, ridge_y, HALL_CZ), Vector3(hx1, ridge_y, HALL_CZ), roof_slate_1x1)
-	_add_box(Vector3(hx1 - hx0 + 0.08, 0.14, 0.22), Vector3(HALL_CX, ridge_y + 0.02, HALL_CZ), roof_ridge)
+	_add_box(Vector3(hx1 - hx0 + 0.08, 0.15, 0.22), Vector3(HALL_CX, ridge_y + 0.03, HALL_CZ), roof_ridge)
 
-	# Front cross-gable over center entrance (projection + stone triangle + twin roof slopes)
-	var gx_l: float = HALL_CX - 0.88
-	var gx_r: float = HALL_CX + 0.88
-	var gz_f: float = HALL_CZ + HALL_D * 0.5 + 0.12
-	var g_peak_y: float = 4.94
-	_add_box(Vector3(1.72, HALL_H, 0.18), Vector3(HALL_CX, HALL_H * 0.5, gz_f - 0.06), stone_gable_proj)
-	_add_triangle_cw(Vector3(gx_l + 0.02, HALL_H, gz_f + 0.04), Vector3(gx_r - 0.02, HALL_H, gz_f + 0.04), Vector3(HALL_CX, g_peak_y, gz_f + 0.04), stone_1x1)
-	# Cross-gable roof slopes running along Z from z_front to main ridge
-	_add_quad_cw(Vector3(gx_l - 0.14, HALL_H - 0.06, zb * 0.5 + gz_f * 0.5), Vector3(gx_l - 0.14, HALL_H - 0.06, gz_f + 0.14), Vector3(HALL_CX, g_peak_y + 0.06, gz_f + 0.14), Vector3(HALL_CX, g_peak_y + 0.06, HALL_CZ), roof_slate_1x1)
-	_add_quad_cw(Vector3(gx_r + 0.14, HALL_H - 0.06, gz_f + 0.14), Vector3(gx_r + 0.14, HALL_H - 0.06, zb * 0.5 + gz_f * 0.5), Vector3(HALL_CX, g_peak_y + 0.06, HALL_CZ), Vector3(HALL_CX, g_peak_y + 0.06, gz_f + 0.14), roof_slate_1x1)
-	_add_box(Vector3(0.18, 0.14, (gz_f + 0.16) - HALL_CZ), Vector3(HALL_CX, g_peak_y + 0.08, (gz_f + 0.16 + HALL_CZ) * 0.5), roof_ridge)
+	# Front cross-gable projecting over entrance (1.62m wide, 1.70m high stone triangle + clear slate slopes + dark bargeboard)
+	var gx_l: float = HALL_CX - 0.81
+	var gx_r: float = HALL_CX + 0.81
+	var gz_f: float = HALL_CZ + HALL_D * 0.5 + 0.14
+	var g_peak_y: float = 4.72
+	_add_box(Vector3(1.62, HALL_H, 0.18), Vector3(HALL_CX, HALL_H * 0.5, gz_f - 0.06), stone_gable_proj)
+	_add_triangle_cw(Vector3(gx_l + 0.02, HALL_H - 0.02, gz_f + 0.03), Vector3(gx_r - 0.02, HALL_H - 0.02, gz_f + 0.03), Vector3(HALL_CX, g_peak_y, gz_f + 0.03), stone_1x1)
+
+	var g_eave_x_l: float = gx_l - 0.15
+	var g_eave_x_r: float = gx_r + 0.15
+	var g_eave_y: float = HALL_H - 0.07
+	var g_roof_zf: float = gz_f + 0.16
+	_add_quad_cw(Vector3(g_eave_x_l, g_eave_y, HALL_CZ * 0.5 + g_roof_zf * 0.5), Vector3(g_eave_x_l, g_eave_y, g_roof_zf), Vector3(HALL_CX, g_peak_y + 0.06, g_roof_zf), Vector3(HALL_CX, g_peak_y + 0.06, HALL_CZ), roof_slate_1x1)
+	_add_quad_cw(Vector3(g_eave_x_r, g_eave_y, g_roof_zf), Vector3(g_eave_x_r, g_eave_y, HALL_CZ * 0.5 + g_roof_zf * 0.5), Vector3(HALL_CX, g_peak_y + 0.06, HALL_CZ), Vector3(HALL_CX, g_peak_y + 0.06, g_roof_zf), roof_slate_1x1)
+	_add_box(Vector3(0.20, 0.14, g_roof_zf - HALL_CZ + 0.06), Vector3(HALL_CX, g_peak_y + 0.08, (g_roof_zf + HALL_CZ) * 0.5), roof_ridge)
+
+	# Dark sloped bargeboard trim (verge fascia) outlining the front gable silhouette cleanly
+	var fascia_dx: float = HALL_CX - g_eave_x_l
+	var fascia_dy: float = (g_peak_y + 0.06) - g_eave_y
+	var fascia_len: float = sqrt(fascia_dx * fascia_dx + fascia_dy * fascia_dy) + 0.08
+	var fascia_ang: float = rad_to_deg(atan2(fascia_dy, fascia_dx))
+	_add_box(Vector3(fascia_len, 0.11, 0.10), Vector3((g_eave_x_l + HALL_CX) * 0.5, (g_eave_y + g_peak_y + 0.06) * 0.5, g_roof_zf - 0.03), verge_wood, Vector3(0.0, 0.0, fascia_ang))
+	_add_box(Vector3(fascia_len, 0.11, 0.10), Vector3((g_eave_x_r + HALL_CX) * 0.5, (g_eave_y + g_peak_y + 0.06) * 0.5, g_roof_zf - 0.03), verge_wood, Vector3(0.0, 0.0, -fascia_ang))
 
 	# ---------------------------------------------------------
-	# 3. BACK-LEFT CORNER STONE WATCHTOWER (1.12m x 1.32m x 4.50m + pyramidal slate roof)
+	# 3. PROMINENT CORNER STONE WATCHTOWER (1.24m x 1.46m x 4.15m, brought forward for full visibility)
 	# ---------------------------------------------------------
-	var tw_cx: float = -2.02
-	var tw_cz: float = -2.84
-	var tw_w: float = 1.12
-	var tw_d: float = 1.32
-	var tw_h: float = 4.50
+	var tw_cx: float = -2.04
+	var tw_cz: float = -2.35
+	var tw_w: float = 1.24
+	var tw_d: float = 1.46
+	var tw_h: float = 4.15
 	_add_box(Vector3(tw_w, tw_h, tw_d), Vector3(tw_cx, tw_h * 0.5, tw_cz), stone_tower)
-	_add_box(Vector3(tw_w + 0.14, 0.36, tw_d + 0.14), Vector3(tw_cx, 0.18, tw_cz), stone_trim)
+	_add_box(Vector3(tw_w + 0.14, 0.34, tw_d + 0.14), Vector3(tw_cx, 0.17, tw_cz), stone_trim)
+	_add_box(Vector3(tw_w + 0.14, 0.12, tw_d + 0.14), Vector3(tw_cx, 2.55, tw_cz), stone_trim)
 	_add_box(Vector3(tw_w + 0.16, 0.16, tw_d + 0.16), Vector3(tw_cx, tw_h - 0.06, tw_cz), stone_trim)
-	# Pyramidal 4-sided pointed slate roof (CW triangles, ZERO flat battlements!)
-	_build_pyramid_roof(Vector3(tw_cx, tw_h, tw_cz), tw_w * 0.5 + 0.18, tw_d * 0.5 + 0.18, 1.28, roof_slate_1x1)
-	_add_cyl(0.03, 0.24, Vector3(tw_cx, tw_h + 1.38, tw_cz), iron_mat)
+	_build_pyramid_roof(Vector3(tw_cx, tw_h, tw_cz), tw_w * 0.5 + 0.20, tw_d * 0.5 + 0.20, 1.40, roof_slate_1x1)
+	_add_cyl(0.03, 0.24, Vector3(tw_cx, tw_h + 1.50, tw_cz), iron_mat)
 
-	# Warm glowing slit/arched guard windows on corner watchtower
-	_add_window(Vector3(tw_cx, 3.86, tw_cz + tw_d * 0.5 + 0.02), Vector2(0.32, 0.54), stone_trim)
-	_add_window(Vector3(tw_cx, 2.38, tw_cz + tw_d * 0.5 + 0.02), Vector2(0.24, 0.44), stone_trim)
+	# Guard windows on corner watchtower
+	_add_window(Vector3(tw_cx, 3.55, tw_cz + tw_d * 0.5 + 0.02), Vector2(0.32, 0.56), stone_trim)
+	_add_window(Vector3(tw_cx, 2.15, tw_cz + tw_d * 0.5 + 0.02), Vector2(0.24, 0.44), stone_trim)
 
 	# ---------------------------------------------------------
 	# 4. ARCHED OAK DOORWAY + WINDOWS + NAVY WINGED-SHIELD BANNERS + FLAME SCONCES
 	# ---------------------------------------------------------
 	var front_z: float = HALL_CZ + HALL_D * 0.5
-	# Stone jambs & arched keystone surround centered at HALL_CX = -0.05
-	_add_box(Vector3(0.20, 1.36, 0.18), Vector3(HALL_CX - 0.44, 0.68, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.20, 1.36, 0.18), Vector3(HALL_CX + 0.44, 0.68, front_z + 0.04), stone_trim)
-	_add_box(Vector3(1.06, 0.18, 0.20), Vector3(HALL_CX, 1.42, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.76, 0.14, 0.21), Vector3(HALL_CX, 1.54, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.32, 0.12, 0.22), Vector3(HALL_CX, 1.60, front_z + 0.05), stone_trim)
-	# Recessed double oak door & iron hardware
-	_add_box(Vector3(0.72, 1.32, 0.08), Vector3(HALL_CX, 0.68, front_z + 0.01), wood_door)
-	_add_box(Vector3(0.05, 1.30, 0.04), Vector3(HALL_CX, 0.68, front_z + 0.05), iron_mat)
-	for sy in [0.42, 1.02]:
-		_add_box(Vector3(0.62, 0.04, 0.03), Vector3(HALL_CX, sy, front_z + 0.06), iron_mat)
-	# Worn slightly uneven doorstep
-	_add_box(Vector3(1.16, 0.09, 0.42), Vector3(HALL_CX, 0.045, front_z + 0.26), stone_trim, Vector3(0.0, 1.0, 0.0))
+	_add_box(Vector3(0.18, 1.28, 0.16), Vector3(HALL_CX - 0.42, 0.64, front_z + 0.04), stone_trim)
+	_add_box(Vector3(0.18, 1.28, 0.16), Vector3(HALL_CX + 0.42, 0.64, front_z + 0.04), stone_trim)
+	_add_box(Vector3(1.02, 0.16, 0.18), Vector3(HALL_CX, 1.34, front_z + 0.04), stone_trim)
+	_add_box(Vector3(0.72, 0.12, 0.19), Vector3(HALL_CX, 1.45, front_z + 0.04), stone_trim)
+	_add_box(Vector3(0.30, 0.11, 0.20), Vector3(HALL_CX, 1.51, front_z + 0.05), stone_trim)
+	_add_box(Vector3(0.68, 1.24, 0.08), Vector3(HALL_CX, 0.64, front_z + 0.01), wood_door)
+	_add_box(Vector3(0.05, 1.22, 0.04), Vector3(HALL_CX, 0.64, front_z + 0.05), iron_mat)
+	for sy in [0.40, 0.96]:
+		_add_box(Vector3(0.58, 0.04, 0.03), Vector3(HALL_CX, sy, front_z + 0.06), iron_mat)
+	_add_box(Vector3(1.12, 0.08, 0.40), Vector3(HALL_CX, 0.04, front_z + 0.24), stone_trim, Vector3(0.0, 1.0, 0.0))
 
-	# Five diamond-paned warm amber windows (2 flanking 1st floor, 3 across 2nd floor + gable slit)
-	_add_window(Vector3(HALL_CX - 1.12, 1.02, front_z + 0.02), Vector2(0.56, 0.68), stone_trim)
-	_add_window(Vector3(HALL_CX + 1.12, 1.02, front_z + 0.02), Vector2(0.56, 0.68), stone_trim)
-	_add_window(Vector3(HALL_CX - 1.12, 2.42, front_z + 0.02), Vector2(0.56, 0.68), stone_trim)
-	_add_window(Vector3(HALL_CX, 2.46, front_z + 0.05), Vector2(0.52, 0.64), stone_trim)
-	_add_window(Vector3(HALL_CX + 1.12, 2.42, front_z + 0.02), Vector2(0.56, 0.68), stone_trim)
-	_add_window(Vector3(HALL_CX, 4.02, gz_f + 0.05), Vector2(0.26, 0.42), stone_trim)
+	# Five diamond-paned warm amber windows cleanly framed inside pilasters
+	_add_window(Vector3(HALL_CX - 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
+	_add_window(Vector3(HALL_CX + 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
+	_add_window(Vector3(HALL_CX - 0.98, 2.26, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
+	_add_window(Vector3(HALL_CX, 2.30, front_z + 0.05), Vector2(0.48, 0.60), stone_trim)
+	_add_window(Vector3(HALL_CX + 0.98, 2.26, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
+	_add_window(Vector3(HALL_CX, 3.74, gz_f + 0.05), Vector2(0.26, 0.42), stone_trim)
 
-	# Unique Navy Winged-Shield Banners flanking 2nd-story center gable IN FRONT of projecting stone gable!
-	var banner_z: float = gz_f + 0.08
-	_add_box(Vector3(0.46, 0.04, 0.05), Vector3(HALL_CX - 0.58, 2.86, banner_z - 0.02), iron_mat)
-	_add_prop_sprite(self, PROP_DIR + "banner_knight_winged_shield.png", Vector3(HALL_CX - 0.58, 2.84, banner_z), 0.78, "top", false, Color(0.96, 0.98, 1.0, 1.0))
-	_add_box(Vector3(0.46, 0.04, 0.05), Vector3(HALL_CX + 0.58, 2.86, banner_z - 0.02), iron_mat)
-	var b_right := _add_prop_sprite(self, PROP_DIR + "banner_knight_winged_frayed.png", Vector3(HALL_CX + 0.58, 2.84, banner_z), 0.78, "top", false, Color(0.96, 0.98, 1.0, 1.0))
+	# Navy Winged-Shield Banners high on 2nd-story front projection (ZERO overlap with door label!)
+	var banner_z: float = gz_f + 0.09
+	_add_box(Vector3(0.44, 0.04, 0.05), Vector3(HALL_CX - 0.54, 2.68, banner_z - 0.02), iron_mat)
+	_add_prop_sprite(self, PROP_DIR + "banner_knight_winged_shield.png", Vector3(HALL_CX - 0.54, 2.66, banner_z), 0.74, "top", false, Color(0.96, 0.98, 1.0, 1.0))
+	_add_box(Vector3(0.44, 0.04, 0.05), Vector3(HALL_CX + 0.54, 2.68, banner_z - 0.02), iron_mat)
+	var b_right := _add_prop_sprite(self, PROP_DIR + "banner_knight_winged_frayed.png", Vector3(HALL_CX + 0.54, 2.66, banner_z), 0.74, "top", false, Color(0.96, 0.98, 1.0, 1.0))
 	if b_right != null:
-		b_right.rotation_degrees = Vector3(0.0, 0.0, -2.5)  # subtle frayed lived-in tilt
+		b_right.rotation_degrees = Vector3(0.0, 0.0, -2.5)
 
-	# Twin wrought-iron entrance sconces with LayeredOrganicFlame + 1 compact front OmniLight3D
-	for sx in [-0.72, 0.72]:
-		var s_pos := Vector3(HALL_CX + sx, 1.22, front_z + 0.10)
+	# Twin wrought-iron entrance sconces with LayeredOrganicFlame + 1 compact OmniLight3D illuminating facade & right training yard
+	for sx in [-0.66, 0.66]:
+		var s_pos := Vector3(HALL_CX + sx, 1.18, front_z + 0.10)
 		_add_box(Vector3(0.05, 0.22, 0.05), s_pos + Vector3(0.0, -0.06, -0.04), iron_mat)
 		_add_box(Vector3(0.14, 0.04, 0.14), s_pos + Vector3(0.0, 0.02, 0.02), iron_mat)
 		var fl := LayeredOrganicFlame.new()
@@ -182,40 +189,38 @@ func _build_exterior() -> void:
 		fl.position = s_pos + Vector3(0.0, 0.04, 0.04)
 		add_child(fl)
 	var door_omni := BuildingStandards.configure_shadowless_omni(
-		Vector3(HALL_CX, 1.65, front_z + 1.05),
+		Vector3(0.20, 1.65, front_z + 1.15),
 		Color(1.0, 0.78, 0.44, 1.0),
-		1.15,
-		6.0,
+		1.20,
+		6.8,
 		1.15
 	)
 	add_child(door_omni)
 
 	# ---------------------------------------------------------
-	# 5. COMPACT FENCED TRAINING YARD ON RIGHT SIDE (1.13m x 2.55m)
+	# 5. EXPANDED FENCED TRAINING YARD ON RIGHT SIDE (1.40m x 2.70m, clearly readable!)
 	# ---------------------------------------------------------
-	var y_x0: float = 1.55
-	var y_x1: float = 2.66
+	var y_x0: float = 1.28
+	var y_x1: float = 2.68
 	var y_cx: float = (y_x0 + y_x1) * 0.5
-	var y_z0: float = -2.88
-	var y_z1: float = -0.35
+	var y_z0: float = -2.95
+	var y_z1: float = -0.25
 	var y_cz: float = (y_z0 + y_z1) * 0.5
 	var y_w: float = y_x1 - y_x0
 	var y_d: float = y_z1 - y_z0
 	_add_box(Vector3(y_w, 0.06, y_d), Vector3(y_cx, 0.03, y_cz), yard_floor, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Low wooden fence perimeter with crooked corner post + front training gap
-	for pz in [y_z0, -1.62, y_z1]:
-		_add_box(Vector3(0.09, 0.74, 0.09), Vector3(y_x1 - 0.04, 0.37, pz), wood_fence, Vector3(0.0, 0.0, -3.0 if pz == y_z1 else 1.5))
-	_add_box(Vector3(0.09, 0.74, 0.09), Vector3(y_x0 + 0.14, 0.37, y_z1), wood_fence)
-	_add_box(Vector3(0.07, 0.06, y_d), Vector3(y_x1 - 0.04, 0.56, y_cz), wood_fence)
-	_add_box(Vector3(0.07, 0.06, y_d), Vector3(y_x1 - 0.04, 0.28, y_cz), wood_fence)
-	_add_box(Vector3(y_w * 0.45, 0.06, 0.07), Vector3(y_x1 - y_w * 0.22, 0.54, y_z1), wood_fence)
-	_add_box(Vector3(y_w * 0.45, 0.06, 0.07), Vector3(y_x1 - y_w * 0.22, 0.28, y_z1), wood_fence)
+	for pz in [y_z0, -1.60, y_z1]:
+		_add_box(Vector3(0.10, 0.78, 0.10), Vector3(y_x1 - 0.04, 0.39, pz), wood_fence, Vector3(0.0, 0.0, -3.0 if pz == y_z1 else 1.5))
+	_add_box(Vector3(0.10, 0.78, 0.10), Vector3(y_x0 + 0.16, 0.39, y_z1), wood_fence)
+	_add_box(Vector3(0.07, 0.07, y_d), Vector3(y_x1 - 0.04, 0.60, y_cz), wood_fence)
+	_add_box(Vector3(0.07, 0.07, y_d), Vector3(y_x1 - 0.04, 0.30, y_cz), wood_fence)
+	_add_box(Vector3(y_w * 0.45, 0.07, 0.07), Vector3(y_x1 - y_w * 0.22, 0.58, y_z1), wood_fence)
+	_add_box(Vector3(y_w * 0.45, 0.07, 0.07), Vector3(y_x1 - y_w * 0.22, 0.30, y_z1), wood_fence)
 
-	# Practice dummy, wooden sword rack & small supply chest inside right training yard
-	_add_prop_sprite(self, PROP_DIR + "prop_knight_dummy.png", Vector3(2.14, 0.06, -1.15), 1.10, "bottom", true, Color(0.95, 0.93, 0.90, 1.0))
-	_add_prop_sprite(self, PROP_DIR + "prop_knight_sword_rack.png", Vector3(1.98, 0.06, -2.25), 0.78, "bottom", false, Color(0.94, 0.92, 0.90, 1.0))
-	_add_prop_sprite(self, PROP_DIR + "prop_knight_chest.png", Vector3(2.38, 0.06, -2.52), 0.56, "bottom", false, Color(0.94, 0.92, 0.90, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_knight_dummy.png", Vector3(2.18, 0.06, -0.95), 1.16, "bottom", true, Color(0.98, 0.96, 0.92, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_knight_sword_rack.png", Vector3(1.72, 0.06, -2.05), 0.86, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
+	_add_prop_sprite(self, PROP_DIR + "prop_knight_chest.png", Vector3(2.34, 0.06, -2.35), 0.62, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
 
 	# ---------------------------------------------------------
 	# 6. FULL-LOT PHYSICS COLLIDER (5.24m x 4.5m x 3.46m)

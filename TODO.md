@@ -59,6 +59,14 @@
 - [ ] **(f) Dua rak samping depan terlihat miring (`scenes/buildings/apothecary/apothecary_interior.gd`)**:
   - Rapikan orientasi dan penempatan dua rak samping depan (barat & timur) agar tidak tampak janggal terhadap kamera.
 
+## Utang Polesan Tahap 6 — Rumah Ksatria Sir Rowan (`house_se`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Dinding batu interior terlalu besar dan buram (`scenes/buildings/house_se/house_se_interior.gd` / `assets/buildings/textures/stone_knight_warm_gray.png`)**:
+  - Skala batu dinding bagian dalam tampak terlalu besar dan agak buram; perlu diperhalus ke kepadatan batu `32 px/m` yang lebih tajam.
+- [ ] **(b) Lantai interior terlalu gelap (`scenes/buildings/house_se/house_se_interior.gd` / `assets/buildings/textures/floor_knight_stone.png` / `wood_knight_planks.png`)**:
+  - Warna lantai batu dan papan kayu bagian dalam terlalu gelap; perlu dinaikkan keterbacaannya agar tekstur ubin dan bekas latihan terlihat jelas.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.

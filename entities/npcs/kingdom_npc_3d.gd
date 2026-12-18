@@ -29,6 +29,7 @@ const SOFT_GLOW_TEX := "res://assets/textures/hd2d/soft_glow.png"
 @export var is_gate: bool = false
 @export var is_door: bool = false
 @export var door_label_y_override: float = -1.0
+@export var door_label_z_override: float = 0.0
 @export var building_id: StringName = &""
 @export var door_prompt_text: String = "[E] Masuk"
 @export var accent_color: Color = Color(0.98, 0.82, 0.42, 1.0)
@@ -76,6 +77,8 @@ func _ready() -> void:
 			var base_y: float = door_label_y_override if door_label_y_override >= 0.0 else 2.75
 			name_label.position.y = base_y
 			prompt_label.position.y = base_y + 0.44
+			name_label.position.z = door_label_z_override
+			prompt_label.position.z = door_label_z_override
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
 		name_label.position.y = 2.00

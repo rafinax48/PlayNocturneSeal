@@ -21,7 +21,8 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 0.42)
+	set_meta(&"door_label_y", 0.08)
+	set_meta(&"door_label_z", 0.85)
 	_build_exterior()
 
 
@@ -76,7 +77,7 @@ func _build_exterior() -> void:
 	var roof_ridge := _mat_tex("roof_knight_slate.png", 3.4, 0.4, Color(0.62, 0.66, 0.74, 1.0), 0.88)
 	var yard_floor := _mat_tex("floor_knight_stone.png", 1.4, 2.7, Color(1.24, 1.18, 1.10, 1.0), 0.94)
 	var wood_fence := _mat_tex("wood_knight_planks.png", 1.2, 0.8, Color(1.38, 1.24, 1.06, 1.0), 0.90)
-	var wood_door := _mat_tex("wood_knight_planks.png", 0.9, 1.4, Color(1.08, 0.98, 0.86, 1.0), 0.88)
+	var wood_door := _mat_tex("wood_knight_planks.png", 0.9, 1.4, Color(1.38, 1.12, 0.88, 1.0), 0.86)
 	var verge_wood := _mat_solid(Color(0.20, 0.16, 0.14, 1.0), 0.88)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
 
@@ -148,25 +149,28 @@ func _build_exterior() -> void:
 	_add_window(Vector3(tw_cx, 2.15, tw_cz + tw_d * 0.5 + 0.02), Vector2(0.24, 0.44), stone_trim)
 
 	# ---------------------------------------------------------
-	# 4. ARCHED OAK DOORWAY + WINDOWS + NAVY WINGED-SHIELD BANNERS + FLAME SCONCES
+	# 4. STANDARDIZED ARCHED DOORWAY ON PROJECTING BAY + WINDOWS + WINGED BANNERS
 	# ---------------------------------------------------------
 	var front_z: float = HALL_CZ + HALL_D * 0.5
-	_add_box(Vector3(0.18, 1.28, 0.16), Vector3(HALL_CX - 0.42, 0.64, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.18, 1.28, 0.16), Vector3(HALL_CX + 0.42, 0.64, front_z + 0.04), stone_trim)
-	_add_box(Vector3(1.02, 0.16, 0.18), Vector3(HALL_CX, 1.34, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.72, 0.12, 0.19), Vector3(HALL_CX, 1.45, front_z + 0.04), stone_trim)
-	_add_box(Vector3(0.30, 0.11, 0.20), Vector3(HALL_CX, 1.51, front_z + 0.05), stone_trim)
-	_add_box(Vector3(0.68, 1.24, 0.08), Vector3(HALL_CX, 0.64, front_z + 0.01), wood_door)
-	_add_box(Vector3(0.05, 1.22, 0.04), Vector3(HALL_CX, 0.64, front_z + 0.05), iron_mat)
-	for sy in [0.40, 0.96]:
-		_add_box(Vector3(0.58, 0.04, 0.03), Vector3(HALL_CX, sy, front_z + 0.06), iron_mat)
-	_add_box(Vector3(1.12, 0.08, 0.40), Vector3(HALL_CX, 0.04, front_z + 0.24), stone_trim, Vector3(0.0, 1.0, 0.0))
+	var proj_front_z: float = gz_f + 0.03
+	BuildingStandards.build_standard_door_assembly(
+		self,
+		Vector3(HALL_CX, 0.0, proj_front_z),
+		Vector2(0.76, 1.32),
+		wood_door,
+		stone_trim,
+		stone_trim,
+		iron_mat,
+		true
+	)
+	_add_box(Vector3(0.78, 0.12, 0.22), Vector3(HALL_CX, 1.54, proj_front_z + 0.08), stone_trim)
+	_add_box(Vector3(0.32, 0.11, 0.24), Vector3(HALL_CX, 1.61, proj_front_z + 0.09), stone_trim)
 
-	# Five diamond-paned warm amber windows cleanly framed inside pilasters
+	# Five diamond-paned warm amber windows cleanly visible in front of respective bay faces
 	_add_window(Vector3(HALL_CX - 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
 	_add_window(Vector3(HALL_CX + 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
 	_add_window(Vector3(HALL_CX - 0.98, 2.26, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
-	_add_window(Vector3(HALL_CX, 2.30, front_z + 0.05), Vector2(0.48, 0.60), stone_trim)
+	_add_window(Vector3(HALL_CX, 2.30, proj_front_z + 0.01), Vector2(0.48, 0.60), stone_trim)
 	_add_window(Vector3(HALL_CX + 0.98, 2.26, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
 	_add_window(Vector3(HALL_CX, 3.74, gz_f + 0.05), Vector2(0.26, 0.42), stone_trim)
 
@@ -181,7 +185,7 @@ func _build_exterior() -> void:
 
 	# Twin wrought-iron entrance sconces with LayeredOrganicFlame + 1 compact OmniLight3D illuminating facade & right training yard
 	for sx in [-0.66, 0.66]:
-		var s_pos := Vector3(HALL_CX + sx, 1.18, front_z + 0.10)
+		var s_pos := Vector3(HALL_CX + sx, 1.18, proj_front_z + 0.08)
 		_add_box(Vector3(0.05, 0.22, 0.05), s_pos + Vector3(0.0, -0.06, -0.04), iron_mat)
 		_add_box(Vector3(0.14, 0.04, 0.14), s_pos + Vector3(0.0, 0.02, 0.02), iron_mat)
 		var fl := LayeredOrganicFlame.new()
@@ -189,7 +193,7 @@ func _build_exterior() -> void:
 		fl.position = s_pos + Vector3(0.0, 0.04, 0.04)
 		add_child(fl)
 	var door_omni := BuildingStandards.configure_shadowless_omni(
-		Vector3(0.20, 1.65, front_z + 1.15),
+		Vector3(0.20, 1.65, proj_front_z + 1.15),
 		Color(1.0, 0.78, 0.44, 1.0),
 		1.20,
 		6.8,

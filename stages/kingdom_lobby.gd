@@ -70,6 +70,8 @@ func _spawn_building_doors() -> void:
 		door.set(&"accent_color", entry["accent"] as Color)
 		if float(entry.get("label_y", -1.0)) >= 0.0:
 			door.set(&"door_label_y_override", float(entry["label_y"]))
+		if not is_zero_approx(float(entry.get("label_z", 0.0))):
+			door.set(&"door_label_z_override", float(entry["label_z"]))
 		door.set_meta(&"return_pos", entry["return_pos"])
 		world.add_child(door)
 

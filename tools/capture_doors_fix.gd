@@ -45,6 +45,11 @@ func _process(_delta: float) -> void:
 		_place_player(Vector3(19.35, -1.2, 9.25))
 	elif _phase == 1 and _frames >= 16:
 		_save_shot("cottage_se_door_fixed.png")
+		_phase = 2
+		_frames = 0
+		_place_player(Vector3(7.90, -1.2, 9.25))
+	elif _phase == 2 and _frames >= 16:
+		_save_shot("apothecary_door_fixed.png")
 		get_tree().quit(0)
 
 

@@ -20,7 +20,8 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 1.15)
+	set_meta(&"door_label_y", 0.08)
+	set_meta(&"door_label_z", 0.82)
 	_build_exterior()
 
 
@@ -135,33 +136,66 @@ func _build_exterior() -> void:
 	_add_round_window(pivot, 0.56, 2.18, TOWER_R + 0.01, 0.60)   # High-right medium porthole
 
 	# ---------------------------------------------------------
-	# 5. ARCHED FLUSH OAK DOOR (FREED DOORWAY!) + CROOKED LANTERN + SOFT POTION SIGN
+	# 5. STUDDED ARCHED OAK DOOR CLEAR OF DRUM/PLINTH + VOUSSOIR ARCH + WARM THRESHOLD LIGHT
 	# ---------------------------------------------------------
-	var door_off := Vector3(0.0, 0.0, TOWER_R - 0.05)
-	_add_child_box(pivot, Vector3(0.20, 1.38, 0.14), door_off + Vector3(-0.38, 0.69, 0.01), stone_trim)
-	_add_child_box(pivot, Vector3(0.20, 1.38, 0.14), door_off + Vector3(0.38, 0.69, 0.01), stone_trim)
-	_add_child_box(pivot, Vector3(0.96, 0.18, 0.15), door_off + Vector3(0.0, 1.44, 0.01), stone_trim)
-	_add_child_box(pivot, Vector3(0.68, 0.14, 0.16), door_off + Vector3(0.0, 1.56, 0.01), stone_trim)
-	_add_child_box(pivot, Vector3(0.30, 0.12, 0.17), door_off + Vector3(0.0, 1.62, 0.02), stone_trim)
+	var door_base_z: float = TOWER_R + 0.16  # 1.64m > plinth 1.62m & drum 1.48m (ZERO clipping!)
+	var arch_back_mat := _mat_solid(Color(0.08, 0.07, 0.07, 1.0), 0.96, 0.0)
+	_add_child_box(pivot, Vector3(0.84, 1.36, 0.34), Vector3(0.0, 0.68, door_base_z - 0.17), arch_back_mat)
+	# Projecting stone jambs connecting curved tower drum cleanly to door portal
+	_add_child_box(pivot, Vector3(0.22, 1.10, 0.38), Vector3(-0.46, 0.55, door_base_z - 0.14), stone_trim)
+	_add_child_box(pivot, Vector3(0.22, 1.10, 0.38), Vector3(0.46, 0.55, door_base_z - 0.14), stone_trim)
+	# Curved voussoir stone arch ring framing rounded top of arched door
+	var arch_angles: Array[float] = [-72.0, -48.0, -24.0, 0.0, 24.0, 48.0, 72.0]
+	for ang_deg in arch_angles:
+		var ar: float = deg_to_rad(ang_deg)
+		var abox := _make_box(Vector3(0.22, 0.18, 0.32), Vector3(sin(ar) * 0.45, 0.98 + cos(ar) * 0.45, door_base_z - 0.10), stone_trim, Vector3(0.0, 0.0, -ang_deg))
+		pivot.add_child(abox)
 
-	_add_child_box(pivot, Vector3(0.64, 1.34, 0.06), door_off + Vector3(0.0, 0.68, -0.01), wood_door_mat)
-	_add_child_box(pivot, Vector3(0.48, 0.045, 0.03), door_off + Vector3(-0.04, 0.40, 0.03), iron_mat)
-	_add_child_box(pivot, Vector3(0.48, 0.045, 0.03), door_off + Vector3(-0.04, 1.04, 0.03), iron_mat)
-	_add_child_box(pivot, Vector3(0.08, 0.08, 0.04), door_off + Vector3(0.20, 0.68, 0.03), iron_mat)
+	# Crisp 64x64 studded arched oak door QuadMesh cleanly in front of recess backing (ZERO Z-fighting!)
+	var door_tex := _load_tex(TEX_DIR + "door_apothecary_oak_arched.png")
+	if door_tex != null:
+		var dmat := StandardMaterial3D.new()
+		dmat.albedo_texture = door_tex
+		dmat.albedo_color = Color(1.08, 1.02, 0.96, 1.0)
+		dmat.roughness = 0.86
+		dmat.metallic = 0.0
+		dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		dmat.alpha_scissor_threshold = 0.45
+		dmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		var dquad := QuadMesh.new()
+		dquad.size = Vector2(0.78, 1.38)
+		var dmi := MeshInstance3D.new()
+		dmi.mesh = dquad
+		dmi.material_override = dmat
+		dmi.position = Vector3(0.0, 0.70, door_base_z + 0.025)
+		dmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(dmi)
 
-	# Flush low stone threshold step tucked right against tower base (no protruding steps or crates in doorway!)
-	_add_box(Vector3(1.06, 0.08, 0.34), Vector3(TOWER_CX, 0.04, -0.30), stone_trim, Vector3(0.0, 1.0, 0.0))
+	# Two-tier mossy stone threshold steps projecting in front of arched doorway
+	_add_child_box(pivot, Vector3(1.16, 0.08, 0.44), Vector3(0.0, 0.04, door_base_z + 0.22), stone_trim, Vector3(0.0, 1.2, 0.0))
+	_add_child_box(pivot, Vector3(0.96, 0.07, 0.24), Vector3(0.02, 0.10, door_base_z + 0.12), stone_trim, Vector3(0.0, -1.5, 0.0))
 
-	# Slightly crooked wrought-iron wall lantern left of door + compact warm shadowless door spill
-	_build_crooked_wall_lantern(pivot, Vector3(-0.62, 1.32, TOWER_R + 0.04), iron_mat, lantern_glow)
+	# Slightly crooked wrought-iron wall lantern with LayeredOrganicFlame + warm threshold spill
+	_build_crooked_wall_lantern(pivot, Vector3(-0.66, 1.24, door_base_z + 0.06), iron_mat, lantern_glow)
 	var lantern_omni := BuildingStandards.configure_shadowless_omni(
-		Vector3(-0.35, 1.45, TOWER_R + 0.78),
-		Color(1.0, 0.76, 0.40, 1.0),
+		Vector3(0.0, 1.05, TOWER_R + 0.85),
+		Color(1.0, 0.78, 0.42, 1.0),
 		1.45,
-		6.4,
+		5.8,
 		1.15
 	)
 	pivot.add_child(lantern_omni)
+	var step_glow_tex := _load_tex(SOFT_GLOW_PATH)
+	if step_glow_tex != null:
+		var step_glow := Sprite3D.new()
+		step_glow.texture = step_glow_tex
+		step_glow.pixel_size = 0.028
+		step_glow.position = Vector3(0.0, 0.03, TOWER_R + 0.56)
+		step_glow.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		step_glow.shaded = false
+		step_glow.modulate = Color(1.0, 0.72, 0.34, 0.34)
+		step_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(step_glow)
 
 	# Soft-glowing Wrought-Iron Potion Bottle Sign on right side of tower (Requirement 5 — zero HDR glare!)
 	_add_child_box(pivot, Vector3(0.46, 0.05, 0.05), Vector3(TOWER_R + 0.18, 1.76, 0.48), iron_mat)
@@ -336,14 +370,17 @@ func _add_round_window(parent: Node3D, yaw_rad: float, y_pos: float, radius_pos:
 		parent.add_child(glow)
 
 
-func _build_crooked_wall_lantern(parent: Node3D, pos: Vector3, iron_mat: Material, glow_mat: Material) -> void:
+func _build_crooked_wall_lantern(parent: Node3D, pos: Vector3, iron_mat: Material, _glow_mat: Material) -> void:
 	var h := Node3D.new()
 	h.position = pos
 	h.rotation_degrees = Vector3(0.0, 0.0, 6.5)  # Subtle crooked lantern angle
 	parent.add_child(h)
 	_add_child_box(h, Vector3(0.05, 0.05, 0.16), Vector3(0.0, 0.12, 0.0), iron_mat)
 	_add_child_box(h, Vector3(0.18, 0.05, 0.18), Vector3(0.0, 0.11, 0.06), iron_mat)
-	_lantern_flame = _add_child_cyl(h, 0.055, 0.16, Vector3(0.0, 0.0, 0.06), glow_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var fl := LayeredOrganicFlame.new()
+	fl.configure(0.14, 0.20, 0.08, false, null, 0.0)
+	fl.position = Vector3(0.0, -0.05, 0.06)
+	h.add_child(fl)
 	_add_child_box(h, Vector3(0.15, 0.04, 0.15), Vector3(0.0, -0.09, 0.06), iron_mat)
 
 

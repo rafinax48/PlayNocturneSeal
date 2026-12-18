@@ -46,10 +46,18 @@
 ## Utang Polesan Tahap 5 — Alchemist Apothecary (`apothecary`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
 
-- [ ] **(a) Dinding batu interior buram / terlalu hijau (`scenes/buildings/apothecary/apothecary_interior.gd` / `assets/buildings/textures/stone_apothecary_tower.png`)**:
-  - Tekstur dinding batu bagian dalam tampak agak buram dan bernuansa terlalu kehijauan; perlu diperjelas detail batunya dan dinetralkan warnanya.
-- [ ] **(b) Dua rak samping depan terlihat miring (`scenes/buildings/apothecary/apothecary_interior.gd`)**:
-  - Dua rak buku pada sisi samping depan interior tampak miring terhadap sudut pandang kamera; perlu dirapikan orientasi dan posisinya.
+- [ ] **(a) Atap apothecary terlalu terang/jenuh (`scenes/buildings/apothecary/apothecary_exterior.gd` / `assets/buildings/textures/roof_purple_scales.png`)**:
+  - Gelapkan dan turunkan saturasi atap kerucut ke warna plum tua yang selaras dengan suasana malam kota.
+- [ ] **(b) Label menutupi pintu (`scenes/buildings/apothecary/apothecary_exterior.gd`)**:
+  - Sesuaikan posisi `Label3D` pintu agar tidak menimpa daun pintu maupun jendela/atap.
+- [ ] **(c) Menara kurang tinggi (`scenes/buildings/apothecary/apothecary_exterior.gd`)**:
+  - Tinggikan proporsi menara agar siluet menara alchemist lebih ramping dan menjulang.
+- [ ] **(d) Cerobong bengkok dan asap hilang (`scenes/buildings/apothecary/apothecary_exterior.gd`)**:
+  - Perjelas siluet cerobong bengkok agar tidak tenggelam di belakang atap serta tambahkan efek kepulan asap tipis.
+- [ ] **(e) Dinding batu interior buram/terlalu hijau (`scenes/buildings/apothecary/apothecary_interior.gd` / `assets/buildings/textures/stone_apothecary_tower.png`)**:
+  - Pertajam detail batu dinding interior dan netralkan nuansa kehijauannya.
+- [ ] **(f) Dua rak samping depan terlihat miring (`scenes/buildings/apothecary/apothecary_interior.gd`)**:
+  - Rapikan orientasi dan penempatan dua rak samping depan (barat & timur) agar tidak tampak janggal terhadap kamera.
 
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.

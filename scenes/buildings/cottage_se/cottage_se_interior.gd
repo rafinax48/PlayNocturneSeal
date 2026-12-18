@@ -70,7 +70,10 @@ func _mat_surf(
 ) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
 	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
-	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, false, Color.BLACK, 0.0)
+	var m := BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, false, Color.BLACK, 0.0)
+	m.metallic_specular = 0.0
+	m.emission_enabled = false
+	return m
 
 
 func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> StandardMaterial3D:
@@ -83,21 +86,19 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_interior() -> void:
-	var floor_wood := _mat_surf("wood_floor_warm.png", ROOM_W, 3.25, Color(1.06, 0.98, 0.90, 1.0), 0.94)
-	floor_wood.metallic_specular = 0.0
-	var floor_stone := _mat_surf("floor_knight_stone.png", ROOM_W, 3.95, Color(1.06, 1.02, 0.98, 1.0), 0.96)
-	floor_stone.metallic_specular = 0.0
-	var wall_brick := _mat_surf("brick_red_oven.png", ROOM_W, 0.98, Color(1.04, 0.96, 0.92, 1.0), 0.90)
-	var wall_brick_side := _mat_surf("brick_red_oven.png", ROOM_D, 0.98, Color(1.02, 0.94, 0.90, 1.0), 0.90)
-	var wall_brick_1x1 := _mat_surf("brick_red_oven.png", 2.0, 2.0, Color(1.04, 0.96, 0.92, 1.0), 0.90, true)
-	var wall_plaster := _mat_surf("plaster_bakery_peeling.png", ROOM_W, WALL_H - 0.98, Color(1.02, 0.98, 0.92, 1.0), 0.90)
-	var wall_plaster_side := _mat_surf("plaster_bakery_peeling.png", ROOM_D, WALL_H - 0.98, Color(0.98, 0.94, 0.88, 1.0), 0.90)
-	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 1.4, Color(1.00, 0.94, 0.88, 1.0), 0.88)
-	var wood_counter := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(1.04, 0.96, 0.88, 1.0), 0.88)
-	var stone_trim := _mat_surf("stone_knight_exterior.png", 2.0, 0.6, Color(0.90, 0.88, 0.86, 1.0), 0.92)
-	var rush_mat := _mat_surf("mat_rush_woven.png", 1.70, 0.72, Color(0.84, 0.78, 0.70, 1.0), 0.98)
-	rush_mat.metallic_specular = 0.0
-	var wall_low := _mat_surf("brick_red_oven.png", 3.8, 0.44, Color(0.88, 0.82, 0.78, 1.0), 0.92)
+	# Neutralized interior wood & slate floors + calm textured cream plaster + earthy back brick + dark timber side wainscot
+	var floor_wood := _mat_surf("wood_floor_warm.png", ROOM_W, 3.25, Color(0.56, 0.60, 0.64, 1.0), 0.96)
+	var floor_stone := _mat_surf("floor_knight_stone.png", ROOM_W, 3.95, Color(0.72, 0.76, 0.80, 1.0), 0.96)
+	var wall_brick := _mat_surf("brick_red_oven.png", ROOM_W, 0.98, Color(0.68, 0.58, 0.54, 1.0), 0.94)
+	var wall_brick_side := _mat_surf("wood_dark_beams.png", ROOM_D, 0.98, Color(0.66, 0.62, 0.58, 1.0), 0.92)
+	var wall_brick_1x1 := _mat_surf("brick_red_oven.png", 2.0, 2.0, Color(0.76, 0.64, 0.58, 1.0), 0.94, true)
+	var wall_plaster := _mat_surf("plaster_bakery_peeling.png", ROOM_W, WALL_H - 0.98, Color(0.58, 0.55, 0.51, 1.0), 0.96)
+	var wall_plaster_side := _mat_surf("plaster_bakery_peeling.png", ROOM_D, WALL_H - 0.98, Color(0.50, 0.48, 0.45, 1.0), 0.96)
+	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 1.4, Color(0.84, 0.80, 0.76, 1.0), 0.90)
+	var wood_counter := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.82, 0.78, 0.74, 1.0), 0.90)
+	var stone_trim := _mat_surf("stone_knight_exterior.png", 2.0, 0.6, Color(0.80, 0.78, 0.76, 1.0), 0.94)
+	var rush_mat := _mat_surf("mat_rush_woven.png", 1.70, 0.72, Color(0.72, 0.68, 0.64, 1.0), 0.98)
+	var wall_low := _mat_surf("wood_dark_beams.png", 3.8, 0.44, Color(0.66, 0.62, 0.58, 1.0), 0.94)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
 
 	# ---------------------------------------------------------
@@ -141,8 +142,8 @@ func _build_interior() -> void:
 	_add_box(Vector3(0.14, 1.35, 0.14), Vector3(0.45, 2.05, -HALF_D + 0.08), wood_dark, Vector3(0.0, 0.0, 34.0))
 
 	# Peeling plaster patches & warm diamond-lattice side windows
-	_add_prop_sprite("decal_peeling_brick.png", Vector3(2.95, 2.08, -HALF_D + 0.10), 0.86, "center", false, Color(1.0, 0.95, 0.90, 1.0))
-	_add_prop_sprite("decal_peeling_brick.png", Vector3(-0.75, 1.86, -HALF_D + 0.10), 0.64, "center", false, Color(1.0, 0.95, 0.90, 1.0))
+	_add_prop_sprite("decal_peeling_brick.png", Vector3(2.95, 2.08, -HALF_D + 0.10), 0.86, "center", false, Color(0.76, 0.70, 0.66, 1.0))
+	_add_prop_sprite("decal_peeling_brick.png", Vector3(-0.75, 1.86, -HALF_D + 0.10), 0.64, "center", false, Color(0.76, 0.70, 0.66, 1.0))
 	_add_side_window(Vector3(-HALF_W + 0.10, 1.62, -0.55), 90.0, wood_dark)
 	_add_side_window(Vector3(HALF_W - 0.10, 1.62, -0.55), -90.0, wood_dark)
 
@@ -167,11 +168,11 @@ func _build_interior() -> void:
 	_add_collider(Vector3(0.5, 3.0, ROOM_D + 0.6), Vector3(HALF_W + 0.1, 1.5, 0.0))
 
 	# ---------------------------------------------------------
-	# 3. LIGHTS (STRICT 3 SHADOWLESS OMNILIGHT3D BUDGET)
+	# 3. LIGHTS (STRICT 3 SHADOWLESS OMNILIGHT3D BUDGET — CALM NEUTRAL WARMTH)
 	# ---------------------------------------------------------
-	var oven_omni := _add_room_omni(Vector3(-2.15, 1.45, -1.25), Color(1.0, 0.68, 0.30, 1.0), 2.15, 9.5)
-	var _showcase_omni := _add_room_omni(Vector3(0.65, 2.15, 1.65), Color(1.0, 0.80, 0.44, 1.0), 1.42, 10.6)
-	var _kitchen_omni := _add_room_omni(Vector3(1.35, 2.15, -1.95), Color(1.0, 0.78, 0.44, 1.0), 1.05, 8.5)
+	var oven_omni := _add_room_omni(Vector3(-2.15, 1.45, -1.25), Color(1.0, 0.74, 0.40, 1.0), 1.45, 7.8)
+	var _showcase_omni := _add_room_omni(Vector3(0.65, 2.15, 1.65), Color(1.0, 0.88, 0.74, 1.0), 0.78, 9.0)
+	var _kitchen_omni := _add_room_omni(Vector3(1.35, 2.15, -1.95), Color(1.0, 0.88, 0.76, 1.0), 0.58, 7.4)
 
 	# ---------------------------------------------------------
 	# 4. DOMED RED-BRICK OVEN (BACK-LEFT x = -2.25, z = -2.40) + PEEL + FIREWOOD
@@ -298,7 +299,7 @@ func _build_domed_brick_oven(pos: Vector3, brick_mat: Material, stone_mat: Mater
 		soot.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 
 	var fl := LayeredOrganicFlame.new()
-	fl.configure(0.76, 0.66, 0.66, true, oven_omni, 2.15)
+	fl.configure(0.76, 0.66, 0.66, true, oven_omni, 1.45)
 	fl.position = pos + Vector3(0.0, 0.88, 0.86)
 	add_child(fl)
 

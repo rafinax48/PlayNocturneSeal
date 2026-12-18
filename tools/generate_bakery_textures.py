@@ -13,13 +13,13 @@ SIZE = 64
 
 def build_roof_bakery_brown_shingles() -> Image.Image:
     """
-    Crisp 64x64 (2.0m x 2.0m at 32 px/m) seamless warm chestnut-brown & terracotta
-    wood-clay roof shingles with staggered courses, 1px dark underlap shadow, subtle grain,
-    and sparse olive moss flecks.
+    Crisp 64x64 (2.0m x 2.0m at 32 px/m) seamless darker weathered chestnut-brown
+    wood shingles with staggered courses, 1px dark underlap shadow, subtle grain,
+    and distinct olive-moss patches (cokelat gelap berlumut).
     """
     rng = random.Random(7101)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
-    arr[:, :] = [46, 26, 20]  # dark underlap shadow seam
+    arr[:, :] = [28, 19, 14]  # dark underlap shadow seam
 
     course_h = 8
     row_patterns = [
@@ -35,11 +35,16 @@ def build_roof_bakery_brown_shingles() -> Image.Image:
     row_offsets = [0, 4, 1, 5, 2, 6, 3, 7]
 
     base_shingles = [
-        (122, 68, 42),
-        (138, 78, 47),
-        (108, 59, 37),
-        (146, 86, 53),
-        (114, 63, 40),
+        (84, 52, 34),
+        (74, 46, 30),
+        (94, 60, 38),
+        (66, 42, 27),
+        (78, 49, 32),
+    ]
+    moss_tones = [
+        (64, 82, 42),
+        (52, 68, 36),
+        (74, 92, 48),
     ]
 
     for row_idx in range(8):
@@ -48,36 +53,39 @@ def build_roof_bakery_brown_shingles() -> Image.Image:
         cur_x = row_offsets[row_idx]
         for w_tab in widths:
             br, bg, bb = rng.choice(base_shingles)
-            # Slight per-tab height variation (rounded/chipped bottom lip)
             chip_left = rng.random() < 0.35
             chip_right = rng.random() < 0.35
+            tab_mossy = rng.random() < 0.24
+            moss_side = rng.choice([0, 1])
             for ly in range(course_h - 1):
                 py = (y0 + ly) % SIZE
                 for lx in range(1, w_tab):
                     px = (cur_x + lx) % SIZE
-                    # Bottom lip slightly scalloped/chipped at tab corners
                     if ly == course_h - 2 and ((lx == 1 and chip_left) or (lx == w_tab - 1 and chip_right)):
                         continue
                     dr = dg = db = 0
                     if ly == 0:
-                        dr, dg, db = -16, -12, -8  # tucked under upper course
+                        dr, dg, db = -14, -10, -8
                     elif ly == 1:
-                        dr, dg, db = 12, 8, 5
+                        dr, dg, db = 8, 6, 4
                     elif ly == course_h - 2:
-                        dr, dg, db = 16, 11, 6  # warm sunlit bottom shingle lip
+                        dr, dg, db = 10, 7, 4
                     else:
-                        grain = rng.randint(-5, 5)
+                        grain = rng.randint(-4, 4)
                         if ((lx * 3 + ly) % 7) == 0:
-                            grain -= 7
-                        dr, dg, db = grain, int(grain * 0.7), int(grain * 0.45)
+                            grain -= 6
+                        dr, dg, db = grain, int(grain * 0.72), int(grain * 0.5)
 
-                    # Occasional moss fleck along upper tucked edge
-                    if ly in (1, 2) and rng.random() < 0.04:
-                        arr[py, px] = [76, 92, 48]
+                    # Olive-moss clusters along upper/tucked seams & weathered tabs
+                    is_moss_edge = (ly in (1, 2) and rng.random() < 0.14)
+                    is_moss_patch = tab_mossy and (ly in (1, 2, 3)) and ((lx <= 3) if moss_side == 0 else (lx >= w_tab - 3)) and rng.random() < 0.72
+                    if is_moss_edge or is_moss_patch:
+                        mr, mg, mb = rng.choice(moss_tones)
+                        arr[py, px] = [mr + rng.randint(-4, 4), mg + rng.randint(-4, 4), mb + rng.randint(-3, 3)]
                     else:
-                        arr[py, px, 0] = max(32, min(195, br + dr))
-                        arr[py, px, 1] = max(20, min(136, bg + dg))
-                        arr[py, px, 2] = max(16, min(98, bb + db))
+                        arr[py, px, 0] = max(24, min(145, br + dr))
+                        arr[py, px, 1] = max(18, min(104, bg + dg))
+                        arr[py, px, 2] = max(14, min(72, bb + db))
             cur_x += w_tab
 
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
@@ -86,43 +94,41 @@ def build_roof_bakery_brown_shingles() -> Image.Image:
 
 def build_plaster_bakery_peeling() -> Image.Image:
     """
-    Crisp 64x64 (2.0m x 2.0m at 32 px/m) seamless warm cream aged plaster with hairline
-    cracks and subtle mortar/weathering mottling.
+    Crisp 64x64 (2.0m x 2.0m at 32 px/m) seamless aged warm parchment-ochre plaster
+    with rich mottling and clearly visible umber hairline cracks (never blows out white).
     """
     rng = random.Random(7102)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
-    arr[:, :] = [212, 194, 162]
+    arr[:, :] = [156, 140, 114]
 
-    # Soft multi-pixel blotches wrapped seamlessly mod 64
-    for _ in range(34):
+    for _ in range(38):
         cx = rng.randint(0, SIZE - 1)
         cy = rng.randint(0, SIZE - 1)
         rw = rng.randint(4, 10)
         rh = rng.randint(3, 8)
-        tone = rng.choice([-12, -8, 8, 12])
+        tone = rng.choice([-14, -10, 8, 13])
         for dy in range(-rh, rh + 1):
             for dx in range(-rw, rw + 1):
                 if (dx * dx) / float(rw * rw) + (dy * dy) / float(rh * rh) <= 1.0:
                     py = (cy + dy) % SIZE
                     px = (cx + dx) % SIZE
                     arr[py, px, 0] += tone
-                    arr[py, px, 1] += int(tone * 0.9)
+                    arr[py, px, 1] += int(tone * 0.90)
                     arr[py, px, 2] += int(tone * 0.78)
 
-    # Fine pixel grain
     for y in range(SIZE):
         for x in range(SIZE):
-            n = rng.randint(-4, 4)
-            arr[y, x, 0] = max(152, min(238, arr[y, x, 0] + n))
-            arr[y, x, 1] = max(136, min(224, arr[y, x, 1] + n))
-            arr[y, x, 2] = max(108, min(198, arr[y, x, 2] + n))
+            n = rng.randint(-5, 5)
+            arr[y, x, 0] = max(112, min(184, arr[y, x, 0] + n))
+            arr[y, x, 1] = max(98, min(168, arr[y, x, 1] + n))
+            arr[y, x, 2] = max(78, min(140, arr[y, x, 2] + n))
 
-    # Crisp hairline cracks (stay away from exact seams or wrap cleanly)
-    cracks = [(14, 12, 9), (42, 28, 11), (26, 48, 8)]
+    cracks = [(14, 12, 10), (42, 28, 12), (26, 48, 9), (52, 10, 8)]
     for sx, sy, length in cracks:
         cx, cy = sx, sy
-        for step in range(length):
-            arr[cy % SIZE, cx % SIZE] = [148, 128, 102]
+        for _step in range(length):
+            arr[cy % SIZE, cx % SIZE] = [92, 76, 58]
+            arr[(cy + 1) % SIZE, cx % SIZE] = [114, 98, 76]
             cx += rng.choice([-1, 0, 1, 1])
             cy += rng.choice([0, 1, 1])
 
@@ -170,11 +176,11 @@ def build_door_bakery_arched() -> Image.Image:
     arr = np.zeros((SIZE, SIZE, 4), dtype=np.uint8)
     plank_bounds = [0, 13, 26, 39, 52, 64]
     plank_shades = [
-        (166, 108, 62),
-        (178, 118, 69),
-        (156, 100, 56),
-        (172, 112, 65),
-        (162, 104, 59),
+        (146, 94, 54),
+        (158, 104, 62),
+        (136, 86, 48),
+        (152, 98, 57),
+        (142, 90, 51),
     ]
 
     for y in range(SIZE):
@@ -240,14 +246,24 @@ def build_door_bakery_arched() -> Image.Image:
                     255,
                 ]
 
-    # Iron hinge straps on left & latch handle on right
+    # Iron hinge straps on left, bright perimeter iron studs (paku besi), and latch handle on right
     for hy in (16, 46):
-        arr[hy : hy + 3, 3:16] = [40, 42, 48, 255]
-        arr[hy + 1, 6:8] = [148, 156, 174, 255]
-        arr[hy + 1, 12:14] = [148, 156, 174, 255]
+        arr[hy : hy + 4, 3:18] = [36, 38, 46, 255]
+        arr[hy + 1 : hy + 3, 6:8] = [176, 184, 202, 255]
+        arr[hy + 1 : hy + 3, 13:15] = [176, 184, 202, 255]
+
+    stud_pts = [
+        (7, 22), (7, 36), (7, 55),
+        (55, 16), (55, 28), (55, 48), (55, 55),
+        (19, 36), (31, 36), (43, 36),
+        (19, 55), (31, 55), (43, 55),
+    ]
+    for sx, sy in stud_pts:
+        arr[sy : sy + 2, sx : sx + 2] = [176, 184, 202, 255]
+        arr[sy + 2, sx : sx + 2] = [34, 36, 44, 255]
 
     arr[36:43, 50:54] = [44, 46, 54, 255]
-    arr[38:40, 46:52] = [166, 174, 192, 255]
+    arr[38:40, 46:52] = [176, 184, 202, 255]
 
     return Image.fromarray(arr, mode="RGBA")
 
@@ -277,9 +293,9 @@ def build_decal_peeling_brick() -> Image.Image:
                 col = brick_arr[y % bh, x % bw]
                 out[y, x] = [max(20, int(col[0] * 0.52)), max(15, int(col[1] * 0.52)), max(12, int(col[2] * 0.52)), 255]
             elif d <= 0.96:
-                # Curled cream plaster flake rim
+                # Curled aged plaster flake rim
                 v = rng.randint(-6, 8)
-                out[y, x] = [min(240, 214 + v), min(226, 196 + v), min(198, 165 + v), 235]
+                out[y, x] = [min(210, 166 + v), min(195, 148 + v), min(168, 122 + v), 235]
 
     return Image.fromarray(out, mode="RGBA")
 

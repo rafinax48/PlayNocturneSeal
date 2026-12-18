@@ -21,9 +21,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# Door label sits cleanly above arched door over lower roof slope (never covers door, lantern, or window)
-	set_meta(&"door_label_y", 2.38)
-	set_meta(&"door_label_z", 0.08)
+	# Door label sits cleanly high on the mossy brown roof slope above door, lantern & hanging bread sign
+	set_meta(&"door_label_y", 2.74)
+	set_meta(&"door_label_z", -0.10)
 	_build_exterior()
 
 
@@ -53,7 +53,10 @@ func _mat_tex(
 ) -> StandardMaterial3D:
 	var tex := _load_tex(TEX_DIR + fname)
 	var uvs: Vector2 = Vector2.ONE if one_to_one else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
-	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, false, Color.BLACK, 0.0)
+	var m := BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, false, Color.BLACK, 0.0)
+	m.metallic_specular = 0.0
+	m.emission_enabled = false
+	return m
 
 
 func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> StandardMaterial3D:
@@ -66,18 +69,19 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_exterior() -> void:
-	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(1.06, 0.96, 0.92, 1.0), 0.90, true)
-	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(1.02, 0.94, 0.90, 1.0), 0.92)
-	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(1.05, 1.00, 0.94, 1.0), 0.90, true)
-	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.18, 1.16, 1.12, 1.0), 0.92, true)
-	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.92, 0.90, 0.88, 1.0), 0.90)
-	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(1.08, 0.98, 0.92, 1.0), 0.86, true)
-	var roof_ridge_mat := _mat_tex("roof_bakery_brown_shingles.png", 2.5, 0.35, Color(0.92, 0.82, 0.76, 1.0), 0.88)
-	var awning_mat := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(1.04, 0.98, 0.94, 1.0), 0.92, true)
+	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(0.84, 0.74, 0.68, 1.0), 0.94, true)
+	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(0.82, 0.72, 0.66, 1.0), 0.94)
+	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(0.76, 0.72, 0.66, 1.0), 0.95, true)
+	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.04, 1.02, 0.98, 1.0), 0.94, true)
+	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.82, 0.80, 0.78, 1.0), 0.92)
+	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.78, 0.74, 0.68, 1.0), 0.92, true)
+	var roof_ridge_mat := _mat_tex("roof_bakery_brown_shingles.png", 2.5, 0.35, Color(0.66, 0.62, 0.56, 1.0), 0.92)
+	var awning_mat := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(0.84, 0.80, 0.76, 1.0), 0.94, true)
 	awning_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var door_mat := _mat_tex("door_bakery_arched.png", 2.0, 2.0, Color(1.12, 1.06, 1.00, 1.0), 0.84, true)
-	var wood_trim := _mat_tex("wood_dark_beams.png", 1.4, 0.6, Color(0.98, 0.92, 0.86, 1.0), 0.88)
+	var door_mat := _mat_tex("door_bakery_arched.png", 2.0, 2.0, Color(0.96, 0.90, 0.84, 1.0), 0.88, true)
+	var wood_trim := _mat_tex("wood_dark_beams.png", 1.4, 0.6, Color(0.92, 0.86, 0.80, 1.0), 0.90)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
+	var stud_mat := _mat_solid(Color(0.68, 0.72, 0.80, 1.0), 0.34, 0.78)
 
 	# ---------------------------------------------------------
 	# 1. CHAMFERED 8-SIDED ROUNDED-CORNER COTTAGE BODY (4.64m x 2.96m x 2.24m)
@@ -161,10 +165,10 @@ func _build_exterior() -> void:
 	for px in [-0.94, -0.58, 0.58, 0.94]:
 		_add_box(Vector3(0.07, 1.02, 0.12), Vector3(win_cx + px, win_cy, win_z + 0.02), wood_trim)
 
-	# Center glowing bread-shelf sprite + flanking golden diamond panes
-	_add_unshaded_pane(PROP_DIR + "prop_bakery_display_window_bread.png", Vector3(win_cx, win_cy, win_z + 0.01), Vector2(1.12, 0.88), Color(1.06, 0.98, 0.88, 1.0))
+	# Center glowing bread-shelf sprite + flanking golden diamond panes (muted glow, never blown out)
+	_add_unshaded_pane(PROP_DIR + "prop_bakery_display_window_bread.png", Vector3(win_cx, win_cy, win_z + 0.01), Vector2(1.12, 0.88), Color(0.92, 0.86, 0.78, 1.0))
 	for sx in [-0.76, 0.76]:
-		_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(win_cx + sx, win_cy, win_z + 0.01), Vector2(0.32, 0.88), Color(1.08, 0.96, 0.78, 1.0))
+		_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(win_cx + sx, win_cy, win_z + 0.01), Vector2(0.32, 0.88), Color(0.94, 0.84, 0.68, 1.0))
 
 	# Sloped striped cloth awning cleanly above window sightline (y = 2.10 -> 1.74, never obscures bread!)
 	var awn := MeshInstance3D.new()
@@ -202,7 +206,22 @@ func _build_exterior() -> void:
 		var v_mat: Material = stone_trim if absi(k) in [0, 3] else brick_1x1
 		_add_box(Vector3(0.18, 0.15, 0.18), Vector3(ax, ay, front_z + 0.08), v_mat, Vector3(0.0, 0.0, -rad_to_deg(t_ang)))
 
-	# Wrought-iron hanging lantern beside door + LayeredOrganicFlame + 1 warm shadowless OmniLight3D
+	# Upper arched glowing door glass window (cleanly above top iron strap y=1.12) + mullion cross
+	var glass_y: float = 1.29
+	var glass_z: float = front_z + 0.095
+	_add_box(Vector3(0.34, 0.28, 0.04), Vector3(door_x, glass_y, glass_z - 0.01), wood_trim)
+	_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(door_x, glass_y, glass_z + 0.012), Vector2(0.28, 0.22), Color(0.98, 0.84, 0.48, 1.0))
+	_add_box(Vector3(0.30, 0.032, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
+	_add_box(Vector3(0.032, 0.24, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
+
+	# Bright wrought-iron studs (paku besi) along door hinge straps and oak borders
+	for sy in [0.49, 1.11]:
+		for sx in [-0.30, -0.15, 0.0, 0.15, 0.28]:
+			_add_box(Vector3(0.036, 0.036, 0.028), Vector3(door_x + sx, sy, front_z + 0.112), stud_mat)
+	for py in [0.22, 0.78, 1.32]:
+		_add_box(Vector3(0.032, 0.032, 0.024), Vector3(door_x - 0.34, py, front_z + 0.100), stud_mat)
+
+	# Wrought-iron hanging lantern beside door + LayeredOrganicFlame + calm warm OmniLight3D
 	var lan_pos := Vector3(door_x + 0.68, 1.48, front_z + 0.16)
 	_add_box(Vector3(0.05, 0.05, 0.22), lan_pos + Vector3(0.0, 0.16, -0.06), iron_mat)
 	_add_box(Vector3(0.22, 0.06, 0.22), lan_pos + Vector3(0.0, 0.13, 0.02), iron_mat)
@@ -213,19 +232,19 @@ func _build_exterior() -> void:
 	add_child(lan_fl)
 
 	var bakery_omni := BuildingStandards.configure_shadowless_omni(
-		Vector3(0.15, 1.58, front_z + 1.10),
-		Color(1.0, 0.78, 0.44, 1.0),
-		1.30,
-		6.4,
-		1.15
+		Vector3(0.15, 1.48, front_z + 1.05),
+		Color(1.0, 0.80, 0.50, 1.0),
+		0.76,
+		5.6,
+		1.25
 	)
 	add_child(bakery_omni)
 
 	# ---------------------------------------------------------
 	# 6. HANGING WHEAT-BREAD SIGNBOARD + ASYMMETRIC FRONT-LEFT PROPS (flush atop sidewalk y=0.12)
 	# ---------------------------------------------------------
-	_add_box(Vector3(0.56, 0.05, 0.05), Vector3(2.34, 1.76, -0.58), iron_mat, Vector3(0.0, 18.0, 0.0))
-	_add_prop_sprite(self, PROP_DIR + "sign_bakery_wheat_bread.png", Vector3(2.38, 1.44, -0.56), 0.56, "center", false, Color(1.05, 1.0, 0.94, 1.0))
+	_add_box(Vector3(0.56, 0.05, 0.05), Vector3(2.38, 1.56, -0.56), iron_mat, Vector3(0.0, 18.0, 0.0))
+	_add_prop_sprite(self, PROP_DIR + "sign_bakery_wheat_bread.png", Vector3(2.44, 1.24, -0.54), 0.56, "center", false, Color(0.95, 0.90, 0.84, 1.0))
 
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_firewood_stack.png", Vector3(-1.92, 0.12, front_z + 0.26), 0.46, "bottom", false, Color(0.98, 0.95, 0.90, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_flour_sack_tied.png", Vector3(-1.38, 0.12, front_z + 0.28), 0.52, "bottom", false, Color(1.00, 0.98, 0.94, 1.0))

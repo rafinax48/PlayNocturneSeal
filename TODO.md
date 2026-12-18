@@ -77,6 +77,14 @@
 - [ ] **(c) Pintu `house_se` diperbesar sedikit (`scenes/buildings/house_se/house_se_exterior.gd`)**:
   - Perbesar sedikit lebar dan tinggi daun pintu Rumah Ksatria Sir Rowan agar proporsinya lebih megah dan sebanding dengan fasad dua lantai.
 
+## Utang Polesan Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
+  - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan sprite Otto dan konsep.
+- [ ] **(b) Oven kubah terlalu bersegi (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
+  - Haluskan segmen kubah oven bata interior (tambah segmen radial/ring) agar siluet kubahnya lebih membulat alami.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.

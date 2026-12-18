@@ -67,8 +67,19 @@
 - [ ] **(b) Lantai interior terlalu gelap (`scenes/buildings/house_se/house_se_interior.gd` / `assets/buildings/textures/floor_knight_stone.png` / `wood_knight_planks.png`)**:
   - Warna lantai batu dan papan kayu bagian dalam terlalu gelap; perlu dinaikkan keterbacaannya agar tekstur ubin dan bekas latihan terlihat jelas.
 
+## Utang Polesan Audit Pintu 12 Bangunan
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Label menutupi pintu `house_se` dan `apothecary` (`scenes/buildings/house_se/house_se_exterior.gd` & `scenes/buildings/apothecary/apothecary_exterior.gd`)**:
+  - Sesuaikan posisi/offset `Label3D` agar saat Kuroha berada dekat pintu, teks tidak menimpa daun pintu sama sekali.
+- [ ] **(b) Variasikan warna dan bentuk pintu antar bangunan (`scenes/buildings/*`)**:
+  - Pastikan warna kayu/besi, bentuk kusen (lengkung, persegi, ganda, tunggal), dan detail panel pintu bervariasi nyata antar bangunan agar tidak terasa seragam.
+- [ ] **(c) Pintu `house_se` diperbesar sedikit (`scenes/buildings/house_se/house_se_exterior.gd`)**:
+  - Perbesar sedikit lebar dan tinggi daun pintu Rumah Ksatria Sir Rowan agar proporsinya lebih megah dan sebanding dengan fasad dua lantai.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.
 - **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan terasa hidup dan tidak simetris/duplikatif kaku.
+- **Pintu wajib terstandar & lolos audit visual**: Bangunan `tavern`, `blacksmith`, `market_hall`, `noble_manor`, dan `library` (serta `cottage_se`) **wajib** memakai `BuildingStandards.build_standard_door_assembly` dan lolos cek pintu terbaca dari kamera game sebelum dinyatakan selesai.
 

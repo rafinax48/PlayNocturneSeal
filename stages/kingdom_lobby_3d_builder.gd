@@ -871,7 +871,7 @@ func _build_streetlamps_and_braziers() -> void:
 		Vector3(-3.7, UPPER_Y, -16.6),
 		Vector3(3.7, UPPER_Y, -16.6),
 		Vector3(16.5, UPPER_Y, -5.0),
-		Vector3(6.2, LOWER_Y, 10.8),
+		Vector3(3.1, LOWER_Y, 10.8),
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)

@@ -40,7 +40,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Vespera", "role": "Toko Ramuan", "sprite": &"alchemist", "mode": &"potions", "accent": Color(0.42, 0.94, 0.78, 1.0)},
+		"npc": {"name": "Vespera", "role": "Toko Ramuan", "sprite": &"alchemist_vespera", "mode": &"potions", "accent": Color(0.42, 0.94, 0.78, 1.0)},
 	},
 	&"tavern": {
 		"title": "THE MOONLIT TANKARD · TAVERN",

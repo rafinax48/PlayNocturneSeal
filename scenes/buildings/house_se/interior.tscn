@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/buildings/house_se/house_se_interior.gd" id="1_hs_int"]
+
+[node name="HouseSeInterior" type="Node3D"]
+script = ExtResource("1_hs_int")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.55)
+
+[node name="NPCAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -0.45)
+
+[node name="ExitAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.55)
+
+[node name="WalkBounds" type="Node" parent="."]
+
+[node name="CameraConfig" type="Node" parent="."]

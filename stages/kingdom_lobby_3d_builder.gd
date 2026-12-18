@@ -836,7 +836,7 @@ func _build_streetlamps_and_braziers() -> void:
 		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(-17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
 	]
 
@@ -982,7 +982,7 @@ func _build_night_trees() -> void:
 		Vector3(-26.4, LOWER_Y, 9.8),
 		Vector3(25.6, LOWER_Y, 12.6),
 		Vector3(-26.2, LOWER_Y, 5.2),
-		Vector3(16.8, LOWER_Y, 14.2),
+		Vector3(25.2, LOWER_Y, 13.8),
 	]
 	for i in spots.size():
 		var h: float = 4.2 + float(i % 3) * 0.32

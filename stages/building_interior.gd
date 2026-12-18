@@ -82,7 +82,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Sir Rowan", "role": "Retired Knight", "sprite": &"royal_guard", "mode": &"dialogue", "dialogue_id": "retired_knight", "accent": Color(0.76, 0.86, 0.98, 1.0)},
+		"npc": {"name": "Sir Rowan", "role": "Retired Knight", "sprite": &"knight_rowan", "mode": &"dialogue", "dialogue_id": "retired_knight", "accent": Color(0.76, 0.86, 0.98, 1.0)},
 	},
 	&"cottage_sw": {
 		"title": "PONDOK BOTANI NONA",

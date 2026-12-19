@@ -80,10 +80,14 @@
 ## Utang Polesan Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
 
-- [ ] **(a) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
+- [ ] **(a) Lantai dan dinding samping interior `cottage_se` terlalu gelap (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
+  - Naikkan keterbacaan lantai papan kayu/batu dan dinding samping gelap agar detail ruangan tetap jelas tanpa menghilangkan suasana hangat malam.
+- [ ] **(b) Oven terlalu jenuh dan bersegi (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
+  - Kurangi kejenuhan merah bata oven serta haluskan segmen kubah oven bata interior agar siluet kubahnya lebih membulat alami.
+- [ ] **(c) Pintu eksterior terlalu ramai (`scenes/buildings/cottage_se/cottage_se_exterior.gd`)**:
+  - Sederhanakan ornamen di sekitar/atas pintu eksterior (pita, paku, dan susunan batu lengkung) agar pintu lebih rapi dan tidak penuh sesak.
+- [ ] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
   - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan sprite Otto dan konsep.
-- [ ] **(b) Oven kubah terlalu bersegi (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
-  - Haluskan segmen kubah oven bata interior (tambah segmen radial/ring) agar siluet kubahnya lebih membulat alami.
 
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.

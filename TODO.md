@@ -221,18 +221,35 @@
   - [ ] `assets/buildings/textures/floor_manor_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_manor_burgundy.png`
 
-### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, Tahap 11A & rencana 11B)
-*(Skrip: `tools/generate_blacksmith_textures.py`)*
-- 6 Tekstur PIL (Tahap 11A):
+### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, Tahap 11A & 11B)
+*(Skrip: `tools/generate_blacksmith_textures.py`, `tools/process_borin_and_blacksmith_props.py`)*
+- 1 Sprite NPC PIL (Tahap 11B):
+  - [ ] `assets/sprites/npcs/borin_blacksmith.png` *(proporsi & garis luar 1 px seragam dengan Kuroha; ikat kepala kain, janggut pendek, noda jelaga, celemek kulit, sarung tangan, palu)*
+- 7 Tekstur PIL (Tahap 11A & 11B):
   - [ ] `assets/buildings/textures/stone_forge_soot.png`
   - [ ] `assets/buildings/textures/brick_forge_scorched.png`
   - [ ] `assets/buildings/textures/roof_forge_soot_dark.png`
   - [ ] `assets/buildings/textures/wood_forge_charred.png`
   - [ ] `assets/buildings/textures/door_forge_dutch_oak.png`
   - [ ] `assets/buildings/textures/floor_forge_flagstone.png`
-- Rencana Tahap 11B *(belum dibuat — menunggu persetujuan Tahap 11A)*:
-  - [ ] `assets/sprites/npcs/borin_blacksmith.png` *(celemek kulit, lengan berotot, sarung tangan, palu)*
-  - [ ] 14 prop unik bengkel tempa (`sign_forge_anvil.png`, `prop_forge_horseshoes.png`, `prop_forge_outdoor_anvil.png`, `prop_forge_water_barrel.png`, `prop_forge_coal_heap.png`, `prop_forge_bellows.png`, `prop_forge_slack_tub.png`, `prop_forge_grindstone.png`, `prop_forge_tool_rack.png`, `prop_forge_ingot_stacks.png`, `prop_forge_anvil_work.png`, `prop_forge_enhance_anvil.png`, `prop_forge_quench_tongs.png`, `prop_forge_scrap_crate.png`)
+  - [ ] `assets/buildings/textures/dais_forge_rune_ring.png`
+- 16 Prop & Decal unik PIL (Tahap 11B, 0% pakai ulang `library`, `noble_manor`, `armory`):
+  - [ ] `assets/buildings/props/sign_forge_anvil.png`
+  - [ ] `assets/buildings/props/prop_forge_horseshoes.png`
+  - [ ] `assets/buildings/props/prop_forge_ext_tool_rack.png`
+  - [ ] `assets/buildings/props/prop_forge_outdoor_anvil.png`
+  - [ ] `assets/buildings/props/prop_forge_water_barrel.png`
+  - [ ] `assets/buildings/props/prop_forge_coal_heap.png`
+  - [ ] `assets/buildings/props/decal_forge_soot_arch.png`
+  - [ ] `assets/buildings/props/prop_forge_enhance_anvil.png`
+  - [ ] `assets/buildings/props/prop_forge_anvil_work.png`
+  - [ ] `assets/buildings/props/prop_forge_slack_tub.png`
+  - [ ] `assets/buildings/props/prop_forge_bellows.png`
+  - [ ] `assets/buildings/props/prop_forge_grindstone.png`
+  - [ ] `assets/buildings/props/prop_forge_tool_rack.png`
+  - [ ] `assets/buildings/props/prop_forge_ingot_stacks.png`
+  - [ ] `assets/buildings/props/prop_forge_scrap_crate.png`
+  - [ ] `assets/buildings/props/prop_forge_charcoal_decal.png`
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

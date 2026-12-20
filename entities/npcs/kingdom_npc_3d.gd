@@ -18,6 +18,7 @@ const NPC_SPRITES := {
 	&"merchant_pip": "res://assets/sprites/npcs/merchant_pip.png",
 	&"librarian_aurelia": "res://assets/sprites/npcs/librarian_aurelia.png",
 	&"lord_valerian": "res://assets/sprites/npcs/lord_valerian.png",
+	&"borin_blacksmith": "res://assets/sprites/npcs/borin_blacksmith.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"

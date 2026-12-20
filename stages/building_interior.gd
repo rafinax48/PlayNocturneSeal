@@ -19,7 +19,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Borin", "role": "Toko Enhance", "sprite": &"blacksmith", "mode": &"enhance", "accent": Color(1.0, 0.65, 0.34, 1.0)},
+		"npc": {"name": "Borin", "role": "Toko Enhance", "sprite": &"borin_blacksmith", "mode": &"enhance", "accent": Color(1.0, 0.65, 0.34, 1.0)},
 	},
 	&"guild_hall": {
 		"title": "ADVENTURER'S GUILD HALL · MISI KERAJAAN",

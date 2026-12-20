@@ -178,67 +178,69 @@ def build_wood_forge_charred() -> Image.Image:
 
 
 def build_door_forge_dutch_oak() -> Image.Image:
-    """Thick weathered oak Dutch door (pintu setengah) with horizontal mid-split seam, diagonal brace & iron bands."""
+    """Thick weathered neutral-cool oak Dutch door (pintu setengah) with zero orange saturation."""
     rng = random.Random(11105)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
 
     for y in range(SIZE):
         for x in range(SIZE):
             is_plank = (x % 9 == 0)
-            grain = int(round(3.5 * np.sin(y * 0.16 + x * 0.8))) + rng.randint(-3, 3)
-            # Clear warm weathered oak (#6E4E34 -> 110, 78, 52), strong contrast vs dark stone, NOT orange!
+            grain = int(round(3.0 * np.sin(y * 0.18 + x * 0.85))) + rng.randint(-3, 3)
+            # Authentic cool-neutral weathered oak (#685541 -> 104, 85, 65), crisp against night stone, NOT orange!
             if is_plank:
-                arr[y, x] = clamp_rgb(56, 38, 26)
+                arr[y, x] = clamp_rgb(48, 37, 28)
             else:
-                arr[y, x] = clamp_rgb(114 + grain, 82 + int(grain * 0.8), 54 + int(grain * 0.6), 44, 152)
+                plank_var = ((x // 9) % 3 - 1) * 4
+                g = grain + plank_var
+                arr[y, x] = clamp_rgb(104 + g, 85 + int(g * 0.9), 65 + int(g * 0.82), 42, 138)
 
-    # Outer oak frame stiles
+    # Outer dark walnut oak frame stiles
     for i in range(SIZE):
         for b in (0, 1, 2, 61, 62, 63):
-            arr[i, b] = clamp_rgb(66, 46, 30)
-            arr[b, i] = clamp_rgb(66, 46, 30)
+            arr[i, b] = clamp_rgb(56, 44, 34)
+            arr[b, i] = clamp_rgb(56, 44, 34)
 
     # Prominent horizontal DUTCH-DOOR split seam & ledge sill across middle (y = 30..33)
     for x in range(SIZE):
-        arr[29, x] = clamp_rgb(138, 100, 66)  # upper half bottom edge highlight
-        arr[30, x] = clamp_rgb(34, 24, 18)    # deep split shadow
-        arr[31, x] = clamp_rgb(28, 20, 14)    # deep split gap
-        arr[32, x] = clamp_rgb(128, 92, 62)   # lower Dutch-door shelf top
-        arr[33, x] = clamp_rgb(68, 48, 32)
+        arr[29, x] = clamp_rgb(122, 102, 80)  # upper half bottom edge highlight
+        arr[30, x] = clamp_rgb(30, 24, 19)    # deep split shadow
+        arr[31, x] = clamp_rgb(24, 19, 15)    # deep split gap
+        arr[32, x] = clamp_rgb(114, 94, 73)   # lower Dutch-door shelf top
+        arr[33, x] = clamp_rgb(58, 46, 35)
 
-    # Diagonal lower wooden brace (characteristic rustic smithy Dutch door!)
+    # Diagonal lower walnut wooden brace (characteristic rustic smithy Dutch door!)
     for t in range(4, 58):
         x = t
         y = 35 + int((t - 4) * 24 / 54)
         for dy in (0, 1, 2, 3):
             if 34 <= y + dy < 61:
-                arr[y + dy, x] = clamp_rgb(84, 58, 38)
+                arr[y + dy, x] = clamp_rgb(72, 57, 44)
 
-    # Upper panel recessed window-hatch frame (small iron-barred look with subtle warm inner tint)
+    # Upper panel recessed window-hatch frame (small iron-barred look, cool smoky interior glass)
     for y in range(9, 24):
         for x in range(18, 46):
             if y in (9, 23) or x in (18, 45):
-                arr[y, x] = clamp_rgb(48, 44, 42)
+                arr[y, x] = clamp_rgb(40, 38, 37)
             elif x in (27, 36):
-                arr[y, x] = clamp_rgb(40, 38, 38)
+                arr[y, x] = clamp_rgb(34, 33, 33)
             else:
-                arr[y, x] = clamp_rgb(92, 68, 46)
+                arr[y, x] = clamp_rgb(66, 62, 56)
 
-    # Heavy dark-iron strap hinges & bronze studs
+    # Heavy dark-charcoal iron strap hinges & muted brass studs
     for sy in (14, 25, 40, 54):
         for x in range(3, 28):
-            arr[sy, x] = clamp_rgb(38, 36, 36)
-            arr[sy + 1, x] = clamp_rgb(62, 58, 56)
-        arr[sy, 10] = clamp_rgb(154, 114, 68)
-        arr[sy, 22] = clamp_rgb(154, 114, 68)
+            arr[sy, x] = clamp_rgb(32, 32, 33)
+            arr[sy + 1, x] = clamp_rgb(52, 51, 50)
+        arr[sy, 10] = clamp_rgb(132, 114, 80)
+        arr[sy, 22] = clamp_rgb(132, 114, 80)
 
-    # Tarnished bronze half-door latch & ring pull on right edge
+    # Muted brass half-door latch & ring pull on right edge
     for y in range(34, 42):
         for x in range(48, 56):
             if y in (34, 41) or x in (48, 55):
-                arr[y, x] = clamp_rgb(188, 144, 78)
+                arr[y, x] = clamp_rgb(154, 134, 92)
     for y in range(21, 27):
-        arr[y, 52] = clamp_rgb(198, 154, 84)
+        arr[y, 52] = clamp_rgb(162, 142, 98)
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
 

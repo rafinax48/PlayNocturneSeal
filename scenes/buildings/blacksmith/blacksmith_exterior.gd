@@ -1,11 +1,13 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/buildings/textures/"
+const PROP_DIR := "res://assets/buildings/props/"
 
-# Blacksmith Forge (blacksmith) Tahap 11A — Working Smithy Exterior Shell ONLY
-# NO loose props yet (reserved for Tahap 11B).
+# Blacksmith Forge (blacksmith) Tahap 11B — Working Smithy Exterior + Shell Fix #5 + Unique Props
+# Shell Fix #5: Neutral cool-weathered oak Dutch door & cool-neutral door fill light
+# (cancels warm streetlamp bleed so the door clearly reads as oak wood, NOT orange!).
 # Strict working-smithy palette: soot-black (#262424), iron-ash (#56534F),
-# scorched brick (#5C3428), copper/bronze (#8C6239), weathered/charred oak (#5E4530/#6E4E34),
+# scorched brick (#5C3428), copper/bronze (#8C6239), weathered/charred oak (#5E4530/#685541),
 # ember-orange (#E86A1E) ONLY at fire points. NO blue, NO ivory, NO burgundy.
 # Chimney peak: 5.22 m strictly BELOW library (5.62 m).
 # Uniform label meta across code, docs & diagram: door_label_y = 2.95, door_label_z = -0.18.
@@ -85,7 +87,8 @@ func _build_exterior() -> void:
 	roof_lean.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var wood_charred := _mat_tex("wood_forge_charred.png", 1.6, 2.4, Color(0.92, 0.86, 0.80, 1.0), 0.92)
-	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.88, 0.78, 0.70, 1.0), 0.86, true)
+	# Fix #5: Neutral oak tint so Dutch door reads clearly as weathered oak wood, NOT orange!
+	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.92, 0.90, 0.88, 1.0), 0.88, true)
 	var iron_mat := _mat_solid(Color(0.15, 0.14, 0.14, 1.0), 0.50, 0.65)
 	var bronze_mat := _mat_solid(Color(0.55, 0.38, 0.22, 1.0), 0.44, 0.56)
 	var soot_dark := _mat_solid(Color(0.10, 0.09, 0.09, 1.0), 0.98, 0.0)
@@ -258,21 +261,38 @@ func _build_exterior() -> void:
 	add_child(door_flame)
 
 	# ---------------------------------------------------------
-	# 5. STRICT 2 SHADOWLESS OMNILIGHT3Ds (neutral-warm door fill + localized east forge glow)
+	# 4.5. UNIQUE EXTERIOR SMITHY PROPS & SOOT WEAR (Tahap 11B)
+	# ---------------------------------------------------------
+	# Wall-mounted anvil signboard bracket (far west, clear of door, window & label!)
+	_add_box(Vector3(0.06, 0.06, 0.24), Vector3(-2.55, 2.44, -0.92), iron_mat)
+	_add_ext_sprite("sign_forge_anvil.png", Vector3(-2.55, 2.24, -0.82), 0.62, "center", Color(0.92, 0.90, 0.88, 1.0))
+	# Horseshoes hung above door-left lantern & small leaning tool rack at west brick base
+	_add_ext_sprite("prop_forge_horseshoes.png", Vector3(-1.90, 2.02, -0.98), 0.44, "center", Color(0.92, 0.90, 0.88, 1.0))
+	_add_ext_sprite("prop_forge_ext_tool_rack.png", Vector3(-2.46, 0.0, -0.84), 0.98, "bottom", Color(0.90, 0.88, 0.86, 1.0))
+	# Under east lean-to canopy: outdoor anvil, quench water barrel & coal heap
+	_add_ext_sprite("prop_forge_outdoor_anvil.png", Vector3(1.68, 0.10, -0.96), 0.98, "bottom", Color(0.95, 0.90, 0.86, 1.0))
+	_add_ext_sprite("prop_forge_water_barrel.png", Vector3(0.94, 0.10, -0.68), 0.86, "bottom", Color(0.90, 0.88, 0.86, 1.0))
+	_add_ext_sprite("prop_forge_coal_heap.png", Vector3(2.38, 0.10, -1.32), 0.62, "bottom", Color(0.88, 0.86, 0.86, 1.0))
+	# Soot smudge wear decal directly above glowing arched forge mouth
+	_add_alpha_decal("decal_forge_soot_arch.png", Vector3(1.72, 1.86, -2.01), Vector2(1.18, 0.72), Vector3.ZERO, 0.76)
+
+	# ---------------------------------------------------------
+	# 5. STRICT 2 SHADOWLESS OMNILIGHT3Ds
+	# Fix #5: Cool-neutral moonlit door fill cancels amber streetlamp bleed so Dutch door reads oak!
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(
-		Vector3(-1.25, 1.88, -0.22),
-		Color(1.0, 0.89, 0.72, 1.0),
-		0.72,
-		5.2,
-		1.28
+		Vector3(-1.18, 1.86, -0.22),
+		Color(0.88, 0.92, 0.96, 1.0),
+		0.68,
+		4.6,
+		1.32
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
-		Vector3(1.72, 1.38, -1.25),
-		Color(1.0, 0.56, 0.24, 1.0),
-		0.88,
-		3.8,
-		1.44
+		Vector3(1.72, 1.38, -1.32),
+		Color(1.0, 0.54, 0.22, 1.0),
+		0.86,
+		3.4,
+		1.55
 	))
 
 	# ---------------------------------------------------------
@@ -327,6 +347,49 @@ func _add_soft_glow_quad(pos: Vector3, sz: Vector2, col: Color) -> void:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = m
 	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _add_ext_sprite(
+	fname: String,
+	pos: Vector3,
+	height_m: float,
+	anchor: String = "bottom",
+	tint: Color = Color.WHITE
+) -> Sprite3D:
+	var tex := _load_tex(PROP_DIR + fname)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var th: int = maxi(1, tex.get_height()) if tex != null else 64
+	sp.pixel_size = height_m / float(th)
+	sp.position = pos + Vector3(0.0, height_m * 0.5 if anchor == "bottom" else 0.0, 0.0)
+	sp.shaded = true
+	sp.modulate = tint
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sp)
+	return sp
+
+
+func _add_alpha_decal(fname: String, pos: Vector3, sz: Vector2, rot_deg: Vector3, alpha: float) -> void:
+	var tex := _load_tex(PROP_DIR + fname)
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = sz
+	mi.mesh = q
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.albedo_color = Color(1.0, 1.0, 1.0, alpha)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 

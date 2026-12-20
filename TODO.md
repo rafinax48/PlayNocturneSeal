@@ -114,6 +114,14 @@
   - [ ] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar.
   - [ ] `(g)` Bola dunia (*globe*) dipoles ulang agar lebih menyatu dengan pencahayaan ruang.
 
+### Tahap 10 — Rumah Bangsawan (`noble_manor`, selesai; utang dicatat, belum dikerjakan)
+- **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
+  - [ ] `(a)` Skala sprite Lord Valerian — cek dan selaraskan tinggi/lebar terhadap Kuroha.
+  - [ ] `(b)` Potret Lord di dinding barat-utara sedikit tertutup panel HUD kiri atas.
+  - [ ] `(c)` Lampu gantung berada di jalur pandang atas bufet perak.
+  - [ ] `(d)` Cek keterbacaan permadani dinding dan detail bufet perak.
+  - [ ] `(e)` Separuh depan aula di sisi kiri masih terasa kosong.
+
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
 
@@ -212,6 +220,19 @@
   - [ ] `assets/buildings/textures/door_manor_gothic_ebony.png`
   - [ ] `assets/buildings/textures/floor_manor_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_manor_burgundy.png`
+
+### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, Tahap 11A & rencana 11B)
+*(Skrip: `tools/generate_blacksmith_textures.py`)*
+- 6 Tekstur PIL (Tahap 11A):
+  - [ ] `assets/buildings/textures/stone_forge_soot.png`
+  - [ ] `assets/buildings/textures/brick_forge_scorched.png`
+  - [ ] `assets/buildings/textures/roof_forge_soot_dark.png`
+  - [ ] `assets/buildings/textures/wood_forge_charred.png`
+  - [ ] `assets/buildings/textures/door_forge_dutch_oak.png`
+  - [ ] `assets/buildings/textures/floor_forge_flagstone.png`
+- Rencana Tahap 11B *(belum dibuat — menunggu persetujuan Tahap 11A)*:
+  - [ ] `assets/sprites/npcs/borin_blacksmith.png` *(celemek kulit, lengan berotot, sarung tangan, palu)*
+  - [ ] 14 prop unik bengkel tempa (`sign_forge_anvil.png`, `prop_forge_horseshoes.png`, `prop_forge_outdoor_anvil.png`, `prop_forge_water_barrel.png`, `prop_forge_coal_heap.png`, `prop_forge_bellows.png`, `prop_forge_slack_tub.png`, `prop_forge_grindstone.png`, `prop_forge_tool_rack.png`, `prop_forge_ingot_stacks.png`, `prop_forge_anvil_work.png`, `prop_forge_enhance_anvil.png`, `prop_forge_quench_tongs.png`, `prop_forge_scrap_crate.png`)
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

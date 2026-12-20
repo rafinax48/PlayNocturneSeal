@@ -103,12 +103,16 @@
 - [ ] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
   - Pecah keteraturan pola kotak tambal-sulam pada atap tenda agar terlihat lebih organik dan tidak repetitif.
 
-### Tahap 9 — Arsip Kerajaan (`library`, eksterior diterima; utang dicatat, belum dikerjakan)
+### Tahap 9 — Arsip Kerajaan (`library`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Eksterior (Tahap 9A — dikerjakan saat fase polesan akhir)**:
   - [ ] `(a)` Pintu mahoni eksterior terlalu oranye (gelapkan/dinginkan sedikit).
   - [ ] `(b)` Label pintu menutupi sebagian *entablature*.
   - [ ] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah.
   - [ ] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth).
+- **Utang Interior & Sprite (Tahap 9B — dikerjakan saat fase polesan akhir)**:
+  - [ ] `(e)` Proporsi sprite Aurelia (sedikit lebih lebar dari Kuroha — rapikan proporsi).
+  - [ ] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar.
+  - [ ] `(g)` Bola dunia (*globe*) dipoles ulang agar lebih menyatu dengan pencahayaan ruang.
 
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
@@ -181,6 +185,19 @@
   - [ ] `assets/buildings/textures/door_library_mahogany.png`
   - [ ] `assets/buildings/textures/floor_library_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_library_midnight.png`
+
+### Tahap 10 — Rumah Bangsawan (`noble_manor`, Tahap 10A & rencana 10B)
+*(Skrip: `tools/generate_manor_textures.py`)*
+- 6 Tekstur seamless PIL (Tahap 10A):
+  - [ ] `assets/buildings/textures/stone_manor_dark_warm.png`
+  - [ ] `assets/buildings/textures/roof_manor_slate_steep.png`
+  - [ ] `assets/buildings/textures/wood_manor_ebony_panel.png`
+  - [ ] `assets/buildings/textures/door_manor_gothic_ebony.png`
+  - [ ] `assets/buildings/textures/floor_manor_stone_dark.png`
+  - [ ] `assets/buildings/textures/carpet_manor_burgundy.png`
+- Rencana Tahap 10B (belum dibuat — slot reservasi):
+  - [ ] `assets/sprites/npcs/lord_valerian.png` *(sprite khusus Lord Valerian, siluet bangsawan Gotik berbeda dari semua NPC lain)*
+  - [ ] Prop interior unik `noble_manor` (meja makan panjang, kursi sandaran tinggi, galeri potret, lampu gantung besi, meja kerja, kursi berlengan, tempat lilin berdiri, permadani dinding, dll.) — **tanpa memakai ulang prop `library`**.
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

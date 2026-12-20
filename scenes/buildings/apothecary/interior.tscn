@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/buildings/apothecary/apothecary_interior.gd" id="1_apoint"]
+
+[node name="ApothecaryInterior" type="Node3D"]
+script = ExtResource("1_apoint")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.05)
+
+[node name="NPCAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, -0.58)
+
+[node name="ExitAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.32)
+
+[node name="WalkBounds" type="Node" parent="."]
+
+[node name="CameraConfig" type="Node" parent="."]

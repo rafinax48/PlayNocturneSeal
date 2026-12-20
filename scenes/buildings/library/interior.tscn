@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/buildings/library/library_interior.gd" id="1_lib_int"]
+
+[node name="LibraryInterior" type="Node3D"]
+script = ExtResource("1_lib_int")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, 2.85)
+
+[node name="NPCAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0, 2.1)
+
+[node name="ExitAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.88)
+
+[node name="WalkBounds" type="Node" parent="."]
+
+[node name="CameraConfig" type="Node" parent="."]

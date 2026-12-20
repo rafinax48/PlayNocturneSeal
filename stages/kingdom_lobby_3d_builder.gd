@@ -165,21 +165,30 @@ func get_building_entrances() -> Array:
 		var b_id: StringName = b["id"]
 		var d_pos := Vector3(float(b["x"]), float(b["y"]) + 0.12, float(b["door_z"]))
 		var r_pos := Vector2(float(b["x"]), float(b["return_z"]))
+		var label_y: float = -1.0
+		var label_z: float = 0.0
 		if _custom_exteriors.has(b_id):
 			var ext := _custom_exteriors[b_id] as Node3D
 			if ext != null:
+				label_y = float(ext.get_meta(&"door_label_y", -1.0))
+				label_z = float(ext.get_meta(&"door_label_z", 0.0))
 				var da := ext.get_node_or_null("DoorAnchor") as Node3D
 				if da != null:
 					d_pos = Vector3(ext.position.x + da.position.x, ext.position.y + da.position.y, ext.position.z + da.position.z)
 				var ra := ext.get_node_or_null("ReturnAnchor") as Node3D
 				if ra != null:
 					r_pos = Vector2(ext.position.x + ra.position.x, ext.position.z + ra.position.z)
+		elif b_id == &"cottage_se":
+			label_y = 0.08
+			label_z = 0.55
 		result.append({
 			"id": b_id,
 			"name": b["name"],
 			"role": b["role"],
 			"door_pos": d_pos,
 			"return_pos": r_pos,
+			"label_y": label_y,
+			"label_z": label_z,
 			"accent": b["accent"],
 		})
 	return result
@@ -697,28 +706,65 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 	facade_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b_node.add_child(facade_mi)
 
-	# 3D protruding stone plinth base & corner pilasters (breaks flat facade card look)
-	_add_box_mesh(b_node, Vector3(w + 0.38, 0.55, 0.34), Vector3(cx, base_y + 0.275, z_front + 0.08), _mats["trim_stone"])
+	# 3D protruding stone plinth base & corner pilasters (split cleanly around doorway for fixed buildings like cottage_se!)
 	_add_box_mesh(b_node, Vector3(0.36, h, 0.34), Vector3(cx - w * 0.5 + 0.14, base_y + h * 0.5, z_front + 0.10), _mats["trim_stone"])
 	_add_box_mesh(b_node, Vector3(0.36, h, 0.34), Vector3(cx + w * 0.5 - 0.14, base_y + h * 0.5, z_front + 0.10), _mats["trim_stone"])
-
-	_add_box_mesh(b_node, Vector3(w + 0.34, 0.18, 0.34), Vector3(cx, base_y + h * 0.34, z_front + 0.10), _mats["trim_stone"])
 	_add_box_mesh(b_node, Vector3(w + 0.38, 0.22, 0.40), Vector3(cx, base_y + h - 0.06, z_front + 0.14), _mats["trim_stone"])
 
-	# 3D doorway surround + textured dark oak door + small warm orange door window + sconce lantern
-	_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx - 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
-	_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx + 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
-	_add_box_mesh(b_node, Vector3(1.66, 0.22, 0.30), Vector3(cx, base_y + 1.98, z_front + 0.14), _mats["wood"])
-	_add_box_mesh(b_node, Vector3(1.16, 1.76, 0.06), Vector3(cx, base_y + 0.92, z_front + 0.05), _mats["door_wood"])
-	# Recessed latticed door window (replaces plain yellow square)
-	_add_box_mesh(b_node, Vector3(0.40, 0.44, 0.04), Vector3(cx, base_y + 1.30, z_front + 0.08), _mats["door_glass"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(b_node, Vector3(0.44, 0.05, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
-	_add_box_mesh(b_node, Vector3(0.05, 0.48, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
-	_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.52, z_front + 0.09), _mats["wood"])
-	_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.08, z_front + 0.09), _mats["wood"])
+	if cfg["id"] == &"cottage_se":
+		# Clear 1.76m doorway gap through plinth & lower band + standardized contrasting honey-oak door + shadowless awning light!
+		var gap_half: float = 0.88
+		var side_w: float = (w * 0.5 + 0.19) - gap_half
+		var side_off: float = gap_half + side_w * 0.5
+		for sx in [-1.0, 1.0]:
+			_add_box_mesh(b_node, Vector3(side_w, 0.55, 0.34), Vector3(cx + sx * side_off, base_y + 0.275, z_front + 0.08), _mats["trim_stone"])
+			_add_box_mesh(b_node, Vector3(side_w, 0.18, 0.34), Vector3(cx + sx * side_off, base_y + h * 0.34, z_front + 0.10), _mats["trim_stone"])
 
-	# Doorway crafted iron wall lantern & warm sidewalk spill pool
-	_add_crafted_wall_lantern(b_node, Vector3(cx + 0.92, base_y + 1.88, z_front + 0.20))
+		var door_honey := _make_pbr_mat("wood_planks_albedo.png", "", "", Vector2(1.0, 1.4), 0.84)
+		door_honey.albedo_color = Color(0.66, 0.44, 0.28, 1.0)
+		BuildingStandards.build_standard_door_assembly(
+			b_node,
+			Vector3(cx, base_y, z_front + 0.03),
+			Vector2(1.12, 1.68),
+			door_honey,
+			_mats["wood"],
+			_mats["trim_stone"],
+			_mats["iron"],
+			true
+		)
+		# Latticed warm glowing glass cleanly in front of door leaf
+		_add_box_mesh(b_node, Vector3(0.42, 0.44, 0.04), Vector3(cx, base_y + 1.26, z_front + 0.12), _mats["door_glass"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box_mesh(b_node, Vector3(0.46, 0.05, 0.05), Vector3(cx, base_y + 1.26, z_front + 0.13), _mats["iron"])
+		_add_box_mesh(b_node, Vector3(0.05, 0.48, 0.05), Vector3(cx, base_y + 1.26, z_front + 0.13), _mats["iron"])
+		_add_box_mesh(b_node, Vector3(0.48, 0.06, 0.05), Vector3(cx, base_y + 1.48, z_front + 0.13), _mats["wood"])
+		_add_box_mesh(b_node, Vector3(0.48, 0.06, 0.05), Vector3(cx, base_y + 1.04, z_front + 0.13), _mats["wood"])
+		_add_crafted_wall_lantern(b_node, Vector3(cx + 0.90, base_y + 1.62, z_front + 0.22))
+		var bakery_omni := BuildingStandards.configure_shadowless_omni(
+			Vector3(cx, base_y + 1.52, z_front + 0.92),
+			Color(1.0, 0.78, 0.44, 1.0),
+			1.20,
+			5.4,
+			1.20
+		)
+		b_node.add_child(bakery_omni)
+	else:
+		_add_box_mesh(b_node, Vector3(w + 0.38, 0.55, 0.34), Vector3(cx, base_y + 0.275, z_front + 0.08), _mats["trim_stone"])
+		_add_box_mesh(b_node, Vector3(w + 0.34, 0.18, 0.34), Vector3(cx, base_y + h * 0.34, z_front + 0.10), _mats["trim_stone"])
+
+		# 3D doorway surround + textured dark oak door + small warm orange door window + sconce lantern
+		_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx - 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
+		_add_box_mesh(b_node, Vector3(0.20, 1.95, 0.26), Vector3(cx + 0.72, base_y + 0.975, z_front + 0.12), _mats["wood"])
+		_add_box_mesh(b_node, Vector3(1.66, 0.22, 0.30), Vector3(cx, base_y + 1.98, z_front + 0.14), _mats["wood"])
+		_add_box_mesh(b_node, Vector3(1.16, 1.76, 0.06), Vector3(cx, base_y + 0.92, z_front + 0.05), _mats["door_wood"])
+		# Recessed latticed door window (replaces plain yellow square)
+		_add_box_mesh(b_node, Vector3(0.40, 0.44, 0.04), Vector3(cx, base_y + 1.30, z_front + 0.08), _mats["door_glass"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box_mesh(b_node, Vector3(0.44, 0.05, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
+		_add_box_mesh(b_node, Vector3(0.05, 0.48, 0.06), Vector3(cx, base_y + 1.30, z_front + 0.09), _mats["iron"])
+		_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.52, z_front + 0.09), _mats["wood"])
+		_add_box_mesh(b_node, Vector3(0.46, 0.06, 0.06), Vector3(cx, base_y + 1.08, z_front + 0.09), _mats["wood"])
+
+		# Doorway crafted iron wall lantern & warm sidewalk spill pool
+		_add_crafted_wall_lantern(b_node, Vector3(cx + 0.92, base_y + 1.88, z_front + 0.20))
 	_add_ground_glow_pool(b_node, Vector3(cx, base_y + 0.12, float(cfg["door_z"])), 3.4, Color(1.0, 0.66, 0.24, 0.30))
 
 	# Overhanging wooden shop signboard bracket
@@ -831,9 +877,9 @@ func _build_streetlamps_and_braziers() -> void:
 		{"pos": Vector3(-9.8, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(9.9, UPPER_Y, -10.4), "light": true, "energy": 1.75},
 		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(-17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(14.5, LOWER_Y, 9.0), "light": true, "energy": 1.65},
+		{"pos": Vector3(17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
 		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
 	]
 
@@ -871,7 +917,7 @@ func _build_streetlamps_and_braziers() -> void:
 		Vector3(-3.7, UPPER_Y, -16.6),
 		Vector3(3.7, UPPER_Y, -16.6),
 		Vector3(16.5, UPPER_Y, -5.0),
-		Vector3(6.2, LOWER_Y, 10.8),
+		Vector3(3.1, LOWER_Y, 10.8),
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)
@@ -922,8 +968,7 @@ func _build_plaza_life() -> void:
 		Vector3(14.6, UPPER_Y, -5.8),
 		Vector3(9.4, LOWER_Y, 11.4),
 		Vector3(13.8, LOWER_Y, 11.4),
-		Vector3(-11.8, LOWER_Y, 11.4),
-		Vector3(-8.4, LOWER_Y, 11.4),
+		Vector3(-9.8, LOWER_Y, 12.4),
 	]
 	for tpos in table_spots:
 		_build_plaza_table_set(life, tpos)
@@ -977,10 +1022,10 @@ func _build_night_trees() -> void:
 		Vector3(17.0, UPPER_Y, -17.6),
 		Vector3(-9.6, UPPER_Y, -17.4),
 		Vector3(9.6, UPPER_Y, -17.4),
-		Vector3(-25.6, LOWER_Y, 12.6),
+		Vector3(-26.4, LOWER_Y, 9.8),
 		Vector3(25.6, LOWER_Y, 12.6),
-		Vector3(-16.8, LOWER_Y, 14.2),
-		Vector3(16.8, LOWER_Y, 14.2),
+		Vector3(-26.2, LOWER_Y, 5.2),
+		Vector3(25.2, LOWER_Y, 13.8),
 	]
 	for i in spots.size():
 		var h: float = 4.2 + float(i % 3) * 0.32
@@ -988,19 +1033,8 @@ func _build_night_trees() -> void:
 
 
 func _build_foreground_eaves() -> void:
-	var fg := Node3D.new()
-	fg.name = "ForegroundEaves"
-	add_child(fg)
-
-	# Cozy tilted medieval foreground roof eaves & dormer gables along Z = 16.0 (blurred cleanly by bottom DoF)
-	_add_box_mesh(fg, Vector3(60.0, 1.8, 2.6), Vector3(0.0, LOWER_Y + 0.85, 16.3), _mats["roof_slate"], Vector3(24.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(fg, Vector3(60.0, 0.24, 0.45), Vector3(0.0, LOWER_Y + 1.52, 15.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-
-	var gable_xs: Array[float] = [-18.0, -7.5, 7.5, 18.0]
-	for idx in gable_xs.size():
-		var gx: float = gable_xs[idx]
-		var r_mat: Material = _mats["roof_crimson"] if (idx % 2 == 0) else _mats["roof_slate"]
-		_add_box_mesh(fg, Vector3(4.6, 2.4, 2.0), Vector3(gx, LOWER_Y + 1.4, 16.1), r_mat, Vector3(26.0, 0.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Omit intrusive foreground roofs/dormers along lower sidewalk so cottages, glasshouse, and player stay 100% unobstructed
+	return
 
 
 func _build_dust_motes() -> void:

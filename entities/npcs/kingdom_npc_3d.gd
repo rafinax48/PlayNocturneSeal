@@ -9,6 +9,16 @@ const NPC_SPRITES := {
 	&"guildmaster": "res://assets/sprites/npcs/guildmaster.png",
 	&"royal_guard": "res://assets/sprites/npcs/royal_guard.png",
 	&"town_bard": "res://assets/sprites/npcs/town_bard.png",
+	&"botanist_nona": "res://assets/sprites/npcs/botanist_nona.png",
+	&"artisan_mira": "res://assets/sprites/npcs/artisan_mira.png",
+	&"armorer_seraphina": "res://assets/sprites/npcs/armorer_seraphina.png",
+	&"alchemist_vespera": "res://assets/sprites/npcs/alchemist_vespera.png",
+	&"knight_rowan": "res://assets/sprites/npcs/knight_rowan.png",
+	&"baker_otto": "res://assets/sprites/npcs/baker_otto.png",
+	&"merchant_pip": "res://assets/sprites/npcs/merchant_pip.png",
+	&"librarian_aurelia": "res://assets/sprites/npcs/librarian_aurelia.png",
+	&"lord_valerian": "res://assets/sprites/npcs/lord_valerian.png",
+	&"borin_blacksmith": "res://assets/sprites/npcs/borin_blacksmith.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
@@ -23,6 +33,8 @@ const SOFT_GLOW_TEX := "res://assets/textures/hd2d/soft_glow.png"
 @export var dialogue_id: String = "royal_guard"
 @export var is_gate: bool = false
 @export var is_door: bool = false
+@export var door_label_y_override: float = -1.0
+@export var door_label_z_override: float = 0.0
 @export var building_id: StringName = &""
 @export var door_prompt_text: String = "[E] Masuk"
 @export var accent_color: Color = Color(0.98, 0.82, 0.42, 1.0)
@@ -63,8 +75,15 @@ func _ready() -> void:
 		prompt_label.position.y = 4.30
 	elif is_door:
 		prompt_label.text = door_prompt_text
-		name_label.position.y = 2.75
-		prompt_label.position.y = 3.22
+		if interaction_mode == &"exit_building":
+			name_label.position.y = 0.65
+			prompt_label.position.y = 1.08
+		else:
+			var base_y: float = door_label_y_override if door_label_y_override >= 0.0 else 2.75
+			name_label.position.y = base_y
+			prompt_label.position.y = base_y + 0.44
+			name_label.position.z = door_label_z_override
+			prompt_label.position.z = door_label_z_override
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
 		name_label.position.y = 2.00
@@ -105,7 +124,9 @@ func _on_proximity_body_exited(body: Node3D) -> void:
 
 
 func _load_texture_safe(res_path: String, min_width: int = 32) -> Texture2D:
-	var tex := load(res_path) as Texture2D
+	var tex: Texture2D = null
+	if ResourceLoader.exists(res_path):
+		tex = load(res_path) as Texture2D
 	if tex != null and tex.get_width() >= min_width:
 		return tex
 	var abs_path := ProjectSettings.globalize_path(res_path)
@@ -178,24 +199,8 @@ func _setup_visuals() -> void:
 
 
 func _build_door_marker() -> void:
-	# Delicate hovering golden diamond marker shown ONLY when player approaches door
-	var diamond := BoxMesh.new()
-	diamond.size = Vector3(0.24, 0.24, 0.24)
-	var d_mat := StandardMaterial3D.new()
-	d_mat.albedo_color = accent_color
-	d_mat.emission_enabled = true
-	d_mat.emission = accent_color
-	d_mat.emission_energy_multiplier = 0.95
-	d_mat.roughness = 0.3
-
-	_door_ring = MeshInstance3D.new()
-	_door_ring.mesh = diamond
-	_door_ring.material_override = d_mat
-	_door_ring.position = Vector3(0.0, 1.15, 0.0)
-	_door_ring.rotation_degrees = Vector3(35.0, 45.0, 35.0)
-	_door_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_door_ring.visible = false
-	add_child(_door_ring)
+	# Doorway is already marked cleanly by lanterns and proximity labels; omit emissive 3D cube marker
+	_door_ring = null
 
 
 func _build_gate_portal() -> void:

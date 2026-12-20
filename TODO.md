@@ -89,6 +89,71 @@
 - [ ] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
   - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan sprite Otto dan konsep.
 
+## Utang Polesan Tahap 8 — Night Market Hall (`market_hall`)
+*(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
+
+- [ ] **(a) Sprite Pip dan 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali, samakan skala dengan Kuroha (`assets/sprites/npcs/merchant_pip.png`, `assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
+  - Ganti aset buatan skrip PIL dengan hasil Nano Banana dan sesuaikan skala visual Pip agar seproporsi dengan Kuroha.
+- [ ] **(b) Lantai interior terlalu besar dan bergaris hitam (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/textures/floor_market_cobble_worn.png`)**:
+  - Perkecil skala ubin batu lantai dan perhalus celah/garis mortar hitam agar tidak tampak terlalu kontras dan kasar.
+- [ ] **(c) Pulau rempah tengah kecil dan rendah (`scenes/buildings/market_hall/market_hall_interior.gd`)**:
+  - Perbesar dan tinggikan sedikit proporsi pulau lapak rempah tengah agar lebih berisi sebagai titik fokus ruangan tanpa menghalangi Pip.
+- [ ] **(d) Peti pojok terlihat datar (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/props/prop_market_crates_stack.png`)**:
+  - Perkuat volume/perspektif 3/4 tumpukan peti dagangan di pojok ruangan (atau kombinasikan mesh peti bertekstur) agar tidak tampak seperti tempelan datar.
+- [ ] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
+  - Pecah keteraturan pola kotak tambal-sulam pada atap tenda agar terlihat lebih organik dan tidak repetitif.
+
+## TAHAP GANTI ASET NANO BANANA
+*(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
+
+### Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
+*(Skrip: `tools/process_otto_and_bakery_props.py`, `tools/generate_bakery_textures.py`)*
+- 9 Prop PIL:
+  - [ ] `assets/buildings/props/sign_bakery_wheat_bread.png`
+  - [ ] `assets/buildings/props/prop_bakery_bread_basket.png`
+  - [ ] `assets/buildings/props/prop_bakery_cooling_rack.png`
+  - [ ] `assets/buildings/props/prop_bakery_dough_tools.png`
+  - [ ] `assets/buildings/props/prop_bakery_firewood_stack.png`
+  - [ ] `assets/buildings/props/prop_bakery_flour_sack_open.png`
+  - [ ] `assets/buildings/props/prop_bakery_flour_sack_tied.png`
+  - [ ] `assets/buildings/props/prop_bakery_peel.png`
+  - [ ] `assets/buildings/props/prop_bakery_tray_rolls.png`
+- 3 Decal & 4 Tekstur PIL:
+  - [ ] `assets/buildings/props/decal_peeling_brick.png`
+  - [ ] `assets/buildings/props/decal_flour_footprints.png`
+  - [ ] `assets/buildings/props/decal_soot_smudge.png`
+  - [ ] `assets/buildings/textures/roof_bakery_brown_shingles.png`
+  - [ ] `assets/buildings/textures/plaster_bakery_peeling.png`
+  - [ ] `assets/buildings/textures/awning_bakery_stripes.png`
+  - [ ] `assets/buildings/textures/door_bakery_arched.png`
+
+### Tahap 8 — Night Market Hall (`market_hall`)
+*(Skrip: `tools/process_pip_and_market_props.py`, `tools/generate_market_textures.py`)*
+- 1 Sprite NPC PIL:
+  - [ ] `assets/sprites/npcs/merchant_pip.png` *(samakan skala dengan Kuroha)*
+- 10 Prop PIL:
+  - [ ] `assets/buildings/props/sign_market_scale_lantern.png`
+  - [ ] `assets/buildings/props/prop_market_spice_baskets.png`
+  - [ ] `assets/buildings/props/prop_market_skewer_cart.png`
+  - [ ] `assets/buildings/props/prop_market_fabric_rolls.png`
+  - [ ] `assets/buildings/props/prop_market_jewelry_scale.png`
+  - [ ] `assets/buildings/props/prop_market_crates_stack.png`
+  - [ ] `assets/buildings/props/prop_market_barrels_sack.png`
+  - [ ] `assets/buildings/props/prop_market_spice_jars.png`
+  - [ ] `assets/buildings/props/prop_market_bunting_cloth.png`
+  - [ ] `assets/buildings/props/prop_market_bench.png`
+- 4 Tekstur PIL:
+  - [ ] `assets/buildings/textures/tent_market_patchwork.png`
+  - [ ] `assets/buildings/textures/canopy_market_stripes.png`
+  - [ ] `assets/buildings/textures/door_market_double_gate.png`
+  - [ ] `assets/buildings/textures/floor_market_cobble_worn.png`
+
+### Aset PIL Tambahan dari Tahap Sebelumnya
+- [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)
+- [ ] `assets/buildings/textures/stone_knight_exterior.png` (`tools/build_house_se_stone_ext.py`)
+- [ ] `assets/buildings/props/flame_ember_bed.png`, `assets/buildings/props/flame_organic_outer.png`, `assets/buildings/props/flame_organic_mid.png`, `assets/buildings/props/flame_organic_core.png` (lapisan api prosedural bersama)
+- Catatan: tekstur ubin prosedural dari skrip `tools/build_*_textures.py` (Guild Hall, Pondok Botani, Rumah Kerajinan, Armory, Apothecary, Rumah Ksatria) tetap ditinjau bila perlu peningkatan detail bersama saat polesan akhir.
+
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
 - **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.

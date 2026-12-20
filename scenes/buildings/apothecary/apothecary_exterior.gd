@@ -20,8 +20,9 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 0.08)
-	set_meta(&"door_label_z", 0.82)
+	# Explicit label sits cleanly on conical purple spire above porthole windows, zero overlap with door or Kuroha
+	set_meta(&"door_label_y", 3.85)
+	set_meta(&"door_label_z", -0.65)
 	_build_exterior()
 
 
@@ -180,9 +181,9 @@ func _build_exterior() -> void:
 	var lantern_omni := BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 1.05, TOWER_R + 0.85),
 		Color(1.0, 0.78, 0.42, 1.0),
-		1.45,
-		5.8,
-		1.15
+		1.35,
+		4.6,
+		1.20
 	)
 	pivot.add_child(lantern_omni)
 	var step_glow_tex := _load_tex(SOFT_GLOW_PATH)

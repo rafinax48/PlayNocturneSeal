@@ -21,8 +21,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 0.08)
-	set_meta(&"door_label_z", 0.85)
+	# Explicit label sits cleanly on slate gable peak above 2nd-floor windows & banners, zero overlap with door or Kuroha
+	set_meta(&"door_label_y", 3.65)
+	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
 
@@ -68,10 +69,10 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 func _build_exterior() -> void:
 	# Crisp 32 px/m running-bond warm gray stone & darker slate gable roof matching concept (ZERO crenellations!)
-	var stone_wall := _mat_tex("stone_knight_exterior.png", HALL_W, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
-	var stone_gable_proj := _mat_tex("stone_knight_exterior.png", 1.62, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
-	var stone_tower := _mat_tex("stone_knight_exterior.png", 1.24, 4.15, Color(1.02, 1.00, 0.96, 1.0), 0.90)
-	var stone_1x1 := _mat_tex("stone_knight_exterior.png", 2.0, 2.0, Color(1.00, 0.98, 0.95, 1.0), 0.90, Color.BLACK, 0.0, true)
+	var stone_wall := _mat_tex("stone_knight_exterior.png", HALL_W, HALL_H, Color(0.86, 0.84, 0.82, 1.0), 0.91)
+	var stone_gable_proj := _mat_tex("stone_knight_exterior.png", 1.62, HALL_H, Color(0.86, 0.84, 0.82, 1.0), 0.91)
+	var stone_tower := _mat_tex("stone_knight_exterior.png", 1.24, 4.15, Color(0.88, 0.86, 0.83, 1.0), 0.91)
+	var stone_1x1 := _mat_tex("stone_knight_exterior.png", 2.0, 2.0, Color(0.86, 0.84, 0.82, 1.0), 0.91, Color.BLACK, 0.0, true)
 	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.6, 0.4, Color(0.84, 0.81, 0.77, 1.0), 0.92)
 	var roof_slate_1x1 := _mat_tex("roof_knight_slate.png", 2.0, 2.0, Color(0.76, 0.80, 0.88, 1.0), 0.86, Color.BLACK, 0.0, true)
 	var roof_ridge := _mat_tex("roof_knight_slate.png", 3.4, 0.4, Color(0.62, 0.66, 0.74, 1.0), 0.88)
@@ -195,9 +196,9 @@ func _build_exterior() -> void:
 	var door_omni := BuildingStandards.configure_shadowless_omni(
 		Vector3(0.20, 1.65, proj_front_z + 1.15),
 		Color(1.0, 0.78, 0.44, 1.0),
-		1.20,
-		6.8,
-		1.15
+		0.76,
+		4.4,
+		1.25
 	)
 	add_child(door_omni)
 

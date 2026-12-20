@@ -69,12 +69,12 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_exterior() -> void:
-	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(0.84, 0.74, 0.68, 1.0), 0.94, true)
-	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(0.82, 0.72, 0.66, 1.0), 0.94)
-	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(0.76, 0.72, 0.66, 1.0), 0.95, true)
-	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.04, 1.02, 0.98, 1.0), 0.94, true)
-	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.82, 0.80, 0.78, 1.0), 0.92)
-	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.78, 0.74, 0.68, 1.0), 0.92, true)
+	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(0.96, 0.84, 0.78, 1.0), 0.93, true)
+	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(0.92, 0.80, 0.74, 1.0), 0.93)
+	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(0.88, 0.83, 0.76, 1.0), 0.94, true)
+	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.10, 1.08, 1.04, 1.0), 0.94, true)
+	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.90, 0.88, 0.85, 1.0), 0.92)
+	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.92, 0.86, 0.80, 1.0), 0.91, true)
 	var roof_ridge_mat := _mat_tex("roof_bakery_brown_shingles.png", 2.5, 0.35, Color(0.66, 0.62, 0.56, 1.0), 0.92)
 	var awning_mat := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(0.84, 0.80, 0.76, 1.0), 0.94, true)
 	awning_mat.cull_mode = BaseMaterial3D.CULL_DISABLED

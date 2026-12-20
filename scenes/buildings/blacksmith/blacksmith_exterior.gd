@@ -87,8 +87,8 @@ func _build_exterior() -> void:
 	roof_lean.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var wood_charred := _mat_tex("wood_forge_charred.png", 1.6, 2.4, Color(0.92, 0.86, 0.80, 1.0), 0.92)
-	# Fix #5: Neutral oak tint so Dutch door reads clearly as weathered oak wood, NOT orange!
-	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.92, 0.90, 0.88, 1.0), 0.88, true)
+	# Tahap 13B-C: Rich warm medium-brown oak tint (replaces pale grayish cast, zero neon orange)
+	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.84, 0.56, 0.34, 1.0), 0.86, true)
 	var iron_mat := _mat_solid(Color(0.15, 0.14, 0.14, 1.0), 0.50, 0.65)
 	var bronze_mat := _mat_solid(Color(0.55, 0.38, 0.22, 1.0), 0.44, 0.56)
 	var soot_dark := _mat_solid(Color(0.10, 0.09, 0.09, 1.0), 0.98, 0.0)
@@ -282,16 +282,16 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(-1.18, 1.86, -0.22),
-		Color(0.88, 0.92, 0.96, 1.0),
-		0.68,
-		4.6,
-		1.32
+		Color(0.98, 0.88, 0.74, 1.0),
+		0.72,
+		3.4,
+		1.36
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(1.72, 1.38, -1.32),
 		Color(1.0, 0.54, 0.22, 1.0),
 		0.86,
-		3.4,
+		3.0,
 		1.55
 	))
 

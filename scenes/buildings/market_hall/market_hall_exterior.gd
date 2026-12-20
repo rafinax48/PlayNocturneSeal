@@ -19,9 +19,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# Label sits high on upper patchwork canopy, clear of double doors, archway, lampions & sign
-	set_meta(&"door_label_y", 2.94)
-	set_meta(&"door_label_z", -0.22)
+	# Label sits cleanly high on upper patchwork tent roof, clear of valance, lampions, archway & double gates
+	set_meta(&"door_label_y", 3.30)
+	set_meta(&"door_label_z", -0.35)
 	_build_exterior()
 
 
@@ -187,20 +187,20 @@ func _build_exterior() -> void:
 		fl.position = lpos + Vector3(0.0, -0.06, 0.02)
 		add_child(fl)
 
-	# STRICT 2 OmniLight3Ds total (warm threshold + warm under-tent interior fill)
+	# STRICT 2 OmniLight3Ds total (compact range so sidewalk/terrace stays <= 8 lights)
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 1.50, 0.72),
 		Color(1.0, 0.82, 0.50, 1.0),
 		0.76,
-		6.2,
-		1.25
+		4.6,
+		1.28
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 2.00, -1.65),
 		Color(1.0, 0.78, 0.44, 1.0),
 		0.95,
-		6.4,
-		1.20
+		4.8,
+		1.24
 	))
 
 	# ---------------------------------------------------------

@@ -73,26 +73,26 @@ func _mat_surf(
 
 
 func _build_interior() -> void:
-	# Shell Fix #3: Staggered 0.44-0.56m dark limestone floor slabs, soft thin mortar, zero black grid
-	var floor_stone := _mat_surf("floor_library_stone_dark.png", ROOM_W, ROOM_D, Color(0.92, 0.90, 0.90, 1.0), 0.96)
+	# Shell Fix #3 + 13B-B brightness balance: muted limestone & warm ivory calibrated to ~40 luma
+	var floor_stone := _mat_surf("floor_library_stone_dark.png", ROOM_W, ROOM_D, Color(0.78, 0.76, 0.78, 1.0), 0.96)
 	# Shell Fix #2: Deep desaturated midnight carpet at exact 32 px/m running continuously from exit to rear podium
 	var carpet_len: float = 6.15  # z = -2.25..+3.90
-	var carpet_mat := _mat_surf("carpet_library_midnight.png", 1.80, carpet_len, Color(0.94, 0.94, 0.96, 1.0), 0.97, false, Vector2(1.0, carpet_len / 2.0))
-	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.72, Color(0.68, 0.64, 0.58, 1.0), 0.98)
+	var carpet_mat := _mat_surf("carpet_library_midnight.png", 1.80, carpet_len, Color(0.86, 0.86, 0.90, 1.0), 0.97, false, Vector2(1.0, carpet_len / 2.0))
+	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.72, Color(0.62, 0.58, 0.54, 1.0), 0.98)
 
-	# Shell Fix #4: Warm muted ivory interior walls matching exterior ivory (NOT muddy olive)
-	var wall_ivory_n := _mat_surf("stone_library_ivory.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.76, 0.74, 0.72, 1.0), 0.94)
-	var wall_ivory_s := _mat_surf("stone_library_ivory.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.72, 0.70, 0.69, 1.0), 0.94)
-	var pilaster_fluted := _mat_surf("stone_library_fluted.png", 0.90, 2.20, Color(0.79, 0.77, 0.75, 1.0), 0.92)
-	var trim_ivory := _mat_surf("stone_library_ivory.png", 2.4, 0.45, Color(0.78, 0.76, 0.73, 1.0), 0.93)
-	var recess_stone := _mat_surf("stone_library_ivory.png", 1.8, 1.4, Color(0.56, 0.54, 0.52, 1.0), 0.95)
+	# Shell Fix #4: Warm muted ivory interior walls matching exterior ivory (calibrated for night mood)
+	var wall_ivory_n := _mat_surf("stone_library_ivory.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.64, 0.62, 0.60, 1.0), 0.94)
+	var wall_ivory_s := _mat_surf("stone_library_ivory.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.60, 0.58, 0.57, 1.0), 0.94)
+	var pilaster_fluted := _mat_surf("stone_library_fluted.png", 0.90, 2.20, Color(0.67, 0.65, 0.63, 1.0), 0.92)
+	var trim_ivory := _mat_surf("stone_library_ivory.png", 2.4, 0.45, Color(0.66, 0.64, 0.62, 1.0), 0.93)
+	var recess_stone := _mat_surf("stone_library_ivory.png", 1.8, 1.4, Color(0.48, 0.46, 0.45, 1.0), 0.95)
 
-	var wood_wainscot_n := _mat_surf("wood_dark_beams.png", ROOM_W, WAINSCOT_H, Color(0.68, 0.62, 0.56, 1.0), 0.92)
-	var wood_wainscot_s := _mat_surf("wood_dark_beams.png", ROOM_D, WAINSCOT_H, Color(0.62, 0.56, 0.50, 1.0), 0.92)
-	var wood_oak := _mat_surf("wood_dark_beams.png", 1.8, 1.2, Color(0.86, 0.76, 0.66, 1.0), 0.90)
-	var wood_tread := _mat_surf("wood_floor_warm.png", 1.2, 0.8, Color(0.78, 0.68, 0.56, 1.0), 0.90)
-	var wood_deck := _mat_surf("wood_floor_warm.png", ROOM_W - 0.3, 1.35, Color(0.68, 0.60, 0.52, 1.0), 0.93)
-	var wall_low_mat := _mat_surf("stone_library_ivory.png", 4.6, 0.44, Color(0.68, 0.66, 0.63, 1.0), 0.94)
+	var wood_wainscot_n := _mat_surf("wood_dark_beams.png", ROOM_W, WAINSCOT_H, Color(0.62, 0.56, 0.50, 1.0), 0.92)
+	var wood_wainscot_s := _mat_surf("wood_dark_beams.png", ROOM_D, WAINSCOT_H, Color(0.56, 0.50, 0.45, 1.0), 0.92)
+	var wood_oak := _mat_surf("wood_dark_beams.png", 1.8, 1.2, Color(0.78, 0.69, 0.60, 1.0), 0.90)
+	var wood_tread := _mat_surf("wood_floor_warm.png", 1.2, 0.8, Color(0.70, 0.61, 0.51, 1.0), 0.90)
+	var wood_deck := _mat_surf("wood_floor_warm.png", ROOM_W - 0.3, 1.35, Color(0.62, 0.54, 0.47, 1.0), 0.93)
+	var wall_low_mat := _mat_surf("stone_library_ivory.png", 4.6, 0.44, Color(0.58, 0.56, 0.54, 1.0), 0.94)
 
 	var win_warm := _mat_surf("window_leaded_glass.png", 1.0, 1.0, Color(0.88, 0.76, 0.58, 1.0), 0.30, false, Vector2(1.0, 1.6))
 	win_warm.emission_enabled = true
@@ -213,11 +213,11 @@ func _build_interior() -> void:
 	_add_collider(Vector3(0.92, 1.35, 0.58), Vector3(4.45, 0.675, -0.35))
 
 	# ---------------------------------------------------------
-	# 10. STRICT 3 SHADOWLESS OMNILIGHT3Ds (warm-neutral so ivory reads ivory!)
+	# 10. STRICT 3 SHADOWLESS OMNILIGHT3Ds (toned down for balanced night-archive luminance)
 	# ---------------------------------------------------------
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, -2.20), Color(0.96, 0.90, 0.78, 1.0), 1.10, 9.6, 1.18))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.40, 0.15), Color(0.96, 0.90, 0.78, 1.0), 1.45, 11.2, 1.16))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, 2.40), Color(0.94, 0.90, 0.80, 1.0), 1.15, 9.5, 1.18))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, -2.20), Color(0.96, 0.90, 0.78, 1.0), 0.92, 9.4, 1.20))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.40, 0.15), Color(0.96, 0.90, 0.78, 1.0), 1.18, 10.8, 1.18))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, 2.40), Color(0.94, 0.90, 0.80, 1.0), 0.95, 9.2, 1.20))
 
 
 func _build_rear_mezzanine(wood_deck: Material, wood_oak: Material, wood_tread: Material, col_mat: Material, trim_mat: Material) -> void:

@@ -15,8 +15,9 @@ var _smoke_puffs: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 2.86)
-	set_meta(&"door_label_z", -0.15)
+	# Explicit label raised cleanly onto upper gable clear of jetty timber beam, windows & west signboard
+	set_meta(&"door_label_y", 3.88)
+	set_meta(&"door_label_z", -0.35)
 	_build_exterior()
 
 
@@ -282,15 +283,15 @@ func _build_exterior() -> void:
 		Vector3(-0.82, 1.86, -0.35),
 		Color(0.98, 0.90, 0.74, 1.0),
 		0.84,
-		5.2,
-		1.28
+		3.6,
+		1.32
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(1.65, 1.72, -0.35),
 		Color(0.98, 0.86, 0.62, 1.0),
 		0.68,
-		4.6,
-		1.32
+		3.2,
+		1.36
 	))
 
 	# ---------------------------------------------------------

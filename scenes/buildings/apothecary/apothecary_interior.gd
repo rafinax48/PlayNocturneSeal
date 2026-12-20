@@ -97,12 +97,12 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 func _build_interior() -> void:
 	var side_len: float = 2.0 * OCT_APOTHEM * tan(PI / 8.0)
 
-	# Neutral dark weathered stone floor & octagonal walls at exact 32 px/m (ZERO plaster, ZERO blue cast!)
-	var floor_1x1 := _mat_surf("floor_apothecary_octagon.png", 2.0, 2.0, Color(0.90, 0.90, 0.88, 1.0), 0.94, Color.BLACK, 0.0, true)
+	# Neutral weathered stone floor & octagonal walls calibrated to ~40 luma (Tahap 13B-B)
+	var floor_1x1 := _mat_surf("floor_apothecary_octagon.png", 2.0, 2.0, Color(1.06, 1.05, 1.03, 1.0), 0.94, Color.BLACK, 0.0, true)
 	floor_1x1.metallic_specular = 0.0
-	var plinth_mat := _mat_surf("stone_apothecary_tower.png", 6.0, 1.0, Color(0.66, 0.67, 0.66, 1.0), 0.94)
-	var wall_ashlar := _mat_surf("stone_apothecary_tower.png", side_len, 2.52, Color(0.94, 0.95, 0.94, 1.0), 0.92)
-	var wall_low := _mat_surf("stone_apothecary_tower.png", side_len, 0.46, Color(0.84, 0.85, 0.84, 1.0), 0.92)
+	var plinth_mat := _mat_surf("stone_apothecary_tower.png", 6.0, 1.0, Color(0.76, 0.76, 0.75, 1.0), 0.94)
+	var wall_ashlar := _mat_surf("stone_apothecary_tower.png", side_len, 2.52, Color(1.06, 1.05, 1.04, 1.0), 0.92)
+	var wall_low := _mat_surf("stone_apothecary_tower.png", side_len, 0.46, Color(0.96, 0.95, 0.94, 1.0), 0.92)
 	var wall_soot := _mat_surf("stone_apothecary_tower.png", 2.2, 0.6, Color(0.56, 0.54, 0.52, 1.0), 0.96)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.86, 0.82, 0.78, 1.0), 0.88)
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.84, 0.76, 0.68, 1.0), 0.84)
@@ -131,15 +131,17 @@ func _build_interior() -> void:
 	# 5. Rear-Left Alchemist Mixing Counter (`meja racik`), Hanging Mushrooms & Anti-Slop Props
 	_build_mixing_desk_and_anti_slop_props(wood_dark, wood_warm)
 
-	# 6. Strictly 3 Room OmniLight3D Shadowless (+ 1 player = 4 max <= 8)
-	_cauldron_light = _add_room_omni(Vector3(0.0, 1.15, -0.15), Color(1.0, 0.68, 0.30, 1.0), 1.88, 9.2)
+	# 6. Strictly 3 Room OmniLight3D Shadowless + Additive Floor Wash (zero extra OmniLight3D)
+	_cauldron_light = _add_room_omni(Vector3(0.0, 1.20, 0.05), Color(1.0, 0.72, 0.35, 1.0), 1.98, 9.8)
 	var cauldron_flame := get_node_or_null("CauldronHearth/CauldronOrganicFlame")
 	if cauldron_flame != null and _cauldron_light != null:
 		cauldron_flame.set(&"linked_light", _cauldron_light)
-		cauldron_flame.set(&"base_light_energy", 1.88)
+		cauldron_flame.set(&"base_light_energy", 1.98)
 
-	_add_room_omni(Vector3(-2.35, 2.05, -1.65), Color(1.0, 0.80, 0.50, 1.0), 1.55, 8.6)
-	_add_room_omni(Vector3(2.45, 2.05, -1.45), Color(0.68, 0.94, 0.78, 1.0), 1.38, 8.4)
+	_add_room_omni(Vector3(-2.35, 2.08, -1.45), Color(1.0, 0.82, 0.54, 1.0), 1.72, 9.4)
+	_add_room_omni(Vector3(2.45, 2.08, -1.25), Color(0.74, 0.94, 0.80, 1.0), 1.56, 9.4)
+	_add_additive_floor_glow(Vector3(0.0, 0.03, 0.25), Vector2(6.2, 5.6), Color(1.0, 0.80, 0.50, 0.10))
+	_add_additive_floor_glow(Vector3(0.0, 0.03, 2.65), Vector2(5.2, 2.8), Color(0.96, 0.84, 0.62, 0.09))
 
 	_spawn_dust_sparks()
 
@@ -439,6 +441,29 @@ func _add_room_omni(pos: Vector3, col: Color, energy: float, light_range: float)
 	add_child(light)
 	_omni_count += 1
 	return light
+
+
+func _add_additive_floor_glow(pos: Vector3, sz: Vector2, col: Color) -> void:
+	var glow_tex := _load_tex("res://assets/textures/hd2d/soft_glow.png")
+	if glow_tex == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = glow_tex
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var q := QuadMesh.new()
+	q.size = sz
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _spawn_dust_sparks() -> void:

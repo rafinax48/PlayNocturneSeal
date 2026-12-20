@@ -12,6 +12,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	# Explicit label sits cleanly on mossy roof slope above door, ivy & leaf signboard
+	set_meta(&"door_label_y", 2.95)
+	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
 

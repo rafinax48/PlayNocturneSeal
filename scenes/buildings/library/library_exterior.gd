@@ -21,9 +21,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# Label sits cleanly on the entablature/architrave above transom & below pediment apex
-	set_meta(&"door_label_y", 3.12)
-	set_meta(&"door_label_z", -0.20)
+	# Label sits cleanly above entablature & pediment without covering architrave or door
+	set_meta(&"door_label_y", 4.55)
+	set_meta(&"door_label_z", -0.50)
 	_build_exterior()
 
 
@@ -80,17 +80,18 @@ func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0, em_e
 
 
 func _build_exterior() -> void:
-	# Night-safe warm ivory palette (zero pure white, zero emission on masonry)
-	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.68, 0.66, 0.62, 1.0), 0.94)
-	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.58, 0.56, 0.54, 1.0), 0.94)
-	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.73, 0.70, 0.66, 1.0), 0.92)
-	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.52, 0.50, 0.47, 1.0), 0.95)
-	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.73, 0.70, 0.66, 1.0), 0.90)
-	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.58, 0.56, 0.53, 1.0), 0.94)
-	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.65, 0.63, 0.59, 1.0), 0.93)
-	var dome_patina := _mat_tex("dome_library_patina.png", 4.0, 2.0, Color(0.92, 0.94, 0.92, 1.0), 0.80, false, Vector2(4.0, 1.2))
+	# Night-safe muted warm ivory palette (calibrated to center luma ~46, zero night glare)
+	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.39, 0.38, 0.36, 1.0), 0.95)
+	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.34, 0.33, 0.32, 1.0), 0.95)
+	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.43, 0.41, 0.40, 1.0), 0.93)
+	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.30, 0.29, 0.28, 1.0), 0.96)
+	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.43, 0.41, 0.40, 1.0), 0.92)
+	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.35, 0.34, 0.33, 1.0), 0.95)
+	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.38, 0.37, 0.35, 1.0), 0.94)
+	var dome_patina := _mat_tex("dome_library_patina.png", 4.0, 2.0, Color(0.68, 0.72, 0.70, 1.0), 0.82, false, Vector2(4.0, 1.2))
 	dome_patina.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var door_mahogany := _mat_tex("door_library_mahogany.png", 2.0, 2.0, Color(0.88, 0.82, 0.78, 1.0), 0.86, true)
+	# Cooled deep mahogany door (reduced orange cast per Tahap 13B-C)
+	var door_mahogany := _mat_tex("door_library_mahogany.png", 2.0, 2.0, Color(0.52, 0.42, 0.44, 1.0), 0.86, true)
 
 	var win_warm := _mat_tex("window_leaded_glass.png", 1.0, 1.0, Color(0.88, 0.74, 0.52, 1.0), 0.30, false, Vector2(1.0, 2.2))
 	win_warm.emission_enabled = true
@@ -234,21 +235,21 @@ func _build_exterior() -> void:
 	_build_dome_assembly(ivory_wall, ivory_trim, ivory_recess, dome_patina, brass_mat, win_dim)
 
 	# ---------------------------------------------------------
-	# 9. STRICT 2 SHADOWLESS OMNILIGHT3Ds (portico warm fill + stair foot pool)
+	# 9. STRICT 2 SHADOWLESS OMNILIGHT3Ds (compact range & night-calibrated warmth)
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 2.35, -0.66),
-		Color(1.0, 0.80, 0.46, 1.0),
-		1.25,
-		6.0,
-		1.25
+		Color(0.96, 0.86, 0.68, 1.0),
+		0.44,
+		3.8,
+		1.35
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 1.35, 1.15),
-		Color(1.0, 0.82, 0.54, 1.0),
-		0.72,
-		5.8,
-		1.30
+		Color(0.96, 0.86, 0.68, 1.0),
+		0.26,
+		3.6,
+		1.38
 	))
 
 	# ---------------------------------------------------------

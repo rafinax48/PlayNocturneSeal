@@ -68,7 +68,7 @@ const BUILDING_DEFS := {
 		"w": 16,
 		"h": 11,
 		"counter": true,
-		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"weapon_merchant", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
+		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"merchant_pip", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
 	},
 	&"house_sw": {
 		"title": "RUMAH PENGRAJIN MIRA",

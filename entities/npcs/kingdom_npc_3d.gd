@@ -15,6 +15,7 @@ const NPC_SPRITES := {
 	&"alchemist_vespera": "res://assets/sprites/npcs/alchemist_vespera.png",
 	&"knight_rowan": "res://assets/sprites/npcs/knight_rowan.png",
 	&"baker_otto": "res://assets/sprites/npcs/baker_otto.png",
+	&"merchant_pip": "res://assets/sprites/npcs/merchant_pip.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"

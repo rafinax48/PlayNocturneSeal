@@ -186,18 +186,32 @@
   - [ ] `assets/buildings/textures/floor_library_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_library_midnight.png`
 
-### Tahap 10 — Rumah Bangsawan (`noble_manor`, Tahap 10A & rencana 10B)
-*(Skrip: `tools/generate_manor_textures.py`)*
-- 6 Tekstur seamless PIL (Tahap 10A):
+### Tahap 10 — Rumah Bangsawan (`noble_manor`, Tahap 10A & 10B)
+*(Skrip: `tools/generate_manor_textures.py`, `tools/process_valerian_and_manor_props.py`)*
+- 1 Sprite NPC PIL (Tahap 10B):
+  - [ ] `assets/sprites/npcs/lord_valerian.png` *(rambut rapi beruban tipis, kumis tipis, mantel gelap berkerah tinggi, rantai emas, tongkat berujung perak)*
+- 14 Prop PIL unik (Tahap 10B, 0% pakai ulang prop `library`):
+  - [ ] `assets/buildings/props/sign_manor_valerian_crest.png`
+  - [ ] `assets/buildings/props/sign_manor_stone_shield.png`
+  - [ ] `assets/buildings/props/prop_manor_exterior_banner.png`
+  - [ ] `assets/buildings/props/prop_manor_portrait_lord.png`
+  - [ ] `assets/buildings/props/prop_manor_portrait_lady.png`
+  - [ ] `assets/buildings/props/prop_manor_portrait_estate.png`
+  - [ ] `assets/buildings/props/prop_manor_tapestry_wall.png`
+  - [ ] `assets/buildings/props/prop_manor_highback_chair.png`
+  - [ ] `assets/buildings/props/prop_manor_table_feast.png`
+  - [ ] `assets/buildings/props/prop_manor_chandelier.png`
+  - [ ] `assets/buildings/props/prop_manor_sideboard_silver.png`
+  - [ ] `assets/buildings/props/prop_manor_study_desk.png`
+  - [ ] `assets/buildings/props/prop_manor_leather_armchair.png`
+  - [ ] `assets/buildings/props/prop_manor_candelabra_floor.png`
+- 6 Tekstur seamless PIL (Tahap 10A & revisi 10B):
   - [ ] `assets/buildings/textures/stone_manor_dark_warm.png`
   - [ ] `assets/buildings/textures/roof_manor_slate_steep.png`
   - [ ] `assets/buildings/textures/wood_manor_ebony_panel.png`
   - [ ] `assets/buildings/textures/door_manor_gothic_ebony.png`
   - [ ] `assets/buildings/textures/floor_manor_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_manor_burgundy.png`
-- Rencana Tahap 10B (belum dibuat — slot reservasi):
-  - [ ] `assets/sprites/npcs/lord_valerian.png` *(sprite khusus Lord Valerian, siluet bangsawan Gotik berbeda dari semua NPC lain)*
-  - [ ] Prop interior unik `noble_manor` (meja makan panjang, kursi sandaran tinggi, galeri potret, lampu gantung besi, meja kerja, kursi berlengan, tempat lilin berdiri, permadani dinding, dll.) — **tanpa memakai ulang prop `library`**.
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

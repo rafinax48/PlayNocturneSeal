@@ -168,61 +168,60 @@ def build_wood_manor_ebony_panel() -> Image.Image:
 
 
 def build_door_manor_gothic_ebony() -> Image.Image:
-    """Pointed-arch Gothic double-door in dark reddish-black ebony (#34191D), iron tracery & tarnished brass handles."""
+    """Pointed-arch Gothic double-door in deep wine-burgundy (#56222D), iron tracery & gleaming antique-brass handles."""
     rng = random.Random(10104)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
 
     for y in range(SIZE):
         for x in range(SIZE):
-            # Subtle vertical plank grooves
             is_plank = (x % 8 == 0)
             grain = int(round(3.0 * np.sin(y * 0.14 + x * 0.9))) + rng.randint(-3, 3)
-            # Deep reddish-black Gothic ebony (#34191D -> 52, 25, 29, boosted slightly for night readability)
+            # Clear readable deep wine-burgundy (#56222D -> 86, 34, 45), NOT black hole, NOT orange!
             if is_plank:
-                arr[y, x] = clamp_rgb(30, 14, 17)
+                arr[y, x] = clamp_rgb(44, 18, 24)
             else:
-                arr[y, x] = clamp_rgb(66 + grain, 32 + int(grain * 0.6), 37 + int(grain * 0.6), 24, 118)
+                arr[y, x] = clamp_rgb(86 + grain, 34 + int(grain * 0.6), 45 + int(grain * 0.6), 34, 142)
 
     # Center double-door seam
     for y in range(SIZE):
-        arr[y, 31] = clamp_rgb(20, 10, 12)
-        arr[y, 32] = clamp_rgb(28, 13, 16)
+        arr[y, 31] = clamp_rgb(32, 12, 16)
+        arr[y, 32] = clamp_rgb(42, 16, 22)
 
-    # Gothic raised lancet panel reliefs per leaf
+    # Gothic raised lancet panel reliefs per leaf with lighter #7A3442 highlight bevel
     for lx0 in (5, 37):
         x1 = lx0 + 21
         for y0, y1 in ((7, 29), (34, 56)):
             for y in range(y0, y1 + 1):
                 for x in range(lx0, x1 + 1):
                     if x in (lx0, x1) or y in (y0, y1):
-                        arr[y, x] = clamp_rgb(26, 12, 15)
+                        arr[y, x] = clamp_rgb(44, 18, 24)
                     elif x == lx0 + 1 or y == y0 + 1:
-                        arr[y, x] = clamp_rgb(92, 48, 52)
+                        arr[y, x] = clamp_rgb(122, 52, 66)  # #7A3442
                     elif x == x1 - 1 or y == y1 - 1:
-                        arr[y, x] = clamp_rgb(42, 18, 22)
+                        arr[y, x] = clamp_rgb(62, 24, 32)
 
-    # Wrought-iron Gothic strap hinges with fleur-like ends
+    # Wrought-iron Gothic strap hinges with fleur-like tips
     for sy in (16, 46):
         for x in range(2, 24):
-            arr[sy, x] = clamp_rgb(34, 36, 44)
-            arr[sy + 1, x] = clamp_rgb(52, 54, 64)
+            arr[sy, x] = clamp_rgb(36, 38, 46)
+            arr[sy + 1, x] = clamp_rgb(62, 64, 74)
         for x in range(40, 62):
-            arr[sy, x] = clamp_rgb(34, 36, 44)
-            arr[sy + 1, x] = clamp_rgb(52, 54, 64)
+            arr[sy, x] = clamp_rgb(36, 38, 46)
+            arr[sy + 1, x] = clamp_rgb(62, 64, 74)
 
-    # Iron border studs
+    # Brighter tarnished-brass border studs (#D6B464)
     for y in range(6, 60, 8):
         for sx in (3, 60):
-            arr[y, sx] = clamp_rgb(138, 116, 68)
+            arr[y, sx] = clamp_rgb(214, 180, 100)
 
-    # Twin tarnished-brass Gothic ring knockers
+    # Twin gleaming antique-brass Gothic ring knockers (#D6B464)
     for kx in (26, 37):
         for dy in (-3, -2, -1, 0, 1, 2, 3):
             for dx in (-2, -1, 0, 1, 2):
                 dist = abs(dx) + abs(dy)
                 if dist == 2 or (dy == 0 and abs(dx) == 2):
-                    arr[33 + dy, kx + dx] = clamp_rgb(174, 144, 78)
-        arr[31, kx] = clamp_rgb(196, 166, 94)
+                    arr[33 + dy, kx + dx] = clamp_rgb(214, 180, 100)
+        arr[31, kx] = clamp_rgb(232, 200, 120)
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
 
@@ -288,7 +287,7 @@ def build_floor_manor_stone_dark() -> Image.Image:
 
 
 def build_carpet_manor_burgundy() -> Image.Image:
-    """Deep desaturated wine-burgundy runner (#461B24) with fine 1px Gothic weave & tarnished-gold edge."""
+    """Readable dark wine-burgundy runner (#4E1E28) with crisp 1px Gothic diamond filigree (#783240) & antique-gold border (#AC9056)."""
     rng = random.Random(10106)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
 
@@ -296,34 +295,34 @@ def build_carpet_manor_burgundy() -> Image.Image:
         for x in range(SIZE):
             weave = 2 if ((x + y) % 2 == 0) else -2
             grain = rng.randint(-2, 2)
-            # Outer selvedge & tarnished-gold border (#8A7244 -> 138, 114, 68)
+            # Outer selvedge & clearly visible tarnished-gold border (#AC9056 -> 172, 144, 86)
             if x in (0, 1, 62, 63):
-                arr[y, x] = clamp_rgb(28, 14, 18)
+                arr[y, x] = clamp_rgb(38, 16, 22)
             elif x in (2, 61):
-                arr[y, x] = clamp_rgb(76 + grain, 58 + grain, 38 + grain)
-            elif x in (4, 59):
-                arr[y, x] = clamp_rgb(138 + grain, 114 + grain, 68 + grain)
-            elif x in (6, 57):
-                arr[y, x] = clamp_rgb(92 + grain, 74 + grain, 46 + grain)
+                arr[y, x] = clamp_rgb(98 + grain, 78 + grain, 48 + grain)
+            elif x in (4, 5, 58, 59):
+                arr[y, x] = clamp_rgb(172 + grain, 144 + grain, 86 + grain)
+            elif x in (7, 56):
+                arr[y, x] = clamp_rgb(116 + grain, 94 + grain, 58 + grain)
             else:
                 cx = abs(x - 31.5)
                 cy = abs((y % 16) - 7.5)
                 manh = cx + cy
-                # Subtle pointed Gothic quatrefoil-diamond 1px filigree
-                is_fil = (abs(manh - 6.5) < 0.6) or (abs(cx - 11.5) < 0.55 and (y % 4 == 0))
-                is_dot = (abs(cx - 0.5) < 0.6 and (y % 16 == 8)) or (abs(cx - 11.5) < 0.55 and (y % 16 == 0))
+                # Crisp readable 1px Gothic diamond filigree (#783240 -> 120, 50, 64)
+                is_fil = (abs(manh - 6.8) < 0.72) or (abs(cx - 12.5) < 0.6 and (y % 4 == 0))
+                is_dot = (abs(cx - 0.5) < 0.7 and (y % 16 == 8)) or (abs(cx - 12.5) < 0.6 and (y % 16 == 0))
                 if is_dot:
-                    arr[y, x] = clamp_rgb(122 + grain, 98 + grain, 62 + grain)
+                    arr[y, x] = clamp_rgb(168 + grain, 138 + grain, 84 + grain)
                 elif is_fil:
-                    arr[y, x] = clamp_rgb(86 + weave, 38 + weave, 48 + weave)
+                    arr[y, x] = clamp_rgb(120 + weave, 50 + weave, 64 + weave)
                 else:
                     band = 2 if (y % 8 < 4) else 0
                     arr[y, x] = clamp_rgb(
-                        68 + band + weave + grain,
-                        27 + band + weave + grain,
-                        36 + band + weave + grain,
-                        18,
-                        88,
+                        78 + band + weave + grain,
+                        30 + band + weave + grain,
+                        40 + band + weave + grain,
+                        24,
+                        108,
                     )
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")

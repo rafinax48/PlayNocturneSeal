@@ -61,7 +61,7 @@ const BUILDING_DEFS := {
 		"w": 16,
 		"h": 11,
 		"counter": false,
-		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"guildmaster", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.98, 0.84, 0.42, 1.0)},
+		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"lord_valerian", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.92, 0.78, 0.44, 1.0)},
 	},
 	&"market_hall": {
 		"title": "NIGHT MARKET HALL",

@@ -71,7 +71,7 @@ Diagram skematik: [`manor_front_elevation_diagram.png`](diagrams/manor_front_ele
 - **Anchor & Label**:
   - `DoorAnchor = Vector3(0.20, 0.14, 0.56)`
   - `ReturnAnchor = Vector3(0.20, 0.0, 2.10)`
-  - Label pintu: `door_label_y = 2.98, door_label_z = -0.18` (di atas lengkung pintu & tidak menutupi daun pintu, balkon, maupun tameng batu).
+  - Label pintu: `door_label_y = 3.55, door_label_z = -0.35` *(dikonfirmasi seragam di kode, laporan, dan diagram — di atas lengkung runcing, tidak menutupi daun pintu, balkon, spanduk, maupun tameng batu)*.
 - **Anggaran Cahaya Eksterior**: maks. **2 `OmniLight3D`** tanpa bayangan (`shadow_enabled = false`) — 1 di ceruk teras pintu, 1 di ambang gerbang depan.
 
 ---

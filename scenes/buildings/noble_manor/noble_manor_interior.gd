@@ -1,10 +1,9 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/buildings/textures/"
+const PROP_DIR := "res://assets/buildings/props/"
 
-# Noble Manor House (noble_manor) Tahap 10A — Architectural SHELL ONLY
-# NO dining table, NO chairs, NO portraits, NO chandelier, NO study desk/armchair,
-# NO standing candelabra, and NO custom Lord Valerian sprite yet (Tahap 10B).
+# Noble Manor House (noble_manor) Tahap 10B — Shell Fixes #1, #3, #4 + Unique Manor Props (0% library reuse)
 const ROOM_W := 11.00
 const ROOM_D := 8.20
 const HALF_W := ROOM_W * 0.5   # 5.50
@@ -28,7 +27,7 @@ func _ready() -> void:
 	camera_config.set_meta(&"camera_offset", Vector3(0.0, 16.2, 34.4))
 	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.02, -0.55))
 
-	_build_interior_shell()
+	_build_interior()
 
 
 func _load_tex(path: String) -> Texture2D:
@@ -53,9 +52,10 @@ func _mat_surf(
 	surf_h: float,
 	tint: Color = Color.WHITE,
 	roughness: float = 0.94,
-	explicit_uv: Vector2 = Vector2.ZERO
+	explicit_uv: Vector2 = Vector2.ZERO,
+	dir: String = TEX_DIR
 ) -> StandardMaterial3D:
-	var tex := _load_tex(TEX_DIR + fname)
+	var tex := _load_tex(dir + fname)
 	var uvs: Vector2 = explicit_uv if explicit_uv != Vector2.ZERO else BuildingStandards.uv_scale_for_surface(surf_w, surf_h, 64.0)
 	var m := BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, false, Color.BLACK, 0.0)
 	m.metallic_specular = 0.0
@@ -72,28 +72,30 @@ func _mat_solid(col: Color, roughness: float = 0.88, metallic: float = 0.0) -> S
 	return m
 
 
-func _build_interior_shell() -> void:
-	# Warm charcoal-umber stone matching exterior (NOT olive, NOT bright tan!)
-	var floor_stone := _mat_surf("floor_manor_stone_dark.png", ROOM_W, ROOM_D, Color(0.88, 0.86, 0.84, 1.0), 0.96)
+func _build_interior() -> void:
+	# Shell Fix #1 & #3: Brighter readable stone floor/walls + visible dark burgundy runner w/ gold border
+	var floor_stone := _mat_surf("floor_manor_stone_dark.png", ROOM_W, ROOM_D, Color(0.96, 0.94, 0.92, 1.0), 0.96)
 	var carpet_len: float = 7.22  # z = -3.36..+3.86 (meets hearth apron corner & exit cleanly!)
-	var carpet_burg := _mat_surf("carpet_manor_burgundy.png", 1.80, carpet_len, Color(0.56, 0.48, 0.52, 1.0), 0.98, Vector2(1.0, carpet_len / 2.0))
-	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.68, Color(0.46, 0.40, 0.38, 1.0), 0.98)
+	var carpet_burg := _mat_surf("carpet_manor_burgundy.png", 1.80, carpet_len, Color(0.68, 0.56, 0.60, 1.0), 0.98, Vector2(1.0, carpet_len / 2.0))
+	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.68, Color(0.50, 0.44, 0.42, 1.0), 0.98)
 
-	var wall_stone_n := _mat_surf("stone_manor_dark_warm.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.76, 0.72, 0.70, 1.0), 0.95)
-	var wall_stone_s := _mat_surf("stone_manor_dark_warm.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.68, 0.65, 0.63, 1.0), 0.95)
-	var stone_trim := _mat_surf("stone_manor_dark_warm.png", 2.0, 0.8, Color(0.86, 0.82, 0.78, 1.0), 0.93)
+	var wall_stone_n := _mat_surf("stone_manor_dark_warm.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.84, 0.80, 0.78, 1.0), 0.95)
+	var wall_stone_s := _mat_surf("stone_manor_dark_warm.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.86, 0.82, 0.80, 1.0), 0.95)
+	var stone_trim := _mat_surf("stone_manor_dark_warm.png", 2.0, 0.8, Color(0.94, 0.89, 0.85, 1.0), 0.93)
 	var stone_dark_box := _mat_surf("stone_manor_dark_warm.png", 1.8, 1.2, Color(0.42, 0.38, 0.36, 1.0), 0.96)
 
-	var ebony_panel_n := _mat_surf("wood_manor_ebony_panel.png", ROOM_W, WAINSCOT_H, Color(0.98, 0.94, 0.90, 1.0), 0.92)
-	var ebony_panel_s := _mat_surf("wood_manor_ebony_panel.png", ROOM_D, WAINSCOT_H, Color(0.90, 0.86, 0.82, 1.0), 0.92)
-	var ebony_solid := _mat_surf("wood_manor_ebony_panel.png", 1.6, 1.2, Color(1.06, 0.98, 0.92, 1.0), 0.90)
+	var ebony_panel_n := _mat_surf("wood_manor_ebony_panel.png", ROOM_W, WAINSCOT_H, Color(1.06, 1.00, 0.96, 1.0), 0.92)
+	var ebony_panel_s := _mat_surf("wood_manor_ebony_panel.png", ROOM_D, WAINSCOT_H, Color(1.04, 0.98, 0.94, 1.0), 0.92)
+	var ebony_solid := _mat_surf("wood_manor_ebony_panel.png", 1.6, 1.2, Color(1.10, 1.02, 0.96, 1.0), 0.90)
 	var ebony_tread := _mat_surf("wood_manor_ebony_panel.png", 1.2, 0.6, Color(1.28, 1.18, 1.08, 1.0), 0.90)
-	var gold_mute := _mat_solid(Color(0.62, 0.52, 0.28, 1.0), 0.44, 0.52)
+	var gold_mute := _mat_solid(Color(0.68, 0.56, 0.30, 1.0), 0.42, 0.54)
+	var cream_linen := _mat_solid(Color(0.68, 0.64, 0.56, 1.0), 0.95, 0.0)
+	var iron_mat := _mat_solid(Color(0.14, 0.15, 0.19, 1.0), 0.48, 0.66)
 
 	var win_warm := _mat_surf("window_leaded_glass.png", 1.0, 1.0, Color(0.88, 0.72, 0.48, 1.0), 0.30, Vector2(1.0, 1.8))
 	win_warm.emission_enabled = true
 	win_warm.emission = Color(0.92, 0.58, 0.24, 1.0)
-	win_warm.emission_energy_multiplier = 0.26
+	win_warm.emission_energy_multiplier = 0.28
 
 	# ---------------------------------------------------------
 	# 1. FLOOR & BURGUNDY RUNNER (ZERO debug boxes!)
@@ -101,7 +103,7 @@ func _build_interior_shell() -> void:
 	_add_box(Vector3(ROOM_W + 0.48, 0.32, ROOM_D + 0.48), Vector3(0.0, -0.26, 0.0), stone_dark_box)
 	_add_box(Vector3(ROOM_W, 0.16, ROOM_D), Vector3(0.0, -0.08, 0.0), floor_stone, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Desaturated burgundy runner connects cleanly from hearth apron (-3.36) to exit mat (+3.86)
+	# Desaturated wine-burgundy runner connects cleanly from hearth apron (-3.36) to exit mat (+3.86)
 	_add_box(Vector3(1.80, 0.018, carpet_len), Vector3(0.0, 0.009, 0.25), carpet_burg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(2.00, 0.022, 0.68), Vector3(0.0, 0.011, HALF_D - 0.34), rush_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
@@ -133,17 +135,19 @@ func _build_interior_shell() -> void:
 			_add_box(Vector3(0.22, WALL_H - 0.06, 0.26), Vector3(sx * (HALF_W - 0.04), (WALL_H - 0.06) * 0.5, pz), stone_trim)
 			_add_box(Vector3(0.30, 0.18, 0.34), Vector3(sx * (HALF_W - 0.10), WALL_H - 0.18, pz), ebony_solid)
 
-	# 2 West Gothic lancet pointed-arch windows
+	# 2 West Gothic lancet pointed-arch windows + subtle soft additive moonlight shafts (ZERO extra lights!)
 	for wz in [-1.55, 1.25]:
 		_add_gothic_lancet_window(Vector3(-HALF_W + 0.02, 1.12, wz), 90.0, Vector2(0.72, 1.56), stone_trim, win_warm)
+		_add_moonlight_beam(Vector3(-4.15, 1.02, wz), Vector2(1.55, 2.75), Vector3(-62.0, -90.0, 0.0), 0.09)
 
-	# Wide East mullioned bay alcove window framing Lord Valerian's study corner
+	# Wide East mullioned bay alcove window framing Lord Valerian's study + cool soft additive moonlight shaft
 	_add_east_bay_alcove(Vector3(HALF_W - 0.02, 1.04, 1.55), stone_trim, ebony_solid, win_warm)
+	_add_moonlight_beam(Vector3(3.85, 1.08, 1.55), Vector2(2.15, 3.20), Vector3(-58.0, 90.0, 0.0), 0.13)
 
 	# ---------------------------------------------------------
-	# 3. BUILT-IN MONUMENTAL GOTHIC FIREPLACE (NW: x = -1.65, z = -3.86)
+	# 3. BUILT-IN MONUMENTAL GOTHIC FIREPLACE (NW: x = -1.65, z = -3.86) + FRAMED CREST (Fix #4!)
 	# ---------------------------------------------------------
-	_build_gothic_fireplace(Vector3(-1.65, 0.0, -3.86), stone_trim, stone_dark_box, ebony_solid, ebony_tread, gold_mute)
+	_build_gothic_fireplace(Vector3(-1.65, 0.0, -3.86), stone_trim, stone_dark_box, ebony_solid, ebony_tread)
 
 	# ---------------------------------------------------------
 	# 4. BUILT-IN GRAND DECORATIVE STAIRCASE (NE: x = +1.65..+5.25, BLOKIR!)
@@ -151,7 +155,16 @@ func _build_interior_shell() -> void:
 	_build_grand_staircase(ebony_solid, ebony_tread, carpet_burg, stone_trim, gold_mute)
 
 	# ---------------------------------------------------------
-	# 5. LOW SOUTH CUTAWAY WALL (0.44m) + OPEN 2.00m EXIT DOORWAY
+	# 5. TAHAP 10B UNIQUE PROPS (0% reuse of library props!)
+	# ---------------------------------------------------------
+	_build_dining_area(ebony_solid, ebony_tread, cream_linen, iron_mat)
+	_build_silver_sideboard(Vector3(-4.22, 0.0, -3.62), ebony_solid, ebony_tread)
+	_build_portrait_gallery()
+	_build_study_corner(Vector3(3.95, 0.0, 1.72), ebony_solid, ebony_tread)
+	_build_candelabras()
+
+	# ---------------------------------------------------------
+	# 6. LOW SOUTH CUTAWAY WALL (0.44m) + OPEN 2.00m EXIT DOORWAY
 	# ---------------------------------------------------------
 	var seg_w: float = HALF_W - 1.00
 	for sx in [-1.0, 1.0]:
@@ -162,29 +175,26 @@ func _build_interior_shell() -> void:
 		_add_box(Vector3(0.36, 0.08, 0.42), Vector3(sx * 1.14, 0.64, HALF_D + 0.04), ebony_tread)
 
 	# ---------------------------------------------------------
-	# 6. STRICT 3 SHADOWLESS OMNILIGHT3Ds (hearth, center hall, east stair/study fill)
+	# 7. STRICT 3 SHADOWLESS OMNILIGHT3Ds (Fix #1 — readable West wall & dining floor!)
 	# ---------------------------------------------------------
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(-1.65, 1.45, -2.55), Color(1.0, 0.72, 0.40, 1.0), 1.35, 9.0, 1.20))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.45, 0.45), Color(0.92, 0.86, 0.76, 1.0), 0.98, 10.8, 1.18))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(3.25, 2.15, -0.45), Color(0.94, 0.84, 0.68, 1.0), 1.25, 9.8, 1.18))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(-2.55, 1.95, -2.15), Color(1.0, 0.78, 0.48, 1.0), 1.65, 10.5, 1.10))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(-0.65, 2.55, 0.95), Color(0.98, 0.90, 0.78, 1.0), 1.45, 11.8, 1.12))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(2.95, 2.35, 0.45), Color(0.96, 0.88, 0.74, 1.0), 1.40, 10.8, 1.14))
 
 
-func _build_gothic_fireplace(pos: Vector3, stone_trim: Material, firebox_mat: Material, ebony_solid: Material, ebony_tread: Material, gold_mute: Material) -> void:
-	# Projecting dark hearth slab apron (carpet meets south edge at z = -3.15)
+func _build_gothic_fireplace(pos: Vector3, stone_trim: Material, firebox_mat: Material, ebony_solid: Material, ebony_tread: Material) -> void:
 	_add_box(Vector3(2.48, 0.14, 0.96), pos + Vector3(0.0, 0.07, 0.32), stone_trim)
-	# Side chimney piers + thick tapering upper chimney breast
 	for sx in [-1.0, 1.0]:
 		_add_box(Vector3(0.56, 1.62, 0.56), pos + Vector3(sx * 0.92, 0.81, 0.0), stone_trim)
 	_add_box(Vector3(2.40, 1.48, 0.52), pos + Vector3(0.0, 2.36, -0.02), stone_trim)
-	# Deep charred firebox recess
 	_add_box(Vector3(1.30, 1.18, 0.26), pos + Vector3(0.0, 0.73, -0.14), firebox_mat)
-	# Pointed Gothic arch lintel hood
 	for sx in [-1.0, 1.0]:
 		_add_box(Vector3(0.84, 0.16, 0.22), pos + Vector3(sx * 0.34, 1.24, 0.22), stone_trim, Vector3(0.0, 0.0, -sx * 24.0))
-	# Carved ebony mantelpiece shelf + subtle tarnished-gold shield plaque on chimney breast
+	# Carved ebony mantelpiece shelf
 	_add_box(Vector3(2.58, 0.14, 0.68), pos + Vector3(0.0, 1.66, 0.08), ebony_tread)
-	_add_box(Vector3(0.58, 0.66, 0.10), pos + Vector3(0.0, 2.38, 0.26), ebony_solid)
-	_add_box(Vector3(0.36, 0.42, 0.06), pos + Vector3(0.0, 2.38, 0.30), gold_mute)
+	# Fix #4: Replace yellow box w/ carved dark-ebony backing + framed Valerian coat-of-arms crest!
+	_add_box(Vector3(0.92, 0.90, 0.08), pos + Vector3(0.0, 2.38, 0.25), ebony_solid)
+	_add_prop_sprite("sign_manor_valerian_crest.png", pos + Vector3(0.0, 2.38, 0.32), 0.78, "center", Color(1.0, 0.98, 0.94, 1.0))
 
 	# Active LayeredOrganicFlame inside hearth firebox (NO extra OmniLight!)
 	var flame := LayeredOrganicFlame.new()
@@ -192,24 +202,20 @@ func _build_gothic_fireplace(pos: Vector3, stone_trim: Material, firebox_mat: Ma
 	flame.position = pos + Vector3(0.0, 0.32, 0.06)
 	add_child(flame)
 
-	# Solid collider covering hearth & chimney apron
 	_add_collider(Vector3(2.56, 2.4, 1.06), pos + Vector3(0.0, 1.2, 0.28))
 
 
 func _build_grand_staircase(ebony_solid: Material, ebony_tread: Material, carpet_burg: Material, stone_trim: Material, gold_mute: Material) -> void:
-	# Rear-only decorative landing (y = 1.92m, x = +1.65..+5.38, z = -4.10..-2.85)
 	_add_box(Vector3(3.74, 0.16, 1.25), Vector3(3.52, LANDING_Y - 0.08, -3.475), ebony_solid)
 	_add_box(Vector3(3.78, 0.16, 0.18), Vector3(3.52, LANDING_Y - 0.08, -2.86), ebony_tread)
 	for cx in [1.78, 5.18]:
 		_add_box(Vector3(0.24, LANDING_Y - 0.16, 0.24), Vector3(cx, (LANDING_Y - 0.16) * 0.5, -2.92), stone_trim)
-	# Landing balustrade along z = -2.88
 	_add_box(Vector3(3.70, 0.08, 0.14), Vector3(3.52, LANDING_Y + 0.58, -2.88), ebony_tread)
 	for bi in range(11):
 		var bx: float = lerpf(1.76, 5.24, float(bi) / 10.0)
 		var is_newel: bool = (bi == 0 or bi == 10)
 		_add_box(Vector3(0.13 if is_newel else 0.06, 0.62 if is_newel else 0.50, 0.13 if is_newel else 0.06), Vector3(bx, LANDING_Y + 0.29, -2.88), ebony_solid)
 
-	# 10 solid ascending ebony steps running east->up-landing (x = +1.75..+5.20, z = -2.85..-2.15)
 	var step_n: int = 10
 	for si in range(step_n):
 		var t: float = float(si + 1) / float(step_n)
@@ -217,12 +223,9 @@ func _build_grand_staircase(ebony_solid: Material, ebony_tread: Material, carpet
 		var sy: float = LANDING_Y * t
 		_add_box(Vector3(0.32, sy, 0.72), Vector3(sx, sy * 0.5, -2.50), ebony_solid)
 		_add_box(Vector3(0.36, 0.055, 0.76), Vector3(sx - 0.015, sy - 0.02, -2.50), ebony_tread)
-		# Thin burgundy runner strip climbing the grand stairs
 		_add_box(Vector3(0.30, 0.025, 0.34), Vector3(sx - 0.01, sy + 0.012, -2.50), carpet_burg)
-		# Vertical ebony baluster along south stair edge
 		_add_box(Vector3(0.055, 0.62, 0.055), Vector3(sx, sy + 0.31, -2.14), ebony_solid)
 
-	# Bottom & top newel posts with tarnished-gold finial orbs + sloped handrail
 	_add_box(Vector3(0.16, 0.96, 0.16), Vector3(1.66, 0.48, -2.14), ebony_solid)
 	_add_box(Vector3(0.14, 0.14, 0.14), Vector3(1.66, 1.00, -2.14), gold_mute)
 	_add_box(Vector3(0.16, 0.74, 0.16), Vector3(5.22, LANDING_Y + 0.37, -2.14), ebony_solid)
@@ -239,8 +242,162 @@ func _build_grand_staircase(ebony_solid: Material, ebony_tread: Material, carpet
 		Vector3(0.0, 0.0, r_ang)
 	)
 
-	# Strictly block players from climbing the decorative grand staircase at ground level
 	BuildingStandards.add_nonwalkable_stair_blocker(self, Vector3(3.46, 0.95, -2.50), Vector3(3.72, 1.90, 0.92))
+
+
+func _build_dining_area(ebony_solid: Material, ebony_tread: Material, cream_linen: Material, iron_mat: Material) -> void:
+	var table_pos := Vector3(-3.25, 0.0, 0.55)
+	# Long Ebony Dining Table (1.30 x 0.78 x 3.20 m)
+	_add_box(Vector3(1.30, 0.08, 3.20), table_pos + Vector3(0.0, 0.74, 0.0), ebony_tread)
+	_add_box(Vector3(1.10, 0.10, 2.94), table_pos + Vector3(0.0, 0.65, 0.0), ebony_solid)
+	for lx in [-0.46, 0.46]:
+		for lz in [-1.34, 1.34]:
+			_add_box(Vector3(0.11, 0.70, 0.11), table_pos + Vector3(lx, 0.35, lz), ebony_solid)
+	_add_box(Vector3(0.09, 0.07, 2.66), table_pos + Vector3(0.0, 0.22, 0.0), ebony_solid)
+	# Cream linen centerpiece runner breaking up dark ebony/burgundy!
+	_add_box(Vector3(0.56, 0.018, 2.74), table_pos + Vector3(0.0, 0.79, 0.0), cream_linen, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.56, 0.14, 0.02), table_pos + Vector3(0.0, 0.72, 1.38), cream_linen, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_collider(Vector3(1.38, 0.90, 3.28), table_pos + Vector3(0.0, 0.45, 0.0))
+
+	# 2 Feast settings (silver platter, goblets, gold candleholder w/ melted wax drips)
+	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.25, 0.80, -0.25), 0.56, "bottom", Color(0.92, 0.88, 0.82, 1.0))
+	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.22, 0.80, 1.15), 0.52, "bottom", Color(0.90, 0.86, 0.80, 1.0))
+
+	# 5 Asymmetric High-Backed Gothic Dining Chairs (kept near-front yaw so sprites stay crisp!)
+	var chair_specs: Array[Dictionary] = [
+		{"pos": Vector3(-4.20, 0.0, -0.22), "yaw": 8.0},
+		{"pos": Vector3(-4.18, 0.0, 1.18), "yaw": -5.0},
+		{"pos": Vector3(-2.26, 0.0, -0.32), "yaw": -8.0},
+		{"pos": Vector3(-2.14, 0.0, 1.12), "yaw": 14.0}, # pulled slightly out & skewed (lived-in wear!)
+		{"pos": Vector3(-3.25, 0.0, -1.35), "yaw": -4.0}, # north head chair
+	]
+	for ch in chair_specs:
+		var sp := _add_prop_sprite("prop_manor_highback_chair.png", ch["pos"] as Vector3, 0.96, "bottom", Color(1.0, 0.96, 0.94, 1.0))
+		sp.rotation_degrees = Vector3(0.0, float(ch["yaw"]), 0.0)
+
+	# Tiered Wrought-Iron & Gold Chandelier suspended over dining table (clear of sideboard behind)
+	var chan_pos := Vector3(-3.20, 2.52, 0.92)
+	_add_box(Vector3(0.04, 0.85, 0.04), chan_pos + Vector3(0.0, 0.72, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_prop_sprite("prop_manor_chandelier.png", chan_pos, 0.94, "center", Color(0.98, 0.94, 0.86, 1.0))
+	var ch_flame := LayeredOrganicFlame.new()
+	ch_flame.configure(0.16, 0.20, 0.08, false, null, 0.0)
+	ch_flame.position = chan_pos + Vector3(0.0, 0.08, 0.04)
+	add_child(ch_flame)
+
+
+func _build_silver_sideboard(pos: Vector3, ebony_solid: Material, ebony_tread: Material) -> void:
+	# 3D ebony credenza + gleaming silver urn, platters & goblets rising above tabletop
+	_add_box(Vector3(1.58, 0.78, 0.56), pos + Vector3(0.0, 0.39, 0.0), ebony_solid)
+	_add_box(Vector3(1.66, 0.06, 0.62), pos + Vector3(0.0, 0.79, 0.0), ebony_tread)
+	_add_prop_sprite("prop_manor_sideboard_silver.png", pos + Vector3(0.0, 0.0, 0.33), 1.44, "bottom", Color(0.96, 0.94, 0.92, 1.0))
+	_add_collider(Vector3(1.64, 1.00, 0.62), pos + Vector3(0.0, 0.50, 0.0))
+
+
+func _build_portrait_gallery() -> void:
+	# 3 DIFFERENT ancestral paintings + 1 woven heraldic wall tapestry
+	_add_prop_sprite("prop_manor_portrait_lord.png", Vector3(-4.22, 2.06, -4.02), 0.96, "center", Color(1.02, 0.98, 0.94, 1.0))
+	var lady := _add_prop_sprite("prop_manor_portrait_lady.png", Vector3(-5.38, 1.98, -0.15), 0.98, "center", Color(1.02, 0.98, 0.94, 1.0))
+	lady.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	_add_prop_sprite("prop_manor_portrait_estate.png", Vector3(0.58, 2.06, -4.02), 0.96, "center", Color(1.02, 0.98, 0.94, 1.0))
+	_add_prop_sprite("prop_manor_tapestry_wall.png", Vector3(3.55, 2.50, -4.02), 1.05, "center", Color(1.02, 0.98, 0.94, 1.0))
+
+
+func _build_study_corner(pos: Vector3, ebony_solid: Material, ebony_tread: Material) -> void:
+	# Asymmetric East-Front Study Desk for Lord Valerian (cream letters, wax seal, silver inkwell)
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation_degrees = Vector3(0.0, -6.0, 0.0)
+	add_child(holder)
+
+	_add_box_to(holder, Vector3(1.54, 0.72, 0.70), Vector3(0.0, 0.36, 0.0), ebony_solid)
+	_add_box_to(holder, Vector3(1.62, 0.06, 0.76), Vector3(0.0, 0.74, 0.0), ebony_tread)
+
+	var desk_sp := Sprite3D.new()
+	var tex := _load_tex(PROP_DIR + "prop_manor_study_desk.png")
+	desk_sp.texture = tex
+	desk_sp.pixel_size = 1.38 / float(maxi(1, tex.get_height()) if tex != null else 64)
+	desk_sp.position = Vector3(0.0, 0.69, 0.38)
+	desk_sp.shaded = true
+	desk_sp.modulate = Color(1.04, 1.00, 0.96, 1.0)
+	desk_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	desk_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	desk_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(desk_sp)
+
+	_add_collider(Vector3(1.62, 0.86, 0.78), pos + Vector3(0.0, 0.43, 0.0))
+
+	# Tufted burgundy leather wingback armchair skewed naturally
+	var arm := _add_prop_sprite("prop_manor_leather_armchair.png", Vector3(4.18, 0.0, 2.68), 0.98, "bottom", Color(1.04, 0.98, 0.98, 1.0))
+	arm.rotation_degrees = Vector3(0.0, -18.0, 0.0)
+
+
+func _build_candelabras() -> void:
+	# Asymmetric standing floor candelabras (muted antique gold, zero bright yellow wash)
+	_add_prop_sprite("prop_manor_candelabra_floor.png", Vector3(-0.12, 0.0, -3.48), 1.28, "bottom", Color(0.86, 0.78, 0.66, 1.0))
+	var cfl := LayeredOrganicFlame.new()
+	cfl.configure(0.14, 0.18, 0.07, false, null, 0.0)
+	cfl.position = Vector3(-0.12, 1.12, -3.42)
+	add_child(cfl)
+
+	_add_prop_sprite("prop_manor_candelabra_floor.png", Vector3(1.40, 0.0, -2.02), 1.24, "bottom", Color(0.84, 0.76, 0.64, 1.0))
+
+
+func _make_soft_beam_texture() -> ImageTexture:
+	var w: int = 32
+	var h: int = 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var v: float = float(y) / float(h - 1)
+		# Brightest near window top (v=0), gently fades toward floor (v=1)
+		var y_fade: float = pow(1.0 - v, 1.35) * smoothstep(0.0, 0.14, v)
+		for x in range(w):
+			var u: float = (float(x) / float(w - 1)) * 2.0 - 1.0
+			var x_fade: float = maxf(0.0, cos(u * PI * 0.5))
+			x_fade = x_fade * x_fade
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(x_fade * y_fade, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
+func _add_moonlight_beam(pos: Vector3, sz: Vector2, rot_deg: Vector3, alpha: float) -> void:
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = sz
+	mi.mesh = q
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.56, 0.68, 0.96, alpha)
+	m.albedo_texture = _make_soft_beam_texture()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _add_prop_sprite(
+	fname: String,
+	pos: Vector3,
+	height_m: float,
+	anchor: String = "bottom",
+	tint: Color = Color.WHITE
+) -> Sprite3D:
+	var tex := _load_tex(PROP_DIR + fname)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var th: int = maxi(1, tex.get_height()) if tex != null else 64
+	sp.pixel_size = height_m / float(th)
+	sp.position = pos + Vector3(0.0, height_m * 0.5 if anchor == "bottom" else 0.0, 0.0)
+	sp.shaded = true
+	sp.modulate = tint
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sp)
+	return sp
 
 
 func _add_gothic_lancet_window(pos: Vector3, yaw_deg: float, sz: Vector2, trim_mat: Material, glass_mat: Material) -> void:

@@ -1,11 +1,15 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/buildings/textures/"
+const PROP_DIR := "res://assets/buildings/props/"
 
-# Noble Manor House (noble_manor) Tahap 10A — Asymmetrical Gothic/Tudor-Gothic Shell
-# Lot: 6.00m (-3.00..+3.00) x 4.50m (-4.50..0.00) on Upper Row (y = 0.0)
-# Peak height: 5.44m (turret finial) strictly BELOW library (5.62m)
-# NO classical pillars, NO triangular pediment, NO dome.
+# Noble Manor House (noble_manor) Tahap 10B — Asymmetrical Gothic/Tudor-Gothic Exterior
+# Shell fixes #2, #5, #6:
+# - Deep wine-burgundy door (#56222D) with gleaming brass handles & flanking door-jamb lanterns
+# - Grandeur: burgundy heraldic banners, stepped quoins, carved stone foundation plinth,
+#   pointed Gothic upper gable window, prominent carved Valerian stone shield
+# - Label confirmed at door_label_y = 3.55 m, door_label_z = -0.35 (matches code, docs & diagram)
+# Peak height: 5.44 m (turret finial) strictly BELOW library (5.62 m).
 const LOT_W := 6.00
 
 var _tex_cache: Dictionary = {}
@@ -78,7 +82,7 @@ func _build_exterior() -> void:
 	slate_roof.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var slate_cone := _mat_tex("roof_manor_slate_steep.png", 4.0, 2.0, Color(0.92, 0.94, 0.98, 1.0), 0.86, false, Vector2(3.6, 1.6))
 	slate_cone.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var door_gothic := _mat_tex("door_manor_gothic_ebony.png", 2.0, 2.0, Color(0.56, 0.42, 0.44, 1.0), 0.86, true)
+	var door_gothic := _mat_tex("door_manor_gothic_ebony.png", 2.0, 2.0, Color(0.76, 0.56, 0.60, 1.0), 0.84, true)
 	var burgundy_mat := _mat_tex("carpet_manor_burgundy.png", 1.2, 1.2, Color(0.92, 0.86, 0.88, 1.0), 0.94, true)
 	var iron_mat := _mat_solid(Color(0.12, 0.13, 0.16, 1.0), 0.46, 0.68)
 	var gold_mute := _mat_solid(Color(0.62, 0.52, 0.28, 1.0), 0.42, 0.56)
@@ -111,13 +115,14 @@ func _build_exterior() -> void:
 	var w_cx: float = -1.20
 	var w_cz: float = -2.72
 	_add_box(Vector3(3.30, 3.42, 3.16), Vector3(w_cx, 1.71, w_cz), stone_wall)
-	# Plinth wear strip & corner stone quoins (anti-slop asymmetry)
-	_add_box(Vector3(3.42, 0.38, 3.26), Vector3(w_cx, 0.19, w_cz), stone_moss)
+	# Prominent stepped carved stone foundation plinth (alas batu y = 0.0..0.46m) + corner quoins (anti-slop)
+	_add_box(Vector3(3.48, 0.44, 3.34), Vector3(w_cx, 0.22, w_cz), stone_moss)
+	_add_box(Vector3(3.56, 0.08, 3.42), Vector3(w_cx, 0.46, w_cz), stone_trim)
 	for sx in [-1.0, 1.0]:
-		var qx: float = w_cx + sx * 1.62
-		for qi in range(4):
-			var qw: float = 0.28 if (qi % 2 == 0) else 0.18
-			_add_box(Vector3(qw, 0.42, 0.16), Vector3(qx, 0.56 + float(qi) * 0.78, -1.10), stone_trim)
+		var qx: float = w_cx + sx * 1.63
+		for qi in range(5):
+			var qw: float = 0.34 if (qi % 2 == 0) else 0.22
+			_add_box(Vector3(qw, 0.46, 0.22), Vector3(qx, 0.68 + float(qi) * 0.56, -1.08), stone_trim)
 	# Side wall muted face
 	_add_box(Vector3(0.08, 3.42, 3.12), Vector3(-2.87, 1.71, w_cz), stone_side)
 
@@ -150,9 +155,13 @@ func _build_exterior() -> void:
 			Vector3(0.0, 0.0, -sx * slope_deg)
 		)
 	_add_box(Vector3(0.08, 0.44, 0.08), Vector3(w_cx, 4.98, -1.00), iron_mat)
-	# Dark lancet attic vent inside gable
-	_add_box(Vector3(0.28, 0.44, 0.10), Vector3(w_cx, 3.94, -1.10), iron_mat)
-	_add_box(Vector3(0.20, 0.34, 0.06), Vector3(w_cx, 3.94, -1.04), win_dark, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Proper pointed Gothic mullioned upper window in west gable (replaces small dark vent — Fix #5!)
+	_add_box(Vector3(0.62, 0.10, 0.18), Vector3(w_cx, 3.64, -1.06), stone_trim)
+	_add_box(Vector3(0.46, 0.58, 0.08), Vector3(w_cx, 3.96, -1.07), win_dim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.06, 0.58, 0.12), Vector3(w_cx, 3.96, -1.04), ebony_mat)
+	for sx in [-1.0, 1.0]:
+		_add_box(Vector3(0.11, 0.58, 0.14), Vector3(w_cx + sx * 0.26, 3.96, -1.05), stone_trim)
+		_add_box(Vector3(0.38, 0.11, 0.16), Vector3(w_cx + sx * 0.14, 4.30, -1.04), stone_trim, Vector3(0.0, 0.0, -sx * 44.0))
 
 	# Projecting 3-faceted ground-floor Bay Window (x = -1.78, y = 0.36..2.02m)
 	_build_bay_window(Vector3(-1.78, 0.36, -1.08), stone_trim, stone_moss, ebony_mat, win_warm, win_dim)
@@ -173,12 +182,26 @@ func _build_exterior() -> void:
 	# Steep shed/gable roof sloping down to entry wing front eave
 	_add_box(Vector3(2.58, 0.14, 2.48), Vector3(0.60, 3.60, -2.02), slate_roof, Vector3(36.0, 0.0, 0.0))
 	_add_box(Vector3(2.56, 0.14, 1.65), Vector3(0.60, 3.62, -3.48), slate_roof, Vector3(-36.0, 0.0, 0.0))
-	# Entry porch stone side buttresses framing the pointed Gothic doorway
+	# Entry porch stone side buttresses + stepped quoins + flanking wall lanterns illuminating burgundy door (Fix #2!)
 	for sx in [-1.0, 1.0]:
-		_add_box(Vector3(0.24, 2.58, 0.36), Vector3(0.20 + sx * 0.78, 1.29, -0.96), stone_trim)
-		_add_box(Vector3(0.28, 0.16, 0.42), Vector3(0.20 + sx * 0.78, 2.60, -0.94), stone_trim)
+		var bx: float = 0.20 + sx * 0.78
+		_add_box(Vector3(0.26, 2.58, 0.38), Vector3(bx, 1.29, -0.96), stone_trim)
+		_add_box(Vector3(0.30, 0.16, 0.44), Vector3(bx, 2.60, -0.94), stone_trim)
+		# Wrought-iron wall lantern mounted on door jamb buttress with LayeredOrganicFlame
+		var lpos := Vector3(bx, 1.72, -0.72)
+		_add_box(Vector3(0.05, 0.05, 0.18), lpos + Vector3(0.0, 0.14, -0.06), iron_mat)
+		_add_box(Vector3(0.18, 0.04, 0.18), lpos + Vector3(0.0, 0.11, 0.01), iron_mat)
+		_add_box(Vector3(0.16, 0.04, 0.16), lpos + Vector3(0.0, -0.10, 0.01), iron_mat)
+		var lfl := LayeredOrganicFlame.new()
+		lfl.configure(0.12, 0.18, 0.06, false, null, 0.0)
+		lfl.position = lpos + Vector3(0.0, -0.04, 0.01)
+		add_child(lfl)
 
-	# STANDARDIZED GOTHIC DOUBLE DOOR (reddish-black ebony #34191D — NOT orange!)
+	# 2 deep wine-burgundy heraldic banners flanking entry / upper stone bays (Fix #5)
+	_add_ext_sprite("prop_manor_exterior_banner.png", Vector3(-0.62, 2.58, -0.92), 0.96)
+	_add_ext_sprite("prop_manor_exterior_banner.png", Vector3(1.12, 2.48, -0.96), 0.88)
+
+	# STANDARDIZED GOTHIC DOUBLE DOOR (readable deep wine-burgundy #56222D — NOT black hole, NOT orange!)
 	BuildingStandards.build_standard_door_assembly(
 		self,
 		Vector3(0.20, 0.24, -1.04),
@@ -189,8 +212,9 @@ func _build_exterior() -> void:
 		iron_mat,
 		true
 	)
-	# Pointed Gothic stone arch hood + burgundy lancet tympanum + Valerian stone shield relief above door
+	# Pointed Gothic stone arch hood + burgundy lancet tympanum + prominent carved stone Valerian shield relief
 	_build_pointed_arch_hood(Vector3(0.20, 2.04, -0.94), stone_trim, burgundy_mat, gold_mute)
+	_add_ext_sprite("sign_manor_stone_shield.png", Vector3(0.20, 2.46, -0.78), 0.62)
 
 	# ---------------------------------------------------------
 	# 4. EAST CORNER CONICAL TURRET (x = +2.10, z = -1.75, r = 0.84m, finial 5.44m < 5.62m!)
@@ -203,21 +227,21 @@ func _build_exterior() -> void:
 	_build_courtyard_fence_and_gate(stone_moss, stone_trim, iron_mat)
 
 	# ---------------------------------------------------------
-	# 6. STRICT 2 SHADOWLESS OMNILIGHT3Ds (subtle warm porch + forecourt gate pool)
+	# 6. STRICT 2 SHADOWLESS OMNILIGHT3Ds (balanced door fill + forecourt gate pool)
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(
-		Vector3(0.20, 2.15, -0.58),
-		Color(0.95, 0.80, 0.62, 1.0),
-		0.78,
-		5.4,
-		1.28
+		Vector3(0.20, 1.95, -0.45),
+		Color(1.0, 0.86, 0.68, 1.0),
+		0.95,
+		5.8,
+		1.24
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.20, 1.25, 0.95),
-		Color(0.94, 0.78, 0.56, 1.0),
-		0.66,
-		5.2,
-		1.30
+		Color(0.95, 0.82, 0.62, 1.0),
+		0.72,
+		5.4,
+		1.28
 	))
 
 	# ---------------------------------------------------------
@@ -294,6 +318,18 @@ func _build_pointed_arch_hood(pos: Vector3, trim_mat: Material, burgundy_mat: Ma
 
 
 func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Material, slate_cone: Material, iron_mat: Material, gold_mat: Material, win_warm: Material, win_dark: Material) -> void:
+	# Stepped stone plinth ring wrapping turret base (alas batu — Fix #5)
+	var t_plinth := CylinderMesh.new()
+	t_plinth.top_radius = 0.94
+	t_plinth.bottom_radius = 0.98
+	t_plinth.height = 0.44
+	t_plinth.radial_segments = 14
+	var tp_mi := MeshInstance3D.new()
+	tp_mi.mesh = t_plinth
+	tp_mi.material_override = stone_trim
+	tp_mi.position = pos + Vector3(0.0, 0.22, 0.0)
+	add_child(tp_mi)
+
 	# Cylindrical stone tourelle body (r = 0.84, y = 0.0..3.68m)
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.84
@@ -411,6 +447,21 @@ func _create_prism_mesh(half_w: float, height: float, depth: float) -> ArrayMesh
 	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(bl)
 	st.generate_normals()
 	return st.commit()
+
+
+func _add_ext_sprite(fname: String, pos: Vector3, height_m: float) -> Sprite3D:
+	var tex := _load_tex(PROP_DIR + fname)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var th: int = maxi(1, tex.get_height()) if tex != null else 64
+	sp.pixel_size = height_m / float(th)
+	sp.position = pos
+	sp.shaded = true
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sp)
+	return sp
 
 
 func _add_box(size: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, shadow_mode: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:

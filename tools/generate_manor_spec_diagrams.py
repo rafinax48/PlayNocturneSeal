@@ -183,10 +183,10 @@ def build_front_elevation():
     # Stone front steps
     draw.rectangle([px(-0.56), py(0.24), px(0.96), py(0.0)], fill=STONE_LIGHT, outline=INK, width=2)
 
-    # Door label marker (y = 2.98 m — strictly clear of door & arch!)
-    ly = py(2.98)
+    # Door label marker (y = 3.55 m — confirmed matching code & report!)
+    ly = py(3.55)
     draw.rectangle([px(-0.62), ly - 12, px(1.02), ly + 12], fill=(255, 248, 232), outline=GOLD_MUTE, width=2)
-    lbl_txt = "Label Pintu (y = 2.98 m)"
+    lbl_txt = "Label Pintu (y = 3.55 m)"
     tb = draw.textbbox((0, 0), lbl_txt, font=f_sm)
     draw.text((px(0.20) - (tb[2] - tb[0]) // 2, ly - (tb[3] - tb[1]) // 2 - 1), lbl_txt, fill=EBONY, font=f_sm)
 
@@ -231,7 +231,7 @@ def build_front_elevation():
         ("Halaman Depan", "Pagar besi tombak + gerbang terbuka"),
         ("DoorAnchor", "(0.20, 0.14, 0.56)"),
         ("ReturnAnchor", "(0.20, 0.0, 2.10)"),
-        ("Label Pintu", "y = 2.98 m, z = -0.18 (bebas arch)"),
+        ("Label Pintu", "y = 3.55 m, z = -0.35 (bebas arch)"),
         ("Lampu Eksterior", "Maks 2 OmniLight3D tanpa bayangan"),
     ]
     ry = 168

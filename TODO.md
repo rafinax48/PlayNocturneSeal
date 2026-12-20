@@ -148,6 +148,18 @@
   - [ ] `assets/buildings/textures/door_market_double_gate.png`
   - [ ] `assets/buildings/textures/floor_market_cobble_worn.png`
 
+### Tahap 9 — Arsip Kerajaan (`library`, direncanakan Tahap 9B)
+- **Fase A (kerangka saja)** telah selesai dengan 6 tekstur seamless (`tools/generate_library_textures.py`):
+  - [ ] `assets/buildings/textures/stone_library_ivory.png`
+  - [ ] `assets/buildings/textures/stone_library_fluted.png`
+  - [ ] `assets/buildings/textures/dome_library_patina.png`
+  - [ ] `assets/buildings/textures/door_library_mahogany.png`
+  - [ ] `assets/buildings/textures/floor_library_stone_dark.png`
+  - [ ] `assets/buildings/textures/carpet_library_midnight.png`
+- **Fase B (belum dibuat — dicatat sesuai instruksi penyesuaian #6)**:
+  - [ ] `assets/sprites/npcs/librarian_aurelia.png` *(sprite khusus Aurelia, direncanakan dibuat di Fase B)*
+  - [ ] Prop arsip `library` buatan skrip PIL (termasuk lemari katalog & rak pendek untuk separuh depan aula) akan dicatat nama berkasnya di sini saat Fase B dikerjakan.
+
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)
 - [ ] `assets/buildings/textures/stone_knight_exterior.png` (`tools/build_house_se_stone_ext.py`)

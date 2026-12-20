@@ -1,9 +1,16 @@
 # Papan Referensi & Spesifikasi Teknis — Tahap 9: Arsip Kerajaan (`library`)
 
 > [!IMPORTANT]
-> **Status**: Tahap referensi web, spesifikasi teknis, dan diagram skematik **saja**.
-> Tidak ada gambar web yang diunduh ke `assets/`, dan belum ada tekstur, sprite, atau mesh baru yang dibuat.
-> Pembuatan aset baru menunggu persetujuan pengguna terhadap dokumen dan kedua diagram skematik di bawah.
+> **Status**: Spesifikasi **disetujui dengan penyesuaian #1–#6**. **Tahap 9A (Kerangka / Shell saja, tanpa prop & tanpa sprite khusus Aurelia)** sedang dibangun pada `scenes/buildings/library/`.
+> Tidak ada gambar web yang diunduh ke `assets/`. Prop, rak pendek separuh depan aula, dan sprite Aurelia menunggu persetujuan Tahap 9A sebelum masuk ke Tahap 9B.
+
+### Penyesuaian yang Disetujui (dari Review Spesifikasi)
+1. **Fasad berkedalaman**: serambi 4 pilar beralur menjorok `0.68 m` di depan dinding utama (`z = -0.44` vs `-1.12`), entablature ber-dentil, dan pedimen segitiga lebih tinggi (`0.90 m`) dengan lis miring menonjol serta relief 3D batu buku terbuka.
+2. **Tangga depan lebih lebar**: 5 anak tangga batu (`2.76 m` lebar, anak tangga terbawah `2.94 m`) diapit dinding pipi bertingkat dan 2 lentera besi `LayeredOrganicFlame`.
+3. **Warna gading aman malam**: tint dinding `Color(0.74, 0.72, 0.68)` / pilar `Color(0.80, 0.77, 0.72)`, `metallic_specular = 0.0`, `emission_enabled = false` agar bebas silau putih (pelajaran `cottage_se`).
+4. **Kalibrasi tinggi `5.78 m`** (dari batas kavling `6.50 m`): proyeksi `HD2DCamera3D` (`fov = 28`, `camera_offset = (0, 8.8, 19.8)`) memotong puncak `6.48 m` di tepi atas layar (`ndc_y = +1.03`), sehingga puncak finial dikalibrasi menjadi **`5.78 m`** agar kubah + kupola utuh di bawah HUD dan tetap lebih tinggi dari `guild_hall` (`5.12 m`) maupun `market_hall` (`3.68 m`).
+5. **Separuh depan aula (Tahap 9B)**: tidak dibiarkan kosong — rencanakan 2 zona lemari katalog / rak buku pendek (`h <= 1.05 m`) di sisi depan (`x = ±3.6, z = +2.1`, garis pandang kamera tetap terbuka).
+6. **Daftar Nano Banana**: sprite Aurelia dan prop buatan skrip di Tahap 9B dicatat pada `TODO.md` bagian `TAHAP GANTI ASET NANO BANANA`.
 
 ---
 

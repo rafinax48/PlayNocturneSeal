@@ -258,18 +258,43 @@
   - [ ] `assets/buildings/props/prop_forge_scrap_crate.png`
   - [ ] `assets/buildings/props/prop_forge_charcoal_decal.png`
 
-### Tahap 12 — The Moonlit Tankard (`tavern`, Tahap 12A & rencana 12B)
-*(Skrip: `tools/generate_tavern_textures.py`)*
-- 6 Tekstur PIL (Tahap 12A):
+### Tahap 12 — The Moonlit Tankard (`tavern`, Tahap 12A & 12B)
+*(Skrip: `tools/generate_tavern_textures.py`, `tools/process_bram_and_tavern_props.py`)*
+- 1 Sprite NPC PIL (Tahap 12B):
+  - [ ] `assets/sprites/npcs/innkeeper_bram.png` *(proporsi & garis luar 1 px seragam dengan Kuroha; celemek krem, rompi teal, lengan digulung, kumis tebal, kain bahu, tankard berbusa)*
+- 7 Tekstur PIL (Tahap 12A & 12B):
   - [ ] `assets/buildings/textures/plaster_tavern_warm_muted.png`
   - [ ] `assets/buildings/textures/stone_tavern_hearth_cobble.png`
   - [ ] `assets/buildings/textures/roof_tavern_cedar_shingle.png`
   - [ ] `assets/buildings/textures/wood_tavern_oak_dark.png`
   - [ ] `assets/buildings/textures/floor_tavern_oak_planks.png`
   - [ ] `assets/buildings/textures/door_tavern_moon_oak.png`
-- Rencana Tahap 12B *(belum dibuat — menunggu persetujuan Tahap 12A)*:
-  - [ ] `assets/sprites/npcs/innkeeper_bram.png` *(proporsi 1:1 Kuroha; celemek, lengan digulung, kumis tebal, kain di bahu, memegang tankard)*
-  - [ ] Prop unik tavern 5 zona + eksterior (papan nama Tankard+Bulan Sabit, bangku & tong teras, rak tong/botol bar, 3 kursi bar, nampan tankard, papan menu, 2 set bilik makan, 2 meja makan penuh, bangku penyanyi + kecapi, kuali perapian, kayu bakar, panji, meja buku tamu, bagasi, lampu gantung)
+  - [ ] `assets/buildings/textures/rug_tavern_dining.png`
+- 24 Prop & Decal unik PIL (Tahap 12B, 0% pakai ulang `library`, `noble_manor`, `armory`, `blacksmith`):
+  - [ ] `assets/buildings/props/sign_tavern_moonlit_tankard.png`
+  - [ ] `assets/buildings/props/prop_tavern_terrace_bench.png`
+  - [ ] `assets/buildings/props/prop_tavern_terrace_kegs.png`
+  - [ ] `assets/buildings/props/prop_tavern_terrace_lantern.png`
+  - [ ] `assets/buildings/props/prop_tavern_bar_kegs.png`
+  - [ ] `assets/buildings/props/prop_tavern_bottle_shelf.png`
+  - [ ] `assets/buildings/props/prop_tavern_bar_stool.png`
+  - [ ] `assets/buildings/props/prop_tavern_tankard_tray.png`
+  - [ ] `assets/buildings/props/prop_tavern_chalkboard.png`
+  - [ ] `assets/buildings/props/decal_tavern_ale_spill.png`
+  - [ ] `assets/buildings/props/prop_tavern_booth_set.png`
+  - [ ] `assets/buildings/props/prop_tavern_candle_cluster.png`
+  - [ ] `assets/buildings/props/prop_tavern_wall_sconce.png`
+  - [ ] `assets/buildings/props/prop_tavern_bard_lute.png`
+  - [ ] `assets/buildings/props/prop_tavern_firewood.png`
+  - [ ] `assets/buildings/props/prop_tavern_cauldron.png`
+  - [ ] `assets/buildings/props/prop_tavern_moon_banner.png`
+  - [ ] `assets/buildings/props/prop_tavern_potted_herb.png`
+  - [ ] `assets/buildings/props/prop_tavern_understair_kegs.png`
+  - [ ] `assets/buildings/props/prop_tavern_ledger_desk.png`
+  - [ ] `assets/buildings/props/prop_tavern_luggage_trunk.png`
+  - [ ] `assets/buildings/props/prop_tavern_dining_table_a.png`
+  - [ ] `assets/buildings/props/prop_tavern_dining_table_b.png`
+  - [ ] `assets/buildings/props/prop_tavern_chandelier.png`
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

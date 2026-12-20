@@ -1,21 +1,21 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/buildings/textures/"
+const PROP_DIR := "res://assets/buildings/props/"
 
-# The Moonlit Tankard (tavern) Tahap 12A — Two-Story Jettied Half-Timbered Coaching Inn Exterior Shell ONLY
-# NO loose props yet (hanging Tankard+Moon sign, terrace bench & barrels reserved for Tahap 12B).
-# Strict unique palette: dimmed warm plaster (#8A7C6A — ZERO white/ivory glare), dark oak beams (#3D2E22),
-# warm medium oak wide-plank double door (#7B5434) w/ crescent-moon panes, muted teal-green shutters (#3E625C),
-# moon-yellow accents (#E6C25A), aged dark cedar shingles (#4A3A30).
-# Chimney crown: 5.28 m strictly BELOW library (5.62 m).
-# Uniform label meta across code, docs & diagram: door_label_y = 2.52, door_label_z = -0.15.
+# The Moonlit Tankard (tavern) Tahap 12B — Exterior Shell Fixes #3, #4, #5 + 4 Unique Exterior Props
+# Shell Fixes:
+#  #3 Ground plaster brightened slightly + bold dark-iron bands on oak double door for crisp contrast (NO white glare!)
+#  #4 Large hanging Tankard+Moon signboard clearly visible on west jetty corner, clear of door label!
+#  #5 Label raised cleanly to door_label_y = 2.86, door_label_z = -0.15 (uniform across code, docs & diagram!)
+# Chimney crown: 5.28 m strictly BELOW library (5.62 m). Strictly 2 shadowless OmniLight3Ds.
 
 var _tex_cache: Dictionary = {}
 var _smoke_puffs: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 2.52)
+	set_meta(&"door_label_y", 2.86)
 	set_meta(&"door_label_z", -0.15)
 	_build_exterior()
 
@@ -84,8 +84,8 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_exterior() -> void:
-	# Strictly dimmed warm plaster so it NEVER blows out white/ivory under town night lighting!
-	var plaster_lo := _mat_tex("plaster_tavern_warm_muted.png", 5.4, 1.8, Color(0.76, 0.72, 0.66, 1.0), 0.96, false, Vector2(4.2, 1.6))
+	# Fix #3: Ground-floor muted plaster lifted slightly for crisp contrast against dark-banded oak double door (zero glare!)
+	var plaster_lo := _mat_tex("plaster_tavern_warm_muted.png", 5.4, 1.8, Color(0.88, 0.84, 0.77, 1.0), 0.96, false, Vector2(4.2, 1.6))
 	var plaster_hi := _mat_tex("plaster_tavern_warm_muted.png", 5.7, 1.6, Color(0.78, 0.74, 0.68, 1.0), 0.96, false, Vector2(4.6, 1.5))
 	var plaster_gable := _mat_tex("plaster_tavern_warm_muted.png", 4.8, 1.2, Color(0.72, 0.68, 0.62, 1.0), 0.96, false, Vector2(3.6, 1.2))
 	var stone_base := _mat_tex("stone_tavern_hearth_cobble.png", 5.4, 0.6, Color(0.84, 0.80, 0.75, 1.0), 0.95, false, Vector2(5.4, 0.65))
@@ -171,10 +171,19 @@ func _build_exterior() -> void:
 	_build_shuttered_window(Vector3(0.62, 3.06, -0.75), Vector2(0.92, 0.76), wood_dark, teal_shutter, win_moon)
 	_build_shuttered_window(Vector3(2.08, 3.06, -0.75), Vector2(0.62, 0.74), wood_dark, teal_shutter, win_dim)
 
-	# Wrought-iron hanging sign cantilevered bracket at west jetty corner (slot for 12B large Tankard+Moon sign!)
-	_add_box(Vector3(0.62, 0.06, 0.06), Vector3(-3.04, 2.88, -0.74), iron_mat)
-	_add_box(Vector3(0.46, 0.05, 0.05), Vector3(-2.96, 2.70, -0.74), iron_mat, Vector3(0.0, 0.0, 42.0))
-	_add_box(Vector3(0.07, 0.07, 0.07), Vector3(-3.32, 2.88, -0.74), brass_moon)
+	# Fix #4: Prominent wrought-iron hanging bracket + large Tankard & Moon signboard on west jetty corner!
+	# Positioned cleanly in camera's lit zone, 100% clear to the LEFT of door label (x = -0.78)!
+	_add_box(Vector3(0.76, 0.07, 0.07), Vector3(-3.04, 2.94, -0.58), iron_mat)
+	_add_box(Vector3(0.52, 0.05, 0.05), Vector3(-2.96, 2.74, -0.58), iron_mat, Vector3(0.0, 0.0, 42.0))
+	_add_box(Vector3(0.08, 0.08, 0.08), Vector3(-3.40, 2.94, -0.58), brass_moon)
+	# (Prop 1/4) Large Tankard + Crescent Moon Signboard naturally lit so it pops cleanly against dark night trees!
+	var sign_sp := _add_ext_sprite("sign_tavern_moonlit_tankard.png", Vector3(-3.08, 2.40, -0.56), 0.98, "center", Color(0.84, 0.80, 0.76, 1.0))
+	sign_sp.shaded = false
+
+	# (Props 2-4/4) East timber terrace bench, stacked ale kegs & brass terrace lantern w/ potted herbs!
+	_add_ext_sprite("prop_tavern_terrace_bench.png", Vector3(1.52, 0.14, -0.82), 0.88, "bottom", Color(0.96, 0.92, 0.88, 1.0))
+	_add_ext_sprite("prop_tavern_terrace_kegs.png", Vector3(2.38, 0.14, -0.68), 0.94, "bottom", Color(0.95, 0.90, 0.86, 1.0))
+	_add_ext_sprite("prop_tavern_terrace_lantern.png", Vector3(0.74, 0.14, -0.56), 1.04, "bottom", Color(1.02, 0.98, 0.92, 1.0))
 
 	# ---------------------------------------------------------
 	# 3. LARGE STEEP GABLE ROOF (y = 3.74..4.95 m) & SMOKING CHIMNEY (5.28 m < 5.62 m!)
@@ -342,6 +351,28 @@ func _build_chimney_smoke(origin: Vector3) -> void:
 			"spd": 0.22 + float(i % 3) * 0.04,
 			"phase": float(i) * 1.2,
 		})
+
+
+func _add_ext_sprite(
+	fname: String,
+	pos: Vector3,
+	height_m: float,
+	anchor: String = "bottom",
+	tint: Color = Color.WHITE
+) -> Sprite3D:
+	var tex := _load_tex(PROP_DIR + fname)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	var th: int = maxi(1, tex.get_height()) if tex != null else 64
+	sp.pixel_size = height_m / float(th)
+	sp.position = pos + Vector3(0.0, height_m * 0.5 if anchor == "bottom" else 0.0, 0.0)
+	sp.shaded = true
+	sp.modulate = tint
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sp)
+	return sp
 
 
 func _create_prism_mesh(width: float, height: float, depth: float) -> ArrayMesh:

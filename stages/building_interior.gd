@@ -47,7 +47,7 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": true,
-		"npc": {"name": "Bram", "role": "Innkeeper", "sprite": &"blacksmith", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"npc": {"name": "Bram", "role": "Innkeeper", "sprite": &"innkeeper_bram", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
 	},
 	&"library": {
 		"title": "ROYAL LIBRARY & ARCHIVE",

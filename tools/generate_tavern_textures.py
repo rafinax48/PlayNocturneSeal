@@ -158,12 +158,13 @@ def build_wood_tavern_oak_dark() -> Image.Image:
 
 
 def build_floor_tavern_oak_planks() -> Image.Image:
-    """Warm worn wide-plank tavern oak flooring (soft joints, subtle variation, zero thick black grid)."""
+    """Desaturated weathered dark-walnut/oak tavern floorboards (varied dark boards, subtle stains, ZERO orange!)."""
     rng = random.Random(12105)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
     plank_h = 16
     joint_x = [18, 46, 10, 36]
-    plank_tone = [0, 5, -4, 3]
+    # Stronger varied darker & lighter weathered oak tones (zero saturated orange!)
+    plank_tone = [-8, 6, -12, 4]
 
     for y in range(SIZE):
         row = y // plank_h
@@ -174,11 +175,19 @@ def build_floor_tavern_oak_planks() -> Image.Image:
             wave = np.sin((x / SIZE) * 2.0 * np.pi * 3.0 + row * 1.7)
             grain = int(round(3.0 * wave)) + rng.randint(-3, 3)
             if ly == 0 or x == jx:
-                arr[y, x] = clamp_rgb(48, 36, 26)
+                arr[y, x] = clamp_rgb(38, 33, 29)
             else:
                 edge = 3 if ly == 1 else (-3 if ly == plank_h - 1 else 0)
                 d = pt + grain + edge
-                arr[y, x] = clamp_rgb(92 + d, 68 + int(d * 0.84), 48 + int(d * 0.72), 46, 124)
+                # Muted weathered driftwood-walnut oak (~68, 59, 51), zero orange cast!
+                arr[y, x] = clamp_rgb(68 + d, 59 + int(d * 0.90), 51 + int(d * 0.84), 34, 96)
+
+    # Subtle dark wear smudge across one plank edge (anti-slop)
+    for dy in range(-2, 3):
+        for dx in range(-4, 5):
+            if abs(dx) + abs(dy) * 2 <= 5:
+                yy, xx = (24 + dy) % SIZE, (30 + dx) % SIZE
+                arr[yy, xx] = clamp_rgb(arr[yy, xx, 0] - 9, arr[yy, xx, 1] - 8, arr[yy, xx, 2] - 7, 28, 96)
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
 
@@ -207,10 +216,14 @@ def build_door_tavern_moon_oak() -> Image.Image:
         arr[y, 31] = clamp_rgb(44, 30, 20)
         arr[y, 32] = clamp_rgb(44, 30, 20)
 
-    # Horizontal oak cross-rails
-    for ry in (28, 29, 30, 56, 57):
+    # Bold dark-charcoal wrought-iron horizontal strap bands & rivets across BOTH leaves (strong wall contrast!)
+    for sy in (28, 54):
         for x in range(3, 61):
-            arr[ry, x] = clamp_rgb(86, 58, 36)
+            arr[sy, x] = clamp_rgb(28, 27, 28)
+            arr[sy + 1, x] = clamp_rgb(44, 42, 44)
+            arr[sy + 2, x] = clamp_rgb(24, 23, 24)
+        for rx in (7, 17, 26, 37, 46, 56):
+            arr[sy + 1, rx] = clamp_rgb(164, 134, 72)
 
     # Twin glowing CRESCENT-MOON top window panes (left leaf cx=17, right leaf cx=47, cy=16)
     for cx in (17, 47):
@@ -219,23 +232,25 @@ def build_door_tavern_moon_oak() -> Image.Image:
                 dist = np.hypot(x - cx, y - 16)
                 if dist <= 7.8:
                     if dist >= 6.4:
-                        arr[y, x] = clamp_rgb(46, 72, 68)  # muted teal trim ring!
+                        arr[y, x] = clamp_rgb(38, 66, 62)  # muted teal trim ring!
                     else:
                         # Crescent moon cutout: lit moon-yellow vs dark night glass
                         d_cut = np.hypot(x - (cx + 2.4), y - 14.8)
                         if d_cut > 4.6:
                             arr[y, x] = clamp_rgb(232, 194, 92, 0, 245)  # moon-yellow crescent!
                         else:
-                            arr[y, x] = clamp_rgb(54, 62, 60)
+                            arr[y, x] = clamp_rgb(44, 52, 52)
 
-    # Dark iron strap hinges on outer edges + brass ring pulls near center
-    for sy in (14, 46):
-        for x in range(3, 12):
-            arr[sy, x] = clamp_rgb(38, 36, 36)
-            arr[sy + 1, x] = clamp_rgb(58, 55, 54)
-        for x in range(52, 61):
-            arr[sy, x] = clamp_rgb(38, 36, 36)
-            arr[sy + 1, x] = clamp_rgb(58, 55, 54)
+    # Heavy dark-iron outer corner hinge straps + brass ring pulls near center
+    for sy in (12, 43):
+        for x in range(3, 14):
+            arr[sy, x] = clamp_rgb(26, 25, 26)
+            arr[sy + 1, x] = clamp_rgb(48, 46, 48)
+            arr[sy + 2, x] = clamp_rgb(24, 23, 24)
+        for x in range(50, 61):
+            arr[sy, x] = clamp_rgb(26, 25, 26)
+            arr[sy + 1, x] = clamp_rgb(48, 46, 48)
+            arr[sy + 2, x] = clamp_rgb(24, 23, 24)
 
     for rx in (25, 36):
         for y in range(35, 42):

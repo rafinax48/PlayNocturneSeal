@@ -180,10 +180,10 @@ def build_front_elevation():
     draw.polygon([(px(-2.40), py(3.76)), (px(0.0), py(4.70)), (px(2.40), py(3.76))], fill=PLASTER, outline=OAK_DARK)
     draw.ellipse([px(-0.24), py(4.42), px(0.24), py(3.98)], fill=TEAL_MUTE, outline=OAK_DARK, width=2)
 
-    # UNIFORM LABEL POSITION (y = 2.52 m, x = -0.78 — clear of door, sign, windows & chimney!)
-    ly = py(2.52)
+    # UNIFORM LABEL POSITION (y = 2.86 m, x = -0.78 — raised cleanly above door lintel, clear of sign/windows/chimney!)
+    ly = py(2.86)
     draw.rectangle([px(-1.58), ly - 13, px(0.02), ly + 13], fill=(255, 250, 236), outline=TEAL_MUTE, width=2)
-    lbl = "Label Pintu (y = 2.52 m)"
+    lbl = "Label Pintu (y = 2.86 m)"
     tb = draw.textbbox((0, 0), lbl, font=f_sm)
     draw.text((px(-0.78) - (tb[2] - tb[0]) // 2, ly - (tb[3] - tb[1]) // 2 - 1), lbl, fill=INK, font=f_sm)
 
@@ -208,7 +208,7 @@ def build_front_elevation():
         ("Pintu", "Ganda ek hangat + kaca bulan sabit"),
         ("DoorAnchor", "(-0.78, 0.14, 0.42)"),
         ("ReturnAnchor", "(-0.78, 0.0, 2.05)"),
-        ("Label Pintu", "y = 2.52 m, z = -0.15 (seragam!)"),
+        ("Label Pintu", "y = 2.86 m, z = -0.15 (seragam!)"),
         ("Lampu Eksterior", "Maks 2 OmniLight3D tanpa bayangan"),
     ]
     ry = 170
@@ -376,7 +376,7 @@ def build_floorplan():
         "[OK] Galeri Lt.2 SISI TIMUR (bukan library)",
         "[OK] Puncak 5.28 m < library (5.62 m)",
         "[OK] Pintu ganda ek hangat + bulan sabit",
-        "[OK] Label seragam y=2.52, z=-0.15",
+        "[OK] Label seragam y=2.86, z=-0.15",
         "[OK] Dialog Bram (tavern_keeper) utuh",
     ]
     cy_c = py_t + 52

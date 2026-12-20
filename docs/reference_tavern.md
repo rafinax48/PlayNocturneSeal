@@ -70,7 +70,7 @@ Diagram skematik: [`tavern_front_elevation_diagram.png`](diagrams/tavern_front_e
 - **Konfirmasi Seragam Anchor & Label (Kode = Dokumen = Diagram)**:
   - `DoorAnchor = Vector3(-0.78, 0.14, 0.42)`
   - `ReturnAnchor = Vector3(-0.78, 0.0, 2.05)`
-  - **`door_label_y = 2.52 m`**, **`door_label_z = -0.15`** *(tepat di bidang fasia balok jetty di atas pintu ganda — bebas dari daun pintu, siku papan nama barat, jendela timur, dan cerobong)*.
+  - **`door_label_y = 2.86 m`**, **`door_label_z = -0.15`** *(dinaikkan agar tidak menempel ambang pintu — bebas dari daun pintu, papan nama barat, jendela timur, dan cerobong)*.
 - **Anggaran Cahaya Eksterior**: maks. **2 `OmniLight3D`** tanpa bayangan (isi pintu ek hangat-netral + pendar lembut teras/jendela timur).
 
 ---

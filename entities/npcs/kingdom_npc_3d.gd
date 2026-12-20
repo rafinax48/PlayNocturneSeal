@@ -16,6 +16,7 @@ const NPC_SPRITES := {
 	&"knight_rowan": "res://assets/sprites/npcs/knight_rowan.png",
 	&"baker_otto": "res://assets/sprites/npcs/baker_otto.png",
 	&"merchant_pip": "res://assets/sprites/npcs/merchant_pip.png",
+	&"librarian_aurelia": "res://assets/sprites/npcs/librarian_aurelia.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
@@ -121,7 +122,9 @@ func _on_proximity_body_exited(body: Node3D) -> void:
 
 
 func _load_texture_safe(res_path: String, min_width: int = 32) -> Texture2D:
-	var tex := load(res_path) as Texture2D
+	var tex: Texture2D = null
+	if ResourceLoader.exists(res_path):
+		tex = load(res_path) as Texture2D
 	if tex != null and tex.get_width() >= min_width:
 		return tex
 	var abs_path := ProjectSettings.globalize_path(res_path)

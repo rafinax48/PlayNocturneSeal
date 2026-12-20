@@ -103,6 +103,13 @@
 - [ ] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
   - Pecah keteraturan pola kotak tambal-sulam pada atap tenda agar terlihat lebih organik dan tidak repetitif.
 
+### Tahap 9 — Arsip Kerajaan (`library`, eksterior diterima; utang dicatat, belum dikerjakan)
+- **Utang Eksterior (Tahap 9A — dikerjakan saat fase polesan akhir)**:
+  - [ ] `(a)` Pintu mahoni eksterior terlalu oranye (gelapkan/dinginkan sedikit).
+  - [ ] `(b)` Label pintu menutupi sebagian *entablature*.
+  - [ ] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah.
+  - [ ] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth).
+
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
 
@@ -148,17 +155,32 @@
   - [ ] `assets/buildings/textures/door_market_double_gate.png`
   - [ ] `assets/buildings/textures/floor_market_cobble_worn.png`
 
-### Tahap 9 — Arsip Kerajaan (`library`, direncanakan Tahap 9B)
-- **Fase A (kerangka saja)** telah selesai dengan 6 tekstur seamless (`tools/generate_library_textures.py`):
+### Tahap 9 — Arsip Kerajaan (`library`, Tahap 9A & 9B)
+*(Skrip: `tools/generate_library_textures.py`, `tools/process_aurelia_and_library_props.py`)*
+- 1 Sprite NPC PIL:
+  - [ ] `assets/sprites/npcs/librarian_aurelia.png` *(kacamata bulat, syal aksen hijau lampu, gulungan & pena bulu)*
+- 14 Prop PIL:
+  - [ ] `assets/buildings/props/sign_library_open_book.png`
+  - [ ] `assets/buildings/props/prop_library_bookshelf_var1.png`
+  - [ ] `assets/buildings/props/prop_library_bookshelf_var2.png`
+  - [ ] `assets/buildings/props/prop_library_bookshelf_var3.png`
+  - [ ] `assets/buildings/props/prop_library_bookshelf_var4.png`
+  - [ ] `assets/buildings/props/prop_library_catalog_front.png`
+  - [ ] `assets/buildings/props/prop_library_short_shelf.png`
+  - [ ] `assets/buildings/props/prop_library_rolling_ladder.png`
+  - [ ] `assets/buildings/props/prop_library_green_lamp.png`
+  - [ ] `assets/buildings/props/prop_library_globe.png`
+  - [ ] `assets/buildings/props/prop_library_scroll_rack.png`
+  - [ ] `assets/buildings/props/prop_library_lectern.png`
+  - [ ] `assets/buildings/props/prop_library_book_stacks.png`
+  - [ ] `assets/buildings/props/prop_library_chair.png`
+- 6 Tekstur PIL:
   - [ ] `assets/buildings/textures/stone_library_ivory.png`
   - [ ] `assets/buildings/textures/stone_library_fluted.png`
   - [ ] `assets/buildings/textures/dome_library_patina.png`
   - [ ] `assets/buildings/textures/door_library_mahogany.png`
   - [ ] `assets/buildings/textures/floor_library_stone_dark.png`
   - [ ] `assets/buildings/textures/carpet_library_midnight.png`
-- **Fase B (belum dibuat — dicatat sesuai instruksi penyesuaian #6)**:
-  - [ ] `assets/sprites/npcs/librarian_aurelia.png` *(sprite khusus Aurelia, direncanakan dibuat di Fase B)*
-  - [ ] Prop arsip `library` buatan skrip PIL (termasuk lemari katalog & rak pendek untuk separuh depan aula) akan dicatat nama berkasnya di sini saat Fase B dikerjakan.
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

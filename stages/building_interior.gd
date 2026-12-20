@@ -54,7 +54,7 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": false,
-		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"alchemist", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.72, 0.76, 1.0, 1.0)},
+		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"librarian_aurelia", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.56, 0.88, 0.72, 1.0)},
 	},
 	&"noble_manor": {
 		"title": "NOBLE MANOR HOUSE",

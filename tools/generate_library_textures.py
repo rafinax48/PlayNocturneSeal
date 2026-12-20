@@ -233,72 +233,113 @@ def build_door_library_mahogany() -> Image.Image:
 
 
 def build_floor_library_stone_dark() -> Image.Image:
-    """Dark aged warm-slate/limestone archive floor slabs (soft non-black joints, anti-aliasing friendly)."""
+    """Dark aged warm-slate/limestone archive floor blocks (~0.44–0.56m staggered, thin soft mortar)."""
     rng = random.Random(9105)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
-    # Use staggered 32x16 limestone slabs so joints never create harsh checkerboard moire at camera distance
-    course_h = 16
-    slab_w = 32
-    row_offs = [0, 16, 8, 24]
-    joint = (50, 47, 49)  # soft muted warm-slate mortar (NO dark black stripes)
+    course_h = 16  # 0.50 m tall at 32 px/m
+    row_widths = [
+        [16, 18, 14, 16],
+        [14, 16, 18, 16],
+        [18, 14, 16, 16],
+        [16, 16, 14, 18],
+    ]
+    row_offs = [0, 10, 22, 6]
+    joint = (54, 51, 52)  # soft thin warm-slate mortar (NO thick dark black grid)
 
-    slab_cols = {}
+    # Precompute cumulative boundaries per row + varied warm/cool limestone block colors
+    row_bounds = []
+    block_cols = {}
     for row in range(4):
-        for col in range(3):
-            v = rng.randint(-5, 5)
-            warm = rng.randint(-1, 3)
-            slab_cols[(row, col)] = (69 + v + warm, 66 + v, 67 + v - max(0, warm // 2))
+        b = [0]
+        for w in row_widths[row]:
+            b.append(b[-1] + w)
+        row_bounds.append(b)
+        for col in range(4):
+            v = rng.randint(-7, 8)
+            warm = rng.randint(-3, 4)
+            # Range ~ (62..78, 59..74, 60..73)
+            br = max(62, min(78, 69 + v + warm))
+            bg = max(59, min(74, 66 + v))
+            bb = max(60, min(73, 66 + v - max(0, warm // 2)))
+            block_cols[(row, col)] = (br, bg, bb)
 
     for y in range(SIZE):
         row = y // course_h
         ly = y % course_h
         off = row_offs[row]
+        bounds = row_bounds[row]
         for x in range(SIZE):
             xx = (x + off) % SIZE
-            col = xx // slab_w
-            lx = xx % slab_w
+            col = 0
+            lx = xx
+            for ci in range(4):
+                if bounds[ci] <= xx < bounds[ci + 1]:
+                    col = ci
+                    lx = xx - bounds[ci]
+                    break
+            bw = bounds[col + 1] - bounds[col]
 
             if ly == 0 or lx == 0:
                 jn = rng.randint(-2, 2)
-                arr[y, x] = clamp_rgb(joint[0] + jn, joint[1] + jn, joint[2] + jn, 38, 72)
+                arr[y, x] = clamp_rgb(joint[0] + jn, joint[1] + jn, joint[2] + jn, 44, 66)
                 continue
 
-            br, bg, bb = slab_cols[(row, col % 2)]
-            bevel = 3 if (ly == 1 or lx == 1) else (-3 if (ly == course_h - 1 or lx == slab_w - 1) else 0)
+            br, bg, bb = block_cols[(row, col)]
+            bevel = 2 if (ly == 1 or lx == 1) else (-2 if (ly == course_h - 1 or lx == bw - 1) else 0)
             grain = rng.randint(-3, 3)
-            wave = int(round(3.0 * np.sin(x * 2 * np.pi / SIZE) * np.cos(y * 2 * np.pi / SIZE)))
-            scuff = -5 if rng.random() < 0.03 else 0
-            d = bevel + grain + wave + scuff
-            arr[y, x] = clamp_rgb(br + d, bg + d, bb + d, 42, 98)
+            fleck = -5 if rng.random() < 0.035 else (4 if rng.random() < 0.025 else 0)
+            d = bevel + grain + fleck
+            arr[y, x] = clamp_rgb(br + d, bg + d, bb + d, 50, 88)
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
 
 
 def build_carpet_library_midnight() -> Image.Image:
-    """Muted midnight-blue woven archive runner (#2F3A58) with antique-gold edge border (#947B44)."""
+    """Dark desaturated midnight-navy runner (#1D2336–#242B40) with fine 1px woven filigree & antique-bronze edge."""
     rng = random.Random(9106)
     arr = np.zeros((SIZE, SIZE, 3), dtype=np.int16)
 
     for y in range(SIZE):
         for x in range(SIZE):
-            weave = 3 if ((x + y) % 2 == 0) else -3
-            grain = rng.randint(-4, 4)
-            # Vertical edge borders (left & right of runner)
+            weave = 2 if ((x + y) % 2 == 0) else -2
+            grain = rng.randint(-2, 2)
+            # Outer selvedge & fine antique-bronze borders (#736444 = 115, 100, 68)
             if x in (0, 1, 62, 63):
-                arr[y, x] = clamp_rgb(32, 38, 56)
-            elif x in (3, 4, 59, 60):
-                arr[y, x] = clamp_rgb(148 + grain, 123 + grain, 68 + grain)  # #947B44 antique gold
+                arr[y, x] = clamp_rgb(20, 24, 36)
+            elif x in (2, 61):
+                arr[y, x] = clamp_rgb(68 + grain, 60 + grain, 44 + grain)
+            elif x in (4, 59):
+                arr[y, x] = clamp_rgb(115 + grain, 100 + grain, 68 + grain)
             elif x in (6, 57):
-                arr[y, x] = clamp_rgb(112 + grain, 94 + grain, 56 + grain)
+                arr[y, x] = clamp_rgb(76 + grain, 68 + grain, 52 + grain)
+            elif x in (8, 55) and (y % 4 != 0):
+                arr[y, x] = clamp_rgb(48 + weave, 52 + weave, 70 + weave)
             else:
-                # Subtle diamond woven motif running down center
+                # Subtle fine 1px diamond filigree repeating cleanly at 32px intervals
                 cx = abs(x - 31.5)
-                cy = abs((y % 32) - 15.5)
+                cy = abs((y % 16) - 7.5)
                 manh = cx + cy
-                if 9.0 <= manh <= 11.0 or (cx < 2.0 and cy < 2.0):
-                    arr[y, x] = clamp_rgb(66 + weave + grain, 76 + weave + grain, 106 + weave + grain)
+                # Outer fine lattice lines
+                is_fine_filigree = (
+                    (abs(manh - 7.0) < 0.65)
+                    or (abs(cx - 12.0) < 0.55 and (y % 4 == 0))
+                    or (abs(cx - 0.5) < 0.6 and (y % 8 in (0, 1, 7)))
+                )
+                is_micro_dot = (abs(cx - 0.5) < 0.6 and (y % 16 == 8)) or (abs(cx - 12.0) < 0.55 and (y % 16 == 0))
+                if is_micro_dot:
+                    arr[y, x] = clamp_rgb(104 + grain, 92 + grain, 66 + grain)
+                elif is_fine_filigree:
+                    arr[y, x] = clamp_rgb(44 + weave, 50 + weave, 70 + weave)
                 else:
-                    arr[y, x] = clamp_rgb(47 + weave + grain, 58 + weave + grain, 88 + weave + grain)  # #2F3A58
+                    # Deep midnight navy-charcoal base (#1D2336..#242B40)
+                    band = 2 if (y % 8 < 4) else 0
+                    arr[y, x] = clamp_rgb(
+                        31 + band + weave + grain,
+                        37 + band + weave + grain,
+                        56 + band + weave + grain,
+                        24,
+                        72,
+                    )
 
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
 

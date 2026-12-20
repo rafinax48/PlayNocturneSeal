@@ -122,6 +122,13 @@
   - [ ] `(d)` Cek keterbacaan permadani dinding dan detail bufet perak.
   - [ ] `(e)` Separuh depan aula di sisi kiri masih terasa kosong.
 
+### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, selesai; utang dicatat, belum dikerjakan)
+- **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
+  - [ ] `(a)` Pintu eksterior terlalu pucat keabuan — butuh ek cokelat hangat.
+  - [ ] `(b)` Interior masih terasa lapang dan prop kecil/renggang.
+  - [ ] `(c)` Setengah-dinding terbaca seperti papan berdiri sendiri.
+  - [ ] `(d)` Cek keterbacaan debu arang di lantai.
+
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
 
@@ -250,6 +257,19 @@
   - [ ] `assets/buildings/props/prop_forge_ingot_stacks.png`
   - [ ] `assets/buildings/props/prop_forge_scrap_crate.png`
   - [ ] `assets/buildings/props/prop_forge_charcoal_decal.png`
+
+### Tahap 12 — The Moonlit Tankard (`tavern`, Tahap 12A & rencana 12B)
+*(Skrip: `tools/generate_tavern_textures.py`)*
+- 6 Tekstur PIL (Tahap 12A):
+  - [ ] `assets/buildings/textures/plaster_tavern_warm_muted.png`
+  - [ ] `assets/buildings/textures/stone_tavern_hearth_cobble.png`
+  - [ ] `assets/buildings/textures/roof_tavern_cedar_shingle.png`
+  - [ ] `assets/buildings/textures/wood_tavern_oak_dark.png`
+  - [ ] `assets/buildings/textures/floor_tavern_oak_planks.png`
+  - [ ] `assets/buildings/textures/door_tavern_moon_oak.png`
+- Rencana Tahap 12B *(belum dibuat — menunggu persetujuan Tahap 12A)*:
+  - [ ] `assets/sprites/npcs/innkeeper_bram.png` *(proporsi 1:1 Kuroha; celemek, lengan digulung, kumis tebal, kain di bahu, memegang tankard)*
+  - [ ] Prop unik tavern 5 zona + eksterior (papan nama Tankard+Bulan Sabit, bangku & tong teras, rak tong/botol bar, 3 kursi bar, nampan tankard, papan menu, 2 set bilik makan, 2 meja makan penuh, bangku penyanyi + kecapi, kuali perapian, kayu bakar, panji, meja buku tamu, bagasi, lampu gantung)
 
 ### Aset PIL Tambahan dari Tahap Sebelumnya
 - [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)

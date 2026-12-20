@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/buildings/tavern/tavern_interior.gd" id="1_tv_int"]
+
+[node name="TavernInterior" type="Node3D"]
+script = ExtResource("1_tv_int")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, 2.75)
+
+[node name="NPCAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.70, 0, -2.55)
+
+[node name="ExitAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.82)
+
+[node name="WalkBounds" type="Node" parent="."]
+
+[node name="CameraConfig" type="Node" parent="."]

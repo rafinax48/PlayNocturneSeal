@@ -129,6 +129,12 @@
   - [ ] `(c)` Setengah-dinding terbaca seperti papan berdiri sendiri.
   - [ ] `(d)` Cek keterbacaan debu arang di lantai.
 
+### Tahap 12 — The Moonlit Tankard (`tavern`, selesai; utang dicatat, belum dikerjakan)
+- **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
+  - [ ] `(a)` Papan nama besar sisi barat terlalu kecil — perbesar sedikit agar lebih megah terbaca dari jalan.
+  - [ ] `(b)` Label pintu menumpuk di balok *jetty* — rapikan ketinggian/posisi agar bersih di bidang plester/atap.
+  - [ ] `(c)` Pojok kiri-bawah interior masih terasa kosong.
+
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
 

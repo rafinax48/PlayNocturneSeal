@@ -314,6 +314,7 @@ func _build_wall_lantern(pos: Vector3, iron_mat: Material, glass_mat: Material) 
 	cyl.bottom_radius = 0.06
 	cyl.height = 0.18
 	cyl.radial_segments = 10
+	cyl.rings = 1
 	var glass_mi := MeshInstance3D.new()
 	glass_mi.mesh = cyl
 	glass_mi.material_override = glass_mat

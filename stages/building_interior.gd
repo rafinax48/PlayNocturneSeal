@@ -2,6 +2,7 @@ extends Node3D
 
 const LOBBY_BGM_PATH := "res://assets/audio/bgm/kingdom_lobby.wav"
 const NPC_SCENE := "res://entities/npcs/kingdom_npc_3d.tscn"
+const PerfOpt := preload("res://scenes/buildings/_shared/building_perf_optimizer.gd")
 
 const WOOD_ALBEDO := "res://assets/textures/hd2d/wood_planks_albedo.png"
 const STONE_ALBEDO := "res://assets/textures/hd2d/shrine_stone_albedo.png"
@@ -149,6 +150,8 @@ func _ready() -> void:
 		if int_packed != null:
 			var int_inst := int_packed.instantiate() as Node3D
 			room_root.add_child(int_inst)
+			PerfOpt.disable_micro_mesh_shadows(int_inst)
+			PerfOpt.merge_static_meshes(int_inst, "MergedInt_" + str(b_id))
 			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def)
 		else:
 			_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)

@@ -283,7 +283,8 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	torus_bot.top_radius = 0.17
 	torus_bot.bottom_radius = 0.19
 	torus_bot.height = 0.08
-	torus_bot.radial_segments = 12
+	torus_bot.radial_segments = 10
+	torus_bot.rings = 1
 	var tb := MeshInstance3D.new()
 	tb.mesh = torus_bot
 	tb.material_override = trim_mat
@@ -297,6 +298,7 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	shaft.bottom_radius = 0.155
 	shaft.height = shaft_h
 	shaft.radial_segments = 12
+	shaft.rings = 1
 	var sm := MeshInstance3D.new()
 	sm.mesh = shaft
 	sm.material_override = fluted_mat
@@ -308,7 +310,8 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	neck.top_radius = 0.195
 	neck.bottom_radius = 0.14
 	neck.height = 0.14
-	neck.radial_segments = 12
+	neck.radial_segments = 10
+	neck.rings = 1
 	var nm := MeshInstance3D.new()
 	nm.mesh = neck
 	nm.material_override = trim_mat
@@ -330,7 +333,8 @@ func _build_arched_recessed_window(base_pos: Vector3, trim_mat: Material, recess
 	arch_disc.top_radius = 0.30
 	arch_disc.bottom_radius = 0.30
 	arch_disc.height = 0.04
-	arch_disc.radial_segments = 14
+	arch_disc.radial_segments = 10
+	arch_disc.rings = 1
 	var ad := MeshInstance3D.new()
 	ad.mesh = arch_disc
 	ad.material_override = glass_mat
@@ -377,7 +381,8 @@ func _build_relieved_pediment(trim_mat: Material, recess_mat: Material, brass_ma
 	med.top_radius = 0.30
 	med.bottom_radius = 0.30
 	med.height = 0.08
-	med.radial_segments = 16
+	med.radial_segments = 12
+	med.rings = 1
 	var med_mi := MeshInstance3D.new()
 	med_mi.mesh = med
 	med_mi.material_override = brass_mat
@@ -408,7 +413,8 @@ func _build_dome_assembly(
 	drum.top_radius = 1.38
 	drum.bottom_radius = 1.38
 	drum.height = 0.48
-	drum.radial_segments = 16
+	drum.radial_segments = 14
+	drum.rings = 1
 	var drum_mi := MeshInstance3D.new()
 	drum_mi.mesh = drum
 	drum_mi.material_override = ivory_wall
@@ -420,7 +426,8 @@ func _build_dome_assembly(
 	cornice.top_radius = 1.48
 	cornice.bottom_radius = 1.44
 	cornice.height = 0.10
-	cornice.radial_segments = 16
+	cornice.radial_segments = 14
+	cornice.rings = 1
 	var cor_mi := MeshInstance3D.new()
 	cor_mi.mesh = cornice
 	cor_mi.material_override = ivory_trim
@@ -478,6 +485,7 @@ func _build_dome_assembly(
 	cup.bottom_radius = 0.36
 	cup.height = 0.22
 	cup.radial_segments = 10
+	cup.rings = 1
 	var cup_mi := MeshInstance3D.new()
 	cup_mi.mesh = cup
 	cup_mi.material_override = ivory_recess
@@ -499,6 +507,7 @@ func _build_dome_assembly(
 	cap.bottom_radius = 0.44
 	cap.height = 0.16
 	cap.radial_segments = 10
+	cap.rings = 1
 	var cap_mi := MeshInstance3D.new()
 	cap_mi.mesh = cap
 	cap_mi.material_override = dome_patina
@@ -510,6 +519,8 @@ func _build_dome_assembly(
 	var orb := SphereMesh.new()
 	orb.radius = 0.05
 	orb.height = 0.10
+	orb.radial_segments = 10
+	orb.rings = 6
 	var orb_mi := MeshInstance3D.new()
 	orb_mi.mesh = orb
 	orb_mi.material_override = brass_mat

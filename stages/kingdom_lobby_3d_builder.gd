@@ -1,6 +1,7 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/textures/hd2d/"
+const PerfOpt := preload("res://scenes/buildings/_shared/building_perf_optimizer.gd")
 
 const UPPER_Y := 0.0
 const LOWER_Y := -1.2
@@ -697,6 +698,8 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 			var ext_inst := ext_packed.instantiate() as Node3D
 			ext_inst.position = Vector3(cx, base_y, z_front)
 			b_node.add_child(ext_inst)
+			PerfOpt.disable_micro_mesh_shadows(ext_inst)
+			PerfOpt.merge_static_meshes(ext_inst, "MergedExt_" + str(cfg["id"]))
 			_custom_exteriors[cfg["id"]] = ext_inst
 			var glow_pos := Vector3(cx, base_y + 0.12, float(cfg["door_z"]))
 			var da := ext_inst.get_node_or_null("DoorAnchor") as Node3D
@@ -937,6 +940,7 @@ func _build_streetlamps_and_braziers() -> void:
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)
+	PerfOpt.disable_micro_mesh_shadows(lamps_root)
 
 
 func _add_crafted_wall_lantern(parent: Node3D, pos: Vector3) -> void:

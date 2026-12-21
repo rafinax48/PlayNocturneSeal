@@ -323,7 +323,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	t_plinth.top_radius = 0.94
 	t_plinth.bottom_radius = 0.98
 	t_plinth.height = 0.44
-	t_plinth.radial_segments = 14
+	t_plinth.radial_segments = 12
+	t_plinth.rings = 1
 	var tp_mi := MeshInstance3D.new()
 	tp_mi.mesh = t_plinth
 	tp_mi.material_override = stone_trim
@@ -335,7 +336,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cyl.top_radius = 0.84
 	cyl.bottom_radius = 0.86
 	cyl.height = 3.68
-	cyl.radial_segments = 14
+	cyl.radial_segments = 12
+	cyl.rings = 1
 	var cmi := MeshInstance3D.new()
 	cmi.mesh = cyl
 	cmi.material_override = stone_wall
@@ -347,7 +349,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cor.top_radius = 0.94
 	cor.bottom_radius = 0.82
 	cor.height = 0.22
-	cor.radial_segments = 14
+	cor.radial_segments = 12
+	cor.rings = 1
 	var cor_mi := MeshInstance3D.new()
 	cor_mi.mesh = cor
 	cor_mi.material_override = stone_trim
@@ -359,7 +362,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cone.top_radius = 0.04
 	cone.bottom_radius = 1.02
 	cone.height = 1.54
-	cone.radial_segments = 16
+	cone.radial_segments = 14
+	cone.rings = 1
 	var cn_mi := MeshInstance3D.new()
 	cn_mi.mesh = cone
 	cn_mi.material_override = slate_cone
@@ -370,6 +374,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	var orb := SphereMesh.new()
 	orb.radius = 0.055
 	orb.height = 0.11
+	orb.radial_segments = 10
+	orb.rings = 6
 	var omi := MeshInstance3D.new()
 	omi.mesh = orb
 	omi.material_override = gold_mat

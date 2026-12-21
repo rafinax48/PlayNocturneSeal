@@ -460,7 +460,8 @@ func _add_recessed_arch_wall_bay(
 	disc.top_radius = r
 	disc.bottom_radius = r
 	disc.height = 0.04
-	disc.radial_segments = 12
+	disc.radial_segments = 10
+	disc.rings = 1
 	var dm := MeshInstance3D.new()
 	dm.mesh = disc
 	dm.material_override = pane_mat

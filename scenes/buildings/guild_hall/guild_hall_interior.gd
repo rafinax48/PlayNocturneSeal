@@ -345,6 +345,8 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.50
 	ring.outer_radius = 0.60
+	ring.rings = 18
+	ring.ring_segments = 10
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.mesh = ring
 	ring_mi.material_override = iron_mat
@@ -514,7 +516,8 @@ func _add_cylinder(radius: float, height: float, pos: Vector3, mat: Material, ro
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 12
+	cyl.radial_segments = 10
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos
@@ -530,7 +533,8 @@ func _add_cone(radius: float, height: float, pos: Vector3, mat: Material, cast_m
 	cyl.top_radius = 0.005
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 10
+	cyl.radial_segments = 8
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos

@@ -100,11 +100,11 @@ func _build_interior() -> void:
 	var room_d: float = ROOM_Z_MAX - ROOM_Z_MIN
 	var room_cz: float = (ROOM_Z_MIN + ROOM_Z_MAX) * 0.5
 
-	# Exact 32 px/m matte floor & vertical dark-oak board walls (ZERO cream plaster!)
+	# Tahap 13D-1: verified 32 px/m plank floor & vertical board walls + refined ~0.5m stone dado
 	var floor_mat := _mat_surf("wood_floor_workshop.png", room_w, room_d, Color(0.86, 0.82, 0.78, 1.0), 0.92)
 	floor_mat.metallic_specular = 0.0
 	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.72, 0.74, 0.80, 1.0), 0.92)
-	var wall_stone := _mat_surf("stone_foundation_dark.png", room_w, 0.84, Color(0.84, 0.86, 0.92, 1.0), 0.90)
+	var wall_stone := _mat_surf("stone_knight_exterior.png", room_w, 0.84, Color(0.76, 0.74, 0.72, 1.0), 0.92)
 	var wall_planks := _mat_surf("wood_siding_vertical.png", room_w, 1.92, Color(0.94, 0.90, 0.86, 1.0), 0.90)
 	var wall_planks_side := _mat_surf("wood_siding_vertical.png", room_d, 1.92, Color(0.92, 0.88, 0.84, 1.0), 0.90)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.86, 0.82, 0.78, 1.0), 0.86)
@@ -245,6 +245,12 @@ func _build_zone_woodcraft(wood_dark: Material, wood_warm: Material, iron_mat: M
 	_add_collider(Vector3(0.55, 0.8, 1.90), Vector3(-5.78, 0.4, -2.25))
 	for pi in range(2):
 		_add_box(Vector3(1.18, 0.07, 0.24), Vector3(-4.58, 0.035 + float(pi) * 0.07, 2.15), wood_warm, Vector3(0.0, 4.0 * float(pi), 0.0))
+	# Tahap 15A anti-slop wear: sawdust/shavings scattered beside carpenter bench + clay smudge toward pottery bay
+	var sawdust := _mat_solid(Color(0.58, 0.47, 0.30, 1.0), 0.95)
+	var clay_smudge := _mat_solid(Color(0.38, 0.25, 0.19, 1.0), 0.96)
+	for sd in [Vector3(-4.20, 0.012, 1.12), Vector3(-3.76, 0.012, 1.24), Vector3(-4.62, 0.012, 1.30), Vector3(-3.94, 0.012, 0.12)]:
+		_add_box(Vector3(0.14, 0.012, 0.08), sd, sawdust, Vector3(0.0, sd.x * 42.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.62, 0.010, 0.44), Vector3(3.05, 0.012, -0.58), clay_smudge, Vector3(0.0, -16.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_zone_weaving(wood_dark: Material, wood_warm: Material, rug_mat: Material) -> void:

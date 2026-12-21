@@ -112,8 +112,8 @@ func _mat_clear_glass() -> StandardMaterial3D:
 
 func _build_interior() -> void:
 	var wood_floor := _mat_surf("wood_floor_warm.png", 6.8, 5.4, Color(0.46, 0.39, 0.34, 1.0), 0.86)
-	# Poin 6: Darker varied 128x128 mossy cobblestone floor (zero bright uniform gray)
-	var cobble_floor := _mat_surf("floor_cobble_mossy.png", 5.4, 7.4, Color(0.72, 0.76, 0.74, 1.0), 0.94, Color.BLACK, 0.0, false, Vector2(3.2, 4.4))
+	# Tahap 13D-1: denser ~0.45-0.5m mossy cobblestone floor in greenhouse wing (zero oversized stones!)
+	var cobble_floor := _mat_surf("floor_cobble_mossy.png", 5.4, 7.4, Color(0.76, 0.80, 0.78, 1.0), 0.94, Color.BLACK, 0.0, false, Vector2(5.6, 7.6))
 	var plinth_mat := _mat_surf("stone_foundation_dark.png", 12.0, 1.0, Color(0.70, 0.72, 0.78, 1.0), 0.92)
 	var wall_stone := _mat_surf("stone_foundation_dark.png", 6.8, 2.2, Color(0.84, 0.86, 0.92, 1.0), 0.88)
 	var plaster_mat := _mat_surf("plaster_aged_cream.png", 4.0, 1.5, Color(0.68, 0.64, 0.58, 1.0), 0.90)
@@ -277,6 +277,14 @@ func _build_left_workspace(wood_dark: Material, wood_warm: Material, parchment: 
 	var wb_pos := Vector3(-2.85, 0.0, -2.75)
 	_add_box(Vector3(2.25, 0.78, 0.86), wb_pos + Vector3(0.0, 0.39, 0.0), wood_dark)
 	_add_box(Vector3(2.40, 0.09, 0.96), wb_pos + Vector3(0.0, 0.82, 0.0), wood_warm)
+	# Tahap 15A anti-slop wear: spilled dark potting soil & fallen dried leaves by workbench + skewed wooden seed box in glasshouse
+	var soil_spill := _mat_solid(Color(0.17, 0.13, 0.09, 1.0), 0.98)
+	var leaf_fall := _mat_solid(Color(0.24, 0.34, 0.16, 1.0), 0.94)
+	_add_box(Vector3(0.46, 0.012, 0.32), Vector3(-2.45, 0.014, -2.02), soil_spill, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.16, 0.014, 0.09), Vector3(-2.92, 0.014, -1.94), leaf_fall, Vector3(0.0, -28.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.014, 0.08), Vector3(-2.22, 0.014, -1.86), leaf_fall, Vector3(0.0, 34.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.46, 0.16, 0.32), Vector3(1.86, 0.08, 2.74), wood_warm, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.38, 0.04, 0.24), Vector3(1.86, 0.15, 2.74), soil_spill, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Open herbarium tome, stone mortar & pestle, pixel-art apothecary bottles & jars, brass balance scale & desk lantern
 	_add_box(Vector3(0.46, 0.04, 0.32), wb_pos + Vector3(-0.08, 0.88, 0.06), wood_dark)
 	_add_box(Vector3(0.20, 0.03, 0.28), wb_pos + Vector3(-0.19, 0.90, 0.06), parchment)

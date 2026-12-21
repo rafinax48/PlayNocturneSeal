@@ -21,8 +21,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	set_meta(&"door_label_y", 0.08)
-	set_meta(&"door_label_z", 0.85)
+	# Explicit label sits cleanly on slate gable peak above 2nd-floor windows & banners, zero overlap with door or Kuroha
+	set_meta(&"door_label_y", 3.65)
+	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
 
@@ -68,10 +69,10 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 func _build_exterior() -> void:
 	# Crisp 32 px/m running-bond warm gray stone & darker slate gable roof matching concept (ZERO crenellations!)
-	var stone_wall := _mat_tex("stone_knight_exterior.png", HALL_W, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
-	var stone_gable_proj := _mat_tex("stone_knight_exterior.png", 1.62, HALL_H, Color(1.00, 0.98, 0.95, 1.0), 0.90)
-	var stone_tower := _mat_tex("stone_knight_exterior.png", 1.24, 4.15, Color(1.02, 1.00, 0.96, 1.0), 0.90)
-	var stone_1x1 := _mat_tex("stone_knight_exterior.png", 2.0, 2.0, Color(1.00, 0.98, 0.95, 1.0), 0.90, Color.BLACK, 0.0, true)
+	var stone_wall := _mat_tex("stone_knight_exterior.png", HALL_W, HALL_H, Color(0.86, 0.84, 0.82, 1.0), 0.91)
+	var stone_gable_proj := _mat_tex("stone_knight_exterior.png", 1.62, HALL_H, Color(0.86, 0.84, 0.82, 1.0), 0.91)
+	var stone_tower := _mat_tex("stone_knight_exterior.png", 1.24, 4.15, Color(0.88, 0.86, 0.83, 1.0), 0.91)
+	var stone_1x1 := _mat_tex("stone_knight_exterior.png", 2.0, 2.0, Color(0.86, 0.84, 0.82, 1.0), 0.91, Color.BLACK, 0.0, true)
 	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.6, 0.4, Color(0.84, 0.81, 0.77, 1.0), 0.92)
 	var roof_slate_1x1 := _mat_tex("roof_knight_slate.png", 2.0, 2.0, Color(0.76, 0.80, 0.88, 1.0), 0.86, Color.BLACK, 0.0, true)
 	var roof_ridge := _mat_tex("roof_knight_slate.png", 3.4, 0.4, Color(0.62, 0.66, 0.74, 1.0), 0.88)
@@ -151,20 +152,21 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	# 4. STANDARDIZED ARCHED DOORWAY ON PROJECTING BAY + WINDOWS + WINGED BANNERS
 	# ---------------------------------------------------------
+	# Tahap 13D-1: enlarged noble knight-hall entrance door (0.76x1.32 -> 1.02x1.54m)
 	var front_z: float = HALL_CZ + HALL_D * 0.5
 	var proj_front_z: float = gz_f + 0.03
 	BuildingStandards.build_standard_door_assembly(
 		self,
 		Vector3(HALL_CX, 0.0, proj_front_z),
-		Vector2(0.76, 1.32),
+		Vector2(1.02, 1.54),
 		wood_door,
 		stone_trim,
 		stone_trim,
 		iron_mat,
 		true
 	)
-	_add_box(Vector3(0.78, 0.12, 0.22), Vector3(HALL_CX, 1.54, proj_front_z + 0.08), stone_trim)
-	_add_box(Vector3(0.32, 0.11, 0.24), Vector3(HALL_CX, 1.61, proj_front_z + 0.09), stone_trim)
+	_add_box(Vector3(1.04, 0.12, 0.22), Vector3(HALL_CX, 1.76, proj_front_z + 0.08), stone_trim)
+	_add_box(Vector3(0.36, 0.11, 0.24), Vector3(HALL_CX, 1.83, proj_front_z + 0.09), stone_trim)
 
 	# Five diamond-paned warm amber windows cleanly visible in front of respective bay faces
 	_add_window(Vector3(HALL_CX - 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
@@ -183,9 +185,9 @@ func _build_exterior() -> void:
 	if b_right != null:
 		b_right.rotation_degrees = Vector3(0.0, 0.0, -2.5)
 
-	# Twin wrought-iron entrance sconces with LayeredOrganicFlame + 1 compact OmniLight3D illuminating facade & right training yard
-	for sx in [-0.66, 0.66]:
-		var s_pos := Vector3(HALL_CX + sx, 1.18, proj_front_z + 0.08)
+	# Twin wrought-iron entrance sconces cleanly framing enlarged doorway
+	for sx in [-0.74, 0.74]:
+		var s_pos := Vector3(HALL_CX + sx, 1.24, proj_front_z + 0.08)
 		_add_box(Vector3(0.05, 0.22, 0.05), s_pos + Vector3(0.0, -0.06, -0.04), iron_mat)
 		_add_box(Vector3(0.14, 0.04, 0.14), s_pos + Vector3(0.0, 0.02, 0.02), iron_mat)
 		var fl := LayeredOrganicFlame.new()
@@ -195,9 +197,9 @@ func _build_exterior() -> void:
 	var door_omni := BuildingStandards.configure_shadowless_omni(
 		Vector3(0.20, 1.65, proj_front_z + 1.15),
 		Color(1.0, 0.78, 0.44, 1.0),
-		1.20,
-		6.8,
-		1.15
+		0.76,
+		4.4,
+		1.25
 	)
 	add_child(door_omni)
 
@@ -225,6 +227,12 @@ func _build_exterior() -> void:
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_dummy.png", Vector3(2.18, 0.06, -0.95), 1.16, "bottom", true, Color(0.98, 0.96, 0.92, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_sword_rack.png", Vector3(1.72, 0.06, -2.05), 0.86, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_chest.png", Vector3(2.34, 0.06, -2.35), 0.62, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
+	# Tahap 15A anti-slop wear: creeping moss at watchtower base corner + splintered wood chips (reuses wood_fence -> only +1 DC!)
+	var moss_tw := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	_add_box(Vector3(0.32, 0.24, 0.06), Vector3(tw_cx - 0.34, 0.36, tw_cz + tw_d * 0.5 + 0.04), moss_tw, Vector3(0.0, 0.0, 8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.20, 0.42, 0.06), Vector3(tw_cx - 0.46, 0.68, tw_cz + tw_d * 0.5 + 0.04), moss_tw, Vector3(0.0, 0.0, -6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for wc in [Vector3(2.02, 0.068, -0.74), Vector3(2.30, 0.068, -0.82), Vector3(2.14, 0.068, -0.64)]:
+		_add_box(Vector3(0.09, 0.015, 0.05), wc, wood_fence, Vector3(0.0, wc.x * 55.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 6. FULL-LOT PHYSICS COLLIDER (5.24m x 4.5m x 3.46m)

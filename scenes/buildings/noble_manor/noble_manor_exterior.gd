@@ -226,6 +226,12 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	_build_courtyard_fence_and_gate(stone_moss, stone_trim, iron_mat)
 
+	# 5B. TAHAP 15A ANTI-SLOP WEAR (reuses existing stone_moss/ebony_mat/iron_mat -> 0 extra DC!)
+	_add_box(Vector3(0.42, 0.18, 0.06), Vector3(-2.48, 0.16, -1.04), stone_moss, Vector3(0.0, 0.0, 5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.14, 0.08), Vector3(-1.32, 0.42, -0.68), stone_moss, Vector3(0.0, 12.0, -4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.36, 0.28, 0.03), Vector3(1.18, 2.86, -1.08), ebony_mat, Vector3(0.0, 0.0, -2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.045, 0.28, 0.045), Vector3(-1.02, 0.62, 0.44), iron_mat, Vector3(0.0, 0.0, 11.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
 	# ---------------------------------------------------------
 	# 6. STRICT 2 SHADOWLESS OMNILIGHT3Ds (balanced door fill + forecourt gate pool)
 	# ---------------------------------------------------------
@@ -233,15 +239,15 @@ func _build_exterior() -> void:
 		Vector3(0.20, 1.95, -0.45),
 		Color(1.0, 0.86, 0.68, 1.0),
 		0.95,
-		5.8,
-		1.24
+		3.5,
+		1.32
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.20, 1.25, 0.95),
 		Color(0.95, 0.82, 0.62, 1.0),
 		0.72,
-		5.4,
-		1.28
+		3.3,
+		1.35
 	))
 
 	# ---------------------------------------------------------
@@ -323,7 +329,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	t_plinth.top_radius = 0.94
 	t_plinth.bottom_radius = 0.98
 	t_plinth.height = 0.44
-	t_plinth.radial_segments = 14
+	t_plinth.radial_segments = 12
+	t_plinth.rings = 1
 	var tp_mi := MeshInstance3D.new()
 	tp_mi.mesh = t_plinth
 	tp_mi.material_override = stone_trim
@@ -335,7 +342,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cyl.top_radius = 0.84
 	cyl.bottom_radius = 0.86
 	cyl.height = 3.68
-	cyl.radial_segments = 14
+	cyl.radial_segments = 12
+	cyl.rings = 1
 	var cmi := MeshInstance3D.new()
 	cmi.mesh = cyl
 	cmi.material_override = stone_wall
@@ -347,7 +355,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cor.top_radius = 0.94
 	cor.bottom_radius = 0.82
 	cor.height = 0.22
-	cor.radial_segments = 14
+	cor.radial_segments = 12
+	cor.rings = 1
 	var cor_mi := MeshInstance3D.new()
 	cor_mi.mesh = cor
 	cor_mi.material_override = stone_trim
@@ -359,7 +368,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	cone.top_radius = 0.04
 	cone.bottom_radius = 1.02
 	cone.height = 1.54
-	cone.radial_segments = 16
+	cone.radial_segments = 14
+	cone.rings = 1
 	var cn_mi := MeshInstance3D.new()
 	cn_mi.mesh = cone
 	cn_mi.material_override = slate_cone
@@ -370,6 +380,8 @@ func _build_corner_turret(pos: Vector3, stone_wall: Material, stone_trim: Materi
 	var orb := SphereMesh.new()
 	orb.radius = 0.055
 	orb.height = 0.11
+	orb.radial_segments = 10
+	orb.rings = 6
 	var omi := MeshInstance3D.new()
 	omi.mesh = orb
 	omi.material_override = gold_mat

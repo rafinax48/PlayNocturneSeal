@@ -19,9 +19,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# Label sits high on upper patchwork canopy, clear of double doors, archway, lampions & sign
-	set_meta(&"door_label_y", 2.94)
-	set_meta(&"door_label_z", -0.22)
+	# Label sits cleanly high on upper patchwork tent roof, clear of valance, lampions, archway & double gates
+	set_meta(&"door_label_y", 3.30)
+	set_meta(&"door_label_z", -0.35)
 	_build_exterior()
 
 
@@ -103,10 +103,16 @@ func _build_exterior() -> void:
 	var warm_back := _mat_solid(Color(0.58, 0.42, 0.24, 1.0), 0.90, 0.0, 0.32, Color(0.95, 0.62, 0.26, 1.0))
 	_add_box(Vector3(1.48, 1.56, 0.08), Vector3(0.0, 1.62, -2.85), warm_back, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# 4 Sturdy front oak pillars on stone bases
-	for px in [-2.42, -0.82, 0.82, 2.42]:
+	# 4 Sturdy front oak pillars on stone bases + Tahap 15A worn rope-lashing bands & scuff collars
+	var rope_mat := _mat_solid(Color(0.46, 0.36, 0.24, 1.0), 0.94)
+	for pi_idx in range(4):
+		var px: float = [-2.42, -0.82, 0.82, 2.42][pi_idx]
 		_add_box(Vector3(0.32, 0.24, 0.32), Vector3(px, 0.34, -0.36), stone_trim)
 		_add_box(Vector3(0.22, 2.08, 0.22), Vector3(px, 1.46, -0.36), wood_dark)
+		# Asymmetric rope wrap / iron repair strap showing weathered merchant use
+		var band_y: float = [0.68, 1.82, 1.24, 0.74][pi_idx]
+		var band_m: Material = rope_mat if (pi_idx % 2 == 0) else iron_mat
+		_add_box(Vector3(0.25, 0.11, 0.25), Vector3(px, band_y, -0.36), band_m, Vector3(0.0, 0.0, 4.0 if pi_idx == 1 else -3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Heavy front eave crossbeam
 	_add_box(Vector3(5.32, 0.18, 0.24), Vector3(0.0, EAVE_Y - 0.06, -0.36), wood_dark)
 
@@ -139,21 +145,38 @@ func _build_exterior() -> void:
 	_add_triangle_cw(ef_r, eb_r, rr, tent_1x1)
 	_add_triangle_cw(eb_l, ef_l, rl, tent_1x1)
 
-	# Second overlapping draped cloth layer along front center slope (tenda kain berlapis)
+	# Second overlapping draped cloth layer along front center slope — shifted slightly off-center (Tahap 15A!)
 	_add_quad_cw(
-		Vector3(-1.42, EAVE_Y + 0.44, zf + 0.02 - 0.62),
-		Vector3(1.42, EAVE_Y + 0.44, zf + 0.02 - 0.62),
-		Vector3(1.04, PEAK_Y + 0.05, TERRACE_CZ),
-		Vector3(-1.04, PEAK_Y + 0.05, TERRACE_CZ),
+		Vector3(-1.58, EAVE_Y + 0.42, zf + 0.02 - 0.62),
+		Vector3(1.26, EAVE_Y + 0.47, zf + 0.02 - 0.62),
+		Vector3(0.96, PEAK_Y + 0.05, TERRACE_CZ),
+		Vector3(-1.14, PEAK_Y + 0.05, TERRACE_CZ),
 		tent_layer, 0.5, 0.5
 	)
+	# Tahap 15A Anti-Slop: textured woven cloth patches (pixel-art grain!) breaking up checkerboard tent roof regularity!
+	var patch_olive := _mat_tex("tent_market_patchwork.png", 1.2, 0.8, Color(0.54, 0.66, 0.50, 1.0), 0.96, true)
+	patch_olive.uv1_scale = Vector3(0.45, 0.45, 1.0)
+	patch_olive.uv1_offset = Vector3(0.18, 0.12, 0.0)
+	var patch_rust := _mat_tex("tent_market_patchwork.png", 1.0, 0.7, Color(0.76, 0.44, 0.42, 1.0), 0.96, true)
+	patch_rust.uv1_scale = Vector3(0.42, 0.42, 1.0)
+	patch_rust.uv1_offset = Vector3(0.52, 0.34, 0.0)
+	var patch_ochre := _mat_tex("tent_market_patchwork.png", 1.1, 0.6, Color(0.86, 0.72, 0.48, 1.0), 0.96, true)
+	patch_ochre.uv1_scale = Vector3(0.48, 0.40, 1.0)
+	patch_ochre.uv1_offset = Vector3(0.32, 0.64, 0.0)
+	var slope_pitch: float = rad_to_deg(atan2(PEAK_Y - EAVE_Y, zf - TERRACE_CZ))
+	_add_box(Vector3(1.14, 0.028, 0.72), Vector3(-1.72, 2.86, -0.84), patch_olive, Vector3(slope_pitch, 0.0, 2.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.86, 0.028, 0.58), Vector3(1.66, 3.04, -1.16), patch_rust, Vector3(slope_pitch, 0.0, -3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.98, 0.028, 0.52), Vector3(0.58, 2.66, -0.48), patch_ochre, Vector3(slope_pitch, 0.0, 1.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.76, 0.028, 0.48), Vector3(-0.88, 2.62, -0.42), patch_rust, Vector3(slope_pitch, 0.0, -2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
 	# Ridge beam & twin tent pole finials
 	_add_box(Vector3(2.44, 0.14, 0.16), Vector3(0.0, PEAK_Y + 0.04, TERRACE_CZ), wood_dark)
 	for px in [-1.12, 1.12]:
 		_add_box(Vector3(0.16, 0.34, 0.16), Vector3(px, PEAK_Y + 0.16, TERRACE_CZ), wood_dark)
 
-	# Draped front valance cloth strip slightly sagging below main eave
-	_add_box(Vector3(5.68, 0.16, 0.06), Vector3(0.0, EAVE_Y - 0.08, zf - 0.02), tent_layer)
+	# Split front valance cloth: main strip + ONE sagging/crooked stitched panel on left bay!
+	_add_box(Vector3(3.74, 0.16, 0.06), Vector3(0.96, EAVE_Y - 0.08, zf - 0.02), tent_layer)
+	_add_box(Vector3(1.94, 0.22, 0.07), Vector3(-1.86, EAVE_Y - 0.13, zf), patch_olive, Vector3(0.0, 0.0, -3.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 4. STANDARDIZED DOUBLE-GATE ENTRANCE + ARCHWAY + THRESHOLD LIGHT
@@ -187,20 +210,20 @@ func _build_exterior() -> void:
 		fl.position = lpos + Vector3(0.0, -0.06, 0.02)
 		add_child(fl)
 
-	# STRICT 2 OmniLight3Ds total (warm threshold + warm under-tent interior fill)
+	# STRICT 2 OmniLight3Ds total (compact range so sidewalk/terrace stays <= 8 lights)
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 1.50, 0.72),
 		Color(1.0, 0.82, 0.50, 1.0),
 		0.76,
-		6.2,
-		1.25
+		4.6,
+		1.28
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 2.00, -1.65),
 		Color(1.0, 0.78, 0.44, 1.0),
 		0.95,
-		6.4,
-		1.20
+		4.8,
+		1.24
 	))
 
 	# ---------------------------------------------------------

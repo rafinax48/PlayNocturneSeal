@@ -21,9 +21,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# Label sits cleanly on the entablature/architrave above transom & below pediment apex
-	set_meta(&"door_label_y", 3.12)
-	set_meta(&"door_label_z", -0.20)
+	# Label sits cleanly above entablature & pediment without covering architrave or door
+	set_meta(&"door_label_y", 4.55)
+	set_meta(&"door_label_z", -0.50)
 	_build_exterior()
 
 
@@ -80,17 +80,18 @@ func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0, em_e
 
 
 func _build_exterior() -> void:
-	# Night-safe warm ivory palette (zero pure white, zero emission on masonry)
-	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.68, 0.66, 0.62, 1.0), 0.94)
-	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.58, 0.56, 0.54, 1.0), 0.94)
-	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.73, 0.70, 0.66, 1.0), 0.92)
-	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.52, 0.50, 0.47, 1.0), 0.95)
-	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.73, 0.70, 0.66, 1.0), 0.90)
-	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.58, 0.56, 0.53, 1.0), 0.94)
-	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.65, 0.63, 0.59, 1.0), 0.93)
-	var dome_patina := _mat_tex("dome_library_patina.png", 4.0, 2.0, Color(0.92, 0.94, 0.92, 1.0), 0.80, false, Vector2(4.0, 1.2))
+	# Catatan 13C #1: paler classical moonlit ivory landmark calibrated to 13B harmonic range (~52-55 luma, 0 extra lights)
+	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.49, 0.48, 0.45, 1.0), 0.94)
+	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.41, 0.40, 0.38, 1.0), 0.94)
+	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.54, 0.52, 0.48, 1.0), 0.92)
+	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.36, 0.35, 0.33, 1.0), 0.95)
+	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.56, 0.54, 0.50, 1.0), 0.91)
+	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.43, 0.42, 0.40, 1.0), 0.94)
+	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.46, 0.45, 0.42, 1.0), 0.93)
+	var dome_patina := _mat_tex("dome_library_patina.png", 4.0, 2.0, Color(0.68, 0.72, 0.70, 1.0), 0.82, false, Vector2(4.0, 1.2))
 	dome_patina.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var door_mahogany := _mat_tex("door_library_mahogany.png", 2.0, 2.0, Color(0.88, 0.82, 0.78, 1.0), 0.86, true)
+	# Cooled deep mahogany door (reduced orange cast per Tahap 13B-C)
+	var door_mahogany := _mat_tex("door_library_mahogany.png", 2.0, 2.0, Color(0.52, 0.42, 0.44, 1.0), 0.86, true)
 
 	var win_warm := _mat_tex("window_leaded_glass.png", 1.0, 1.0, Color(0.88, 0.74, 0.52, 1.0), 0.30, false, Vector2(1.0, 2.2))
 	win_warm.emission_enabled = true
@@ -234,21 +235,62 @@ func _build_exterior() -> void:
 	_build_dome_assembly(ivory_wall, ivory_trim, ivory_recess, dome_patina, brass_mat, win_dim)
 
 	# ---------------------------------------------------------
-	# 9. STRICT 2 SHADOWLESS OMNILIGHT3Ds (portico warm fill + stair foot pool)
+	# 8B. TAHAP 15A ANTI-SLOP WEATHERING (reuses ivory_recess/iron_mat + 1 ivy mat -> only +1 DC!)
+	# ---------------------------------------------------------
+	var soot_stain: Material = ivory_recess
+	var crack_dark: Material = iron_mat
+	var vine_leaf := _mat_solid(Color(0.17, 0.26, 0.14, 1.0), 0.94)
+	var vine_stem: Material = vine_leaf
+	var vine_leaf_dark: Material = vine_leaf
+	# (a) Subtle translucent soot & rain-runoff streaks below entablature & near transom arch
+	_add_box(Vector3(0.46, 0.22, 0.015), Vector3(-1.32, WALL_TOP_Y - 0.14, -0.22), soot_stain, Vector3(0.0, 0.0, 2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.60, 0.16, 0.015), Vector3(1.18, WALL_TOP_Y - 0.12, -0.22), soot_stain, Vector3(0.0, 0.0, -1.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.32, 0.36, 0.015), Vector3(-0.74, 2.76, BODY_Z_FRONT + 0.03), soot_stain, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.48, 0.14, 0.015), Vector3(1.86, 0.22, -0.21), soot_stain, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# (b) One hairline cracked & worn front stair tread (step 2 left + subtle step 4 right edge wear)
+	_add_box(Vector3(0.34, 0.012, 0.020), Vector3(-0.66, 0.386, 0.14), crack_dark, Vector3(0.0, 24.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.18, 0.012, 0.018), Vector3(-0.54, 0.386, 0.09), crack_dark, Vector3(0.0, -34.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.032, 0.035), Vector3(-0.75, 0.368, 0.22), crack_dark, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.012, 0.018), Vector3(0.84, 0.195, 0.62), crack_dark, Vector3(0.0, -18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# (c) Fine asymmetric climbing night-ivy tendrils on WEST side ONLY (cheek wall + outer west fluted pillar)
+	_add_box(Vector3(0.03, 0.48, 0.03), Vector3(-1.59, 0.28, 0.22), vine_stem, Vector3(6.0, 0.0, -8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.03, 1.32, 0.03), Vector3(-2.31, 1.12, -0.34), vine_stem, Vector3(0.0, 0.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.025, 0.68, 0.025), Vector3(-2.18, 0.96, -0.29), vine_stem, Vector3(0.0, 0.0, -12.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for leaf_cfg in [
+		[Vector3(-1.58, 0.38, 0.25), Vector3(0.09, 0.07, 0.05), 14.0, true],
+		[Vector3(-1.53, 0.48, 0.22), Vector3(0.10, 0.08, 0.05), -18.0, false],
+		[Vector3(-2.46, 0.50, -0.21), Vector3(0.12, 0.07, 0.06), 8.0, true],
+		[Vector3(-2.34, 0.68, -0.27), Vector3(0.11, 0.09, 0.06), -14.0, false],
+		[Vector3(-2.22, 0.84, -0.27), Vector3(0.10, 0.08, 0.06), 22.0, true],
+		[Vector3(-2.32, 1.06, -0.28), Vector3(0.11, 0.08, 0.06), -10.0, true],
+		[Vector3(-2.26, 1.24, -0.28), Vector3(0.09, 0.08, 0.05), 16.0, false],
+		[Vector3(-2.33, 1.44, -0.29), Vector3(0.10, 0.07, 0.05), -20.0, true],
+		[Vector3(-2.24, 1.64, -0.30), Vector3(0.08, 0.07, 0.05), 12.0, false],
+	]:
+		_add_box(
+			leaf_cfg[1] as Vector3,
+			leaf_cfg[0] as Vector3,
+			vine_leaf if (leaf_cfg[3] as bool) else vine_leaf_dark,
+			Vector3(0.0, float(leaf_cfg[2]), float(leaf_cfg[2]) * 0.5),
+			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+
+	# ---------------------------------------------------------
+	# 9. STRICT 2 SHADOWLESS OMNILIGHT3Ds (compact range & night-calibrated warmth)
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 2.35, -0.66),
-		Color(1.0, 0.80, 0.46, 1.0),
-		1.25,
-		6.0,
-		1.25
+		Color(0.96, 0.86, 0.68, 1.0),
+		0.44,
+		3.8,
+		1.35
 	))
 	add_child(BuildingStandards.configure_shadowless_omni(
 		Vector3(0.0, 1.35, 1.15),
-		Color(1.0, 0.82, 0.54, 1.0),
-		0.72,
-		5.8,
-		1.30
+		Color(0.96, 0.86, 0.68, 1.0),
+		0.26,
+		3.6,
+		1.38
 	))
 
 	# ---------------------------------------------------------
@@ -282,7 +324,8 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	torus_bot.top_radius = 0.17
 	torus_bot.bottom_radius = 0.19
 	torus_bot.height = 0.08
-	torus_bot.radial_segments = 12
+	torus_bot.radial_segments = 10
+	torus_bot.rings = 1
 	var tb := MeshInstance3D.new()
 	tb.mesh = torus_bot
 	tb.material_override = trim_mat
@@ -296,6 +339,7 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	shaft.bottom_radius = 0.155
 	shaft.height = shaft_h
 	shaft.radial_segments = 12
+	shaft.rings = 1
 	var sm := MeshInstance3D.new()
 	sm.mesh = shaft
 	sm.material_override = fluted_mat
@@ -307,7 +351,8 @@ func _build_fluted_pillar(base_pos: Vector3, total_h: float, fluted_mat: Materia
 	neck.top_radius = 0.195
 	neck.bottom_radius = 0.14
 	neck.height = 0.14
-	neck.radial_segments = 12
+	neck.radial_segments = 10
+	neck.rings = 1
 	var nm := MeshInstance3D.new()
 	nm.mesh = neck
 	nm.material_override = trim_mat
@@ -329,7 +374,8 @@ func _build_arched_recessed_window(base_pos: Vector3, trim_mat: Material, recess
 	arch_disc.top_radius = 0.30
 	arch_disc.bottom_radius = 0.30
 	arch_disc.height = 0.04
-	arch_disc.radial_segments = 14
+	arch_disc.radial_segments = 10
+	arch_disc.rings = 1
 	var ad := MeshInstance3D.new()
 	ad.mesh = arch_disc
 	ad.material_override = glass_mat
@@ -376,7 +422,8 @@ func _build_relieved_pediment(trim_mat: Material, recess_mat: Material, brass_ma
 	med.top_radius = 0.30
 	med.bottom_radius = 0.30
 	med.height = 0.08
-	med.radial_segments = 16
+	med.radial_segments = 12
+	med.rings = 1
 	var med_mi := MeshInstance3D.new()
 	med_mi.mesh = med
 	med_mi.material_override = brass_mat
@@ -398,50 +445,52 @@ func _build_dome_assembly(
 	brass_mat: Material,
 	win_dim: Material
 ) -> void:
-	# Square masonry plinth transition base (y = 3.50..3.92)
-	_add_box(Vector3(2.96, 0.42, 2.74), Vector3(0.0, 3.71, DOME_CZ), ivory_wall)
-	_add_box(Vector3(3.10, 0.10, 2.88), Vector3(0.0, 3.94, DOME_CZ), ivory_trim)
+	# Square masonry plinth transition base (y = 3.50..3.92 — widened slightly for fuller dome!)
+	_add_box(Vector3(3.42, 0.42, 2.94), Vector3(0.0, 3.71, DOME_CZ), ivory_wall)
+	_add_box(Vector3(3.56, 0.10, 3.06), Vector3(0.0, 3.94, DOME_CZ), ivory_trim)
 
-	# Circular pilastered stone drum (r = 1.38 m, y = 3.94..4.42 m)
+	# Circular pilastered stone drum (Tahap 13D-2: enlarged r = 1.62 m, y = 3.94..4.40 m)
 	var drum := CylinderMesh.new()
-	drum.top_radius = 1.38
-	drum.bottom_radius = 1.38
-	drum.height = 0.48
+	drum.top_radius = 1.62
+	drum.bottom_radius = 1.62
+	drum.height = 0.46
 	drum.radial_segments = 16
+	drum.rings = 1
 	var drum_mi := MeshInstance3D.new()
 	drum_mi.mesh = drum
 	drum_mi.material_override = ivory_wall
-	drum_mi.position = Vector3(0.0, 4.18, DOME_CZ)
+	drum_mi.position = Vector3(0.0, 4.17, DOME_CZ)
 	add_child(drum_mi)
 
 	# Drum ring cornice
 	var cornice := CylinderMesh.new()
-	cornice.top_radius = 1.48
-	cornice.bottom_radius = 1.44
+	cornice.top_radius = 1.72
+	cornice.bottom_radius = 1.68
 	cornice.height = 0.10
 	cornice.radial_segments = 16
+	cornice.rings = 1
 	var cor_mi := MeshInstance3D.new()
 	cor_mi.mesh = cornice
 	cor_mi.material_override = ivory_trim
-	cor_mi.position = Vector3(0.0, 4.44, DOME_CZ)
+	cor_mi.position = Vector3(0.0, 4.42, DOME_CZ)
 	add_child(cor_mi)
 
 	# 8 raised drum pilasters & recessed clerestory slits around drum
 	for i in range(8):
 		var a: float = float(i) * TAU / 8.0
-		var px: float = sin(a) * 1.40
-		var pz: float = DOME_CZ + cos(a) * 1.40
-		_add_box(Vector3(0.16, 0.46, 0.12), Vector3(px, 4.18, pz), ivory_trim, Vector3(0.0, rad_to_deg(a), 0.0))
+		var px: float = sin(a) * 1.64
+		var pz: float = DOME_CZ + cos(a) * 1.64
+		_add_box(Vector3(0.17, 0.44, 0.12), Vector3(px, 4.17, pz), ivory_trim, Vector3(0.0, rad_to_deg(a), 0.0))
 
 		var wa: float = a + TAU / 16.0
-		var wx: float = sin(wa) * 1.37
-		var wz: float = DOME_CZ + cos(wa) * 1.37
-		_add_box(Vector3(0.18, 0.28, 0.06), Vector3(wx, 4.18, wz), win_dim, Vector3(0.0, rad_to_deg(wa), 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var wx: float = sin(wa) * 1.61
+		var wz: float = DOME_CZ + cos(wa) * 1.61
+		_add_box(Vector3(0.20, 0.26, 0.06), Vector3(wx, 4.17, wz), win_dim, Vector3(0.0, rad_to_deg(wa), 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Smooth patina-bronze hemisphere dome (r = 1.40 m, h = 0.80 m -> y = 4.38..5.18 m, finial 5.58 m)
+	# Smooth patina-bronze hemisphere dome (Tahap 13D-2: r = 1.66 m, h = 0.78 m -> y = 4.38..5.16 m, finial peak 5.60 m <= 5.62 m!)
 	var dome_base_y: float = 4.38
-	var dome_h: float = 0.80
-	var dome_mesh := _create_hemisphere_mesh(1.40, dome_h, 24, 10)
+	var dome_h: float = 0.78
+	var dome_mesh := _create_hemisphere_mesh(1.66, dome_h, 24, 10)
 	var dome_mi := MeshInstance3D.new()
 	dome_mi.mesh = dome_mesh
 	dome_mi.material_override = dome_patina
@@ -455,8 +504,8 @@ func _build_dome_assembly(
 		for seg in range(rib_segs):
 			var phi0: float = (float(seg) / float(rib_segs)) * (PI * 0.5)
 			var phi1: float = (float(seg + 1) / float(rib_segs)) * (PI * 0.5)
-			var p0 := Vector3(sin(theta) * cos(phi0) * 1.415, dome_base_y + sin(phi0) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi0) * 1.415)
-			var p1 := Vector3(sin(theta) * cos(phi1) * 1.415, dome_base_y + sin(phi1) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi1) * 1.415)
+			var p0 := Vector3(sin(theta) * cos(phi0) * 1.675, dome_base_y + sin(phi0) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi0) * 1.675)
+			var p1 := Vector3(sin(theta) * cos(phi1) * 1.675, dome_base_y + sin(phi1) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi1) * 1.675)
 			var mid := (p0 + p1) * 0.5
 			var seg_vec := p1 - p0
 			var seg_len := seg_vec.length() + 0.02
@@ -471,23 +520,24 @@ func _build_dome_assembly(
 			rib_mi.transform = Transform3D(Basis(right_dir, up_dir, fwd_dir), mid)
 			add_child(rib_mi)
 
-	# Cupola lantern (y = 5.18..5.40 m) + conical patina cap (5.40..5.54 m) + brass finial (5.60 m)
+	# Cupola lantern (y = 5.16..5.38 m) + conical patina cap (5.38..5.52 m) + brass finial (5.60 m <= 5.62 m!)
 	var cup := CylinderMesh.new()
-	cup.top_radius = 0.34
-	cup.bottom_radius = 0.36
+	cup.top_radius = 0.36
+	cup.bottom_radius = 0.38
 	cup.height = 0.22
 	cup.radial_segments = 10
+	cup.rings = 1
 	var cup_mi := MeshInstance3D.new()
 	cup_mi.mesh = cup
 	cup_mi.material_override = ivory_recess
-	cup_mi.position = Vector3(0.0, 5.29, DOME_CZ)
+	cup_mi.position = Vector3(0.0, 5.27, DOME_CZ)
 	add_child(cup_mi)
 
 	for ci in range(4):
 		var ca: float = float(ci) * PI * 0.5 + PI * 0.25
 		_add_box(
 			Vector3(0.14, 0.14, 0.06),
-			Vector3(sin(ca) * 0.33, 5.29, DOME_CZ + cos(ca) * 0.33),
+			Vector3(sin(ca) * 0.35, 5.27, DOME_CZ + cos(ca) * 0.35),
 			win_dim,
 			Vector3(0.0, rad_to_deg(ca), 0.0),
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -495,24 +545,27 @@ func _build_dome_assembly(
 
 	var cap := CylinderMesh.new()
 	cap.top_radius = 0.05
-	cap.bottom_radius = 0.44
-	cap.height = 0.16
+	cap.bottom_radius = 0.46
+	cap.height = 0.15
 	cap.radial_segments = 10
+	cap.rings = 1
 	var cap_mi := MeshInstance3D.new()
 	cap_mi.mesh = cap
 	cap_mi.material_override = dome_patina
-	cap_mi.position = Vector3(0.0, 5.47, DOME_CZ)
+	cap_mi.position = Vector3(0.0, 5.45, DOME_CZ)
 	add_child(cap_mi)
 
-	# Brass finial spire & orb (peak y = 5.62 m)
-	_add_box(Vector3(0.04, 0.11, 0.04), Vector3(0.0, 5.56, DOME_CZ), brass_mat)
+	# Brass finial spire & orb (peak y = 5.60 m <= 5.62 m)
+	_add_box(Vector3(0.04, 0.10, 0.04), Vector3(0.0, 5.54, DOME_CZ), brass_mat)
 	var orb := SphereMesh.new()
-	orb.radius = 0.05
-	orb.height = 0.10
+	orb.radius = 0.045
+	orb.height = 0.09
+	orb.radial_segments = 10
+	orb.rings = 6
 	var orb_mi := MeshInstance3D.new()
 	orb_mi.mesh = orb
 	orb_mi.material_override = brass_mat
-	orb_mi.position = Vector3(0.0, 5.58, DOME_CZ)
+	orb_mi.position = Vector3(0.0, 5.555, DOME_CZ)
 	add_child(orb_mi)
 
 

@@ -14,6 +14,9 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
+	# Explicit label sits cleanly on upper gable slope clear of door, windows & atelier sign
+	set_meta(&"door_label_y", 3.18)
+	set_meta(&"door_label_z", -0.35)
 	_build_exterior()
 
 
@@ -73,7 +76,8 @@ func _build_exterior() -> void:
 	var wall_planks := _mat_tex("wood_siding_vertical.png", 2.96, 1.92, Color(0.96, 0.94, 0.92, 1.0), 0.90)
 	var wall_planks_1x1 := _mat_tex("wood_siding_vertical.png", 2.0, 2.0, Color(0.96, 0.94, 0.92, 1.0), 0.90, Color.BLACK, 0.0, true)
 	var stone_base := _mat_tex("stone_foundation_dark.png", 3.1, 0.36, Color(0.86, 0.88, 0.94, 1.0), 0.92)
-	var roof_clay_1x1 := _mat_tex("roof_clay_terracotta.png", 2.0, 2.0, Color(0.96, 0.93, 0.91, 1.0), 0.84, Color.BLACK, 0.0, true)
+	# Tahap 13D-1: boosted terracotta clay roof contrast for night legibility (preserving terracotta hue!)
+	var roof_clay_1x1 := _mat_tex("roof_clay_terracotta.png", 2.0, 2.0, Color(1.48, 1.42, 1.38, 1.0), 0.76, Color(0.46, 0.17, 0.14, 1.0), 0.13, true)
 	var wood_dark := _mat_tex("wood_dark_beams.png", 1.2, 1.8, Color(0.88, 0.84, 0.80, 1.0), 0.86)
 	var wood_warm := _mat_tex("wood_floor_warm.png", 1.6, 1.4, Color(0.88, 0.82, 0.76, 1.0), 0.84)
 	var porch_earth := _mat_tex("stone_foundation_dark.png", 2.4, 3.3, Color(0.68, 0.64, 0.62, 1.0), 0.96)
@@ -116,16 +120,23 @@ func _build_exterior() -> void:
 	_add_box(Vector3(0.14, sh_y - wall_h, 0.14), Vector3(sh_x - 0.04, (wall_h + sh_y) * 0.5, 0.01), wood_dark)
 	_add_box(Vector3(0.14, pk_y - wall_h - 0.36, 0.10), Vector3(pk_x, wall_h + (pk_y - wall_h - 0.36) * 0.5, 0.01), wood_dark)
 
-	# Entrance Doorway aligned to DoorAnchor (x = -1.22)
+	# Entrance Doorway aligned to DoorAnchor (x = -1.22) — high-contrast lighter ash frame & honey-cedar door leaf
 	var dx: float = -1.22
-	_add_box(Vector3(1.06, 0.07, 0.24), Vector3(dx, 0.035, 0.10), stone_base)
-	_add_box(Vector3(0.12, 1.50, 0.14), Vector3(dx - 0.44, 0.75, 0.03), wood_dark)
-	_add_box(Vector3(0.12, 1.50, 0.14), Vector3(dx + 0.44, 0.75, 0.03), wood_dark)
-	_add_box(Vector3(1.00, 0.14, 0.16), Vector3(dx, 1.54, 0.04), wood_dark)
-	_add_box(Vector3(0.78, 1.46, 0.06), Vector3(dx, 0.77, 0.01), wood_warm)
-	_add_box(Vector3(0.56, 0.05, 0.03), Vector3(dx - 0.05, 0.42, 0.05), iron_mat)
-	_add_box(Vector3(0.56, 0.05, 0.03), Vector3(dx - 0.05, 1.18, 0.05), iron_mat)
-	_add_box(Vector3(0.06, 0.12, 0.04), Vector3(dx + 0.26, 0.76, 0.05), iron_mat)
+	var door_frame_mat := _mat_tex("wood_floor_warm.png", 1.2, 1.6, Color(1.06, 0.96, 0.82, 1.0), 0.86)
+	var door_leaf_mat := _mat_tex("wood_floor_warm.png", 0.9, 1.5, Color(1.22, 0.98, 0.74, 1.0), 0.82)
+	var brass_handle := _mat_solid(Color(0.84, 0.68, 0.34, 1.0), 0.38, 0.56)
+	_add_box(Vector3(1.12, 0.08, 0.28), Vector3(dx, 0.04, 0.12), stone_base)
+	_add_box(Vector3(0.14, 1.52, 0.18), Vector3(dx - 0.45, 0.76, 0.04), door_frame_mat)
+	_add_box(Vector3(0.14, 1.52, 0.18), Vector3(dx + 0.45, 0.76, 0.04), door_frame_mat)
+	_add_box(Vector3(1.06, 0.15, 0.20), Vector3(dx, 1.55, 0.05), door_frame_mat)
+	_add_box(Vector3(0.78, 1.46, 0.07), Vector3(dx, 0.77, 0.02), door_leaf_mat)
+	# Small warm glazed upper craft peep-pane + bold iron strap hinges + brass latch
+	_add_box(Vector3(0.32, 0.28, 0.03), Vector3(dx, 1.18, 0.06), win_warm, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.36, 0.04, 0.04), Vector3(dx, 1.18, 0.07), iron_mat)
+	_add_box(Vector3(0.04, 0.30, 0.04), Vector3(dx, 1.18, 0.07), iron_mat)
+	_add_box(Vector3(0.58, 0.055, 0.035), Vector3(dx - 0.06, 0.42, 0.065), iron_mat)
+	_add_box(Vector3(0.58, 0.055, 0.035), Vector3(dx - 0.06, 0.94, 0.065), iron_mat)
+	_add_box(Vector3(0.08, 0.13, 0.05), Vector3(dx + 0.26, 0.76, 0.07), brass_handle)
 
 	# Two Recessed Diamond-Mullioned Glowing Windows flanking door
 	_build_recessed_window(Vector3(-2.14, 0.96, 0.01), Vector2(0.50, 0.56), wood_dark, iron_mat, win_warm)
@@ -219,6 +230,11 @@ func _build_exterior() -> void:
 	# Ground Clay Jar beside bench & Barrel of Cut Dowels near right porch front edge
 	_add_prop_sprite(PROP_DIR + "prop_craft_jars_tall.png", Vector3(p_x1 - 0.34, 0.08, -0.45), 0.54, "bottom", true, Color(0.94, 0.92, 0.90, 1.0))
 	_add_prop_sprite(PROP_DIR + "prop_craft_lumber_barrel.png", Vector3(-2.55, 0.0, -0.55), 0.72, "bottom", true, Color(0.92, 0.90, 0.88, 1.0))
+	# Tahap 15A anti-slop wear: wood shavings under outdoor workbench (reuses wood_warm!) + moss patch on left plinth
+	var moss_base := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	for sv in [wb_pos + Vector3(-0.34, 0.012, 0.40), wb_pos + Vector3(0.12, 0.012, 0.44), wb_pos + Vector3(0.42, 0.012, 0.32)]:
+		_add_box(Vector3(0.10, 0.014, 0.055), sv, wood_warm, Vector3(0.0, sv.x * 65.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.36, 0.14, 0.05), Vector3(-2.22, 0.18, 0.03), moss_base, Vector3(0.0, 0.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 4. FULL-LOT COLLIDER (Covers enclosed workshop AND decorative open porch -> Requirement 2!)

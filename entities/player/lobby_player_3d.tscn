@@ -29,4 +29,4 @@ texture_filter = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.55)
 light_color = Color(1, 0.78, 0.48, 1)
 light_energy = 0.22
-omni_range = 4.6
+omni_range = 4.0

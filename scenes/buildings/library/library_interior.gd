@@ -8,7 +8,7 @@ const ROOM_W := 11.20
 const ROOM_D := 8.40
 const HALF_W := ROOM_W * 0.5   # 5.60
 const HALF_D := ROOM_D * 0.5   # 4.20
-const WALL_H := 3.12           # Calibrated so upper north clerestory & cornice fit cleanly under HUD
+const WALL_H := 2.94           # Lowered 0.18m (Tahap 13D-2) so upper north cornice & clerestory stay 100% uncut!
 const WAINSCOT_H := 0.88
 const MEZZ_Y := 1.96
 const MEZZ_FRONT_Z := -2.90
@@ -27,7 +27,7 @@ func _ready() -> void:
 	camera_config.set_meta(&"min_cam", Vector2(-0.35, -0.35))
 	camera_config.set_meta(&"max_cam", Vector2(0.35, 0.35))
 	camera_config.set_meta(&"camera_offset", Vector3(0.0, 17.6, 37.8))
-	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.38, -0.82))
+	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.00, -0.78))
 
 	_build_interior()
 
@@ -72,27 +72,40 @@ func _mat_surf(
 	return m
 
 
+func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0, em_energy: float = 0.0, em_col: Color = Color.BLACK) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = roughness
+	m.metallic = metallic
+	m.metallic_specular = 0.0 if metallic == 0.0 else 0.45
+	if em_energy > 0.0:
+		m.emission_enabled = true
+		m.emission = em_col
+		m.emission_energy_multiplier = em_energy
+	return m
+
+
 func _build_interior() -> void:
-	# Shell Fix #3: Staggered 0.44-0.56m dark limestone floor slabs, soft thin mortar, zero black grid
-	var floor_stone := _mat_surf("floor_library_stone_dark.png", ROOM_W, ROOM_D, Color(0.92, 0.90, 0.90, 1.0), 0.96)
+	# Shell Fix #3 + 13B-B brightness balance: muted limestone & warm ivory calibrated to ~40 luma
+	var floor_stone := _mat_surf("floor_library_stone_dark.png", ROOM_W, ROOM_D, Color(0.78, 0.76, 0.78, 1.0), 0.96)
 	# Shell Fix #2: Deep desaturated midnight carpet at exact 32 px/m running continuously from exit to rear podium
 	var carpet_len: float = 6.15  # z = -2.25..+3.90
-	var carpet_mat := _mat_surf("carpet_library_midnight.png", 1.80, carpet_len, Color(0.94, 0.94, 0.96, 1.0), 0.97, false, Vector2(1.0, carpet_len / 2.0))
-	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.72, Color(0.68, 0.64, 0.58, 1.0), 0.98)
+	var carpet_mat := _mat_surf("carpet_library_midnight.png", 1.80, carpet_len, Color(0.86, 0.86, 0.90, 1.0), 0.97, false, Vector2(1.0, carpet_len / 2.0))
+	var rush_mat := _mat_surf("mat_rush_woven.png", 2.00, 0.72, Color(0.62, 0.58, 0.54, 1.0), 0.98)
 
-	# Shell Fix #4: Warm muted ivory interior walls matching exterior ivory (NOT muddy olive)
-	var wall_ivory_n := _mat_surf("stone_library_ivory.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.76, 0.74, 0.72, 1.0), 0.94)
-	var wall_ivory_s := _mat_surf("stone_library_ivory.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.72, 0.70, 0.69, 1.0), 0.94)
-	var pilaster_fluted := _mat_surf("stone_library_fluted.png", 0.90, 2.20, Color(0.79, 0.77, 0.75, 1.0), 0.92)
-	var trim_ivory := _mat_surf("stone_library_ivory.png", 2.4, 0.45, Color(0.78, 0.76, 0.73, 1.0), 0.93)
-	var recess_stone := _mat_surf("stone_library_ivory.png", 1.8, 1.4, Color(0.56, 0.54, 0.52, 1.0), 0.95)
+	# Shell Fix #4: Warm muted ivory interior walls matching exterior ivory (calibrated for night mood)
+	var wall_ivory_n := _mat_surf("stone_library_ivory.png", ROOM_W, WALL_H - WAINSCOT_H, Color(0.64, 0.62, 0.60, 1.0), 0.94)
+	var wall_ivory_s := _mat_surf("stone_library_ivory.png", ROOM_D, WALL_H - WAINSCOT_H, Color(0.60, 0.58, 0.57, 1.0), 0.94)
+	var pilaster_fluted := _mat_surf("stone_library_fluted.png", 0.90, 2.20, Color(0.67, 0.65, 0.63, 1.0), 0.92)
+	var trim_ivory := _mat_surf("stone_library_ivory.png", 2.4, 0.45, Color(0.66, 0.64, 0.62, 1.0), 0.93)
+	var recess_stone := _mat_surf("stone_library_ivory.png", 1.8, 1.4, Color(0.48, 0.46, 0.45, 1.0), 0.95)
 
-	var wood_wainscot_n := _mat_surf("wood_dark_beams.png", ROOM_W, WAINSCOT_H, Color(0.68, 0.62, 0.56, 1.0), 0.92)
-	var wood_wainscot_s := _mat_surf("wood_dark_beams.png", ROOM_D, WAINSCOT_H, Color(0.62, 0.56, 0.50, 1.0), 0.92)
-	var wood_oak := _mat_surf("wood_dark_beams.png", 1.8, 1.2, Color(0.86, 0.76, 0.66, 1.0), 0.90)
-	var wood_tread := _mat_surf("wood_floor_warm.png", 1.2, 0.8, Color(0.78, 0.68, 0.56, 1.0), 0.90)
-	var wood_deck := _mat_surf("wood_floor_warm.png", ROOM_W - 0.3, 1.35, Color(0.68, 0.60, 0.52, 1.0), 0.93)
-	var wall_low_mat := _mat_surf("stone_library_ivory.png", 4.6, 0.44, Color(0.68, 0.66, 0.63, 1.0), 0.94)
+	var wood_wainscot_n := _mat_surf("wood_dark_beams.png", ROOM_W, WAINSCOT_H, Color(0.62, 0.56, 0.50, 1.0), 0.92)
+	var wood_wainscot_s := _mat_surf("wood_dark_beams.png", ROOM_D, WAINSCOT_H, Color(0.56, 0.50, 0.45, 1.0), 0.92)
+	var wood_oak := _mat_surf("wood_dark_beams.png", 1.8, 1.2, Color(0.78, 0.69, 0.60, 1.0), 0.90)
+	var wood_tread := _mat_surf("wood_floor_warm.png", 1.2, 0.8, Color(0.70, 0.61, 0.51, 1.0), 0.90)
+	var wood_deck := _mat_surf("wood_floor_warm.png", ROOM_W - 0.3, 1.35, Color(0.62, 0.54, 0.47, 1.0), 0.93)
+	var wall_low_mat := _mat_surf("stone_library_ivory.png", 4.6, 0.44, Color(0.58, 0.56, 0.54, 1.0), 0.94)
 
 	var win_warm := _mat_surf("window_leaded_glass.png", 1.0, 1.0, Color(0.88, 0.76, 0.58, 1.0), 0.30, false, Vector2(1.0, 1.6))
 	win_warm.emission_enabled = true
@@ -137,9 +150,9 @@ func _build_interior() -> void:
 			_add_box(Vector3(0.22, WALL_H - 0.06, 0.28), Vector3(sx * (HALF_W - 0.04), (WALL_H - 0.06) * 0.5, pz), pilaster_fluted)
 			_add_box(Vector3(0.28, 0.11, 0.36), Vector3(sx * (HALF_W - 0.06), WALL_H - 0.08, pz), trim_ivory)
 
-	# 3 arched clerestory windows on upper north wall (y = 2.08..2.80m, cleanly framed & clear of upper shelves!)
+	# 3 arched clerestory windows on upper north wall (y = 1.98..2.62m, cleanly inside frame below crown cornice!)
 	for nx in [-3.45, 0.0, 3.45]:
-		_add_recessed_arch_wall_bay(Vector3(nx, 2.08, -HALF_D + 0.02), 0.0, Vector2(0.78, 0.72), trim_ivory, recess_stone, win_warm)
+		_add_recessed_arch_wall_bay(Vector3(nx, 1.98, -HALF_D + 0.02), 0.0, Vector2(0.76, 0.62), trim_ivory, recess_stone, win_warm)
 
 	# 2 recessed tall arched leaded windows on West & East walls (between shelves / framing light)
 	for sx in [-1.0, 1.0]:
@@ -197,10 +210,40 @@ func _build_interior() -> void:
 	front_ladder.rotation_degrees = Vector3(0.0, -14.0, 8.0)
 
 	# ---------------------------------------------------------
-	# 9. MID-ROOM ARCHIVE ACCENTS (Globe, Rolling Ladders, Scroll Rack)
+	# 9. MID-ROOM ARCHIVE ACCENTS (Grounded Globe w/ 3D Pedestal + Contact Shadow, Ladders, Scroll Rack)
 	# ---------------------------------------------------------
-	_add_prop_sprite("prop_library_globe.png", Vector3(-3.85, 0.0, -1.65), 1.24, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
-	_add_collider(Vector3(0.72, 1.10, 0.72), Vector3(-3.85, 0.55, -1.65))
+	var globe_pos := Vector3(-3.85, 0.0, -1.65)
+	# Grounded 3D dark-oak circular plinth foot + soft dark contact shadow disc so globe NEVER looks floating!
+	var g_plinth := MeshInstance3D.new()
+	var g_cyl := CylinderMesh.new()
+	g_cyl.top_radius = 0.25
+	g_cyl.bottom_radius = 0.30
+	g_cyl.height = 0.075
+	g_cyl.radial_segments = 12
+	g_plinth.mesh = g_cyl
+	g_plinth.material_override = wood_oak
+	g_plinth.position = globe_pos + Vector3(0.0, 0.0375, 0.0)
+	add_child(g_plinth)
+	var g_sh_tex := _load_tex("res://assets/textures/hd2d/soft_glow.png")
+	if g_sh_tex != null:
+		var g_sh_mat := StandardMaterial3D.new()
+		g_sh_mat.albedo_texture = g_sh_tex
+		g_sh_mat.albedo_color = Color(0.01, 0.01, 0.02, 0.74)
+		g_sh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g_sh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		g_sh_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		g_sh_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var g_sh_mi := MeshInstance3D.new()
+		var g_sh_q := QuadMesh.new()
+		g_sh_q.size = Vector2(0.92, 0.76)
+		g_sh_mi.mesh = g_sh_q
+		g_sh_mi.material_override = g_sh_mat
+		g_sh_mi.position = globe_pos + Vector3(0.0, 0.014, 0.02)
+		g_sh_mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		g_sh_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(g_sh_mi)
+	_add_prop_sprite("prop_library_globe.png", globe_pos + Vector3(0.0, 0.02, 0.0), 1.22, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
+	_add_collider(Vector3(0.72, 1.10, 0.72), globe_pos + Vector3(0.0, 0.55, 0.0))
 
 	# West shelf rolling ladder + upper mezzanine rolling ladder
 	var west_ladder := _add_prop_sprite("prop_library_rolling_ladder.png", Vector3(-4.82, 0.0, -1.85), 2.15, "bottom", false, Color(0.96, 0.92, 0.88, 1.0))
@@ -213,11 +256,11 @@ func _build_interior() -> void:
 	_add_collider(Vector3(0.92, 1.35, 0.58), Vector3(4.45, 0.675, -0.35))
 
 	# ---------------------------------------------------------
-	# 10. STRICT 3 SHADOWLESS OMNILIGHT3Ds (warm-neutral so ivory reads ivory!)
+	# 10. STRICT 3 SHADOWLESS OMNILIGHT3Ds (toned down for balanced night-archive luminance)
 	# ---------------------------------------------------------
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, -2.20), Color(0.96, 0.90, 0.78, 1.0), 1.10, 9.6, 1.18))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.40, 0.15), Color(0.96, 0.90, 0.78, 1.0), 1.45, 11.2, 1.16))
-	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, 2.40), Color(0.94, 0.90, 0.80, 1.0), 1.15, 9.5, 1.18))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, -2.20), Color(0.96, 0.90, 0.78, 1.0), 0.92, 9.4, 1.20))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.40, 0.15), Color(0.96, 0.90, 0.78, 1.0), 1.18, 10.8, 1.18))
+	add_child(BuildingStandards.configure_shadowless_omni(Vector3(0.0, 2.30, 2.40), Color(0.94, 0.90, 0.80, 1.0), 0.95, 9.2, 1.20))
 
 
 func _build_rear_mezzanine(wood_deck: Material, wood_oak: Material, wood_tread: Material, col_mat: Material, trim_mat: Material) -> void:
@@ -342,12 +385,31 @@ func _build_reading_table(wood_oak: Material, wood_top: Material) -> void:
 	_add_box(Vector3(3.56, 0.07, 0.09), table_pos + Vector3(0.0, 0.22, 0.0), wood_oak)
 	_add_collider(Vector3(4.16, 0.90, 1.18), table_pos + Vector3(0.0, 0.45, 0.0))
 
-	# 3 Emerald Green Banker Reading Lamps atop table (no extra OmniLight3D per lamp!)
-	for lx in [-1.35, 0.0, 1.35]:
-		_add_prop_sprite("prop_library_green_lamp.png", Vector3(lx, 0.79, 0.12), 0.52, "bottom", false, Color(1.06, 1.08, 1.04, 1.0))
-	# Asymmetric open/stacked books on reading table
+	# 3 Emerald Green Banker Reading Lamps atop table (Tahap 15A: subtle asymmetric offset on right lamp!)
+	for l_spec in [Vector3(-1.35, 0.79, 0.12), Vector3(0.04, 0.79, 0.10), Vector3(1.30, 0.79, 0.18)]:
+		_add_prop_sprite("prop_library_green_lamp.png", l_spec, 0.52, "bottom", false, Color(1.06, 1.08, 1.04, 1.0))
+	# Asymmetric open/stacked books + Tahap 15A tilted 3D folio, unrolled scroll & melted brass wax candle (0 extra OmniLight!)
 	_add_prop_sprite("prop_library_book_stacks.png", Vector3(0.68, 0.79, 0.36), 0.36, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
 	_add_prop_sprite("prop_library_book_stacks.png", Vector3(-0.76, 0.79, -0.10), 0.32, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
+	var leather_burg := _mat_solid(Color(0.36, 0.15, 0.16, 1.0), 0.90)
+	var page_cream := _mat_solid(Color(0.76, 0.70, 0.58, 1.0), 0.92)
+	var wax_mat := _mat_solid(Color(0.84, 0.78, 0.64, 1.0), 0.82)
+	var wick_glow := _mat_solid(Color(1.0, 0.80, 0.38, 1.0), 0.4, 0.0, 0.95, Color(1.0, 0.72, 0.28, 1.0))
+	var brass_sm := _mat_solid(Color(0.58, 0.46, 0.24, 1.0), 0.48, 0.52)
+	# Askew open tome on west-front reading table corner
+	_add_box(Vector3(0.30, 0.032, 0.22), table_pos + Vector3(-1.72, 0.80, 0.24), leather_burg, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.26, 0.022, 0.19), table_pos + Vector3(-1.72, 0.822, 0.24), page_cream, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Partially unrolled parchment scroll + brass wax candle on east-north reading table corner
+	_add_box(Vector3(0.28, 0.018, 0.16), table_pos + Vector3(0.76, 0.792, -0.24), page_cream, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.11, 0.025, 0.11), table_pos + Vector3(1.74, 0.795, -0.18), brass_sm, Vector3(0.0, 12.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.048, 0.13, 0.048), table_pos + Vector3(1.74, 0.87, -0.18), wax_mat, Vector3(0.0, 12.0, 3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.032, 0.055, 0.032), table_pos + Vector3(1.74, 0.96, -0.18), wick_glow, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Crooked open ledger resting on top of left-front catalog cabinet (x = -3.32, z = 2.24)
+	_add_box(Vector3(0.28, 0.035, 0.21), Vector3(-3.32, 1.05, 2.24), leather_burg, Vector3(0.0, -21.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.24, 0.022, 0.18), Vector3(-3.32, 1.072, 2.24), page_cream, Vector3(0.0, -21.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Subtle boot-scuff wear patch on bottom tread approach of NE mezzanine stair
+	var scuff_dark := _mat_solid(Color(0.16, 0.14, 0.13, 1.0), 0.98)
+	_add_box(Vector3(0.46, 0.010, 0.42), Vector3(3.52, 0.012, -2.38), scuff_dark, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 4 Askew Reading Chairs (2 north, 2 south)
 	var chair_specs: Array[Dictionary] = [
@@ -460,7 +522,8 @@ func _add_recessed_arch_wall_bay(
 	disc.top_radius = r
 	disc.bottom_radius = r
 	disc.height = 0.04
-	disc.radial_segments = 12
+	disc.radial_segments = 10
+	disc.rings = 1
 	var dm := MeshInstance3D.new()
 	dm.mesh = disc
 	dm.material_override = pane_mat

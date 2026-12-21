@@ -19,6 +19,7 @@ const NPC_SPRITES := {
 	&"librarian_aurelia": "res://assets/sprites/npcs/librarian_aurelia.png",
 	&"lord_valerian": "res://assets/sprites/npcs/lord_valerian.png",
 	&"borin_blacksmith": "res://assets/sprites/npcs/borin_blacksmith.png",
+	&"innkeeper_bram": "res://assets/sprites/npcs/innkeeper_bram.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
@@ -320,9 +321,9 @@ func _build_gate_portal() -> void:
 
 	var gate_light := OmniLight3D.new()
 	gate_light.light_color = Color(0.84, 0.46, 0.94, 1.0)
-	gate_light.light_energy = 1.25
-	gate_light.omni_range = 8.0
-	gate_light.omni_attenuation = 1.2
+	gate_light.light_energy = 1.20
+	gate_light.omni_range = 6.2
+	gate_light.omni_attenuation = 1.22
 	gate_light.position = Vector3(0.0, 1.85, 0.55)
 	add_child(gate_light)
 

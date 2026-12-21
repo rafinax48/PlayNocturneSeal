@@ -13,6 +13,9 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
+	# Explicit label sits cleanly above shield+anvil crest and taller battlements (Tahap 13D-1)
+	set_meta(&"door_label_y", 3.92)
+	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
 
@@ -70,15 +73,18 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _build_exterior() -> void:
-	# Strictly flat fortified stone bastion keep (ZERO gable roof, ZERO crossed swords!)
-	var wall_center := _mat_tex("stone_armory_ashlar.png", 3.0, 2.86, Color(0.95, 0.96, 1.0, 1.0), 0.90)
-	var wall_tower := _mat_tex("stone_armory_ashlar.png", 1.48, 3.08, Color(0.98, 0.99, 1.02, 1.0), 0.90)
-	var stone_trim := _mat_tex("stone_foundation_dark.png", 2.0, 0.45, Color(0.84, 0.86, 0.92, 1.0), 0.92)
-	var roof_deck := _mat_tex("floor_armory_flagstone.png", 5.6, 3.5, Color(0.90, 0.92, 0.96, 1.0), 0.92)
+	# Tahap 13D-1: neutralized warm-gray weathered bastion stone (eliminating blue cast!)
+	var wall_center := _mat_tex("stone_armory_ashlar.png", 3.0, 2.86, Color(1.36, 1.16, 0.94, 1.0), 0.88)
+	var wall_tower := _mat_tex("stone_armory_ashlar.png", 1.48, 3.08, Color(1.40, 1.20, 0.96, 1.0), 0.88)
+	var stone_trim := _mat_tex("stone_foundation_dark.png", 2.0, 0.45, Color(1.18, 1.08, 0.94, 1.0), 0.90)
+	var roof_deck := _mat_tex("floor_armory_flagstone.png", 5.6, 3.5, Color(1.20, 1.08, 0.92, 1.0), 0.90)
 	roof_deck.metallic_specular = 0.0
-	var merlon_mat := _mat_tex("stone_armory_ashlar.png", 0.65, 0.55, Color(0.96, 0.98, 1.02, 1.0), 0.90)
+	var merlon_mat := _mat_tex("stone_armory_ashlar.png", 0.65, 0.72, Color(1.38, 1.18, 0.95, 1.0), 0.88)
 
-	var iron_door_mat := _mat_tex("door_iron_studded.png", 1.46, 1.66, Color(0.92, 0.94, 0.98, 1.0), 0.62, Color.BLACK, 0.0, true)
+	# Contrasting gunmetal-bronze iron door & brightened carved limestone arch frame (Tahap 13B-C)
+	var arch_stone_mat := _mat_tex("stone_foundation_dark.png", 1.8, 0.8, Color(1.22, 1.18, 1.12, 1.0), 0.88)
+	var iron_door_mat := _mat_tex("door_iron_studded.png", 1.46, 1.66, Color(1.32, 1.24, 1.14, 1.0), 0.54, Color.BLACK, 0.0, true)
+	var bronze_band := _mat_solid(Color(0.72, 0.56, 0.30, 1.0), 0.42, 0.58)
 	var banner_tex := _load_tex(TEX_DIR + "banner_armory_crimson.png")
 	var banner_mat := StandardMaterial3D.new()
 	banner_mat.albedo_texture = banner_tex
@@ -127,56 +133,60 @@ func _build_exterior() -> void:
 	# Flat inner rooftop deck
 	_add_box(Vector3(LOT_W - 0.18, 0.16, LOT_D - 0.28), Vector3(0.0, center_h - 0.02, -LOT_D * 0.5), roof_deck)
 
-	# Front Bastion Parapet Coping & Rectangular Stone Merlons (clearly readable against night sky!)
-	# Center bay continuous parapet coping + 3 crisp merlons (x = -0.92, 0.0, +0.92)
+	# Tahap 13D-1: taller bold fortress merlons (gerigi benteng lebih tegas!)
+	# Center bay continuous parapet coping + 3 taller merlons (x = -0.92, 0.0, +0.92)
 	_add_box(Vector3(center_w + 0.12, 0.16, 0.32), Vector3(0.0, center_h + 0.08, -0.10), stone_trim)
 	for mx in [-0.92, 0.0, 0.92]:
-		_add_box(Vector3(0.54, 0.44, 0.28), Vector3(mx, center_h + 0.38, -0.10), merlon_mat)
-		_add_box(Vector3(0.60, 0.08, 0.34), Vector3(mx, center_h + 0.62, -0.10), stone_trim)
+		_add_box(Vector3(0.54, 0.68, 0.28), Vector3(mx, center_h + 0.50, -0.10), merlon_mat)
+		_add_box(Vector3(0.60, 0.08, 0.34), Vector3(mx, center_h + 0.86, -0.10), stone_trim)
 
-	# Left & Right Tower Front Parapets + 2 crisp merlons per tower (y reaches 3.70m!)
+	# Left & Right Tower Front Parapets + 2 taller merlons per tower (y reaches 3.98m!)
 	for sx in [-1.0, 1.0]:
 		var tx: float = sx * 2.16
 		_add_box(Vector3(tw + 0.12, 0.16, 0.32), Vector3(tx, th + 0.08, 0.04), stone_trim)
 		for off_x in [-0.38, 0.38]:
-			_add_box(Vector3(0.50, 0.46, 0.28), Vector3(tx + off_x, th + 0.39, 0.04), merlon_mat)
-			_add_box(Vector3(0.56, 0.08, 0.34), Vector3(tx + off_x, th + 0.64, 0.04), stone_trim)
+			_add_box(Vector3(0.50, 0.72, 0.28), Vector3(tx + off_x, th + 0.52, 0.04), merlon_mat)
+			_add_box(Vector3(0.56, 0.08, 0.34), Vector3(tx + off_x, th + 0.90, 0.04), stone_trim)
 
-	# Side & Back Parapet Battlements (so rooftop silhouette is framed on all 4 edges!)
+	# Side & Back Parapet Battlements (matched taller silhouette!)
 	var rear_par_y: float = th + 0.08
 	_add_box(Vector3(LOT_W + 0.08, 0.28, 0.32), Vector3(0.0, rear_par_y, -LOT_D + 0.18), stone_trim)
 	for rx_i in range(6):
 		var rx: float = -2.35 + float(rx_i) * 0.94
-		_add_box(Vector3(0.52, 0.44, 0.28), Vector3(rx, rear_par_y + 0.36, -LOT_D + 0.18), merlon_mat)
-		_add_box(Vector3(0.58, 0.08, 0.34), Vector3(rx, rear_par_y + 0.60, -LOT_D + 0.18), stone_trim)
+		_add_box(Vector3(0.52, 0.64, 0.28), Vector3(rx, rear_par_y + 0.46, -LOT_D + 0.18), merlon_mat)
+		_add_box(Vector3(0.58, 0.08, 0.34), Vector3(rx, rear_par_y + 0.80, -LOT_D + 0.18), stone_trim)
 
 	for sx in [-1.0, 1.0]:
 		var ex: float = sx * (LOT_W * 0.5 - 0.12)
 		_add_box(Vector3(0.28, 0.22, td - 0.24), Vector3(ex, th + 0.04, tcz), stone_trim)
 		for sz_i in range(3):
 			var sz: float = -0.82 - float(sz_i) * 1.05
-			_add_box(Vector3(0.26, 0.38, 0.52), Vector3(ex, th + 0.34, sz), merlon_mat)
+			_add_box(Vector3(0.26, 0.58, 0.52), Vector3(ex, th + 0.44, sz), merlon_mat)
 
 	# ---------------------------------------------------------
-	# 3. RECESSED ARCHWAY + STUDDED HEAVY IRON DOOR (aligned to DoorAnchor x = 0.0)
+	# 3. RECESSED ARCHWAY + STUDDED HEAVY IRON DOOR (aligned to DoorAnchor x = 0.0, high contrast vs bastion stone)
 	# ---------------------------------------------------------
-	_add_box(Vector3(1.86, 0.08, 0.36), Vector3(0.0, 0.04, 0.02), stone_trim)
-	# Stepped stone arch jambs & carved lintel arch surround
-	_add_box(Vector3(0.24, 1.72, 0.24), Vector3(-0.82, 0.86, -0.06), stone_trim)
-	_add_box(Vector3(0.24, 1.72, 0.24), Vector3(0.82, 0.86, -0.06), stone_trim)
-	_add_box(Vector3(1.88, 0.24, 0.26), Vector3(0.0, 1.80, -0.05), stone_trim)
-	_add_box(Vector3(1.32, 0.16, 0.26), Vector3(0.0, 1.98, -0.05), stone_trim)
+	_add_box(Vector3(1.94, 0.09, 0.40), Vector3(0.0, 0.045, 0.04), arch_stone_mat)
+	# Stepped carved light-ashlar arch jambs & lintel arch surround separating door from dark wall
+	_add_box(Vector3(0.26, 1.74, 0.28), Vector3(-0.83, 0.87, -0.04), arch_stone_mat)
+	_add_box(Vector3(0.26, 1.74, 0.28), Vector3(0.83, 0.87, -0.04), arch_stone_mat)
+	_add_box(Vector3(1.94, 0.24, 0.30), Vector3(0.0, 1.81, -0.03), arch_stone_mat)
+	_add_box(Vector3(1.36, 0.16, 0.28), Vector3(0.0, 1.99, -0.03), arch_stone_mat)
 
-	# Studded Charcoal Iron Double Doors (1:1 door_iron_studded.png with iron handles & center rib)
+	# Studded Hammered Steel-Iron Double Doors with bronze straps & ring pulls
 	var door_quad := QuadMesh.new()
 	door_quad.size = Vector2(1.40, 1.68)
 	var door_mi := MeshInstance3D.new()
 	door_mi.mesh = door_quad
 	door_mi.material_override = iron_door_mat
-	door_mi.position = Vector3(0.0, 0.88, -0.10)
+	door_mi.position = Vector3(0.0, 0.88, -0.08)
 	door_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(door_mi)
-	_add_box(Vector3(0.06, 1.66, 0.04), Vector3(0.0, 0.88, -0.09), iron_mat)
+	_add_box(Vector3(0.06, 1.66, 0.04), Vector3(0.0, 0.88, -0.07), iron_mat)
+	for by in [0.44, 1.32]:
+		_add_box(Vector3(1.36, 0.065, 0.035), Vector3(0.0, by, -0.06), bronze_band)
+	for hx in [-0.20, 0.20]:
+		_add_box(Vector3(0.11, 0.12, 0.05), Vector3(hx, 0.86, -0.05), bronze_band)
 
 	# ---------------------------------------------------------
 	# 4. SHIELD + ANVIL + SINGLE BATTLE-AXE CREST (ZERO CROSSED SWORDS!)
@@ -196,19 +206,36 @@ func _build_exterior() -> void:
 		add_child(sp)
 
 	for sx in [-1.0, 1.0]:
-		# Crimson & gold royal pennants
-		_add_box(Vector3(0.50, 0.05, 0.06), Vector3(sx * 1.08, 2.48, -0.04), iron_mat)
+		# Crimson & gold royal pennants — asymmetric height & subtle wind tilt on right pennant (Tahap 15A anti-slop!)
+		var py_off: float = 0.0 if sx < 0.0 else -0.09
+		_add_box(Vector3(0.50, 0.05, 0.06), Vector3(sx * 1.08, 2.48 + py_off, -0.04), iron_mat, Vector3(0.0, 0.0, -3.5 if sx > 0.0 else 0.0))
 		var b_quad := QuadMesh.new()
 		b_quad.size = Vector2(0.42, 0.90)
 		var b_mi := MeshInstance3D.new()
 		b_mi.mesh = b_quad
 		b_mi.material_override = banner_mat
-		b_mi.position = Vector3(sx * 1.08, 2.00, -0.03)
+		b_mi.position = Vector3(sx * 1.08, 2.00 + py_off, -0.03)
+		if sx > 0.0:
+			b_mi.rotation_degrees = Vector3(0.0, 0.0, -3.5)
 		b_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(b_mi)
 
-		# Wrought-iron wall lanterns flanking the studded door
-		_build_wall_lantern(Vector3(sx * 1.12, 1.24, 0.02), iron_mat, lantern_glow, sx * 1.3)
+		# Wrought-iron wall lanterns flanking the studded door + subtle warm additive wash (ZERO OmniLight3D)
+		_build_wall_lantern(Vector3(sx * 1.12, 1.24 + (0.04 if sx < 0.0 else -0.03), 0.02), iron_mat, lantern_glow, sx * 1.3)
+		_add_additive_glow(Vector3(sx * 1.12, 1.24, 0.14), Vector2(1.95, 1.95), Color(1.0, 0.78, 0.44, 0.28))
+	_add_additive_glow(Vector3(0.0, 1.35, 0.12), Vector2(4.40, 2.75), Color(1.0, 0.82, 0.54, 0.22))
+
+	# Tahap 15A Anti-Slop: bastion rain/soot streaks (reuses darkened stone/iron mats -> 0 extra DC!), corner moss & repair brace
+	var moss_patch := _mat_solid(Color(0.15, 0.22, 0.14, 1.0), 0.96)
+	# Subtle darkened stone rain/soot patches under left bastion merlon gap & right parapet
+	_add_box(Vector3(0.30, 0.62, 0.015), Vector3(-2.16, 2.52, 0.075), stone_trim, Vector3(0.0, 0.0, 2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.32, 0.015), Vector3(1.88, 2.12, 0.075), stone_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Subtle moss cluster & weathered iron repair brace tucked at corner buttresses
+	_add_box(Vector3(0.24, 0.14, 0.08), Vector3(-2.68, 0.14, 0.11), moss_patch, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.10, 0.08), Vector3(-2.52, 0.22, 0.11), moss_patch, Vector3(0.0, -6.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.06, 0.06), Vector3(2.44, 0.72, 0.10), iron_mat, Vector3(0.0, 0.0, -5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Scuffed threshold wear marks from weapon crates dragged through door
+	_add_box(Vector3(0.56, 0.014, 0.16), Vector3(-0.34, 0.096, 0.12), iron_mat, Vector3(0.0, 9.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 5. FULL-LOT PHYSICS COLLIDER (5.8m x 3.8m)
@@ -244,6 +271,28 @@ func _build_wall_lantern(pos: Vector3, iron_mat: Material, glow_mat: Material, p
 	var fl := _add_cylinder(0.058, 0.17, pos + Vector3(0.0, 0.0, 0.02), glow_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_lantern_flames.append({"node": fl, "phase": phase})
 	_add_box(Vector3(0.16, 0.04, 0.16), pos + Vector3(0.0, -0.10, 0.02), iron_mat)
+
+
+func _add_additive_glow(pos: Vector3, sz: Vector2, col: Color) -> void:
+	var glow_tex := _load_tex("res://assets/textures/hd2d/soft_glow.png")
+	if glow_tex == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = glow_tex
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var q := QuadMesh.new()
+	q.size = sz
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _add_box(size: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, cast_mode: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:

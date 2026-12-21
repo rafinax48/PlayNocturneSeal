@@ -345,6 +345,8 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.50
 	ring.outer_radius = 0.60
+	ring.rings = 18
+	ring.ring_segments = 10
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.mesh = ring
 	ring_mi.material_override = iron_mat
@@ -375,6 +377,9 @@ func _build_reception_counter(wood_dark: Material, wood_warm: Material, gold_mat
 	_add_cylinder(0.045, 0.09, Vector3(0.32, 1.05, cz + 0.06), iron_mat)
 
 	_add_mini_lantern(Vector3(-1.12, 1.00, cz + 0.08), iron_mat, fire_mat)
+	# Tahap 15A anti-slop wear: worn boot-scuff trail on floorboards directly in front of Aldric's reception counter
+	var scuff_mat := _mat_solid(Color(0.11, 0.09, 0.08, 1.0), 0.98)
+	_add_box(Vector3(1.18, 0.012, 0.52), Vector3(-0.14, 0.014, cz + 0.72), scuff_mat, Vector3(0.0, 4.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_collider(Vector3(cw + 0.12, 1.2, 0.76), Vector3(0.0, 0.6, cz))
 
 
@@ -429,6 +434,10 @@ func _build_right_tables_wing(wood_warm: Material, wood_dark: Material, iron_mat
 		_build_tankard(tpos + Vector3(0.55, 0.73, -0.14), wood_warm, iron_mat)
 		_build_tankard(tpos + Vector3(0.78, 0.73, 0.22), wood_warm, gold_mat)
 		_add_mini_lantern(tpos + Vector3(0.0, 0.73, 0.0), iron_mat, fire_mat)
+		# Tahap 15A: break twin-table symmetry with crooked quest contract & wax seal on front table only!
+		if tpos.z > -0.5:
+			_add_box(Vector3(0.36, 0.018, 0.26), tpos + Vector3(-0.34, 0.74, -0.18), _parchment, Vector3(0.0, 17.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			_add_box(Vector3(0.06, 0.022, 0.06), tpos + Vector3(-0.26, 0.752, -0.14), gold_mat, Vector3(0.0, 17.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 		_add_collider(Vector3(2.40, 1.0, 1.90), tpos + Vector3(0.0, 0.5, 0.0))
 
@@ -514,7 +523,8 @@ func _add_cylinder(radius: float, height: float, pos: Vector3, mat: Material, ro
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 12
+	cyl.radial_segments = 10
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos
@@ -530,7 +540,8 @@ func _add_cone(radius: float, height: float, pos: Vector3, mat: Material, cast_m
 	cyl.top_radius = 0.005
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 10
+	cyl.radial_segments = 8
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos

@@ -200,48 +200,71 @@ func _build_interior() -> void:
 	_build_enhance_dais(Vector3(1.05, 0.0, 0.35), basalt_dais, copper_mat, iron_mat)
 
 	# ---------------------------------------------------------
-	# 7. UNIQUE INTERIOR SMITHY PROPS & WEAR DECALS (Tahap 11B — 0% reuse!)
+	# 7. UNIQUE INTERIOR SMITHY PROPS & READABLE CHARCOAL DUST (Tahap 13D-2 — denser front half!)
 	# ---------------------------------------------------------
-	# Hero glowing rune-carved Enhance Anvil centered on dais
-	_add_prop_sprite("prop_forge_enhance_anvil.png", Vector3(1.05, 0.11, 0.35), 1.26, "bottom", Color(1.05, 1.00, 0.94, 1.0))
-	_add_soft_glow_quad(Vector3(1.05, 0.66, 0.45), Vector2(1.28, 1.05), Color(0.98, 0.66, 0.24, 0.20))
+	# Hero glowing rune-carved Enhance Anvil centered on dais (enlarged for strong hero presence!)
+	_add_prop_sprite("prop_forge_enhance_anvil.png", Vector3(1.05, 0.11, 0.35), 1.38, "bottom", Color(1.05, 1.00, 0.94, 1.0))
+	_add_soft_glow_quad(Vector3(1.05, 0.68, 0.45), Vector2(1.36, 1.10), Color(0.98, 0.66, 0.24, 0.20))
 	_add_collider(Vector3(0.86, 1.0, 0.68), Vector3(1.05, 0.50, 0.35))
 
-	# NW working smithing triangle (bellows feeding hearth, secondary anvil, steaming slack tub)
-	_add_prop_sprite("prop_forge_bellows.png", Vector3(-2.95, 0.0, -3.15), 1.18, "bottom", Color(0.94, 0.90, 0.86, 1.0))
+	# NW working smithing triangle (bellows feeding hearth, enlarged work anvil, steaming slack tub)
+	_add_prop_sprite("prop_forge_bellows.png", Vector3(-2.95, 0.0, -3.15), 1.24, "bottom", Color(0.94, 0.90, 0.86, 1.0))
 	_add_collider(Vector3(1.00, 0.90, 0.80), Vector3(-2.95, 0.45, -3.15))
 
-	_add_prop_sprite("prop_forge_anvil_work.png", Vector3(-3.25, 0.0, -1.55), 1.04, "bottom", Color(0.95, 0.92, 0.90, 1.0))
-	_add_collider(Vector3(0.78, 0.85, 0.68), Vector3(-3.25, 0.425, -1.55))
+	_add_prop_sprite("prop_forge_anvil_work.png", Vector3(-3.25, 0.0, -1.55), 1.18, "bottom", Color(0.95, 0.92, 0.90, 1.0))
+	_add_collider(Vector3(0.82, 0.85, 0.72), Vector3(-3.25, 0.425, -1.55))
 
-	_add_prop_sprite("prop_forge_slack_tub.png", Vector3(-4.40, 0.0, -1.95), 0.96, "bottom", Color(0.92, 0.90, 0.88, 1.0))
-	_add_collider(Vector3(0.74, 0.80, 0.74), Vector3(-4.40, 0.40, -1.95))
+	_add_prop_sprite("prop_forge_slack_tub.png", Vector3(-4.40, 0.0, -1.95), 1.04, "bottom", Color(0.92, 0.90, 0.88, 1.0))
+	_add_collider(Vector3(0.76, 0.80, 0.76), Vector3(-4.40, 0.40, -1.95))
 
-	# SW grinding & tool bay behind half-wall partition
-	_add_prop_sprite("prop_forge_grindstone.png", Vector3(-4.50, 0.0, 1.35), 1.06, "bottom", Color(0.96, 0.94, 0.92, 1.0))
-	_add_collider(Vector3(0.90, 0.90, 0.72), Vector3(-4.50, 0.45, 1.35))
+	# SW grinding & tool bay (enlarged & tightened behind anchored brick partition!)
+	_add_prop_sprite("prop_forge_grindstone.png", Vector3(-3.92, 0.0, 1.72), 1.26, "bottom", Color(0.96, 0.94, 0.92, 1.0))
+	_add_collider(Vector3(0.96, 0.95, 0.78), Vector3(-3.92, 0.475, 1.72))
 
-	var rack := _add_prop_sprite("prop_forge_tool_rack.png", Vector3(-5.24, 1.56, 0.08), 0.92, "center", Color(0.96, 0.94, 0.90, 1.0))
+	var rack := _add_prop_sprite("prop_forge_tool_rack.png", Vector3(-5.24, 1.56, 0.08), 0.98, "center", Color(0.96, 0.94, 0.90, 1.0))
 	rack.rotation_degrees = Vector3(0.0, 90.0, 0.0)
 
-	# NE recessed ingot alcove + asymmetric scrap crates
-	_add_prop_sprite("prop_forge_ingot_stacks.png", Vector3(4.35, 0.07, -2.65), 0.96, "bottom", Color(0.96, 0.93, 0.90, 1.0))
+	var crate_sw := _add_prop_sprite("prop_forge_scrap_crate.png", Vector3(-4.26, 0.0, 3.04), 1.10, "bottom", Color(0.90, 0.87, 0.84, 1.0))
+	crate_sw.flip_h = true
+	_add_collider(Vector3(0.92, 0.88, 0.84), Vector3(-4.26, 0.44, 3.04))
+
+	_add_prop_sprite("prop_forge_slack_tub.png", Vector3(-3.16, 0.0, 3.16), 1.02, "bottom", Color(0.90, 0.88, 0.86, 1.0))
+	_add_collider(Vector3(0.76, 0.80, 0.76), Vector3(-3.16, 0.40, 3.16))
+
+	# NE recessed ingot alcove + denser front-right work supply cluster (existing props enlarged & tightened!)
+	_add_prop_sprite("prop_forge_ingot_stacks.png", Vector3(4.35, 0.07, -2.65), 1.08, "bottom", Color(0.96, 0.93, 0.90, 1.0))
 	_add_collider(Vector3(0.95, 0.85, 0.85), Vector3(4.35, 0.45, -2.65))
 
-	_add_prop_sprite("prop_forge_scrap_crate.png", Vector3(4.45, 0.07, -1.45), 0.92, "bottom", Color(0.92, 0.88, 0.84, 1.0))
+	_add_prop_sprite("prop_forge_scrap_crate.png", Vector3(4.45, 0.07, -1.45), 1.04, "bottom", Color(0.92, 0.88, 0.84, 1.0))
 	_add_collider(Vector3(0.85, 0.80, 0.80), Vector3(4.45, 0.40, -1.45))
 
-	var crate_sw := _add_prop_sprite("prop_forge_scrap_crate.png", Vector3(-4.55, 0.0, 3.05), 0.88, "bottom", Color(0.88, 0.85, 0.82, 1.0))
-	crate_sw.flip_h = true
-	_add_collider(Vector3(0.82, 0.80, 0.78), Vector3(-4.55, 0.40, 3.05))
+	# Front-right dense work cluster (ingot pallet, quench tub & scrap crate — keeps >= 1.85 m aisle to Enhance Dais!)
+	_add_prop_sprite("prop_forge_scrap_crate.png", Vector3(4.34, 0.0, 1.28), 1.06, "bottom", Color(0.92, 0.88, 0.84, 1.0))
+	_add_collider(Vector3(0.88, 0.85, 0.82), Vector3(4.34, 0.425, 1.28))
+
+	var fr_ingots := _add_prop_sprite("prop_forge_ingot_stacks.png", Vector3(4.22, 0.0, 2.58), 1.14, "bottom", Color(0.96, 0.93, 0.90, 1.0))
+	fr_ingots.flip_h = true
+	_add_collider(Vector3(0.98, 0.90, 0.86), Vector3(4.22, 0.45, 2.58))
+
+	_add_prop_sprite("prop_forge_slack_tub.png", Vector3(3.12, 0.0, 3.06), 1.06, "bottom", Color(0.92, 0.90, 0.88, 1.0))
+	_add_collider(Vector3(0.78, 0.82, 0.78), Vector3(3.12, 0.41, 3.06))
 
 	# Rear wall smithy plaques (asymmetric, fully clear of top HUD)
 	_add_prop_sprite("sign_forge_anvil.png", Vector3(3.10, 1.98, -3.86), 0.76, "center", Color(0.92, 0.90, 0.86, 1.0))
 	_add_prop_sprite("prop_forge_horseshoes.png", Vector3(-3.80, 1.66, -3.86), 0.62, "center", Color(0.92, 0.90, 0.86, 1.0))
 
-	# Floor charcoal dust & scorch wear decals (zero collision, flat on flagstones)
-	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-0.62, 0.085, -2.42), Vector2(1.45, 1.08), 0.68)
-	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-3.20, 0.015, -1.35), Vector2(1.30, 1.05), 0.52)
+	# Clearly readable dark charcoal soot patches + scattered 3D matte coal chunks on flagstones!
+	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-0.62, 0.088, -2.42), Vector2(2.10, 1.38), 0.92)
+	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-3.12, 0.016, -1.25), Vector2(1.85, 1.35), 0.86)
+	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-0.75, 0.016, 0.85), Vector2(1.90, 1.40), 0.78)
+	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-3.55, 0.016, 2.35), Vector2(1.65, 1.25), 0.80)
+	_add_charcoal_lumps()
+	# Tahap 15A anti-slop wear: heat-crack seam on stone apron + leaning 3D iron tongs against hearth rail
+	var crack_mat := _mat_solid(Color(0.08, 0.08, 0.09, 1.0), 0.98)
+	_add_box(Vector3(0.62, 0.014, 0.032), Vector3(-0.98, 0.088, -2.26), crack_mat, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.32, 0.014, 0.026), Vector3(-0.76, 0.088, -2.18), crack_mat, Vector3(0.0, -32.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.04, 0.62, 0.03), Vector3(-2.06, 0.34, -2.38), iron_mat, Vector3(14.0, 10.0, -18.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.035, 0.56, 0.03), Vector3(-2.01, 0.32, -2.36), iron_mat, Vector3(12.0, 10.0, -12.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 8. STRICT 3 SHADOWLESS OMNILIGHT3Ds (L1 hearth, L2 dais/Borin, L3 west wall/grinding bay)
@@ -279,13 +302,18 @@ func _build_workshop_zones(stone_apron: Material, brick_zone: Material, wood_cha
 		_add_box(Vector3(0.06, 0.06, 0.06), Vector3(gx, 0.58, -2.20), copper_mat)
 		_add_collider(Vector3(0.28, 0.70, 1.24), Vector3(gx, 0.35, -2.76))
 
-	# (b) Southwest brick-and-timber half-wall partition (separates grinding bay!)
-	# z = +0.45..+2.35 (north gap to bellows/work anvil >= 2.00m, south gap to wall = 1.65m!)
-	_add_box(Vector3(0.26, 1.04, 1.90), Vector3(-2.30, 0.52, 1.40), brick_zone, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(0.32, 0.08, 1.98), Vector3(-2.30, 1.08, 1.40), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(0.28, 1.12, 0.22), Vector3(-2.30, 0.56, 0.46), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(0.28, 1.12, 0.22), Vector3(-2.30, 0.56, 2.34), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_collider(Vector3(0.32, 1.20, 1.96), Vector3(-2.30, 0.60, 1.40))
+	# (b) Southwest brick-and-timber half-wall partition ANCHORED to south wall + full-height timber tie post!
+	# Extends cleanly from south wall (z = +3.96) to north timber post (z = +1.15); north bay opening is 2.35 m wide!
+	_add_box(Vector3(0.28, 1.04, 2.82), Vector3(-2.30, 0.52, 2.55), brick_zone, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.34, 0.08, 2.88), Vector3(-2.30, 1.08, 2.55), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Full-height structural timber column at north end + horizontal overhead tie-beam anchored into west wall!
+	_add_box(Vector3(0.26, WALL_H, 0.26), Vector3(-2.30, WALL_H * 0.5, 1.15), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(3.16, 0.18, 0.22), Vector3(-3.82, WALL_H - 0.12, 1.15), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Short diagonal knee brace connecting timber column to overhead tie-beam
+	_add_box(Vector3(0.14, 0.72, 0.14), Vector3(-2.56, WALL_H - 0.42, 1.15), wood_charred, Vector3(0.0, 0.0, -45.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# South end engaged pier tying directly into south cutaway wall
+	_add_box(Vector3(0.30, 1.14, 0.26), Vector3(-2.30, 0.57, 3.92), wood_charred, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_collider(Vector3(0.34, 1.20, 2.88), Vector3(-2.30, 0.60, 2.55))
 
 	# (c) Northeast recessed ingot storage alcove (framing brick/timber piers + lintel + low curb)
 	for pz in [-3.35, -0.85]:
@@ -469,7 +497,8 @@ func _add_floor_decal(fname: String, pos: Vector3, sz: Vector2, alpha: float) ->
 	mi.mesh = q
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = tex
-	m.albedo_color = Color(1.0, 1.0, 1.0, alpha)
+	# Deep matte soot-charcoal tint so dust smudges visibly darken the flagstones!
+	m.albedo_color = Color(0.06, 0.05, 0.05, alpha)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -480,6 +509,27 @@ func _add_floor_decal(fname: String, pos: Vector3, sz: Vector2, alpha: float) ->
 	mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+
+func _add_charcoal_lumps() -> void:
+	# Small scattered 3D matte-black charcoal chunks on hearth apron & flagstones (merged into 1 static batch!)
+	var coal_mat := _mat_solid(Color(0.05, 0.045, 0.045, 1.0), 0.98, 0.0)
+	var lumps: Array[Dictionary] = [
+		{"p": Vector3(-1.35, 0.10, -2.28), "s": Vector3(0.11, 0.06, 0.09), "r": 18.0},
+		{"p": Vector3(-0.92, 0.10, -2.14), "s": Vector3(0.09, 0.05, 0.08), "r": -25.0},
+		{"p": Vector3(-0.18, 0.10, -2.22), "s": Vector3(0.12, 0.06, 0.10), "r": 36.0},
+		{"p": Vector3(0.42, 0.10, -2.36), "s": Vector3(0.09, 0.05, 0.09), "r": -14.0},
+		{"p": Vector3(-1.62, 0.03, -1.78), "s": Vector3(0.10, 0.05, 0.08), "r": 12.0},
+		{"p": Vector3(-2.68, 0.03, -1.18), "s": Vector3(0.11, 0.06, 0.09), "r": -32.0},
+		{"p": Vector3(-3.45, 0.03, -0.95), "s": Vector3(0.08, 0.05, 0.08), "r": 24.0},
+		{"p": Vector3(-1.12, 0.03, 0.62), "s": Vector3(0.10, 0.05, 0.09), "r": -18.0},
+		{"p": Vector3(-0.48, 0.03, 1.08), "s": Vector3(0.09, 0.05, 0.07), "r": 40.0},
+		{"p": Vector3(-0.88, 0.03, 1.24), "s": Vector3(0.08, 0.04, 0.08), "r": 8.0},
+		{"p": Vector3(-3.32, 0.03, 2.18), "s": Vector3(0.10, 0.05, 0.08), "r": -22.0},
+		{"p": Vector3(-3.78, 0.03, 2.52), "s": Vector3(0.09, 0.05, 0.09), "r": 15.0},
+	]
+	for l in lumps:
+		_add_box(l["s"] as Vector3, l["p"] as Vector3, coal_mat, Vector3(0.0, float(l["r"]), 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _get_beam_tex() -> ImageTexture:

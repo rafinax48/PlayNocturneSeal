@@ -1,6 +1,7 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/textures/hd2d/"
+const PerfOpt := preload("res://scenes/buildings/_shared/building_perf_optimizer.gd")
 
 const UPPER_Y := 0.0
 const LOWER_Y := -1.2
@@ -314,6 +315,8 @@ func _init_materials() -> void:
 	_mats["cobble_upper"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 2.3), 0.76, 1.15)
 	_mats["cobble_lower"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 1.5), 0.76, 1.15)
 	_mats["sidewalk"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(18.0, 1.0), 0.74, 1.1)
+	_mats["sidewalk_lot"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(2.4, 1.0), 0.74, 1.1)
+	_mats["sidewalk_mid"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(2.0, 1.0), 0.74, 1.1)
 	_mats["castle_stone"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(3.0, 2.0), 0.82, 1.25)
 	_mats["castle_step"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 0.5), 0.78, 1.1)
 	_mats["roof_slate"] = _make_pbr_mat("roof_slate_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.2)
@@ -530,8 +533,22 @@ func _build_sidewalks() -> void:
 	sw_root.name = "Sidewalks"
 	add_child(sw_root)
 
-	_add_box_mesh(sw_root, Vector3(54.0, 0.14, 1.7), Vector3(0.0, UPPER_Y + 0.05, -11.95), _mats["sidewalk"])
-	_add_box_mesh(sw_root, Vector3(54.0, 0.14, 1.7), Vector3(0.0, LOWER_Y + 0.05, 8.05), _mats["sidewalk"])
+	# Split 54m sidewalks into 7 per-lot segments aligned to lot boundaries so NO segment exceeds 8 OmniLight3D even while player walks
+	var segs: Array[Dictionary] = [
+		{"x": -22.0, "w": 10.0, "mat": "sidewalk_lot"},
+		{"x": -13.5, "w": 7.0, "mat": "sidewalk_lot"},
+		{"x": -6.5, "w": 7.0, "mat": "sidewalk_lot"},
+		{"x": 0.0, "w": 6.0, "mat": "sidewalk_mid"},
+		{"x": 6.5, "w": 7.0, "mat": "sidewalk_lot"},
+		{"x": 13.5, "w": 7.0, "mat": "sidewalk_lot"},
+		{"x": 22.0, "w": 10.0, "mat": "sidewalk_lot"},
+	]
+	for seg in segs:
+		var sx: float = float(seg["x"])
+		var sw: float = float(seg["w"])
+		var smat: Material = _mats[str(seg["mat"])]
+		_add_box_mesh(sw_root, Vector3(sw, 0.14, 1.7), Vector3(sx, UPPER_Y + 0.05, -11.95), smat)
+		_add_box_mesh(sw_root, Vector3(sw, 0.14, 1.7), Vector3(sx, LOWER_Y + 0.05, 8.05), smat)
 
 
 func _build_north_castle_rampart() -> void:
@@ -681,6 +698,8 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 			var ext_inst := ext_packed.instantiate() as Node3D
 			ext_inst.position = Vector3(cx, base_y, z_front)
 			b_node.add_child(ext_inst)
+			PerfOpt.disable_micro_mesh_shadows(ext_inst)
+			PerfOpt.merge_static_meshes(ext_inst, "MergedExt_" + str(cfg["id"]))
 			_custom_exteriors[cfg["id"]] = ext_inst
 			var glow_pos := Vector3(cx, base_y + 0.12, float(cfg["door_z"]))
 			var da := ext_inst.get_node_or_null("DoorAnchor") as Node3D
@@ -849,9 +868,9 @@ func _build_fountain() -> void:
 	var water_glow := OmniLight3D.new()
 	water_glow.position = Vector3(0.0, 1.45, 0.85)
 	water_glow.light_color = Color(0.45, 0.76, 1.0, 1.0)
-	water_glow.light_energy = 1.60
-	water_glow.omni_range = 8.5
-	water_glow.omni_attenuation = 1.15
+	water_glow.light_energy = 1.48
+	water_glow.omni_range = 6.4
+	water_glow.omni_attenuation = 1.20
 	water_glow.shadow_enabled = false
 	f.add_child(water_glow)
 
@@ -905,8 +924,8 @@ func _build_streetlamps_and_braziers() -> void:
 			om.position = pos + Vector3(0.0, 2.35, 0.45)
 			om.light_color = Color(1.0, 0.74, 0.38, 1.0)
 			om.light_energy = float(p["energy"])
-			om.omni_range = 11.5
-			om.omni_attenuation = 1.15
+			om.omni_range = 6.8
+			om.omni_attenuation = 1.20
 			om.shadow_enabled = false
 			lamps_root.add_child(om)
 
@@ -921,6 +940,7 @@ func _build_streetlamps_and_braziers() -> void:
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)
+	PerfOpt.disable_micro_mesh_shadows(lamps_root)
 
 
 func _add_crafted_wall_lantern(parent: Node3D, pos: Vector3) -> void:

@@ -10,6 +10,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	# Explicit label in roof valley above twin-gable crest so door, porch & crossed-swords crest stay clear
+	set_meta(&"door_label_y", 4.30)
+	set_meta(&"door_label_z", -0.35)
 	_build_exterior()
 
 
@@ -41,16 +44,25 @@ func _mat_box(fname: String, surf_w: float, surf_h: float, tint: Color = Color.W
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
+func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = roughness
+	m.metallic = metallic
+	m.metallic_specular = 0.0 if metallic == 0.0 else 0.45
+	return m
+
+
 func _build_exterior() -> void:
-	var stone_lower := _mat_box("stone_foundation_dark.png", LOT_W, 2.02)
-	var stone_plinth := _mat_box("stone_foundation_dark.png", LOT_W + 0.3, 0.36, Color(0.86, 0.86, 0.92, 1.0))
-	var plaster_upper := _mat_box("plaster_aged_cream.png", LOT_W, 1.44, Color(0.95, 0.92, 0.86, 1.0))
-	var plaster_gable := _mat_box("plaster_aged_cream.png", 2.0, 1.6, Color(0.95, 0.92, 0.86, 1.0))
-	var wood_beam := _mat_box("wood_dark_beams.png", 1.2, 1.8)
-	var wood_trim := _mat_box("wood_dark_beams.png", 2.8, 0.4)
-	# Polesan 5: crisp per-plane roof UV scales so blue-slate shingle scales read clearly without stretching
-	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color.WHITE, 0.84, Color.BLACK, 0.0, false, Vector2(4.2, 2.1))
-	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color.WHITE, 0.84, Color.BLACK, 0.0, false, Vector2(1.8, 2.0))
+	var stone_lower := _mat_box("stone_foundation_dark.png", LOT_W, 2.02, Color(0.76, 0.76, 0.80, 1.0))
+	var stone_plinth := _mat_box("stone_foundation_dark.png", LOT_W + 0.3, 0.36, Color(0.68, 0.68, 0.74, 1.0))
+	var plaster_upper := _mat_box("plaster_aged_cream.png", LOT_W, 1.44, Color(0.72, 0.69, 0.64, 1.0))
+	var plaster_gable := _mat_box("plaster_aged_cream.png", 2.0, 1.6, Color(0.72, 0.69, 0.64, 1.0))
+	var wood_beam := _mat_box("wood_dark_beams.png", 1.2, 1.8, Color(0.84, 0.80, 0.76, 1.0))
+	var wood_trim := _mat_box("wood_dark_beams.png", 2.8, 0.4, Color(0.84, 0.80, 0.76, 1.0))
+	# Tahap 13D-1: denser 32 px/m roof slate UV scales so individual shingles stay crisp & proportional
+	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(7.6, 3.8))
+	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(3.6, 4.2))
 	# Polesan 4: clearer muted twilight purple banner cloth (high contrast vs dark stone, zero neon)
 	var banner_mat := _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(1.18, 1.10, 1.26, 1.0), 0.92, Color(0.32, 0.22, 0.42, 1.0), 0.14, true)
 
@@ -161,6 +173,14 @@ func _build_exterior() -> void:
 	_build_recessed_window(Vector3(-1.08, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_dark)
 	_build_recessed_window(Vector3(1.08, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_warm)
 	_build_recessed_window(Vector3(2.30, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_dim)
+
+	# 8B. TAHAP 15A ANTI-SLOP WEAR (reuses plaster/iron/banner mats + 1 moss mat -> only +1 DC!)
+	var moss_plinth := _mat_solid(Color(0.16, 0.23, 0.14, 1.0), 0.96)
+	_add_box(Vector3(0.42, 0.18, 0.05), Vector3(-2.52, 0.24, 0.06), moss_plinth, Vector3(0.0, 0.0, 5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.24, 0.04, 0.06), Vector3(0.58, 0.065, 0.26), iron_mat, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Crooked parchment bounty sheet nailed to right ground-story post
+	_add_box(Vector3(0.26, 0.34, 0.025), Vector3(1.62, 1.30, 0.08), plaster_upper, Vector3(0.0, 0.0, -6.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.05, 0.05, 0.03), Vector3(1.64, 1.20, 0.095), banner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 9. Main Lot Collider
 	var body := StaticBody3D.new()
@@ -311,6 +331,7 @@ func _build_wall_lantern(pos: Vector3, iron_mat: Material, glass_mat: Material) 
 	cyl.bottom_radius = 0.06
 	cyl.height = 0.18
 	cyl.radial_segments = 10
+	cyl.rings = 1
 	var glass_mi := MeshInstance3D.new()
 	glass_mi.mesh = cyl
 	glass_mi.material_override = glass_mat

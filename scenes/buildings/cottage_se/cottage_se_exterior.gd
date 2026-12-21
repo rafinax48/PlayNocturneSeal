@@ -69,19 +69,18 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_exterior() -> void:
-	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(0.84, 0.74, 0.68, 1.0), 0.94, true)
-	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(0.82, 0.72, 0.66, 1.0), 0.94)
-	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(0.76, 0.72, 0.66, 1.0), 0.95, true)
-	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.04, 1.02, 0.98, 1.0), 0.94, true)
-	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.82, 0.80, 0.78, 1.0), 0.92)
-	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.78, 0.74, 0.68, 1.0), 0.92, true)
+	var brick_1x1 := _mat_tex("brick_red_oven.png", 2.0, 2.0, Color(0.96, 0.84, 0.78, 1.0), 0.93, true)
+	var brick_chimney := _mat_tex("brick_red_oven.png", 0.66, 2.15, Color(0.92, 0.80, 0.74, 1.0), 0.93)
+	var plaster_1x1 := _mat_tex("plaster_bakery_peeling.png", 2.0, 2.0, Color(0.88, 0.83, 0.76, 1.0), 0.94, true)
+	var stone_plinth_1x1 := _mat_tex("stone_foundation_dark.png", 2.0, 2.0, Color(1.10, 1.08, 1.04, 1.0), 0.94, true)
+	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.90, 0.88, 0.85, 1.0), 0.92)
+	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.92, 0.86, 0.80, 1.0), 0.91, true)
 	var roof_ridge_mat := _mat_tex("roof_bakery_brown_shingles.png", 2.5, 0.35, Color(0.66, 0.62, 0.56, 1.0), 0.92)
 	var awning_mat := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(0.84, 0.80, 0.76, 1.0), 0.94, true)
 	awning_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var door_mat := _mat_tex("door_bakery_arched.png", 2.0, 2.0, Color(0.96, 0.90, 0.84, 1.0), 0.88, true)
 	var wood_trim := _mat_tex("wood_dark_beams.png", 1.4, 0.6, Color(0.92, 0.86, 0.80, 1.0), 0.90)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
-	var stud_mat := _mat_solid(Color(0.68, 0.72, 0.80, 1.0), 0.34, 0.78)
 
 	# ---------------------------------------------------------
 	# 1. CHAMFERED 8-SIDED ROUNDED-CORNER COTTAGE BODY (4.64m x 2.96m x 2.24m)
@@ -185,7 +184,7 @@ func _build_exterior() -> void:
 		_add_box(Vector3(0.05, 0.05, 0.52), Vector3(bx, 1.82, front_z + 0.22), iron_mat, Vector3(20.0, 0.0, 0.0))
 
 	# ---------------------------------------------------------
-	# 5. STANDARDIZED ARCHED DOORWAY + VOUSSOIR ARCH + WALL LANTERN (right-front x = +1.08)
+	# 5. STANDARDIZED ARCHED DOORWAY + CLEAN ARCH CAP + WALL LANTERN (right-front x = +1.08)
 	# ---------------------------------------------------------
 	var door_x: float = 1.08
 	BuildingStandards.build_standard_door_assembly(
@@ -198,28 +197,17 @@ func _build_exterior() -> void:
 		iron_mat,
 		false
 	)
-	# Curved brick & stone keystone arch collar resting flush over lintel corners
-	for k in range(-3, 4):
-		var t_ang: float = float(k) * 0.25
-		var ax: float = door_x + sin(t_ang) * 0.50
-		var ay: float = 1.28 + cos(t_ang) * 0.34
-		var v_mat: Material = stone_trim if absi(k) in [0, 3] else brick_1x1
-		_add_box(Vector3(0.18, 0.15, 0.18), Vector3(ax, ay, front_z + 0.08), v_mat, Vector3(0.0, 0.0, -rad_to_deg(t_ang)))
+	# Simplified clean 3-stone arched lintel cap (replaces cluttered 7-block collar & 13 bright studs)
+	_add_box(Vector3(0.30, 0.12, 0.16), Vector3(door_x - 0.34, 1.54, front_z + 0.07), stone_trim, Vector3(0.0, 0.0, 14.0))
+	_add_box(Vector3(0.32, 0.14, 0.17), Vector3(door_x, 1.60, front_z + 0.08), stone_trim)
+	_add_box(Vector3(0.30, 0.12, 0.16), Vector3(door_x + 0.34, 1.54, front_z + 0.07), stone_trim, Vector3(0.0, 0.0, -14.0))
 
-	# Upper arched glowing door glass window (cleanly above top iron strap y=1.12) + mullion cross
-	var glass_y: float = 1.29
+	# Simple recessed upper door pane (clean glass, thin iron cross, no bulky frame or stud clutter)
+	var glass_y: float = 1.24
 	var glass_z: float = front_z + 0.095
-	_add_box(Vector3(0.34, 0.28, 0.04), Vector3(door_x, glass_y, glass_z - 0.01), wood_trim)
-	_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(door_x, glass_y, glass_z + 0.012), Vector2(0.28, 0.22), Color(0.98, 0.84, 0.48, 1.0))
-	_add_box(Vector3(0.30, 0.032, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
-	_add_box(Vector3(0.032, 0.24, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
-
-	# Bright wrought-iron studs (paku besi) along door hinge straps and oak borders
-	for sy in [0.49, 1.11]:
-		for sx in [-0.30, -0.15, 0.0, 0.15, 0.28]:
-			_add_box(Vector3(0.036, 0.036, 0.028), Vector3(door_x + sx, sy, front_z + 0.112), stud_mat)
-	for py in [0.22, 0.78, 1.32]:
-		_add_box(Vector3(0.032, 0.032, 0.024), Vector3(door_x - 0.34, py, front_z + 0.100), stud_mat)
+	_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(door_x, glass_y, glass_z + 0.008), Vector2(0.24, 0.20), Color(0.94, 0.80, 0.46, 1.0))
+	_add_box(Vector3(0.25, 0.022, 0.02), Vector3(door_x, glass_y, glass_z + 0.014), iron_mat)
+	_add_box(Vector3(0.022, 0.21, 0.02), Vector3(door_x, glass_y, glass_z + 0.014), iron_mat)
 
 	# Wrought-iron hanging lantern beside door + LayeredOrganicFlame + calm warm OmniLight3D
 	var lan_pos := Vector3(door_x + 0.68, 1.48, front_z + 0.16)
@@ -249,6 +237,10 @@ func _build_exterior() -> void:
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_firewood_stack.png", Vector3(-1.92, 0.12, front_z + 0.26), 0.46, "bottom", false, Color(0.98, 0.95, 0.90, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_flour_sack_tied.png", Vector3(-1.38, 0.12, front_z + 0.28), 0.52, "bottom", false, Color(1.00, 0.98, 0.94, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_bread_basket.png", Vector3(-0.92, 0.12, front_z + 0.26), 0.44, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
+	# Tahap 15A anti-slop wear: subtle chimney soot band + pale spilled flour dust (reuses iron_mat & plaster_1x1 -> 0 extra DC!)
+	_add_box(Vector3(0.48, 0.44, 0.03), Vector3(ch_pos.x + 0.06, 3.86, ch_pos.z + 0.34), iron_mat, Vector3(0.0, 0.0, -3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.46, 0.012, 0.32), Vector3(-1.26, 0.126, front_z + 0.44), plaster_1x1, Vector3(0.0, 18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.012, 0.22), Vector3(0.76, 0.126, front_z + 0.26), plaster_1x1, Vector3(0.0, -22.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 7. FULL-LOT COLLIDER (4.68m x 3.6m x 3.00m centered at cottage footprint)

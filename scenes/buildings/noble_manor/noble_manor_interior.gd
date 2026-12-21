@@ -155,12 +155,13 @@ func _build_interior() -> void:
 	_build_grand_staircase(ebony_solid, ebony_tread, carpet_burg, stone_trim, gold_mute)
 
 	# ---------------------------------------------------------
-	# 5. TAHAP 10B UNIQUE PROPS (0% reuse of library props!)
+	# 5. TAHAP 10B + 13D-2 UNIQUE PROPS (0% reuse of library props!)
 	# ---------------------------------------------------------
 	_build_dining_area(ebony_solid, ebony_tread, cream_linen, iron_mat)
-	_build_silver_sideboard(Vector3(-4.22, 0.0, -3.62), ebony_solid, ebony_tread)
+	_build_silver_sideboard(Vector3(-4.15, 0.0, -3.56), ebony_solid, ebony_tread)
 	_build_portrait_gallery()
 	_build_study_corner(Vector3(3.95, 0.0, 1.72), ebony_solid, ebony_tread)
+	_build_front_left_lounge(ebony_solid, ebony_tread, carpet_burg)
 	_build_candelabras()
 
 	# ---------------------------------------------------------
@@ -275,10 +276,10 @@ func _build_dining_area(ebony_solid: Material, ebony_tread: Material, cream_line
 		var sp := _add_prop_sprite("prop_manor_highback_chair.png", ch["pos"] as Vector3, 0.96, "bottom", Color(1.0, 0.96, 0.94, 1.0))
 		sp.rotation_degrees = Vector3(0.0, float(ch["yaw"]), 0.0)
 
-	# Tiered Wrought-Iron & Gold Chandelier suspended over dining table (clear of sideboard behind)
-	var chan_pos := Vector3(-3.20, 2.52, 0.92)
-	_add_box(Vector3(0.04, 0.85, 0.04), chan_pos + Vector3(0.0, 0.72, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_prop_sprite("prop_manor_chandelier.png", chan_pos, 0.94, "center", Color(0.98, 0.94, 0.86, 1.0))
+	# Tiered Wrought-Iron & Gold Chandelier shifted forward-south over dining table (100% clear of silver sideboard!)
+	var chan_pos := Vector3(-2.72, 2.28, 1.74)
+	_add_box(Vector3(0.04, 0.95, 0.04), chan_pos + Vector3(0.0, 0.78, 0.0), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_prop_sprite("prop_manor_chandelier.png", chan_pos, 0.92, "center", Color(0.98, 0.94, 0.86, 1.0))
 	var ch_flame := LayeredOrganicFlame.new()
 	ch_flame.configure(0.16, 0.20, 0.08, false, null, 0.0)
 	ch_flame.position = chan_pos + Vector3(0.0, 0.08, 0.04)
@@ -286,20 +287,45 @@ func _build_dining_area(ebony_solid: Material, ebony_tread: Material, cream_line
 
 
 func _build_silver_sideboard(pos: Vector3, ebony_solid: Material, ebony_tread: Material) -> void:
-	# 3D ebony credenza + gleaming silver urn, platters & goblets rising above tabletop
-	_add_box(Vector3(1.58, 0.78, 0.56), pos + Vector3(0.0, 0.39, 0.0), ebony_solid)
-	_add_box(Vector3(1.66, 0.06, 0.62), pos + Vector3(0.0, 0.79, 0.0), ebony_tread)
-	_add_prop_sprite("prop_manor_sideboard_silver.png", pos + Vector3(0.0, 0.0, 0.33), 1.44, "bottom", Color(0.96, 0.94, 0.92, 1.0))
-	_add_collider(Vector3(1.64, 1.00, 0.62), pos + Vector3(0.0, 0.50, 0.0))
+	# 3D ebony credenza + gleaming silver urn, platters & goblets clearly unobstructed by chandelier!
+	_add_box(Vector3(1.64, 0.78, 0.56), pos + Vector3(0.0, 0.39, 0.0), ebony_solid)
+	_add_box(Vector3(1.72, 0.06, 0.62), pos + Vector3(0.0, 0.79, 0.0), ebony_tread)
+	_add_prop_sprite("prop_manor_sideboard_silver.png", pos + Vector3(0.0, 0.0, 0.33), 1.50, "bottom", Color(1.12, 1.10, 1.06, 1.0))
+	_add_collider(Vector3(1.70, 1.00, 0.62), pos + Vector3(0.0, 0.50, 0.0))
 
 
 func _build_portrait_gallery() -> void:
-	# 3 DIFFERENT ancestral paintings + 1 woven heraldic wall tapestry
-	_add_prop_sprite("prop_manor_portrait_lord.png", Vector3(-4.22, 2.06, -4.02), 0.96, "center", Color(1.02, 0.98, 0.94, 1.0))
-	var lady := _add_prop_sprite("prop_manor_portrait_lady.png", Vector3(-5.38, 1.98, -0.15), 0.98, "center", Color(1.02, 0.98, 0.94, 1.0))
+	# 3 DIFFERENT ancestral paintings + 1 woven heraldic wall tapestry (ALL 100% clear of top-left & top-right HUD!)
+	# Lord ancestor portrait moved to unobstructed center-north bay right beside fireplace
+	_add_prop_sprite("prop_manor_portrait_lord.png", Vector3(0.58, 1.98, -4.02), 1.00, "center", Color(1.06, 1.02, 0.98, 1.0))
+	var lady := _add_prop_sprite("prop_manor_portrait_lady.png", Vector3(-5.38, 1.98, -0.15), 0.98, "center", Color(1.04, 1.00, 0.96, 1.0))
 	lady.rotation_degrees = Vector3(0.0, 90.0, 0.0)
-	_add_prop_sprite("prop_manor_portrait_estate.png", Vector3(0.58, 2.06, -4.02), 0.96, "center", Color(1.02, 0.98, 0.94, 1.0))
-	_add_prop_sprite("prop_manor_tapestry_wall.png", Vector3(3.55, 2.50, -4.02), 1.05, "center", Color(1.02, 0.98, 0.94, 1.0))
+	# Estate landscape moved cleanly onto West wall south bay (never behind top-left HUD!)
+	var estate := _add_prop_sprite("prop_manor_portrait_estate.png", Vector3(-5.38, 1.88, 2.25), 0.94, "center", Color(1.04, 1.00, 0.96, 1.0))
+	estate.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	# Heraldic tapestry shifted inward & cleanly below top cornice/HUD so entire frame reads crisp!
+	_add_prop_sprite("prop_manor_tapestry_wall.png", Vector3(2.38, 2.08, -4.00), 1.04, "center", Color(1.12, 1.06, 1.00, 1.0))
+
+
+func _build_front_left_lounge(ebony_solid: Material, ebony_tread: Material, carpet_burg: Material) -> void:
+	# Tahap 13D-2: fills previously bare front-left hall quadrant using ONLY existing manor props!
+	# Small dark-burgundy lounge rug grounding the front-left corner
+	_add_box(Vector3(1.96, 0.016, 1.56), Vector3(-3.98, 0.008, 2.86), carpet_burg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Ebony occasional side table + existing silver goblet/candle feast prop
+	var st_pos := Vector3(-4.52, 0.0, 2.92)
+	_add_box(Vector3(0.84, 0.06, 0.68), st_pos + Vector3(0.0, 0.62, 0.0), ebony_tread)
+	for lx in [-0.32, 0.32]:
+		for lz in [-0.24, 0.24]:
+			_add_box(Vector3(0.08, 0.60, 0.08), st_pos + Vector3(lx, 0.30, lz), ebony_solid)
+	_add_prop_sprite("prop_manor_table_feast.png", st_pos + Vector3(0.0, 0.66, 0.02), 0.44, "bottom", Color(0.96, 0.92, 0.86, 1.0))
+	_add_collider(Vector3(0.92, 0.80, 0.76), st_pos + Vector3(0.0, 0.40, 0.0))
+	# Angled existing burgundy leather wingback armchair facing inward
+	var l_arm := _add_prop_sprite("prop_manor_leather_armchair.png", Vector3(-3.36, 0.0, 3.08), 0.98, "bottom", Color(1.06, 1.00, 0.98, 1.0))
+	l_arm.flip_h = true
+	l_arm.rotation_degrees = Vector3(0.0, 16.0, 0.0)
+	_add_collider(Vector3(0.84, 0.90, 0.82), Vector3(-3.36, 0.45, 3.08))
+	# Existing standing candelabra illuminating front-left lounge & dining side
+	_add_prop_sprite("prop_manor_candelabra_floor.png", Vector3(-4.68, 0.0, 2.02), 1.18, "bottom", Color(0.88, 0.80, 0.68, 1.0))
 
 
 func _build_study_corner(pos: Vector3, ebony_solid: Material, ebony_tread: Material) -> void:

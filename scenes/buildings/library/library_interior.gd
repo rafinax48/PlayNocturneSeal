@@ -8,7 +8,7 @@ const ROOM_W := 11.20
 const ROOM_D := 8.40
 const HALF_W := ROOM_W * 0.5   # 5.60
 const HALF_D := ROOM_D * 0.5   # 4.20
-const WALL_H := 3.12           # Calibrated so upper north clerestory & cornice fit cleanly under HUD
+const WALL_H := 2.94           # Lowered 0.18m (Tahap 13D-2) so upper north cornice & clerestory stay 100% uncut!
 const WAINSCOT_H := 0.88
 const MEZZ_Y := 1.96
 const MEZZ_FRONT_Z := -2.90
@@ -27,7 +27,7 @@ func _ready() -> void:
 	camera_config.set_meta(&"min_cam", Vector2(-0.35, -0.35))
 	camera_config.set_meta(&"max_cam", Vector2(0.35, 0.35))
 	camera_config.set_meta(&"camera_offset", Vector3(0.0, 17.6, 37.8))
-	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.38, -0.82))
+	camera_config.set_meta(&"look_offset", Vector3(0.0, 2.00, -0.78))
 
 	_build_interior()
 
@@ -137,9 +137,9 @@ func _build_interior() -> void:
 			_add_box(Vector3(0.22, WALL_H - 0.06, 0.28), Vector3(sx * (HALF_W - 0.04), (WALL_H - 0.06) * 0.5, pz), pilaster_fluted)
 			_add_box(Vector3(0.28, 0.11, 0.36), Vector3(sx * (HALF_W - 0.06), WALL_H - 0.08, pz), trim_ivory)
 
-	# 3 arched clerestory windows on upper north wall (y = 2.08..2.80m, cleanly framed & clear of upper shelves!)
+	# 3 arched clerestory windows on upper north wall (y = 1.98..2.62m, cleanly inside frame below crown cornice!)
 	for nx in [-3.45, 0.0, 3.45]:
-		_add_recessed_arch_wall_bay(Vector3(nx, 2.08, -HALF_D + 0.02), 0.0, Vector2(0.78, 0.72), trim_ivory, recess_stone, win_warm)
+		_add_recessed_arch_wall_bay(Vector3(nx, 1.98, -HALF_D + 0.02), 0.0, Vector2(0.76, 0.62), trim_ivory, recess_stone, win_warm)
 
 	# 2 recessed tall arched leaded windows on West & East walls (between shelves / framing light)
 	for sx in [-1.0, 1.0]:
@@ -197,10 +197,40 @@ func _build_interior() -> void:
 	front_ladder.rotation_degrees = Vector3(0.0, -14.0, 8.0)
 
 	# ---------------------------------------------------------
-	# 9. MID-ROOM ARCHIVE ACCENTS (Globe, Rolling Ladders, Scroll Rack)
+	# 9. MID-ROOM ARCHIVE ACCENTS (Grounded Globe w/ 3D Pedestal + Contact Shadow, Ladders, Scroll Rack)
 	# ---------------------------------------------------------
-	_add_prop_sprite("prop_library_globe.png", Vector3(-3.85, 0.0, -1.65), 1.24, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
-	_add_collider(Vector3(0.72, 1.10, 0.72), Vector3(-3.85, 0.55, -1.65))
+	var globe_pos := Vector3(-3.85, 0.0, -1.65)
+	# Grounded 3D dark-oak circular plinth foot + soft dark contact shadow disc so globe NEVER looks floating!
+	var g_plinth := MeshInstance3D.new()
+	var g_cyl := CylinderMesh.new()
+	g_cyl.top_radius = 0.25
+	g_cyl.bottom_radius = 0.30
+	g_cyl.height = 0.075
+	g_cyl.radial_segments = 12
+	g_plinth.mesh = g_cyl
+	g_plinth.material_override = wood_oak
+	g_plinth.position = globe_pos + Vector3(0.0, 0.0375, 0.0)
+	add_child(g_plinth)
+	var g_sh_tex := _load_tex("res://assets/textures/hd2d/soft_glow.png")
+	if g_sh_tex != null:
+		var g_sh_mat := StandardMaterial3D.new()
+		g_sh_mat.albedo_texture = g_sh_tex
+		g_sh_mat.albedo_color = Color(0.01, 0.01, 0.02, 0.74)
+		g_sh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g_sh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		g_sh_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		g_sh_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var g_sh_mi := MeshInstance3D.new()
+		var g_sh_q := QuadMesh.new()
+		g_sh_q.size = Vector2(0.92, 0.76)
+		g_sh_mi.mesh = g_sh_q
+		g_sh_mi.material_override = g_sh_mat
+		g_sh_mi.position = globe_pos + Vector3(0.0, 0.014, 0.02)
+		g_sh_mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		g_sh_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(g_sh_mi)
+	_add_prop_sprite("prop_library_globe.png", globe_pos + Vector3(0.0, 0.02, 0.0), 1.22, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
+	_add_collider(Vector3(0.72, 1.10, 0.72), globe_pos + Vector3(0.0, 0.55, 0.0))
 
 	# West shelf rolling ladder + upper mezzanine rolling ladder
 	var west_ladder := _add_prop_sprite("prop_library_rolling_ladder.png", Vector3(-4.82, 0.0, -1.85), 2.15, "bottom", false, Color(0.96, 0.92, 0.88, 1.0))

@@ -89,9 +89,10 @@ func _build_interior() -> void:
 	# Calibrated warm bakery wood & slate floors + legible cream plaster & side wainscot (Tahap 13B-B ~39 luma)
 	var floor_wood := _mat_surf("wood_floor_warm.png", ROOM_W, 3.25, Color(0.74, 0.74, 0.74, 1.0), 0.95)
 	var floor_stone := _mat_surf("floor_knight_stone.png", ROOM_W, 3.95, Color(0.86, 0.88, 0.90, 1.0), 0.95)
-	var wall_brick := _mat_surf("brick_red_oven.png", ROOM_W, 0.98, Color(0.76, 0.65, 0.60, 1.0), 0.94)
+	var wall_brick := _mat_surf("brick_red_oven.png", ROOM_W, 0.98, Color(0.64, 0.58, 0.55, 1.0), 0.95)
 	var wall_brick_side := _mat_surf("wood_dark_beams.png", ROOM_D, 0.98, Color(0.78, 0.73, 0.68, 1.0), 0.92)
-	var wall_brick_1x1 := _mat_surf("brick_red_oven.png", 2.0, 2.0, Color(0.78, 0.66, 0.60, 1.0), 0.94, true)
+	# Tahap 13D-2: desaturated earthy baked-clay oven brick (reduces glaring crimson-orange saturation)
+	var wall_brick_1x1 := _mat_surf("brick_red_oven.png", 2.0, 2.0, Color(0.54, 0.52, 0.51, 1.0), 0.96, true)
 	var wall_plaster := _mat_surf("plaster_bakery_peeling.png", ROOM_W, WALL_H - 0.98, Color(0.66, 0.62, 0.58, 1.0), 0.96)
 	var wall_plaster_side := _mat_surf("plaster_bakery_peeling.png", ROOM_D, WALL_H - 0.98, Color(0.60, 0.57, 0.53, 1.0), 0.96)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 1.4, Color(0.88, 0.84, 0.80, 1.0), 0.90)
@@ -259,28 +260,51 @@ func _build_domed_brick_oven(pos: Vector3, brick_mat: Material, stone_mat: Mater
 	# Firewood stored in lower hearth alcove
 	_add_prop_sprite("prop_bakery_firewood_stack.png", pos + Vector3(0.0, 0.02, 0.35), 0.56, "bottom", false, Color(0.92, 0.88, 0.82, 1.0))
 
-	# Multi-ring octagonal domed brick oven belly (strictly CW front faces!)
+	# Smooth 16-segment, 7-ring parabolic brick dome in ONE single ArrayMesh (1 draw call, zero harsh facets!)
 	var rings: Array[Dictionary] = [
-		{"y": 0.82, "r": 0.92},
-		{"y": 1.24, "r": 0.90},
-		{"y": 1.64, "r": 0.78},
-		{"y": 1.98, "r": 0.54},
-		{"y": 2.24, "r": 0.32},
+		{"y": 0.82, "r": 0.94},
+		{"y": 1.05, "r": 0.93},
+		{"y": 1.32, "r": 0.86},
+		{"y": 1.60, "r": 0.74},
+		{"y": 1.86, "r": 0.56},
+		{"y": 2.08, "r": 0.39},
+		{"y": 2.26, "r": 0.29},
 	]
+	var segs: int = 16
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ri in range(rings.size() - 1):
 		var y0: float = float(rings[ri]["y"])
 		var r0: float = float(rings[ri]["r"])
 		var y1: float = float(rings[ri + 1]["y"])
 		var r1: float = float(rings[ri + 1]["r"])
-		for seg in range(8):
-			var a0: float = (float(seg) + 0.5) * TAU / 8.0
-			var a1: float = (float(seg + 1) + 0.5) * TAU / 8.0
-			# Order around Y+ counter-clockwise so a0 -> a1 goes left-to-right from outside (CW winding)
+		var v0: float = float(ri) * 0.48
+		var v1: float = float(ri + 1) * 0.48
+		var dy: float = y1 - y0
+		var dr: float = r0 - r1
+		for seg in range(segs):
+			var a0: float = float(seg) * TAU / float(segs)
+			var a1: float = float(seg + 1) * TAU / float(segs)
+			var u0: float = float(seg) * 0.32
+			var u1: float = float(seg + 1) * 0.32
 			var p_bl := pos + Vector3(sin(a0) * r0, y0, cos(a0) * r0)
 			var p_br := pos + Vector3(sin(a1) * r0, y0, cos(a1) * r0)
 			var p_tr := pos + Vector3(sin(a1) * r1, y1, cos(a1) * r1)
 			var p_tl := pos + Vector3(sin(a0) * r1, y1, cos(a0) * r1)
-			_add_quad_cw(p_bl, p_br, p_tr, p_tl, brick_mat, 0.5, 0.5)
+			var n0 := Vector3(sin(a0) * dy, dr, cos(a0) * dy).normalized()
+			var n1 := Vector3(sin(a1) * dy, dr, cos(a1) * dy).normalized()
+			# Strictly CW viewed from outside
+			st.set_normal(n0); st.set_uv(Vector2(u0, v0)); st.add_vertex(p_bl)
+			st.set_normal(n0); st.set_uv(Vector2(u0, v1)); st.add_vertex(p_tl)
+			st.set_normal(n1); st.set_uv(Vector2(u1, v1)); st.add_vertex(p_tr)
+			st.set_normal(n0); st.set_uv(Vector2(u0, v0)); st.add_vertex(p_bl)
+			st.set_normal(n1); st.set_uv(Vector2(u1, v1)); st.add_vertex(p_tr)
+			st.set_normal(n1); st.set_uv(Vector2(u1, v0)); st.add_vertex(p_br)
+	var dome_mi := MeshInstance3D.new()
+	dome_mi.name = "SmoothBrickOvenDome"
+	dome_mi.mesh = st.commit()
+	dome_mi.material_override = brick_mat
+	add_child(dome_mi)
 
 	# Brick flue stack rising from dome crown + stone cap
 	_add_box(Vector3(0.58, 0.82, 0.58), pos + Vector3(0.0, 2.62, 0.0), brick_mat)

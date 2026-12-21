@@ -287,6 +287,16 @@ func _populate_tavern_props() -> void:
 	# 26. Extra table candle accent on Entry Draft Screen top ledge!
 	_add_prop_sprite("prop_tavern_candle_cluster.png", Vector3(2.45, 1.18, 2.68), 0.42, "bottom", Color(1.04, 1.00, 0.94, 1.0))
 
+	# Tahap 13D-2: Fill bottom-left floor corner (between SW booth & exit doorway) using ONLY existing tavern props!
+	# Keeps wide >= 1.65 m walkway from exit doorway (x = 0) into booths and bar!
+	var sw_kegs := _add_prop_sprite("prop_tavern_bar_kegs.png", Vector3(-3.14, 0.0, 3.24), 1.06, "bottom", Color(0.94, 0.90, 0.86, 1.0))
+	sw_kegs.flip_h = true
+	_add_collider(Vector3(1.02, 0.95, 0.76), Vector3(-3.14, 0.48, 3.24))
+	var sw_trunk := _add_prop_sprite("prop_tavern_luggage_trunk.png", Vector3(-2.06, 0.0, 3.26), 0.88, "bottom", Color(0.95, 0.92, 0.88, 1.0))
+	sw_trunk.flip_h = true
+	_add_collider(Vector3(0.80, 0.74, 0.66), Vector3(-2.06, 0.37, 3.26))
+	_add_prop_sprite("prop_tavern_potted_herb.png", Vector3(-3.36, 0.0, 2.38), 0.80, "bottom", Color(0.98, 0.98, 0.96, 1.0))
+
 
 func _build_l_bar_zone(wood_dark: Material, wood_bar_top: Material, teal_panel: Material, brass_moon: Material, iron_mat: Material) -> void:
 	_add_box(Vector3(3.72, 0.96, 0.46), Vector3(-2.84, 0.48, -1.58), wood_dark)

@@ -59,17 +59,17 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _mat_clear_glass() -> StandardMaterial3D:
-	# Thin clear glass tested cleanly for gl_compatibility: warm amber interior glow from outside (Tahap 13D-1)
+	# Thin clear glass tested cleanly for gl_compatibility: toned warm amber interior glow (Catatan 13D-1)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.96, 0.84, 0.64, 0.24)
-	m.roughness = 0.14
+	m.albedo_color = Color(0.76, 0.48, 0.18, 0.16)
+	m.roughness = 0.16
 	m.metallic = 0.06
 	m.emission_enabled = true
-	m.emission = Color(1.0, 0.70, 0.30, 1.0)
-	m.emission_energy_multiplier = 0.30
+	m.emission = Color(0.95, 0.48, 0.12, 1.0)
+	m.emission_energy_multiplier = 0.10
 	return m
 
 
@@ -89,7 +89,7 @@ func _build_exterior() -> void:
 	var iron_mat := _mat_solid(Color(0.13, 0.14, 0.18, 1.0), 0.45, 0.68)
 	var brass_mat := _mat_solid(Color(0.76, 0.60, 0.28, 1.0), 0.38, 0.55)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.25, 0.0, 0.90, Color(1.0, 0.58, 0.18, 1.0))
-	var glasshouse_bg := _mat_solid(Color(0.42, 0.34, 0.22, 1.0), 0.86, 0.0, 0.58, Color(1.0, 0.68, 0.26, 1.0))
+	var glasshouse_bg := _mat_solid(Color(0.24, 0.14, 0.08, 1.0), 0.90, 0.0, 0.22, Color(0.94, 0.46, 0.12, 1.0))
 
 	# ---------------------------------------------------------
 	# 1. LEFT MAIN LOW STONE COTTAGE (x = -2.70 .. +0.75, width 3.45m, depth 3.40m)
@@ -195,7 +195,7 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	_add_box(Vector3(gw, curb_h, gd), Vector3(gcx, curb_h * 0.5, gcz), stone_mat)
 	_add_box(Vector3(gw - 0.14, 1.96, 0.08), Vector3(gcx, 1.42, gz_back + 0.08), glasshouse_bg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var inner_glow_mat := StandardMaterial3D.new()
-	inner_glow_mat.albedo_color = Color(1.0, 0.74, 0.34, 0.24)
+	inner_glow_mat.albedo_color = Color(0.96, 0.48, 0.12, 0.10)
 	inner_glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	inner_glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	inner_glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -210,8 +210,8 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	gq_mi.position = Vector3(gcx, (curb_h + eave_h) * 0.5, gz_front - 0.10)
 	gq_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(gq_mi)
-	# Warm hanging botanical lantern inside glasshouse roof ridge
-	var inner_bulb := _mat_solid(Color(1.0, 0.78, 0.36, 1.0), 0.22, 0.0, 1.05, Color(1.0, 0.68, 0.24, 1.0))
+	# Warm amber hanging botanical lantern inside glasshouse roof ridge
+	var inner_bulb := _mat_solid(Color(0.94, 0.56, 0.18, 1.0), 0.24, 0.0, 0.66, Color(0.96, 0.48, 0.12, 1.0))
 	_add_box(Vector3(0.03, 0.34, 0.03), Vector3(gcx, 1.88, gcz + 0.10), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(0.18, 0.24, 0.18), Vector3(gcx, 1.62, gcz + 0.10), inner_bulb, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
@@ -224,10 +224,10 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	var pot_names: Array[String] = ["prop_pot_herb.png", "prop_pot_moonflower.png", "prop_pot_fern.png"]
 	for i in range(pot_xs.size()):
 		var px: float = pot_xs[i]
-		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
-		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
-	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
-	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
+		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
+		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
+	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
+	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
 
 	# Dark oak & iron corner posts, eaves sills, and top plates
 	var post_spots: Array[Vector2] = [

@@ -81,7 +81,6 @@ func _build_exterior() -> void:
 	var door_mat := _mat_tex("door_bakery_arched.png", 2.0, 2.0, Color(0.96, 0.90, 0.84, 1.0), 0.88, true)
 	var wood_trim := _mat_tex("wood_dark_beams.png", 1.4, 0.6, Color(0.92, 0.86, 0.80, 1.0), 0.90)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)
-	var stud_mat := _mat_solid(Color(0.68, 0.72, 0.80, 1.0), 0.34, 0.78)
 
 	# ---------------------------------------------------------
 	# 1. CHAMFERED 8-SIDED ROUNDED-CORNER COTTAGE BODY (4.64m x 2.96m x 2.24m)
@@ -185,7 +184,7 @@ func _build_exterior() -> void:
 		_add_box(Vector3(0.05, 0.05, 0.52), Vector3(bx, 1.82, front_z + 0.22), iron_mat, Vector3(20.0, 0.0, 0.0))
 
 	# ---------------------------------------------------------
-	# 5. STANDARDIZED ARCHED DOORWAY + VOUSSOIR ARCH + WALL LANTERN (right-front x = +1.08)
+	# 5. STANDARDIZED ARCHED DOORWAY + CLEAN ARCH CAP + WALL LANTERN (right-front x = +1.08)
 	# ---------------------------------------------------------
 	var door_x: float = 1.08
 	BuildingStandards.build_standard_door_assembly(
@@ -198,28 +197,17 @@ func _build_exterior() -> void:
 		iron_mat,
 		false
 	)
-	# Curved brick & stone keystone arch collar resting flush over lintel corners
-	for k in range(-3, 4):
-		var t_ang: float = float(k) * 0.25
-		var ax: float = door_x + sin(t_ang) * 0.50
-		var ay: float = 1.28 + cos(t_ang) * 0.34
-		var v_mat: Material = stone_trim if absi(k) in [0, 3] else brick_1x1
-		_add_box(Vector3(0.18, 0.15, 0.18), Vector3(ax, ay, front_z + 0.08), v_mat, Vector3(0.0, 0.0, -rad_to_deg(t_ang)))
+	# Simplified clean 3-stone arched lintel cap (replaces cluttered 7-block collar & 13 bright studs)
+	_add_box(Vector3(0.30, 0.12, 0.16), Vector3(door_x - 0.34, 1.54, front_z + 0.07), stone_trim, Vector3(0.0, 0.0, 14.0))
+	_add_box(Vector3(0.32, 0.14, 0.17), Vector3(door_x, 1.60, front_z + 0.08), stone_trim)
+	_add_box(Vector3(0.30, 0.12, 0.16), Vector3(door_x + 0.34, 1.54, front_z + 0.07), stone_trim, Vector3(0.0, 0.0, -14.0))
 
-	# Upper arched glowing door glass window (cleanly above top iron strap y=1.12) + mullion cross
-	var glass_y: float = 1.29
+	# Simple recessed upper door pane (clean glass, thin iron cross, no bulky frame or stud clutter)
+	var glass_y: float = 1.24
 	var glass_z: float = front_z + 0.095
-	_add_box(Vector3(0.34, 0.28, 0.04), Vector3(door_x, glass_y, glass_z - 0.01), wood_trim)
-	_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(door_x, glass_y, glass_z + 0.012), Vector2(0.28, 0.22), Color(0.98, 0.84, 0.48, 1.0))
-	_add_box(Vector3(0.30, 0.032, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
-	_add_box(Vector3(0.032, 0.24, 0.03), Vector3(door_x, glass_y, glass_z + 0.016), iron_mat)
-
-	# Bright wrought-iron studs (paku besi) along door hinge straps and oak borders
-	for sy in [0.49, 1.11]:
-		for sx in [-0.30, -0.15, 0.0, 0.15, 0.28]:
-			_add_box(Vector3(0.036, 0.036, 0.028), Vector3(door_x + sx, sy, front_z + 0.112), stud_mat)
-	for py in [0.22, 0.78, 1.32]:
-		_add_box(Vector3(0.032, 0.032, 0.024), Vector3(door_x - 0.34, py, front_z + 0.100), stud_mat)
+	_add_unshaded_pane(TEX_DIR + "window_knight_diamond.png", Vector3(door_x, glass_y, glass_z + 0.008), Vector2(0.24, 0.20), Color(0.94, 0.80, 0.46, 1.0))
+	_add_box(Vector3(0.25, 0.022, 0.02), Vector3(door_x, glass_y, glass_z + 0.014), iron_mat)
+	_add_box(Vector3(0.022, 0.21, 0.02), Vector3(door_x, glass_y, glass_z + 0.014), iron_mat)
 
 	# Wrought-iron hanging lantern beside door + LayeredOrganicFlame + calm warm OmniLight3D
 	var lan_pos := Vector3(door_x + 0.68, 1.48, front_z + 0.16)

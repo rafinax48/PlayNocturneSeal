@@ -404,52 +404,52 @@ func _build_dome_assembly(
 	brass_mat: Material,
 	win_dim: Material
 ) -> void:
-	# Square masonry plinth transition base (y = 3.50..3.92)
-	_add_box(Vector3(2.96, 0.42, 2.74), Vector3(0.0, 3.71, DOME_CZ), ivory_wall)
-	_add_box(Vector3(3.10, 0.10, 2.88), Vector3(0.0, 3.94, DOME_CZ), ivory_trim)
+	# Square masonry plinth transition base (y = 3.50..3.92 — widened slightly for fuller dome!)
+	_add_box(Vector3(3.42, 0.42, 2.94), Vector3(0.0, 3.71, DOME_CZ), ivory_wall)
+	_add_box(Vector3(3.56, 0.10, 3.06), Vector3(0.0, 3.94, DOME_CZ), ivory_trim)
 
-	# Circular pilastered stone drum (r = 1.38 m, y = 3.94..4.42 m)
+	# Circular pilastered stone drum (Tahap 13D-2: enlarged r = 1.62 m, y = 3.94..4.40 m)
 	var drum := CylinderMesh.new()
-	drum.top_radius = 1.38
-	drum.bottom_radius = 1.38
-	drum.height = 0.48
-	drum.radial_segments = 14
+	drum.top_radius = 1.62
+	drum.bottom_radius = 1.62
+	drum.height = 0.46
+	drum.radial_segments = 16
 	drum.rings = 1
 	var drum_mi := MeshInstance3D.new()
 	drum_mi.mesh = drum
 	drum_mi.material_override = ivory_wall
-	drum_mi.position = Vector3(0.0, 4.18, DOME_CZ)
+	drum_mi.position = Vector3(0.0, 4.17, DOME_CZ)
 	add_child(drum_mi)
 
 	# Drum ring cornice
 	var cornice := CylinderMesh.new()
-	cornice.top_radius = 1.48
-	cornice.bottom_radius = 1.44
+	cornice.top_radius = 1.72
+	cornice.bottom_radius = 1.68
 	cornice.height = 0.10
-	cornice.radial_segments = 14
+	cornice.radial_segments = 16
 	cornice.rings = 1
 	var cor_mi := MeshInstance3D.new()
 	cor_mi.mesh = cornice
 	cor_mi.material_override = ivory_trim
-	cor_mi.position = Vector3(0.0, 4.44, DOME_CZ)
+	cor_mi.position = Vector3(0.0, 4.42, DOME_CZ)
 	add_child(cor_mi)
 
 	# 8 raised drum pilasters & recessed clerestory slits around drum
 	for i in range(8):
 		var a: float = float(i) * TAU / 8.0
-		var px: float = sin(a) * 1.40
-		var pz: float = DOME_CZ + cos(a) * 1.40
-		_add_box(Vector3(0.16, 0.46, 0.12), Vector3(px, 4.18, pz), ivory_trim, Vector3(0.0, rad_to_deg(a), 0.0))
+		var px: float = sin(a) * 1.64
+		var pz: float = DOME_CZ + cos(a) * 1.64
+		_add_box(Vector3(0.17, 0.44, 0.12), Vector3(px, 4.17, pz), ivory_trim, Vector3(0.0, rad_to_deg(a), 0.0))
 
 		var wa: float = a + TAU / 16.0
-		var wx: float = sin(wa) * 1.37
-		var wz: float = DOME_CZ + cos(wa) * 1.37
-		_add_box(Vector3(0.18, 0.28, 0.06), Vector3(wx, 4.18, wz), win_dim, Vector3(0.0, rad_to_deg(wa), 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var wx: float = sin(wa) * 1.61
+		var wz: float = DOME_CZ + cos(wa) * 1.61
+		_add_box(Vector3(0.20, 0.26, 0.06), Vector3(wx, 4.17, wz), win_dim, Vector3(0.0, rad_to_deg(wa), 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Smooth patina-bronze hemisphere dome (r = 1.40 m, h = 0.80 m -> y = 4.38..5.18 m, finial 5.58 m)
+	# Smooth patina-bronze hemisphere dome (Tahap 13D-2: r = 1.66 m, h = 0.78 m -> y = 4.38..5.16 m, finial peak 5.60 m <= 5.62 m!)
 	var dome_base_y: float = 4.38
-	var dome_h: float = 0.80
-	var dome_mesh := _create_hemisphere_mesh(1.40, dome_h, 24, 10)
+	var dome_h: float = 0.78
+	var dome_mesh := _create_hemisphere_mesh(1.66, dome_h, 24, 10)
 	var dome_mi := MeshInstance3D.new()
 	dome_mi.mesh = dome_mesh
 	dome_mi.material_override = dome_patina
@@ -463,8 +463,8 @@ func _build_dome_assembly(
 		for seg in range(rib_segs):
 			var phi0: float = (float(seg) / float(rib_segs)) * (PI * 0.5)
 			var phi1: float = (float(seg + 1) / float(rib_segs)) * (PI * 0.5)
-			var p0 := Vector3(sin(theta) * cos(phi0) * 1.415, dome_base_y + sin(phi0) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi0) * 1.415)
-			var p1 := Vector3(sin(theta) * cos(phi1) * 1.415, dome_base_y + sin(phi1) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi1) * 1.415)
+			var p0 := Vector3(sin(theta) * cos(phi0) * 1.675, dome_base_y + sin(phi0) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi0) * 1.675)
+			var p1 := Vector3(sin(theta) * cos(phi1) * 1.675, dome_base_y + sin(phi1) * (dome_h + 0.015), DOME_CZ + cos(theta) * cos(phi1) * 1.675)
 			var mid := (p0 + p1) * 0.5
 			var seg_vec := p1 - p0
 			var seg_len := seg_vec.length() + 0.02
@@ -479,24 +479,24 @@ func _build_dome_assembly(
 			rib_mi.transform = Transform3D(Basis(right_dir, up_dir, fwd_dir), mid)
 			add_child(rib_mi)
 
-	# Cupola lantern (y = 5.18..5.40 m) + conical patina cap (5.40..5.54 m) + brass finial (5.60 m)
+	# Cupola lantern (y = 5.16..5.38 m) + conical patina cap (5.38..5.52 m) + brass finial (5.60 m <= 5.62 m!)
 	var cup := CylinderMesh.new()
-	cup.top_radius = 0.34
-	cup.bottom_radius = 0.36
+	cup.top_radius = 0.36
+	cup.bottom_radius = 0.38
 	cup.height = 0.22
 	cup.radial_segments = 10
 	cup.rings = 1
 	var cup_mi := MeshInstance3D.new()
 	cup_mi.mesh = cup
 	cup_mi.material_override = ivory_recess
-	cup_mi.position = Vector3(0.0, 5.29, DOME_CZ)
+	cup_mi.position = Vector3(0.0, 5.27, DOME_CZ)
 	add_child(cup_mi)
 
 	for ci in range(4):
 		var ca: float = float(ci) * PI * 0.5 + PI * 0.25
 		_add_box(
 			Vector3(0.14, 0.14, 0.06),
-			Vector3(sin(ca) * 0.33, 5.29, DOME_CZ + cos(ca) * 0.33),
+			Vector3(sin(ca) * 0.35, 5.27, DOME_CZ + cos(ca) * 0.35),
 			win_dim,
 			Vector3(0.0, rad_to_deg(ca), 0.0),
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -504,27 +504,27 @@ func _build_dome_assembly(
 
 	var cap := CylinderMesh.new()
 	cap.top_radius = 0.05
-	cap.bottom_radius = 0.44
-	cap.height = 0.16
+	cap.bottom_radius = 0.46
+	cap.height = 0.15
 	cap.radial_segments = 10
 	cap.rings = 1
 	var cap_mi := MeshInstance3D.new()
 	cap_mi.mesh = cap
 	cap_mi.material_override = dome_patina
-	cap_mi.position = Vector3(0.0, 5.47, DOME_CZ)
+	cap_mi.position = Vector3(0.0, 5.45, DOME_CZ)
 	add_child(cap_mi)
 
-	# Brass finial spire & orb (peak y = 5.62 m)
-	_add_box(Vector3(0.04, 0.11, 0.04), Vector3(0.0, 5.56, DOME_CZ), brass_mat)
+	# Brass finial spire & orb (peak y = 5.60 m <= 5.62 m)
+	_add_box(Vector3(0.04, 0.10, 0.04), Vector3(0.0, 5.54, DOME_CZ), brass_mat)
 	var orb := SphereMesh.new()
-	orb.radius = 0.05
-	orb.height = 0.10
+	orb.radius = 0.045
+	orb.height = 0.09
 	orb.radial_segments = 10
 	orb.rings = 6
 	var orb_mi := MeshInstance3D.new()
 	orb_mi.mesh = orb
 	orb_mi.material_override = brass_mat
-	orb_mi.position = Vector3(0.0, 5.58, DOME_CZ)
+	orb_mi.position = Vector3(0.0, 5.555, DOME_CZ)
 	add_child(orb_mi)
 
 

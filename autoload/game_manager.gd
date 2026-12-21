@@ -29,6 +29,34 @@ var current_stage_number: int = 1
 var current_stage_data: StageData = null
 var current_building_id: StringName = &""
 var lobby_return_pos: Vector2 = Vector2(0.0, -8.8)
+var _stashed_lobby: Node = null
+
+
+func _exit_tree() -> void:
+	clear_stashed_lobby()
+
+
+func stash_lobby_node(node: Node) -> void:
+	if _stashed_lobby != null and _stashed_lobby != node and is_instance_valid(_stashed_lobby):
+		_stashed_lobby.free()
+	_stashed_lobby = node
+
+
+func pop_stashed_lobby_node() -> Node:
+	var n: Node = _stashed_lobby
+	_stashed_lobby = null
+	if n != null and is_instance_valid(n):
+		return n
+	return null
+
+
+func clear_stashed_lobby() -> void:
+	if _stashed_lobby != null and is_instance_valid(_stashed_lobby):
+		if _stashed_lobby.get_parent() == null:
+			_stashed_lobby.free()
+		else:
+			_stashed_lobby.queue_free()
+	_stashed_lobby = null
 
 
 func _ready() -> void:
@@ -80,6 +108,7 @@ func set_state(new_state: GameState) -> void:
 
 
 func start_stage(stage_num: int) -> void:
+	clear_stashed_lobby()
 	current_stage_number = clampi(stage_num, 1, TOTAL_STAGES)
 	current_stage_data = get_stage_data(current_stage_number)
 	PoolManager.clear_all()
@@ -101,6 +130,7 @@ func go_to_lobby(reset_spawn: bool = true) -> void:
 	player = null
 	current_building_id = &""
 	if reset_spawn:
+		clear_stashed_lobby()
 		lobby_return_pos = Vector2(0.0, -8.8)
 	set_state(GameState.LOBBY)
 	get_tree().change_scene_to_file(LOBBY_SCENE)
@@ -112,10 +142,42 @@ func enter_building(building_id: StringName, return_pos: Vector2) -> void:
 	current_building_id = building_id
 	lobby_return_pos = return_pos
 	set_state(GameState.LOBBY)
-	get_tree().change_scene_to_file(INTERIOR_SCENE)
+
+	var tree := get_tree()
+	var cur := tree.current_scene
+	if cur != null and cur.scene_file_path == LOBBY_SCENE:
+		var root := tree.root
+		if cur.get_parent() == root:
+			root.remove_child(cur)
+		stash_lobby_node(cur)
+		var int_packed := load(INTERIOR_SCENE) as PackedScene
+		if int_packed != null:
+			var int_inst := int_packed.instantiate()
+			root.add_child(int_inst)
+			tree.current_scene = int_inst
+			return
+	tree.change_scene_to_file(INTERIOR_SCENE)
 
 
 func exit_building_to_lobby() -> void:
+	var restored := pop_stashed_lobby_node()
+	if restored != null:
+		PoolManager.clear_all()
+		player = null
+		current_building_id = &""
+		set_state(GameState.LOBBY)
+		var tree := get_tree()
+		var root := tree.root
+		var cur := tree.current_scene
+		if cur != null and cur != restored:
+			if cur.get_parent() == root:
+				root.remove_child(cur)
+			cur.queue_free()
+		root.add_child(restored)
+		tree.current_scene = restored
+		if restored.has_method(&"on_return_from_building"):
+			restored.call(&"on_return_from_building")
+		return
 	go_to_lobby(false)
 
 
@@ -124,6 +186,7 @@ func go_to_arena() -> void:
 
 
 func go_to_main_menu() -> void:
+	clear_stashed_lobby()
 	PoolManager.clear_all()
 	player = null
 	set_state(GameState.MENU)

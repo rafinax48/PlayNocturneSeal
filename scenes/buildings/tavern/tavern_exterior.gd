@@ -172,13 +172,12 @@ func _build_exterior() -> void:
 	_build_shuttered_window(Vector3(0.62, 3.06, -0.75), Vector2(0.92, 0.76), wood_dark, teal_shutter, win_moon)
 	_build_shuttered_window(Vector3(2.08, 3.06, -0.75), Vector2(0.62, 0.74), wood_dark, teal_shutter, win_dim)
 
-	# Fix #4: Prominent wrought-iron hanging bracket + large Tankard & Moon signboard on west jetty corner!
-	# Positioned cleanly in camera's lit zone, 100% clear to the LEFT of door label (x = -0.78)!
-	_add_box(Vector3(0.76, 0.07, 0.07), Vector3(-3.04, 2.94, -0.58), iron_mat)
-	_add_box(Vector3(0.52, 0.05, 0.05), Vector3(-2.96, 2.74, -0.58), iron_mat, Vector3(0.0, 0.0, 42.0))
-	_add_box(Vector3(0.08, 0.08, 0.08), Vector3(-3.40, 2.94, -0.58), brass_moon)
-	# (Prop 1/4) Large Tankard + Crescent Moon Signboard naturally lit so it pops cleanly against dark night trees!
-	var sign_sp := _add_ext_sprite("sign_tavern_moonlit_tankard.png", Vector3(-3.08, 2.40, -0.56), 0.98, "center", Color(0.84, 0.80, 0.76, 1.0))
+	# Tahap 13D-2: Enlarged ~1.5x hanging Tankard & Moon signboard on west jetty corner, 100% clear of door label (x = -0.78, y = 3.88)!
+	_add_box(Vector3(1.08, 0.08, 0.08), Vector3(-3.24, 3.20, -0.58), iron_mat)
+	_add_box(Vector3(0.72, 0.06, 0.06), Vector3(-3.08, 2.92, -0.58), iron_mat, Vector3(0.0, 0.0, 42.0))
+	_add_box(Vector3(0.10, 0.10, 0.10), Vector3(-3.76, 3.20, -0.58), brass_moon)
+	# (Prop 1/4) Bold 1.5x Tankard + Crescent Moon Signboard (0.98m -> 1.48m) hanging cleanly off west jetty!
+	var sign_sp := _add_ext_sprite("sign_tavern_moonlit_tankard.png", Vector3(-3.34, 2.38, -0.56), 1.48, "center", Color(0.86, 0.82, 0.78, 1.0))
 	sign_sp.shaded = false
 
 	# (Props 2-4/4) East timber terrace bench, stacked ale kegs & brass terrace lantern w/ potted herbs!

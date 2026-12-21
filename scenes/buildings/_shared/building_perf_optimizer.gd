@@ -1,7 +1,14 @@
 extends RefCounted
 
-# Non-destructive runtime/build optimization helpers for Tahap 13C.
+# Non-destructive runtime/build optimization helpers for Tahap 13C / 13D-2.
 # Never modifies source geometry definitions so Tahap 13D edits stay effortless.
+# Caches SurfaceTool-merged ArrayMesh batches per group_tag so warm reloads skip CPU re-merging.
+
+static var _merge_cache: Dictionary = {}
+
+
+static func clear_merge_cache() -> void:
+	_merge_cache.clear()
 
 
 static func disable_micro_mesh_shadows(root: Node3D) -> int:
@@ -101,6 +108,34 @@ static func merge_static_meshes(root: Node3D, group_tag: String = "MergedStatic"
 	container.name = group_tag
 	root.add_child(container)
 
+	# Fast path: reuse cached merged ArrayMesh batches for this building/interior tag (skips SurfaceTool CPU merge)
+	if not group_tag.is_empty() and _merge_cache.has(group_tag):
+		var cached_batches: Array = _merge_cache[group_tag] as Array
+		for key in buckets.keys():
+			var b: Dictionary = buckets[key]
+			var nodes: Array = b["nodes"]
+			if nodes.size() < 2:
+				continue
+			for mi_var in nodes:
+				var mi := mi_var as MeshInstance3D
+				if mi.get_parent() != null:
+					mi.get_parent().remove_child(mi)
+				mi.queue_free()
+				merged_count += 1
+		for cb_var in cached_batches:
+			var cb: Dictionary = cb_var as Dictionary
+			var batch_mi := MeshInstance3D.new()
+			batch_mi.name = "Batch_%d" % batch_count
+			batch_mi.mesh = cb["mesh"] as ArrayMesh
+			batch_mi.material_override = cb["mat"] as Material
+			batch_mi.cast_shadow = int(cb["cast_shadow"]) as GeometryInstance3D.ShadowCastingSetting
+			container.add_child(batch_mi)
+			batch_count += 1
+		if batch_count == 0:
+			container.queue_free()
+		return {"merged_source_meshes": merged_count, "created_batches": batch_count, "cache_hit": true}
+
+	var new_cache_batches: Array[Dictionary] = []
 	for key in buckets.keys():
 		var b: Dictionary = buckets[key]
 		var nodes: Array = b["nodes"]
@@ -121,12 +156,19 @@ static func merge_static_meshes(root: Node3D, group_tag: String = "MergedStatic"
 		var merged_mesh: ArrayMesh = st.commit()
 		if merged_mesh == null or merged_mesh.get_surface_count() == 0:
 			continue
+		var batch_mat: Material = b["mat"] as Material
+		var batch_shadow: int = int(b["cast_shadow"])
 		var batch_mi := MeshInstance3D.new()
 		batch_mi.name = "Batch_%d" % batch_count
 		batch_mi.mesh = merged_mesh
-		batch_mi.material_override = b["mat"] as Material
-		batch_mi.cast_shadow = int(b["cast_shadow"]) as GeometryInstance3D.ShadowCastingSetting
+		batch_mi.material_override = batch_mat
+		batch_mi.cast_shadow = batch_shadow as GeometryInstance3D.ShadowCastingSetting
 		container.add_child(batch_mi)
+		new_cache_batches.append({
+			"mesh": merged_mesh,
+			"mat": batch_mat,
+			"cast_shadow": batch_shadow,
+		})
 		for mi in to_remove:
 			if mi.get_parent() != null:
 				mi.get_parent().remove_child(mi)
@@ -134,9 +176,11 @@ static func merge_static_meshes(root: Node3D, group_tag: String = "MergedStatic"
 		merged_count += added_any
 		batch_count += 1
 
+	if not group_tag.is_empty() and batch_count > 0:
+		_merge_cache[group_tag] = new_cache_batches
 	if batch_count == 0:
 		container.queue_free()
-	return {"merged_source_meshes": merged_count, "created_batches": batch_count}
+	return {"merged_source_meshes": merged_count, "created_batches": batch_count, "cache_hit": false}
 
 
 static func _collect_script_referenced_node_ids(obj: Object, out_ids: Dictionary) -> void:

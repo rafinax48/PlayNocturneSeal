@@ -82,10 +82,10 @@
 
 - [ ] **(a) Lantai dan dinding samping interior `cottage_se` terlalu gelap (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
   - Naikkan keterbacaan lantai papan kayu/batu dan dinding samping gelap agar detail ruangan tetap jelas tanpa menghilangkan suasana hangat malam.
-- [ ] **(b) Oven terlalu jenuh dan bersegi (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
-  - Kurangi kejenuhan merah bata oven serta haluskan segmen kubah oven bata interior agar siluet kubahnya lebih membulat alami.
-- [ ] **(c) Pintu eksterior terlalu ramai (`scenes/buildings/cottage_se/cottage_se_exterior.gd`)**:
-  - Sederhanakan ornamen di sekitar/atas pintu eksterior (pita, paku, dan susunan batu lengkung) agar pintu lebih rapi dan tidak penuh sesak.
+- [x] **(b) Oven terlalu jenuh dan bersegi (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
+  - Kurangi kejenuhan merah bata oven serta haluskan segmen kubah oven bata interior agar siluet kubahnya lebih membulat alami. *(Selesai Tahap 13D-2: kubah 16-segmen × 7-ring dalam 1 ArrayMesh halus + tint bata terakota teredam).*
+- [x] **(c) Pintu eksterior terlalu ramai (`scenes/buildings/cottage_se/cottage_se_exterior.gd`)**:
+  - Sederhanakan ornamen di sekitar/atas pintu eksterior (pita, paku, dan susunan batu lengkung) agar pintu lebih rapi dan tidak penuh sesak. *(Selesai Tahap 13D-2: hapus 13 paku perak & ringkas lengkung batu ke 3 batu ambang rapi).*
 - [ ] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
   - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan sprite Otto dan konsep.
 
@@ -94,12 +94,12 @@
 
 - [ ] **(a) Sprite Pip dan 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali, samakan skala dengan Kuroha (`assets/sprites/npcs/merchant_pip.png`, `assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
   - Ganti aset buatan skrip PIL dengan hasil Nano Banana dan sesuaikan skala visual Pip agar seproporsi dengan Kuroha.
-- [ ] **(b) Lantai interior terlalu besar dan bergaris hitam (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/textures/floor_market_cobble_worn.png`)**:
-  - Perkecil skala ubin batu lantai dan perhalus celah/garis mortar hitam agar tidak tampak terlalu kontras dan kasar.
-- [ ] **(c) Pulau rempah tengah kecil dan rendah (`scenes/buildings/market_hall/market_hall_interior.gd`)**:
-  - Perbesar dan tinggikan sedikit proporsi pulau lapak rempah tengah agar lebih berisi sebagai titik fokus ruangan tanpa menghalangi Pip.
-- [ ] **(d) Peti pojok terlihat datar (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/props/prop_market_crates_stack.png`)**:
-  - Perkuat volume/perspektif 3/4 tumpukan peti dagangan di pojok ruangan (atau kombinasikan mesh peti bertekstur) agar tidak tampak seperti tempelan datar.
+- [x] **(b) Lantai interior terlalu besar dan bergaris hitam (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/textures/floor_market_cobble_worn.png`)**:
+  - Perkecil skala ubin batu lantai dan perhalus celah/garis mortar hitam agar tidak tampak terlalu kontras dan kasar. *(Selesai Tahap 13D-2: skala ubin ~0,5 m & mortar gelap diperhalus tanpa grid hitam).*
+- [x] **(c) Pulau rempah tengah kecil dan rendah (`scenes/buildings/market_hall/market_hall_interior.gd`)**:
+  - Perbesar dan tinggikan sedikit proporsi pulau lapak rempah tengah agar lebih berisi sebagai titik fokus ruangan tanpa menghalangi Pip. *(Selesai Tahap 13D-2: diperbesar ke 3,64×1,66 m + tingkat atas & gantry lampion).*
+- [x] **(d) Peti pojok terlihat datar (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/props/prop_market_crates_stack.png`)**:
+  - Perkuat volume/perspektif 3/4 tumpukan peti dagangan di pojok ruangan (atau kombinasikan mesh peti bertekstur) agar tidak tampak seperti tempelan datar. *(Selesai Tahap 13D-2: tumpukan peti 3D berbingkai kayu & pita besi di kedua pojok depan).*
 - [ ] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
   - Pecah keteraturan pola kotak tambal-sulam pada atap tenda agar terlihat lebih organik dan tidak repetitif.
 
@@ -107,33 +107,33 @@
 - **Utang Eksterior (Tahap 9A — dikerjakan saat fase polesan akhir)**:
   - [ ] `(a)` Pintu mahoni eksterior terlalu oranye (gelapkan/dinginkan sedikit).
   - [ ] `(b)` Label pintu menutupi sebagian *entablature*.
-  - [ ] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah.
+  - [x] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah. *(Selesai Tahap 13D-2: radius drum 1,38→1,62 m & kubah 1,40→1,66 m, puncak tetap 5,60 m ≤ 5,62 m).*
   - [ ] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth).
 - **Utang Interior & Sprite (Tahap 9B — dikerjakan saat fase polesan akhir)**:
   - [ ] `(e)` Proporsi sprite Aurelia (sedikit lebih lebar dari Kuroha — rapikan proporsi).
-  - [ ] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar.
-  - [ ] `(g)` Bola dunia (*globe*) dipoles ulang agar lebih menyatu dengan pencahayaan ruang.
+  - [x] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar. *(Selesai Tahap 13D-2: WALL_H 3,12→2,94 m & look_offset.y 2,38→2,00).*
+  - [x] `(g)` Bola dunia (*globe*) dipoles ulang agar lebih menyatu dengan pencahayaan ruang. *(Selesai Tahap 13D-2: diberi alas kayu 3D & bayangan kontak agar tidak melayang).*
 
 ### Tahap 10 — Rumah Bangsawan (`noble_manor`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
   - [ ] `(a)` Skala sprite Lord Valerian — cek dan selaraskan tinggi/lebar terhadap Kuroha.
-  - [ ] `(b)` Potret Lord di dinding barat-utara sedikit tertutup panel HUD kiri atas.
-  - [ ] `(c)` Lampu gantung berada di jalur pandang atas bufet perak.
-  - [ ] `(d)` Cek keterbacaan permadani dinding dan detail bufet perak.
-  - [ ] `(e)` Separuh depan aula di sisi kiri masih terasa kosong.
+  - [x] `(b)` Potret Lord di dinding barat-utara sedikit tertutup panel HUD kiri atas. *(Selesai Tahap 13D-2: dipindah ke dinding tengah-utara yang bersih).*
+  - [x] `(c)` Lampu gantung berada di jalur pandang atas bufet perak. *(Selesai Tahap 13D-2: lampu gantung digeser maju ke atas meja makan, bufet perak bersih terbaca).*
+  - [x] `(d)` Cek keterbacaan permadani dinding dan detail bufet perak. *(Selesai Tahap 13D-2: permadani diturunkan & digeser bebas HUD; bufet perak diperjelas).*
+  - [x] `(e)` Separuh depan aula di sisi kiri masih terasa kosong. *(Selesai Tahap 13D-2: diisi sudut duduk dari prop manor yang sudah ada).*
 
 ### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
-  - [ ] `(a)` Pintu eksterior terlalu pucat keabuan — butuh ek cokelat hangat.
-  - [ ] `(b)` Interior masih terasa lapang dan prop kecil/renggang.
-  - [ ] `(c)` Setengah-dinding terbaca seperti papan berdiri sendiri.
-  - [ ] `(d)` Cek keterbacaan debu arang di lantai.
+  - [x] `(a)` Pintu eksterior terlalu pucat keabuan — butuh ek cokelat hangat. *(Selesai Tahap 13B).*
+  - [x] `(b)` Interior masih terasa lapang dan prop kecil/renggang. *(Selesai Tahap 13D-2: prop separuh depan diperbesar & dirapatkan dengan prop bengkel yang ada).*
+  - [x] `(c)` Setengah-dinding terbaca seperti papan berdiri sendiri. *(Selesai Tahap 13D-2: disambungkan ke dinding selatan & tiang-balok struktural ke dinding barat).*
+  - [x] `(d)` Cek keterbacaan debu arang di lantai. *(Selesai Tahap 13D-2: noda arang digelapkan + potongan arang 3D matte tersebar di sekitar tungku & lantai).*
 
 ### Tahap 12 — The Moonlit Tankard (`tavern`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
-  - [ ] `(a)` Papan nama besar sisi barat terlalu kecil — perbesar sedikit agar lebih megah terbaca dari jalan.
-  - [ ] `(b)` Label pintu menumpuk di balok *jetty* — rapikan ketinggian/posisi agar bersih di bidang plester/atap.
-  - [ ] `(c)` Pojok kiri-bawah interior masih terasa kosong.
+  - [x] `(a)` Papan nama besar sisi barat terlalu kecil — perbesar sedikit agar lebih megah terbaca dari jalan. *(Selesai Tahap 13D-2: diperbesar ~1,5× dari 0,98 m ke 1,48 m, bebas dari label).*
+  - [x] `(b)` Label pintu menumpuk di balok *jetty* — rapikan ketinggian/posisi agar bersih di bidang plester/atap. *(Selesai Tahap 13B).*
+  - [x] `(c)` Pojok kiri-bawah interior masih terasa kosong. *(Selesai Tahap 13D-2: diisi tong bir, koper, & pot herba tavern yang sudah ada).*
 
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*

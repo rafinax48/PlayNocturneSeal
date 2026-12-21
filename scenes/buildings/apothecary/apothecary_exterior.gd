@@ -94,10 +94,10 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _build_exterior() -> void:
-	# Tahap 13D-1: neutralized tower stone + darkened deep plum roof (zero neon violet!)
+	# Catatan 13D-1: shift indigo-blue roof texture cleanly into deep reddish-plum (ungu kemerahan tua)
 	var stone_drum_1x1 := _mat_tex("stone_apothecary_tower.png", 2.0, 2.0, Color(1.24, 1.18, 1.16, 1.0), 0.88, Color.BLACK, 0.0, true)
-	var roof_purple_1x1 := _mat_tex("roof_purple_scales.png", 2.0, 2.0, Color(0.78, 0.56, 0.86, 1.0), 0.84, Color.BLACK, 0.0, true)
-	var roof_eave_mat := _mat_tex("roof_purple_scales.png", 2.0, 1.6, Color(0.72, 0.52, 0.80, 1.0), 0.86)
+	var roof_purple_1x1 := _mat_tex("roof_purple_scales.png", 2.0, 2.0, Color(1.32, 0.42, 0.52, 1.0), 0.86, Color.BLACK, 0.0, true)
+	var roof_eave_mat := _mat_tex("roof_purple_scales.png", 2.0, 1.6, Color(1.24, 0.38, 0.48, 1.0), 0.88)
 	var stone_trim := _mat_tex("stone_apothecary_tower.png", 1.8, 0.6, Color(1.16, 1.12, 1.10, 1.0), 0.90)
 	var stone_soot := _mat_tex("stone_apothecary_tower.png", 1.2, 1.0, Color(0.84, 0.80, 0.80, 1.0), 0.94)
 	var wood_dark := _mat_tex("wood_dark_beams.png", 1.2, 1.8, Color(0.88, 0.84, 0.80, 1.0), 0.88)

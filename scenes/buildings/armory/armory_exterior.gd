@@ -13,8 +13,8 @@ var _time_accum: float = 0.0
 
 
 func _ready() -> void:
-	# Explicit label sits cleanly above shield+anvil crest and center battlements
-	set_meta(&"door_label_y", 3.65)
+	# Explicit label sits cleanly above shield+anvil crest and taller battlements (Tahap 13D-1)
+	set_meta(&"door_label_y", 3.92)
 	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
@@ -73,13 +73,13 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _build_exterior() -> void:
-	# Strictly flat fortified stone bastion keep (ZERO gable roof, ZERO crossed swords!) — night-legible tone
-	var wall_center := _mat_tex("stone_armory_ashlar.png", 3.0, 2.86, Color(1.22, 1.20, 1.18, 1.0), 0.88)
-	var wall_tower := _mat_tex("stone_armory_ashlar.png", 1.48, 3.08, Color(1.26, 1.24, 1.22, 1.0), 0.88)
-	var stone_trim := _mat_tex("stone_foundation_dark.png", 2.0, 0.45, Color(1.06, 1.06, 1.08, 1.0), 0.90)
-	var roof_deck := _mat_tex("floor_armory_flagstone.png", 5.6, 3.5, Color(1.04, 1.04, 1.06, 1.0), 0.90)
+	# Tahap 13D-1: neutralized warm-gray weathered bastion stone (eliminating blue cast!)
+	var wall_center := _mat_tex("stone_armory_ashlar.png", 3.0, 2.86, Color(1.36, 1.16, 0.94, 1.0), 0.88)
+	var wall_tower := _mat_tex("stone_armory_ashlar.png", 1.48, 3.08, Color(1.40, 1.20, 0.96, 1.0), 0.88)
+	var stone_trim := _mat_tex("stone_foundation_dark.png", 2.0, 0.45, Color(1.18, 1.08, 0.94, 1.0), 0.90)
+	var roof_deck := _mat_tex("floor_armory_flagstone.png", 5.6, 3.5, Color(1.20, 1.08, 0.92, 1.0), 0.90)
 	roof_deck.metallic_specular = 0.0
-	var merlon_mat := _mat_tex("stone_armory_ashlar.png", 0.65, 0.55, Color(1.24, 1.22, 1.20, 1.0), 0.88)
+	var merlon_mat := _mat_tex("stone_armory_ashlar.png", 0.65, 0.72, Color(1.38, 1.18, 0.95, 1.0), 0.88)
 
 	# Contrasting gunmetal-bronze iron door & brightened carved limestone arch frame (Tahap 13B-C)
 	var arch_stone_mat := _mat_tex("stone_foundation_dark.png", 1.8, 0.8, Color(1.22, 1.18, 1.12, 1.0), 0.88)
@@ -133,35 +133,35 @@ func _build_exterior() -> void:
 	# Flat inner rooftop deck
 	_add_box(Vector3(LOT_W - 0.18, 0.16, LOT_D - 0.28), Vector3(0.0, center_h - 0.02, -LOT_D * 0.5), roof_deck)
 
-	# Front Bastion Parapet Coping & Rectangular Stone Merlons (clearly readable against night sky!)
-	# Center bay continuous parapet coping + 3 crisp merlons (x = -0.92, 0.0, +0.92)
+	# Tahap 13D-1: taller bold fortress merlons (gerigi benteng lebih tegas!)
+	# Center bay continuous parapet coping + 3 taller merlons (x = -0.92, 0.0, +0.92)
 	_add_box(Vector3(center_w + 0.12, 0.16, 0.32), Vector3(0.0, center_h + 0.08, -0.10), stone_trim)
 	for mx in [-0.92, 0.0, 0.92]:
-		_add_box(Vector3(0.54, 0.44, 0.28), Vector3(mx, center_h + 0.38, -0.10), merlon_mat)
-		_add_box(Vector3(0.60, 0.08, 0.34), Vector3(mx, center_h + 0.62, -0.10), stone_trim)
+		_add_box(Vector3(0.54, 0.68, 0.28), Vector3(mx, center_h + 0.50, -0.10), merlon_mat)
+		_add_box(Vector3(0.60, 0.08, 0.34), Vector3(mx, center_h + 0.86, -0.10), stone_trim)
 
-	# Left & Right Tower Front Parapets + 2 crisp merlons per tower (y reaches 3.70m!)
+	# Left & Right Tower Front Parapets + 2 taller merlons per tower (y reaches 3.98m!)
 	for sx in [-1.0, 1.0]:
 		var tx: float = sx * 2.16
 		_add_box(Vector3(tw + 0.12, 0.16, 0.32), Vector3(tx, th + 0.08, 0.04), stone_trim)
 		for off_x in [-0.38, 0.38]:
-			_add_box(Vector3(0.50, 0.46, 0.28), Vector3(tx + off_x, th + 0.39, 0.04), merlon_mat)
-			_add_box(Vector3(0.56, 0.08, 0.34), Vector3(tx + off_x, th + 0.64, 0.04), stone_trim)
+			_add_box(Vector3(0.50, 0.72, 0.28), Vector3(tx + off_x, th + 0.52, 0.04), merlon_mat)
+			_add_box(Vector3(0.56, 0.08, 0.34), Vector3(tx + off_x, th + 0.90, 0.04), stone_trim)
 
-	# Side & Back Parapet Battlements (so rooftop silhouette is framed on all 4 edges!)
+	# Side & Back Parapet Battlements (matched taller silhouette!)
 	var rear_par_y: float = th + 0.08
 	_add_box(Vector3(LOT_W + 0.08, 0.28, 0.32), Vector3(0.0, rear_par_y, -LOT_D + 0.18), stone_trim)
 	for rx_i in range(6):
 		var rx: float = -2.35 + float(rx_i) * 0.94
-		_add_box(Vector3(0.52, 0.44, 0.28), Vector3(rx, rear_par_y + 0.36, -LOT_D + 0.18), merlon_mat)
-		_add_box(Vector3(0.58, 0.08, 0.34), Vector3(rx, rear_par_y + 0.60, -LOT_D + 0.18), stone_trim)
+		_add_box(Vector3(0.52, 0.64, 0.28), Vector3(rx, rear_par_y + 0.46, -LOT_D + 0.18), merlon_mat)
+		_add_box(Vector3(0.58, 0.08, 0.34), Vector3(rx, rear_par_y + 0.80, -LOT_D + 0.18), stone_trim)
 
 	for sx in [-1.0, 1.0]:
 		var ex: float = sx * (LOT_W * 0.5 - 0.12)
 		_add_box(Vector3(0.28, 0.22, td - 0.24), Vector3(ex, th + 0.04, tcz), stone_trim)
 		for sz_i in range(3):
 			var sz: float = -0.82 - float(sz_i) * 1.05
-			_add_box(Vector3(0.26, 0.38, 0.52), Vector3(ex, th + 0.34, sz), merlon_mat)
+			_add_box(Vector3(0.26, 0.58, 0.52), Vector3(ex, th + 0.44, sz), merlon_mat)
 
 	# ---------------------------------------------------------
 	# 3. RECESSED ARCHWAY + STUDDED HEAVY IRON DOOR (aligned to DoorAnchor x = 0.0, high contrast vs bastion stone)

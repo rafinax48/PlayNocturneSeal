@@ -80,14 +80,14 @@ func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0, em_e
 
 
 func _build_exterior() -> void:
-	# Night-safe muted warm ivory palette (calibrated to center luma ~46, zero night glare)
-	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.39, 0.38, 0.36, 1.0), 0.95)
-	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.34, 0.33, 0.32, 1.0), 0.95)
-	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.43, 0.41, 0.40, 1.0), 0.93)
-	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.30, 0.29, 0.28, 1.0), 0.96)
-	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.43, 0.41, 0.40, 1.0), 0.92)
-	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.35, 0.34, 0.33, 1.0), 0.95)
-	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.38, 0.37, 0.35, 1.0), 0.94)
+	# Catatan 13C #1: paler classical moonlit ivory landmark calibrated to 13B harmonic range (~52-55 luma, 0 extra lights)
+	var ivory_wall := _mat_tex("stone_library_ivory.png", BODY_W, WALL_TOP_Y - PODIUM_H, Color(0.49, 0.48, 0.45, 1.0), 0.94)
+	var ivory_side := _mat_tex("stone_library_ivory.png", BODY_D, WALL_TOP_Y - PODIUM_H, Color(0.41, 0.40, 0.38, 1.0), 0.94)
+	var ivory_trim := _mat_tex("stone_library_ivory.png", 1.8, 0.7, Color(0.54, 0.52, 0.48, 1.0), 0.92)
+	var ivory_recess := _mat_tex("stone_library_ivory.png", 2.2, 1.2, Color(0.36, 0.35, 0.33, 1.0), 0.95)
+	var ivory_fluted := _mat_tex("stone_library_fluted.png", 0.95, 2.55, Color(0.56, 0.54, 0.50, 1.0), 0.91)
+	var plinth_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.6, Color(0.43, 0.42, 0.40, 1.0), 0.94)
+	var step_mat := _mat_tex("stone_library_ivory.png", 2.8, 0.4, Color(0.46, 0.45, 0.42, 1.0), 0.93)
 	var dome_patina := _mat_tex("dome_library_patina.png", 4.0, 2.0, Color(0.68, 0.72, 0.70, 1.0), 0.82, false, Vector2(4.0, 1.2))
 	dome_patina.cull_mode = BaseMaterial3D.CULL_DISABLED
 	# Cooled deep mahogany door (reduced orange cast per Tahap 13B-C)

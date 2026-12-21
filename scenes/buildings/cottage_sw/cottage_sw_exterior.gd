@@ -59,17 +59,17 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _mat_clear_glass() -> StandardMaterial3D:
-	# Thin clear glass tested cleanly for gl_compatibility: alpha blend, no depth write, double-sided
+	# Thin clear glass tested cleanly for gl_compatibility: warm amber interior glow from outside (Tahap 13D-1)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.74, 0.88, 0.96, 0.20)
+	m.albedo_color = Color(0.96, 0.84, 0.64, 0.24)
 	m.roughness = 0.14
-	m.metallic = 0.08
+	m.metallic = 0.06
 	m.emission_enabled = true
-	m.emission = Color(0.50, 0.72, 0.86, 1.0)
-	m.emission_energy_multiplier = 0.10
+	m.emission = Color(1.0, 0.70, 0.30, 1.0)
+	m.emission_energy_multiplier = 0.30
 	return m
 
 
@@ -77,8 +77,8 @@ func _build_exterior() -> void:
 	var stone_wall := _mat_tex("stone_foundation_dark.png", 3.6, 1.92, Color(0.92, 0.94, 0.98, 1.0))
 	var stone_plinth := _mat_tex("stone_foundation_dark.png", 5.4, 0.42, Color(0.84, 0.86, 0.92, 1.0))
 	var stone_gable := _mat_tex("stone_foundation_dark.png", 3.4, 1.6)
-	# Dense proportional mossy wood shingle roof UVs (Vector2(2.6, 1.8) = 32 px/m crisp shingle rows!)
-	var roof_mossy := _mat_tex("roof_wood_mossy.png", 3.8, 2.6, Color.WHITE, 0.86, Color.BLACK, 0.0, false, Vector2(2.6, 1.8))
+	# Tahap 13D-1: denser 32 px/m mossy wood shingle roof UVs (smaller, crisper shakes!)
+	var roof_mossy := _mat_tex("roof_wood_mossy.png", 3.8, 2.6, Color.WHITE, 0.86, Color.BLACK, 0.0, false, Vector2(5.0, 3.4))
 	var wood_dark := _mat_tex("wood_dark_beams.png", 1.4, 1.8)
 	var wood_warm := _mat_tex("wood_floor_warm.png", 1.6, 1.4)
 
@@ -89,7 +89,7 @@ func _build_exterior() -> void:
 	var iron_mat := _mat_solid(Color(0.13, 0.14, 0.18, 1.0), 0.45, 0.68)
 	var brass_mat := _mat_solid(Color(0.76, 0.60, 0.28, 1.0), 0.38, 0.55)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.25, 0.0, 0.90, Color(1.0, 0.58, 0.18, 1.0))
-	var glasshouse_bg := _mat_solid(Color(0.24, 0.21, 0.18, 1.0), 0.88, 0.0, 0.18, Color(0.92, 0.58, 0.22, 1.0))
+	var glasshouse_bg := _mat_solid(Color(0.42, 0.34, 0.22, 1.0), 0.86, 0.0, 0.58, Color(1.0, 0.68, 0.26, 1.0))
 
 	# ---------------------------------------------------------
 	# 1. LEFT MAIN LOW STONE COTTAGE (x = -2.70 .. +0.75, width 3.45m, depth 3.40m)
@@ -191,9 +191,29 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	var eave_h: float = 1.66
 	var back_h: float = 2.52
 
-	# Low stone curb perimeter + interior flagstone floor + warm rear lit showcase backdrop
+	# Low stone curb perimeter + interior flagstone floor + warm rear lit showcase backdrop + hanging interior amber glow (0 extra OmniLights!)
 	_add_box(Vector3(gw, curb_h, gd), Vector3(gcx, curb_h * 0.5, gcz), stone_mat)
 	_add_box(Vector3(gw - 0.14, 1.96, 0.08), Vector3(gcx, 1.42, gz_back + 0.08), glasshouse_bg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var inner_glow_mat := StandardMaterial3D.new()
+	inner_glow_mat.albedo_color = Color(1.0, 0.74, 0.34, 0.24)
+	inner_glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	inner_glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	inner_glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inner_glow_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	inner_glow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gq := QuadMesh.new()
+	gq.size = Vector2(gw - 0.14, eave_h - curb_h - 0.10)
+	var gq_mi := MeshInstance3D.new()
+	gq_mi.name = "GlasshouseWarmGlow"
+	gq_mi.mesh = gq
+	gq_mi.material_override = inner_glow_mat
+	gq_mi.position = Vector3(gcx, (curb_h + eave_h) * 0.5, gz_front - 0.10)
+	gq_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(gq_mi)
+	# Warm hanging botanical lantern inside glasshouse roof ridge
+	var inner_bulb := _mat_solid(Color(1.0, 0.78, 0.36, 1.0), 0.22, 0.0, 1.05, Color(1.0, 0.68, 0.24, 1.0))
+	_add_box(Vector3(0.03, 0.34, 0.03), Vector3(gcx, 1.88, gcz + 0.10), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.18, 0.24, 0.18), Vector3(gcx, 1.62, gcz + 0.10), inner_bulb, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# Visible tiered wooden herb shelves & pixel-art herb pots / seedling trays INSIDE the glasshouse
 	_add_box(Vector3(gw - 0.34, 0.06, 0.34), Vector3(gcx, 0.86, gcz - 0.35), wood_warm, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
@@ -204,10 +224,10 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	var pot_names: Array[String] = ["prop_pot_herb.png", "prop_pot_moonflower.png", "prop_pot_fern.png"]
 	for i in range(pot_xs.size()):
 		var px: float = pot_xs[i]
-		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(0.92, 0.92, 0.94, 1.0))
-		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(0.92, 0.92, 0.94, 1.0))
-	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(0.92, 0.92, 0.94, 1.0))
-	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(0.92, 0.92, 0.94, 1.0))
+		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
+		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
+	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
+	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(1.14, 1.08, 0.96, 1.0))
 
 	# Dark oak & iron corner posts, eaves sills, and top plates
 	var post_spots: Array[Vector2] = [

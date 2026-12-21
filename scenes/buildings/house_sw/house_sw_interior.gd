@@ -100,11 +100,11 @@ func _build_interior() -> void:
 	var room_d: float = ROOM_Z_MAX - ROOM_Z_MIN
 	var room_cz: float = (ROOM_Z_MIN + ROOM_Z_MAX) * 0.5
 
-	# Exact 32 px/m matte floor & vertical dark-oak board walls (ZERO cream plaster!)
+	# Tahap 13D-1: verified 32 px/m plank floor & vertical board walls + refined ~0.5m stone dado
 	var floor_mat := _mat_surf("wood_floor_workshop.png", room_w, room_d, Color(0.86, 0.82, 0.78, 1.0), 0.92)
 	floor_mat.metallic_specular = 0.0
 	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.72, 0.74, 0.80, 1.0), 0.92)
-	var wall_stone := _mat_surf("stone_foundation_dark.png", room_w, 0.84, Color(0.84, 0.86, 0.92, 1.0), 0.90)
+	var wall_stone := _mat_surf("stone_knight_exterior.png", room_w, 0.84, Color(0.76, 0.74, 0.72, 1.0), 0.92)
 	var wall_planks := _mat_surf("wood_siding_vertical.png", room_w, 1.92, Color(0.94, 0.90, 0.86, 1.0), 0.90)
 	var wall_planks_side := _mat_surf("wood_siding_vertical.png", room_d, 1.92, Color(0.92, 0.88, 0.84, 1.0), 0.90)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.86, 0.82, 0.78, 1.0), 0.86)

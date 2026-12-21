@@ -99,24 +99,24 @@ func _build_interior() -> void:
 	var room_d: float = ROOM_Z_MAX - ROOM_Z_MIN
 	var room_cz: float = (ROOM_Z_MIN + ROOM_Z_MAX) * 0.5
 
-	# Correction 1: Solid Dark Stone Walls matching exterior (ZERO plaster, ZERO cross-braces!)
-	var floor_stone := _mat_surf("floor_armory_flagstone.png", room_w, room_d, Color(0.86, 0.88, 0.94, 1.0), 0.92)
+	# Tahap 13D-1: neutralize blue stone walls/floor, neutralize overly orange oak decks, shrink carpet runner
+	var floor_stone := _mat_surf("floor_armory_flagstone.png", room_w, room_d, Color(1.16, 1.02, 0.84, 1.0), 0.93)
 	floor_stone.metallic_specular = 0.0
-	var deck_oak := _mat_surf("wood_floor_workshop.png", 3.6, 2.4, Color(0.86, 0.82, 0.78, 1.0), 0.90)
+	var deck_oak := _mat_surf("wood_floor_workshop.png", 3.6, 2.4, Color(0.58, 0.66, 0.74, 1.0), 0.92)
 	deck_oak.metallic_specular = 0.0
-	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.70, 0.72, 0.78, 1.0), 0.92)
-	var wall_ashlar := _mat_surf("stone_armory_ashlar.png", room_w, 2.74, Color(0.92, 0.94, 0.98, 1.0), 0.90)
-	var wall_ashlar_side := _mat_surf("stone_armory_ashlar.png", room_d, 2.74, Color(0.90, 0.92, 0.96, 1.0), 0.90)
-	var wall_stone_trim := _mat_surf("stone_foundation_dark.png", 4.0, 1.0, Color(0.80, 0.82, 0.88, 1.0), 0.90)
-	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.86, 0.82, 0.78, 1.0), 0.86)
-	var wood_warm := _mat_surf("wood_floor_warm.png", 2.6, 1.0, Color(0.84, 0.76, 0.68, 1.0), 0.82)
+	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.84, 0.78, 0.70, 1.0), 0.92)
+	var wall_ashlar := _mat_surf("stone_armory_ashlar.png", room_w, 2.74, Color(1.18, 1.02, 0.84, 1.0), 0.90)
+	var wall_ashlar_side := _mat_surf("stone_armory_ashlar.png", room_d, 2.74, Color(1.14, 0.98, 0.82, 1.0), 0.90)
+	var wall_stone_trim := _mat_surf("stone_foundation_dark.png", 4.0, 1.0, Color(0.96, 0.88, 0.78, 1.0), 0.90)
+	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.80, 0.78, 0.76, 1.0), 0.86)
+	var wood_warm := _mat_surf("wood_floor_warm.png", 2.6, 1.0, Color(0.76, 0.72, 0.66, 1.0), 0.84)
 
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.25, 0.64, Color(0.76, 0.72, 0.68, 1.0), 0.98, Color.BLACK, 0.0, true)
 	rush_mat.metallic = 0.0
 	rush_mat.metallic_specular = 0.0
 
-	var runner_mat := _mat_surf("carpet_artisan_crimson.png", 1.68, 4.10, Color(0.90, 0.86, 0.88, 1.0), 0.96, Color.BLACK, 0.0, false)
-	runner_mat.uv1_scale = Vector3(1.0, 2.5, 1.0)
+	var runner_mat := _mat_surf("carpet_artisan_crimson.png", 1.06, 2.85, Color(0.66, 0.58, 0.60, 1.0), 0.96, Color.BLACK, 0.0, false)
+	runner_mat.uv1_scale = Vector3(1.0, 2.2, 1.0)
 	runner_mat.metallic = 0.0
 	runner_mat.metallic_specular = 0.0
 
@@ -133,8 +133,8 @@ func _build_interior() -> void:
 	_add_box(Vector3(3.75, 0.024, 5.45), Vector3(-4.25, 0.012, -0.25), deck_oak, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(3.75, 0.024, 5.45), Vector3(4.25, 0.012, -0.25), deck_oak, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Crimson woven walkway runner leading straight from Entrance Door (z=+3.35) to Long Counter (z=-1.28)
-	_add_box(Vector3(1.68, 0.022, 4.10), Vector3(0.0, 0.011, 0.95), runner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Compact muted crimson runner (Tahap 13D-1: shrunk so stone promenade breathes!)
+	_add_box(Vector3(1.06, 0.022, 2.85), Vector3(0.0, 0.011, 0.68), runner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(1.36, 0.026, 0.62), Vector3(0.0, 0.013, ROOM_Z_MAX - 0.34), rush_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 2. Solid Dark Stone Masonry Perimeter Walls + Iron-Barred Windows + Cutaway South Wall
@@ -237,7 +237,7 @@ func _build_center_counter_bay(
 	fire_mat: Material
 ) -> void:
 	# 1. Rear Stone Niche behind Seraphina + Exact Exterior Shield+Anvil+Single-Axe Crest (Correction 2!)
-	var ashlar_niche := _mat_surf("stone_armory_ashlar.png", 2.25, 1.95, Color(0.86, 0.88, 0.94, 1.0), 0.90)
+	var ashlar_niche := _mat_surf("stone_armory_ashlar.png", 2.25, 1.95, Color(1.12, 0.98, 0.82, 1.0), 0.90)
 	_add_box(Vector3(2.25, 1.95, 0.14), Vector3(0.0, 1.48, ROOM_Z_MIN + 0.04), ashlar_niche)
 	_add_box(Vector3(2.35, 0.12, 0.22), Vector3(0.0, 2.46, ROOM_Z_MIN + 0.08), stone_trim)
 	_add_prop_sprite("crest_armory_shield.png", Vector3(0.0, 1.92, ROOM_Z_MIN + 0.14), 0.88, "center", false, Color(0.95, 0.96, 1.0, 1.0))

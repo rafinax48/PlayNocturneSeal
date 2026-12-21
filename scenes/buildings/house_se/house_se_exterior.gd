@@ -152,20 +152,21 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	# 4. STANDARDIZED ARCHED DOORWAY ON PROJECTING BAY + WINDOWS + WINGED BANNERS
 	# ---------------------------------------------------------
+	# Tahap 13D-1: enlarged noble knight-hall entrance door (0.76x1.32 -> 1.02x1.54m)
 	var front_z: float = HALL_CZ + HALL_D * 0.5
 	var proj_front_z: float = gz_f + 0.03
 	BuildingStandards.build_standard_door_assembly(
 		self,
 		Vector3(HALL_CX, 0.0, proj_front_z),
-		Vector2(0.76, 1.32),
+		Vector2(1.02, 1.54),
 		wood_door,
 		stone_trim,
 		stone_trim,
 		iron_mat,
 		true
 	)
-	_add_box(Vector3(0.78, 0.12, 0.22), Vector3(HALL_CX, 1.54, proj_front_z + 0.08), stone_trim)
-	_add_box(Vector3(0.32, 0.11, 0.24), Vector3(HALL_CX, 1.61, proj_front_z + 0.09), stone_trim)
+	_add_box(Vector3(1.04, 0.12, 0.22), Vector3(HALL_CX, 1.76, proj_front_z + 0.08), stone_trim)
+	_add_box(Vector3(0.36, 0.11, 0.24), Vector3(HALL_CX, 1.83, proj_front_z + 0.09), stone_trim)
 
 	# Five diamond-paned warm amber windows cleanly visible in front of respective bay faces
 	_add_window(Vector3(HALL_CX - 0.98, 0.96, front_z + 0.02), Vector2(0.50, 0.62), stone_trim)
@@ -184,9 +185,9 @@ func _build_exterior() -> void:
 	if b_right != null:
 		b_right.rotation_degrees = Vector3(0.0, 0.0, -2.5)
 
-	# Twin wrought-iron entrance sconces with LayeredOrganicFlame + 1 compact OmniLight3D illuminating facade & right training yard
-	for sx in [-0.66, 0.66]:
-		var s_pos := Vector3(HALL_CX + sx, 1.18, proj_front_z + 0.08)
+	# Twin wrought-iron entrance sconces cleanly framing enlarged doorway
+	for sx in [-0.74, 0.74]:
+		var s_pos := Vector3(HALL_CX + sx, 1.24, proj_front_z + 0.08)
 		_add_box(Vector3(0.05, 0.22, 0.05), s_pos + Vector3(0.0, -0.06, -0.04), iron_mat)
 		_add_box(Vector3(0.14, 0.04, 0.14), s_pos + Vector3(0.0, 0.02, 0.02), iron_mat)
 		var fl := LayeredOrganicFlame.new()

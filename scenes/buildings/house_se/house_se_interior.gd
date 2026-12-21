@@ -82,16 +82,17 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0) -> S
 
 
 func _build_interior() -> void:
-	var floor_stone := _mat_surf("floor_knight_stone.png", ROOM_W, ROOM_D, Color(1.06, 1.02, 0.98, 1.0), 0.95)
+	# Tahap 13D-1: brightened stone/wood floors + crisp ~0.5m running-bond interior stone walls (stone_knight_exterior.png)
+	var floor_stone := _mat_surf("floor_knight_stone.png", ROOM_W, ROOM_D, Color(1.44, 1.38, 1.30, 1.0), 0.95)
 	floor_stone.metallic_specular = 0.0
-	var wood_deck_front := _mat_surf("wood_knight_planks.png", 3.75, 2.90, Color(1.04, 1.00, 0.95, 1.0), 0.94)
+	var wood_deck_front := _mat_surf("wood_knight_planks.png", 3.75, 2.90, Color(1.36, 1.28, 1.18, 1.0), 0.94)
 	wood_deck_front.metallic_specular = 0.0
-	var wood_deck_barracks := _mat_surf("wood_knight_planks.png", 5.30, 2.85, Color(1.02, 0.98, 0.93, 1.0), 0.94)
+	var wood_deck_barracks := _mat_surf("wood_knight_planks.png", 5.30, 2.85, Color(1.34, 1.26, 1.16, 1.0), 0.94)
 	wood_deck_barracks.metallic_specular = 0.0
-	var wall_stone := _mat_surf("stone_knight_warm_gray.png", ROOM_W, WALL_H, Color(0.82, 0.79, 0.75, 1.0), 0.90)
-	var wall_side := _mat_surf("stone_knight_warm_gray.png", ROOM_D, WALL_H, Color(0.80, 0.77, 0.73, 1.0), 0.90)
-	var wall_low := _mat_surf("stone_knight_warm_gray.png", 4.2, 0.46, Color(0.74, 0.71, 0.67, 1.0), 0.92)
-	var wall_pillar := _mat_surf("stone_knight_warm_gray.png", 0.55, WALL_H, Color(0.72, 0.69, 0.65, 1.0), 0.92)
+	var wall_stone := _mat_surf("stone_knight_exterior.png", ROOM_W, WALL_H, Color(0.84, 0.81, 0.77, 1.0), 0.90)
+	var wall_side := _mat_surf("stone_knight_exterior.png", ROOM_D, WALL_H, Color(0.82, 0.79, 0.75, 1.0), 0.90)
+	var wall_low := _mat_surf("stone_knight_exterior.png", 4.2, 0.46, Color(0.76, 0.73, 0.69, 1.0), 0.92)
+	var wall_pillar := _mat_surf("stone_knight_exterior.png", 0.55, WALL_H, Color(0.74, 0.71, 0.67, 1.0), 0.92)
 	var wood_dark := _mat_surf("wood_knight_planks.png", 2.0, 1.4, Color(0.92, 0.88, 0.84, 1.0), 0.88)
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.70, 0.72, Color(0.74, 0.70, 0.66, 1.0), 0.98)
 	rush_mat.metallic = 0.0

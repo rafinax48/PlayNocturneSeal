@@ -97,13 +97,13 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 func _build_interior() -> void:
 	var side_len: float = 2.0 * OCT_APOTHEM * tan(PI / 8.0)
 
-	# Neutral weathered stone floor & octagonal walls calibrated to ~40 luma (Tahap 13B-B)
-	var floor_1x1 := _mat_surf("floor_apothecary_octagon.png", 2.0, 2.0, Color(1.06, 1.05, 1.03, 1.0), 0.94, Color.BLACK, 0.0, true)
+	# Tahap 13D-1: crisp ~0.5m neutral ashlar interior walls (zero green cast, zero blurry oversized stones!)
+	var floor_1x1 := _mat_surf("floor_apothecary_octagon.png", 2.0, 2.0, Color(1.06, 1.04, 1.02, 1.0), 0.94, Color.BLACK, 0.0, true)
 	floor_1x1.metallic_specular = 0.0
-	var plinth_mat := _mat_surf("stone_apothecary_tower.png", 6.0, 1.0, Color(0.76, 0.76, 0.75, 1.0), 0.94)
-	var wall_ashlar := _mat_surf("stone_apothecary_tower.png", side_len, 2.52, Color(1.06, 1.05, 1.04, 1.0), 0.92)
-	var wall_low := _mat_surf("stone_apothecary_tower.png", side_len, 0.46, Color(0.96, 0.95, 0.94, 1.0), 0.92)
-	var wall_soot := _mat_surf("stone_apothecary_tower.png", 2.2, 0.6, Color(0.56, 0.54, 0.52, 1.0), 0.96)
+	var plinth_mat := _mat_surf("stone_knight_exterior.png", 6.0, 1.0, Color(0.58, 0.58, 0.62, 1.0), 0.94)
+	var wall_ashlar := _mat_surf("stone_knight_exterior.png", side_len, 2.52, Color(0.66, 0.66, 0.70, 1.0), 0.92)
+	var wall_low := _mat_surf("stone_knight_exterior.png", side_len, 0.46, Color(0.60, 0.60, 0.64, 1.0), 0.92)
+	var wall_soot := _mat_surf("stone_knight_exterior.png", 2.2, 0.6, Color(0.50, 0.48, 0.48, 1.0), 0.96)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.86, 0.82, 0.78, 1.0), 0.88)
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.84, 0.76, 0.68, 1.0), 0.84)
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.25, 0.64, Color(0.76, 0.72, 0.68, 1.0), 0.98, Color.BLACK, 0.0, true)
@@ -122,8 +122,8 @@ func _build_interior() -> void:
 	# 2. Octagonal Stone Perimeter Walls (rear/side full 2.52m walls; front SE/S/SW low 0.46m cutaway!)
 	_build_octagonal_walls(side_len, wall_ashlar, wall_low, wood_dark, wood_warm, iron_mat, fire_mat)
 
-	# 3. Five Varied Apothecary Bookshelves Hugging Back & Side Walls ONLY (zero camera blockage!)
-	_build_octagonal_wall_shelves()
+	# 3. Five Varied Apothecary Bookshelves (Tahap 13D-1: front side shelves straightened cleanly with 3D oak frames!)
+	_build_octagonal_wall_shelves(wood_dark)
 
 	# 4. Central Bubbling Cauldron with Shared LayeredOrganicFlame (`kuali berapi di tengah`)
 	_build_central_cauldron(wall_soot, soot_plate)
@@ -139,7 +139,7 @@ func _build_interior() -> void:
 		cauldron_flame.set(&"base_light_energy", 1.98)
 
 	_add_room_omni(Vector3(-2.35, 2.08, -1.45), Color(1.0, 0.82, 0.54, 1.0), 1.72, 9.4)
-	_add_room_omni(Vector3(2.45, 2.08, -1.25), Color(0.74, 0.94, 0.80, 1.0), 1.56, 9.4)
+	_add_room_omni(Vector3(2.45, 2.08, -1.25), Color(0.96, 0.88, 0.76, 1.0), 1.56, 9.4)
 	_add_additive_floor_glow(Vector3(0.0, 0.03, 0.25), Vector2(6.2, 5.6), Color(1.0, 0.80, 0.50, 0.10))
 	_add_additive_floor_glow(Vector3(0.0, 0.03, 2.65), Vector2(5.2, 2.8), Color(0.96, 0.84, 0.62, 0.09))
 
@@ -168,8 +168,8 @@ func _build_octagonal_floor_and_plinth(apothem: float, floor_mat: Material, plin
 			v_a = v_b
 			v_b = tmp
 		st.set_normal(Vector3.UP); st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(0.0, 0.0, 0.0))
-		st.set_normal(Vector3.UP); st.set_uv(Vector2(v_a.x / 2.0, v_a.y / 2.0)); st.add_vertex(Vector3(v_a.x, 0.0, v_a.y))
-		st.set_normal(Vector3.UP); st.set_uv(Vector2(v_b.x / 2.0, v_b.y / 2.0)); st.add_vertex(Vector3(v_b.x, 0.0, v_b.y))
+		st.set_normal(Vector3.UP); st.set_uv(Vector2(v_a.x / 1.5, v_a.y / 1.5)); st.add_vertex(Vector3(v_a.x, 0.0, v_a.y))
+		st.set_normal(Vector3.UP); st.set_uv(Vector2(v_b.x / 1.5, v_b.y / 1.5)); st.add_vertex(Vector3(v_b.x, 0.0, v_b.y))
 
 	var fl_mi := MeshInstance3D.new()
 	fl_mi.mesh = st.commit()
@@ -268,34 +268,44 @@ func _build_octagonal_walls(
 	_build_wall_sconce(Vector3(OCT_APOTHEM - 0.10, 1.74, 0.65), -90.0, iron_mat, fire_mat)
 
 
-func _build_octagonal_wall_shelves() -> void:
-	# 5 Varied wooden bookshelves angled tightly against W (6), NW (7), N (0), NE (1), E (2) walls
-	# All <= 1.88m tall so HUD at top stays completely unobstructed!
+func _build_octagonal_wall_shelves(wood_dark: Material) -> void:
+	# Rear NW (7), N (0), NE (1) angled cleanly along rear walls;
+	# Front side W (6) & E (2) straightened cleanly toward camera (+-20 deg) with 3D oak carcase (Tahap 13D-1!)
 	var shelf_specs: Array[Dictionary] = [
-		{"k": 6, "file": "prop_apoth_shelf_a.png", "flip": false, "h": 1.86},
-		{"k": 7, "file": "prop_apoth_shelf_b.png", "flip": false, "h": 1.90},
-		{"k": 0, "file": "prop_apoth_shelf_c.png", "flip": false, "h": 1.88},
-		{"k": 1, "file": "prop_apoth_shelf_a.png", "flip": true, "h": 1.86},
-		{"k": 2, "file": "prop_apoth_shelf_b.png", "flip": true, "h": 1.84},
+		{"k": 7, "file": "prop_apoth_shelf_b.png", "flip": false, "h": 1.90, "side": false},
+		{"k": 0, "file": "prop_apoth_shelf_c.png", "flip": false, "h": 1.88, "side": false},
+		{"k": 1, "file": "prop_apoth_shelf_a.png", "flip": true, "h": 1.86, "side": false},
+		{"k": 6, "file": "prop_apoth_shelf_a.png", "flip": false, "h": 1.78, "side": true, "pos": Vector3(-3.78, 0.0, 0.18), "yaw": 18.0},
+		{"k": 2, "file": "prop_apoth_shelf_b.png", "flip": true, "h": 1.78, "side": true, "pos": Vector3(3.78, 0.0, 0.18), "yaw": -18.0},
 	]
 	for spec in shelf_specs:
-		var k: int = int(spec["k"])
-		var phi: float = float(k) * (PI / 4.0)
-		var n_out := Vector3(sin(phi), 0.0, -cos(phi))
-		var pos := n_out * (OCT_APOTHEM - 0.42)
+		var pos: Vector3
+		var rot_y: float
+		if bool(spec["side"]):
+			pos = spec["pos"] as Vector3
+			rot_y = deg_to_rad(float(spec["yaw"]))
+			# Snug 3D dark-oak shelf back carcase tucked cleanly behind front side shelf sprite
+			var back_mi := _add_box(Vector3(1.06, float(spec["h"]) - 0.14, 0.18), pos + Vector3(0.0, (float(spec["h"]) - 0.14) * 0.5, -0.12), wood_dark)
+			back_mi.rotation.y = rot_y
+		else:
+			var k: int = int(spec["k"])
+			var phi: float = float(k) * (PI / 4.0)
+			var n_out := Vector3(sin(phi), 0.0, -cos(phi))
+			pos = n_out * (OCT_APOTHEM - 0.42)
+			rot_y = -phi
 		var sp := _add_prop_sprite(str(spec["file"]), pos, float(spec["h"]), "bottom", false, Color(0.95, 0.94, 0.92, 1.0))
 		if sp != null:
-			sp.rotation.y = -phi
+			sp.rotation.y = rot_y
 			sp.flip_h = bool(spec["flip"])
 		# Collider matching wall shelf footprint
 		var col_body := StaticBody3D.new()
 		col_body.position = pos + Vector3(0.0, 0.95, 0.0)
-		col_body.rotation.y = -phi
+		col_body.rotation.y = rot_y
 		col_body.collision_layer = 1
 		col_body.collision_mask = 0
 		var cs := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
-		shape.size = Vector3(1.58, 1.9, 0.68)
+		shape.size = Vector3(1.46, 1.9, 0.58)
 		cs.shape = shape
 		col_body.add_child(cs)
 		add_child(col_body)

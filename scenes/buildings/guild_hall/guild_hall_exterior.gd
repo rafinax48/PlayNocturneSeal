@@ -51,9 +51,9 @@ func _build_exterior() -> void:
 	var plaster_gable := _mat_box("plaster_aged_cream.png", 2.0, 1.6, Color(0.72, 0.69, 0.64, 1.0))
 	var wood_beam := _mat_box("wood_dark_beams.png", 1.2, 1.8, Color(0.84, 0.80, 0.76, 1.0))
 	var wood_trim := _mat_box("wood_dark_beams.png", 2.8, 0.4, Color(0.84, 0.80, 0.76, 1.0))
-	# Polesan 5: crisp per-plane roof UV scales so blue-slate shingle scales read clearly without stretching
-	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(4.2, 2.1))
-	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(1.8, 2.0))
+	# Tahap 13D-1: denser 32 px/m roof slate UV scales so individual shingles stay crisp & proportional
+	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(7.6, 3.8))
+	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(3.6, 4.2))
 	# Polesan 4: clearer muted twilight purple banner cloth (high contrast vs dark stone, zero neon)
 	var banner_mat := _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(1.18, 1.10, 1.26, 1.0), 0.92, Color(0.32, 0.22, 0.42, 1.0), 0.14, true)
 

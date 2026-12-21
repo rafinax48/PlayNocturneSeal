@@ -314,3 +314,10 @@
 - **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan terasa hidup dan tidak simetris/duplikatif kaku.
 - **Pintu wajib terstandar & lolos audit visual**: Bangunan `tavern`, `blacksmith`, `market_hall`, `noble_manor`, dan `library` (serta `cottage_se`) **wajib** memakai `BuildingStandards.build_standard_door_assembly` dan lolos cek pintu terbaca dari kamera game sebelum dinyatakan selesai.
 
+## Catatan Utang Pasca-Tahap 13B (Dikerjakan di Tahap 13D / Polesan Akhir)
+- [x] Batas 8 `OmniLight3D`/mesh di `gl_compatibility` (tercapai 0 mesh > 8, 0 swap jalan 3×).
+- [x] Offset label `y/z` eksplisit 12/12 bangunan, kontras pintu `house_sw` & `armory`, warna pintu `blacksmith` (ek hangat) & `library` (mahoni gelap dingin).
+- [ ] Minor 13B: Eksterior `armory` (`z_vs_13a = -1.06`, luma tengah `39.1`) masih sedikit lebih gelap dibanding rata-rata baru (`43.5`) — tinjau saat polesan material Tahap 13D.
+- [ ] Optimasi performa dari hasil profiling D.1–D.5 -> dikerjakan pada **Tahap 13C**.
+
+

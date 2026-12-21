@@ -230,6 +230,11 @@ func _build_exterior() -> void:
 	# Ground Clay Jar beside bench & Barrel of Cut Dowels near right porch front edge
 	_add_prop_sprite(PROP_DIR + "prop_craft_jars_tall.png", Vector3(p_x1 - 0.34, 0.08, -0.45), 0.54, "bottom", true, Color(0.94, 0.92, 0.90, 1.0))
 	_add_prop_sprite(PROP_DIR + "prop_craft_lumber_barrel.png", Vector3(-2.55, 0.0, -0.55), 0.72, "bottom", true, Color(0.92, 0.90, 0.88, 1.0))
+	# Tahap 15A anti-slop wear: wood shavings under outdoor workbench (reuses wood_warm!) + moss patch on left plinth
+	var moss_base := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	for sv in [wb_pos + Vector3(-0.34, 0.012, 0.40), wb_pos + Vector3(0.12, 0.012, 0.44), wb_pos + Vector3(0.42, 0.012, 0.32)]:
+		_add_box(Vector3(0.10, 0.014, 0.055), sv, wood_warm, Vector3(0.0, sv.x * 65.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.36, 0.14, 0.05), Vector3(-2.22, 0.18, 0.03), moss_base, Vector3(0.0, 0.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 4. FULL-LOT COLLIDER (Covers enclosed workshop AND decorative open porch -> Requirement 2!)

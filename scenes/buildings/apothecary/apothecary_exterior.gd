@@ -267,6 +267,11 @@ func _build_exterior() -> void:
 	_add_box(Vector3(0.10, 0.10, st_d + 0.1), Vector3(st_x0 + 0.08, 1.32, st_cz), wood_dark)
 	# Slanted purple eave roof over storage stoop
 	_add_box(Vector3(st_w + 0.34, 0.10, st_d + 0.24), Vector3(st_cx - 0.06, 1.56, st_cz), roof_eave_mat, Vector3(0.0, 0.0, 18.0))
+	# Tahap 15A anti-slop wear: creeping night-ivy moss up right drum flank + crooked wooden shelf cleat on stoop post
+	var ivy_mat := _mat_solid(Color(0.17, 0.27, 0.16, 1.0), 0.95)
+	_add_child_box(pivot, Vector3(0.18, 0.42, 0.10), Vector3(1.24, 0.56, 0.86), ivy_mat, Vector3(0.0, 28.0, -8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_child_box(pivot, Vector3(0.14, 0.36, 0.09), Vector3(1.32, 1.02, 0.72), ivy_mat, Vector3(0.0, 34.0, 10.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.32, 0.06, 0.12), Vector3(st_x0 + 0.24, 1.06, st_cz + st_d * 0.44), wood_dark, Vector3(0.0, 0.0, -5.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# Anti-slop storage crates, hanging herbs, and potion jars neatly grouped on left stoop ONLY
 	_add_prop_sprite(self, PROP_DIR + "prop_apoth_crates_carboys.png", Vector3(-1.95, 0.16, -1.72), 0.92, "bottom", true, Color(0.96, 0.94, 0.92, 1.0))

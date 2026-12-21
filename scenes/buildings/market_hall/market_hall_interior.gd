@@ -139,11 +139,15 @@ func _build_interior() -> void:
 	_add_box(Vector3(0.14, 1.32, 0.14), Vector3(-2.35, 2.10, -HALF_D + 0.08), wood_dark, Vector3(0.0, 0.0, -34.0))
 	_add_box(Vector3(0.14, 1.32, 0.14), Vector3(2.35, 2.10, -HALF_D + 0.08), wood_dark, Vector3(0.0, 0.0, 34.0))
 
-	# Asymmetric wear decals & bunting cloth strips
+	# Asymmetric wear decals & bunting cloth strips (Tahap 15A: subtle uneven hang & tilt!)
 	_add_prop_sprite("decal_peeling_brick.png", Vector3(-0.98, 1.24, -HALF_D + 0.11), 0.72, "center", false, Color(0.76, 0.70, 0.66, 1.0))
 	_add_prop_sprite("decal_peeling_brick.png", Vector3(2.38, 2.24, -HALF_D + 0.11), 0.64, "center", false, Color(0.76, 0.70, 0.66, 1.0))
-	_add_prop_sprite("prop_market_bunting_cloth.png", Vector3(-3.35, 2.32, -HALF_D + 0.14), 0.68, "center", false, Color(0.95, 0.90, 0.86, 1.0))
-	_add_prop_sprite("prop_market_bunting_cloth.png", Vector3(3.35, 2.32, -HALF_D + 0.14), 0.68, "center", false, Color(0.95, 0.90, 0.86, 1.0))
+	var b_left := _add_prop_sprite("prop_market_bunting_cloth.png", Vector3(-3.35, 2.29, -HALF_D + 0.14), 0.68, "center", false, Color(0.95, 0.90, 0.86, 1.0))
+	if b_left != null:
+		b_left.rotation_degrees = Vector3(0.0, 0.0, -3.5)
+	var b_right := _add_prop_sprite("prop_market_bunting_cloth.png", Vector3(3.35, 2.35, -HALF_D + 0.14), 0.66, "center", false, Color(0.92, 0.88, 0.84, 1.0))
+	if b_right != null:
+		b_right.rotation_degrees = Vector3(0.0, 0.0, 2.2)
 
 	# Side diamond windows & emissive wall lanterns
 	_add_side_window(Vector3(-HALF_W + 0.10, 1.65, -0.35), 90.0, wood_dark)
@@ -200,8 +204,15 @@ func _build_interior() -> void:
 	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(1.14, 0.84, 0.28), 0.84, "bottom", false, Color(1.04, 1.00, 0.94, 1.0))
 	_add_prop_sprite("prop_market_spice_jars.png", isl_pos + Vector3(-0.56, 1.32, -0.04), 0.68, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
 	_add_prop_sprite("prop_market_jewelry_scale.png", isl_pos + Vector3(0.56, 1.32, -0.04), 0.68, "bottom", false, Color(1.04, 1.00, 0.94, 1.0))
-	# Asymmetric floor spice baskets hugging island front corners
+	# Asymmetric floor spice baskets hugging island front corners + Tahap 15A spilled spice dust & post rope wear
 	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(1.38, 0.02, 1.12), 0.62, "bottom", false, Color(1.00, 0.96, 0.92, 1.0))
+	var spice_ochre := _mat_solid(Color(0.56, 0.38, 0.14, 1.0), 0.98)
+	var spice_paprika := _mat_solid(Color(0.48, 0.18, 0.13, 1.0), 0.98)
+	_add_box(Vector3(0.42, 0.012, 0.30), isl_pos + Vector3(1.18, 0.014, 1.40), spice_ochre, Vector3(0.0, 18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.012, 0.22), isl_pos + Vector3(-1.32, 0.014, 1.04), spice_paprika, Vector3(0.0, -24.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.20, 0.010, 0.16), isl_pos + Vector3(0.92, 0.013, 1.24), spice_paprika, Vector3(0.0, 32.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Worn iron/rope reinforcement collar on left gantry post
+	_add_box(Vector3(0.14, 0.12, 0.14), isl_pos + Vector3(-1.58, 1.02, -0.10), iron_mat, Vector3(0.0, 4.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_collider(Vector3(3.74, 1.25, 1.74), isl_pos + Vector3(0.0, 0.625, 0.0))
 
 	# ---------------------------------------------------------
@@ -212,6 +223,10 @@ func _build_interior() -> void:
 	for cx in [-1.14, 1.14]:
 		for cz in [-0.46, 0.46]:
 			_add_box(Vector3(0.11, 2.15, 0.11), fab_pos + Vector3(cx, 1.08, cz), wood_dark)
+	# Tahap 15A: worn hemp rope lashing & iron cuff on front fabric-stall posts
+	var rope_wear := _mat_solid(Color(0.44, 0.36, 0.24, 1.0), 0.96)
+	_add_box(Vector3(0.14, 0.14, 0.14), fab_pos + Vector3(-1.14, 1.42, 0.46), rope_wear, Vector3(0.0, 6.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.10, 0.14), fab_pos + Vector3(1.14, 0.92, 0.46), iron_mat, Vector3(0.0, -4.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var fab_canopy := MeshInstance3D.new()
 	var cq := QuadMesh.new()
 	cq.size = Vector2(2.68, 1.48)

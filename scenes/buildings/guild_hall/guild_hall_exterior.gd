@@ -44,6 +44,15 @@ func _mat_box(fname: String, surf_w: float, surf_h: float, tint: Color = Color.W
 	return BuildingStandards.make_nearest_material(tex, null, tint, uvs, roughness, emission_energy > 0.0, emission, emission_energy)
 
 
+func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = roughness
+	m.metallic = metallic
+	m.metallic_specular = 0.0 if metallic == 0.0 else 0.45
+	return m
+
+
 func _build_exterior() -> void:
 	var stone_lower := _mat_box("stone_foundation_dark.png", LOT_W, 2.02, Color(0.76, 0.76, 0.80, 1.0))
 	var stone_plinth := _mat_box("stone_foundation_dark.png", LOT_W + 0.3, 0.36, Color(0.68, 0.68, 0.74, 1.0))
@@ -164,6 +173,14 @@ func _build_exterior() -> void:
 	_build_recessed_window(Vector3(-1.08, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_dark)
 	_build_recessed_window(Vector3(1.08, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_warm)
 	_build_recessed_window(Vector3(2.30, 2.82, 0.01), Vector2(0.46, 0.58), wood_trim, iron_mat, win_dim)
+
+	# 8B. TAHAP 15A ANTI-SLOP WEAR (reuses plaster/iron/banner mats + 1 moss mat -> only +1 DC!)
+	var moss_plinth := _mat_solid(Color(0.16, 0.23, 0.14, 1.0), 0.96)
+	_add_box(Vector3(0.42, 0.18, 0.05), Vector3(-2.52, 0.24, 0.06), moss_plinth, Vector3(0.0, 0.0, 5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.24, 0.04, 0.06), Vector3(0.58, 0.065, 0.26), iron_mat, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Crooked parchment bounty sheet nailed to right ground-story post
+	_add_box(Vector3(0.26, 0.34, 0.025), Vector3(1.62, 1.30, 0.08), plaster_upper, Vector3(0.0, 0.0, -6.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.05, 0.05, 0.03), Vector3(1.64, 1.20, 0.095), banner_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 9. Main Lot Collider
 	var body := StaticBody3D.new()

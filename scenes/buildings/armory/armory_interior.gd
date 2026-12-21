@@ -143,11 +143,11 @@ func _build_interior() -> void:
 	# 3. Center Counter Alcove (SAME Shield+Anvil+Single-Axe Crest!) & Long Oak-and-Iron Shop Counter
 	_build_center_counter_bay(wall_ashlar, wall_stone_trim, wood_dark, wood_warm, iron_mat, fire_mat)
 
-	# 4. Left Melee Bay (Sword Racks, Upright Spear/Halberd Row, Wall Shields — NO crossed blades!)
-	_build_left_melee_bay()
+	# 4. Left Melee Bay (3 DISTINCT Weapon Racks + Staggered Shields — Tahap 15A anti-slop!)
+	_build_left_melee_bay(wood_dark, wood_warm, iron_mat)
 
-	# 5. Right Archery & Training Bay (Wall Bow Racks, Arrow Chests, Training Dummy, Wall Shields)
-	_build_right_archery_and_dummy_bay()
+	# 5. Right Archery & Training Bay (Bows on 3D Wooden Wall Pegs, Skewed Chests, Scuffed Dummy Bay)
+	_build_right_archery_and_dummy_bay(wood_dark, wood_warm, iron_mat)
 
 	# 6. Wrought-Iron Wall Sconces & Standing Iron Corner Lanterns (`lentera besi`)
 	_build_lanterns(iron_mat, fire_mat)
@@ -242,9 +242,13 @@ func _build_center_counter_bay(
 	_add_box(Vector3(2.35, 0.12, 0.22), Vector3(0.0, 2.46, ROOM_Z_MIN + 0.08), stone_trim)
 	_add_prop_sprite("crest_armory_shield.png", Vector3(0.0, 1.92, ROOM_Z_MIN + 0.14), 0.88, "center", false, Color(0.95, 0.96, 1.0, 1.0))
 
-	# Flanking wall shields beside niche (crimson single-axe left, royal lion right — ZERO crossed blades!)
-	_add_prop_sprite("prop_armory_shield_axe.png", Vector3(-1.55, 1.82, ROOM_Z_MIN + 0.09), 0.66, "center", false, Color(0.95, 0.94, 0.94, 1.0))
-	_add_prop_sprite("prop_armory_shield_royal.png", Vector3(1.55, 1.82, ROOM_Z_MIN + 0.09), 0.66, "center", false, Color(0.95, 0.94, 0.94, 1.0))
+	# Flanking wall shields beside niche — asymmetric heights & subtle tilt (Tahap 15A anti-slop!)
+	var sh_l := _add_prop_sprite("prop_armory_shield_axe.png", Vector3(-1.58, 1.88, ROOM_Z_MIN + 0.09), 0.66, "center", false, Color(0.95, 0.94, 0.94, 1.0))
+	if sh_l != null:
+		sh_l.rotation_degrees = Vector3(0.0, 0.0, 3.0)
+	var sh_r := _add_prop_sprite("prop_armory_shield_royal.png", Vector3(1.52, 1.70, ROOM_Z_MIN + 0.09), 0.64, "center", false, Color(0.95, 0.94, 0.94, 1.0))
+	if sh_r != null:
+		sh_r.rotation_degrees = Vector3(0.0, 0.0, -4.0)
 
 	# 2. Long Oak-and-Iron Shop Counter (`konter panjang` at z = -1.60 -> Player walks up to z = -0.95 inside 2.65m interact radius!)
 	var cz: float = -1.60
@@ -260,43 +264,156 @@ func _build_center_counter_bay(
 	_add_collider(Vector3(cw + 0.14, 1.15, 0.74), Vector3(0.0, 0.58, cz))
 
 
-func _build_left_melee_bay() -> void:
-	# 1. Wall-Mounted Shields along Back-Left Stone Wall (lowered below top-left HUD, NO crossed blades!)
-	_add_prop_sprite("prop_armory_shield_anvil.png", Vector3(-5.25, 1.72, ROOM_Z_MIN + 0.09), 0.66, "center", false, Color(0.95, 0.95, 0.98, 1.0))
-	_add_prop_sprite("prop_armory_shield_axe.png", Vector3(-4.22, 1.72, ROOM_Z_MIN + 0.09), 0.66, "center", false, Color(0.95, 0.95, 0.98, 1.0))
-	_add_prop_sprite("prop_armory_shield_anvil.png", Vector3(-3.22, 1.72, ROOM_Z_MIN + 0.09), 0.64, "center", false, Color(0.95, 0.95, 0.98, 1.0))
+func _build_left_melee_bay(wood_dark: Material, wood_warm: Material, iron_mat: Material) -> void:
+	var steel_mat := _mat_solid(Color(0.58, 0.61, 0.66, 1.0), 0.34, 0.72)
+	var bronze_mat := _mat_solid(Color(0.68, 0.54, 0.28, 1.0), 0.40, 0.58)
+	var leather_mat := _mat_solid(Color(0.32, 0.20, 0.14, 1.0), 0.86)
+	var scuff_mat := _mat_solid(Color(0.09, 0.08, 0.08, 1.0), 0.98)
+
+	# 1. Wall-Mounted Shields at VARIED heights & subtle tilts (breaks mirror/grid monotony!)
+	var sw1 := _add_prop_sprite("prop_armory_shield_anvil.png", Vector3(-5.32, 1.86, ROOM_Z_MIN + 0.09), 0.68, "center", false, Color(0.95, 0.95, 0.98, 1.0))
+	if sw1 != null:
+		sw1.rotation_degrees = Vector3(0.0, 0.0, -3.5)
+	var sw2 := _add_prop_sprite("prop_armory_shield_axe.png", Vector3(-4.24, 1.56, ROOM_Z_MIN + 0.09), 0.64, "center", false, Color(0.95, 0.95, 0.98, 1.0))
+	if sw2 != null:
+		sw2.rotation_degrees = Vector3(0.0, 0.0, 5.0)
+	_add_prop_sprite("prop_armory_shield_anvil.png", Vector3(-3.16, 1.78, ROOM_Z_MIN + 0.09), 0.62, "center", false, Color(0.94, 0.94, 0.96, 1.0))
 
 	# 2. Upright Spear & Halberd Rack (`deretan tombak`) at Rear-Left beside Counter Niche
 	_add_prop_sprite("prop_armory_spear_rack.png", Vector3(-2.95, 0.0, -2.92), 1.82, "bottom", false, Color(0.96, 0.96, 0.98, 1.0))
 	_add_collider(Vector3(1.15, 1.6, 0.75), Vector3(-2.95, 0.8, -2.92))
 
-	# 3. Standing Sword Display Racks (`rak pedang`) with Clear Aisles
-	var rack_spots: Array[Vector3] = [
-		Vector3(-5.05, 0.0, -2.78),
-		Vector3(-3.85, 0.0, -0.32),
-		Vector3(-4.95, 0.0, 1.48),
+	# 3. THREE DIFFERENT WEAPON RACKS (NOT identical clones! Tahap 15A anti-slop!)
+	# Rack A (rear-left): Longsword display rack + leaning broadsword & whetstone crate
+	var r1 := Vector3(-5.05, 0.0, -2.78)
+	_add_prop_sprite("prop_armory_sword_rack.png", r1, 1.24, "bottom", true, Color(0.96, 0.96, 0.98, 1.0))
+	_add_box(Vector3(0.06, 0.92, 0.03), r1 + Vector3(0.62, 0.46, 0.14), steel_mat, Vector3(10.0, 0.0, -14.0))
+	_add_box(Vector3(0.20, 0.045, 0.05), r1 + Vector3(0.56, 0.78, 0.19), bronze_mat, Vector3(10.0, 0.0, -14.0))
+	_add_collider(Vector3(1.12, 1.15, 0.70), r1 + Vector3(0.0, 0.58, 0.0))
+
+	# Rack B (mid-left): Custom 3D Heavy Battle-Axe & Warhammer Rack (varied slots + 1 empty gap!)
+	var r2 := Vector3(-3.85, 0.0, -0.32)
+	_build_3d_axe_hammer_rack(r2, wood_dark, wood_warm, steel_mat, iron_mat, bronze_mat)
+	_add_collider(Vector3(1.22, 1.20, 0.68), r2 + Vector3(0.0, 0.60, 0.0))
+
+	# Rack C (front-left): Custom 3D Shortsword, Cleaver & Buckler Stand (angled slightly for lived-in feel!)
+	var r3 := Vector3(-4.95, 0.0, 1.48)
+	_build_3d_buckler_blade_stand(r3, wood_dark, wood_warm, steel_mat, leather_mat, bronze_mat)
+	_add_collider(Vector3(1.16, 1.15, 0.68), r3 + Vector3(0.0, 0.58, 0.0))
+
+	# Worn boot-scuff & weapon-drag scratch marks on stone & oak deck in front of counter
+	_add_box(Vector3(1.10, 0.014, 0.24), Vector3(-0.72, 0.012, -0.78), scuff_mat, Vector3(0.0, 6.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.64, 0.014, 0.14), Vector3(-4.15, 0.026, 0.52), scuff_mat, Vector3(0.0, -18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
+func _build_3d_axe_hammer_rack(pos: Vector3, wood_dark: Material, wood_warm: Material, steel_mat: Material, iron_mat: Material, bronze_mat: Material) -> void:
+	# Sturdy oak A-frame weapon rack (1.16 m wide, 1.08 m tall)
+	for sx in [-0.52, 0.52]:
+		_add_box(Vector3(0.08, 1.02, 0.09), pos + Vector3(sx, 0.51, 0.0), wood_dark)
+		_add_box(Vector3(0.10, 0.07, 0.48), pos + Vector3(sx, 0.035, 0.0), wood_dark)
+	_add_box(Vector3(1.16, 0.07, 0.10), pos + Vector3(0.0, 0.24, 0.0), wood_warm)
+	_add_box(Vector3(1.16, 0.08, 0.10), pos + Vector3(0.0, 0.84, 0.0), wood_warm)
+	# Slot 1 (left): Tall bearded battle-axe (slightly tilted)
+	_add_box(Vector3(0.045, 1.24, 0.045), pos + Vector3(-0.34, 0.64, 0.06), wood_warm, Vector3(4.0, 0.0, -4.0))
+	_add_box(Vector3(0.22, 0.24, 0.04), pos + Vector3(-0.26, 1.08, 0.09), steel_mat, Vector3(4.0, 0.0, -4.0))
+	# Slot 2 (mid-left): Heavy bronze-banded warhammer (shorter)
+	_add_box(Vector3(0.05, 1.06, 0.05), pos + Vector3(-0.06, 0.54, 0.06), wood_dark, Vector3(2.0, 0.0, 2.0))
+	_add_box(Vector3(0.24, 0.14, 0.12), pos + Vector3(-0.06, 1.02, 0.08), iron_mat, Vector3(2.0, 0.0, 2.0))
+	_add_box(Vector3(0.08, 0.16, 0.14), pos + Vector3(-0.06, 1.02, 0.08), bronze_mat, Vector3(2.0, 0.0, 2.0))
+	# Slot 3 (mid-right): INTENTIONALLY EMPTY GAP (weapon sold / in testing!)
+	# Slot 4 (right): Double-bit executioner axe resting slightly skewed
+	_add_box(Vector3(0.045, 1.18, 0.045), pos + Vector3(0.32, 0.60, 0.06), wood_warm, Vector3(3.0, 0.0, 6.0))
+	_add_box(Vector3(0.32, 0.20, 0.04), pos + Vector3(0.35, 1.04, 0.08), steel_mat, Vector3(3.0, 0.0, 6.0))
+
+
+func _build_3d_buckler_blade_stand(pos: Vector3, wood_dark: Material, wood_warm: Material, steel_mat: Material, leather_mat: Material, bronze_mat: Material) -> void:
+	var h := Node3D.new()
+	h.position = pos
+	h.rotation_degrees = Vector3(0.0, 11.0, 0.0)
+	add_child(h)
+	for sx in [-0.48, 0.48]:
+		_add_child_box(h, Vector3(0.08, 0.88, 0.08), Vector3(sx, 0.44, 0.0), wood_dark)
+		_add_child_box(h, Vector3(0.09, 0.06, 0.42), Vector3(sx, 0.03, 0.0), wood_dark)
+	_add_child_box(h, Vector3(1.06, 0.07, 0.09), Vector3(0.0, 0.22, 0.0), wood_warm)
+	_add_child_box(h, Vector3(1.06, 0.07, 0.09), Vector3(0.0, 0.72, 0.0), wood_warm)
+	# Varied blades: shortsword, curved falchion, leather-sheathed dagger
+	_add_child_box(h, Vector3(0.055, 0.86, 0.025), Vector3(-0.30, 0.56, 0.06), steel_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	_add_child_box(h, Vector3(0.18, 0.04, 0.04), Vector3(-0.30, 0.24, 0.06), bronze_mat)
+	_add_child_box(h, Vector3(0.075, 0.96, 0.025), Vector3(-0.04, 0.60, 0.06), steel_mat)
+	_add_child_box(h, Vector3(0.07, 0.62, 0.04), Vector3(0.18, 0.42, 0.06), leather_mat)
+	# Round bronze-rimmed steel buckler leaning on right end of stand
+	var buck := _add_child_cyl(h, 0.24, 0.05, Vector3(0.36, 0.42, 0.14), steel_mat)
+	buck.rotation_degrees = Vector3(76.0, -14.0, 0.0)
+	var boss := _add_child_cyl(h, 0.08, 0.07, Vector3(0.36, 0.42, 0.16), bronze_mat)
+	boss.rotation_degrees = Vector3(76.0, -14.0, 0.0)
+
+
+func _build_right_archery_and_dummy_bay(wood_dark: Material, wood_warm: Material, iron_mat: Material) -> void:
+	var bow_yew := _mat_solid(Color(0.56, 0.36, 0.20, 1.0), 0.82)
+	var string_mat := _mat_solid(Color(0.84, 0.80, 0.72, 1.0), 0.92)
+	var steel_mat := _mat_solid(Color(0.58, 0.61, 0.66, 1.0), 0.34, 0.72)
+	var scuff_mat := _mat_solid(Color(0.09, 0.08, 0.08, 1.0), 0.98)
+	var shaving_mat := _mat_solid(Color(0.68, 0.56, 0.38, 1.0), 0.95)
+
+	# 1. BOWS HUNG ON 3D WOODEN WALL PEGS (`kait kayu`) + Staggered Royal Shield + Diagonal Wall Polearm!
+	_build_bow_peg_rail(Vector3(3.38, 1.78, ROOM_Z_MIN + 0.04), wood_dark, wood_warm, bow_yew, string_mat, 0)
+	var sh_roy := _add_prop_sprite("prop_armory_shield_royal.png", Vector3(4.42, 1.92, ROOM_Z_MIN + 0.09), 0.64, "center", false, Color(0.96, 0.95, 0.96, 1.0))
+	if sh_roy != null:
+		sh_roy.rotation_degrees = Vector3(0.0, 0.0, -4.5)
+	_build_bow_peg_rail(Vector3(5.46, 1.62, ROOM_Z_MIN + 0.04), wood_dark, wood_warm, bow_yew, string_mat, 1)
+
+	# Diagonal iron polearm mounted on east wall peg hooks (varied wall weapon silhouette!)
+	_add_box(Vector3(0.05, 1.56, 0.05), Vector3(ROOM_HALF_W - 0.08, 1.56, -0.35), wood_warm, Vector3(24.0, 0.0, 0.0))
+	_add_box(Vector3(0.04, 0.28, 0.16), Vector3(ROOM_HALF_W - 0.08, 2.26, -0.66), steel_mat, Vector3(24.0, 0.0, 0.0))
+
+	# 2. Two Open Arrow & Quiver Chests (`peti anak panah`) — asymmetrically angled & spaced!
+	var chest_specs: Array[Dictionary] = [
+		{"pos": Vector3(3.42, 0.0, -2.76), "yaw": 5.0, "h": 0.96},
+		{"pos": Vector3(5.44, 0.0, -2.58), "yaw": -14.0, "h": 0.90},
 	]
-	for rp in rack_spots:
-		_add_prop_sprite("prop_armory_sword_rack.png", rp, 1.24, "bottom", true, Color(0.96, 0.96, 0.98, 1.0))
-		_add_collider(Vector3(1.12, 1.15, 0.70), rp + Vector3(0.0, 0.58, 0.0))
-
-
-func _build_right_archery_and_dummy_bay() -> void:
-	# 1. Wall-Mounted Bow Racks (`gantungan busur`) + Royal Lion Shield (lowered cleanly below top-right HUD!)
-	_add_prop_sprite("prop_armory_bow_rack.png", Vector3(3.38, 1.70, ROOM_Z_MIN + 0.09), 0.90, "center", false, Color(0.96, 0.95, 0.94, 1.0))
-	_add_prop_sprite("prop_armory_shield_royal.png", Vector3(4.42, 1.72, ROOM_Z_MIN + 0.09), 0.64, "center", false, Color(0.96, 0.95, 0.96, 1.0))
-	_add_prop_sprite("prop_armory_bow_rack.png", Vector3(5.45, 1.70, ROOM_Z_MIN + 0.09), 0.90, "center", false, Color(0.96, 0.95, 0.94, 1.0))
-
-	# 2. Two Open Arrow & Quiver Chests (`peti anak panah`) below Bow Racks
-	for cx in [3.48, 5.42]:
-		var cpos := Vector3(cx, 0.0, -2.78)
-		_add_prop_sprite("prop_armory_arrow_chest.png", cpos, 0.94, "bottom", true, Color(0.96, 0.94, 0.92, 1.0))
+	for cs in chest_specs:
+		var cpos := cs["pos"] as Vector3
+		var sp := _add_prop_sprite("prop_armory_arrow_chest.png", cpos, float(cs["h"]), "bottom", false, Color(0.96, 0.94, 0.92, 1.0))
+		if sp != null:
+			sp.rotation_degrees = Vector3(0.0, float(cs["yaw"]), 0.0)
 		_add_collider(Vector3(1.05, 0.95, 0.78), cpos + Vector3(0.0, 0.48, 0.0))
 
-	# 3. Combat Training Dummy (`boneka latihan`) in Open Front-Right Training Area
+	# 3. Combat Training Dummy (`boneka latihan`) + combat floor scuffs & chopped straw/wood shavings!
 	var dpos := Vector3(4.45, 0.0, 1.25)
 	_add_prop_sprite("prop_armory_dummy.png", dpos, 1.54, "bottom", true, Color(0.96, 0.94, 0.90, 1.0))
 	_add_collider(Vector3(0.85, 1.4, 0.85), dpos + Vector3(0.0, 0.7, 0.0))
+	# Combat footwork scuff arcs & wood-chip shavings scattered around training dummy
+	_add_box(Vector3(1.18, 0.012, 0.22), dpos + Vector3(-0.35, 0.025, 0.56), scuff_mat, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.82, 0.012, 0.18), dpos + Vector3(0.42, 0.025, -0.34), scuff_mat, Vector3(0.0, -28.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for sh in [
+		Vector3(-0.42, 0.03, 0.24), Vector3(0.36, 0.03, 0.34),
+		Vector3(0.18, 0.03, -0.38), Vector3(-0.24, 0.03, -0.28),
+	]:
+		_add_box(Vector3(0.11, 0.022, 0.05), dpos + sh, shaving_mat, Vector3(0.0, sh.x * 95.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
+func _build_bow_peg_rail(pos: Vector3, wood_dark: Material, wood_warm: Material, bow_mat: Material, string_mat: Material, variant: int) -> void:
+	# Horizontal dark-oak peg rail bolted to dark stone wall
+	_add_box(Vector3(1.12, 0.12, 0.06), pos + Vector3(0.0, 0.26, 0.0), wood_dark)
+	_add_box(Vector3(1.12, 0.12, 0.06), pos + Vector3(0.0, -0.20, 0.0), wood_dark)
+	# Projecting wooden wall pegs (`kait kayu`) — 2 pairs holding 2 curved bows at varied sizes & angles!
+	var rows: Array[Dictionary] = [
+		{"y": 0.26, "span": 0.44, "tilt": 3.0 if variant == 0 else -4.0},
+		{"y": -0.20, "span": 0.36, "tilt": -2.5 if variant == 0 else 5.0},
+	]
+	for ri in range(rows.size()):
+		var ry: float = float(rows[ri]["y"])
+		var span: float = float(rows[ri]["span"])
+		var tilt: float = float(rows[ri]["tilt"])
+		# Wooden pegs sticking out from rail
+		for sx in [-0.26, 0.26]:
+			_add_box(Vector3(0.045, 0.045, 0.14), pos + Vector3(sx, ry, 0.07), wood_warm)
+		# Curved wooden bow resting across pegs (center grip + 2 angled limbs + taut string!)
+		var bow_y: float = ry + 0.04
+		_add_box(Vector3(span * 0.64, 0.045, 0.04), pos + Vector3(0.0, bow_y + 0.05, 0.11), bow_mat, Vector3(0.0, 0.0, tilt))
+		_add_box(Vector3(span * 0.48, 0.038, 0.036), pos + Vector3(-span * 0.50, bow_y - 0.02, 0.11), bow_mat, Vector3(0.0, 0.0, 26.0 + tilt))
+		_add_box(Vector3(span * 0.48, 0.038, 0.036), pos + Vector3(span * 0.50, bow_y - 0.02, 0.11), bow_mat, Vector3(0.0, 0.0, -26.0 + tilt))
+		_add_box(Vector3(span * 1.38, 0.014, 0.014), pos + Vector3(0.0, bow_y - 0.09, 0.11), string_mat, Vector3(0.0, 0.0, tilt), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_lanterns(iron_mat: Material, fire_mat: Material) -> void:

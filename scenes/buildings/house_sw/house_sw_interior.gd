@@ -245,6 +245,12 @@ func _build_zone_woodcraft(wood_dark: Material, wood_warm: Material, iron_mat: M
 	_add_collider(Vector3(0.55, 0.8, 1.90), Vector3(-5.78, 0.4, -2.25))
 	for pi in range(2):
 		_add_box(Vector3(1.18, 0.07, 0.24), Vector3(-4.58, 0.035 + float(pi) * 0.07, 2.15), wood_warm, Vector3(0.0, 4.0 * float(pi), 0.0))
+	# Tahap 15A anti-slop wear: sawdust/shavings scattered beside carpenter bench + clay smudge toward pottery bay
+	var sawdust := _mat_solid(Color(0.58, 0.47, 0.30, 1.0), 0.95)
+	var clay_smudge := _mat_solid(Color(0.38, 0.25, 0.19, 1.0), 0.96)
+	for sd in [Vector3(-4.20, 0.012, 1.12), Vector3(-3.76, 0.012, 1.24), Vector3(-4.62, 0.012, 1.30), Vector3(-3.94, 0.012, 0.12)]:
+		_add_box(Vector3(0.14, 0.012, 0.08), sd, sawdust, Vector3(0.0, sd.x * 42.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.62, 0.010, 0.44), Vector3(3.05, 0.012, -0.58), clay_smudge, Vector3(0.0, -16.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_zone_weaving(wood_dark: Material, wood_warm: Material, rug_mat: Material) -> void:

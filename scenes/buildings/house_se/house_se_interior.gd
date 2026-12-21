@@ -148,6 +148,13 @@ func _build_interior() -> void:
 	# ---------------------------------------------------------
 	_add_prop_sprite("prop_knight_dummy.png", Vector3(-3.75, 0.024, 2.05), 1.32, "bottom", true, Color(0.95, 0.93, 0.90, 1.0))
 	_add_collider(Vector3(0.75, 1.3, 0.75), Vector3(-3.75, 0.65, 2.05))
+	# Tahap 15A anti-slop wear: wood-chip shavings scattered around practice dummy + sparring scuff & leaning practice sword
+	var wood_shave := _mat_solid(Color(0.56, 0.44, 0.26, 1.0), 0.94)
+	var spar_scuff := _mat_solid(Color(0.14, 0.13, 0.12, 1.0), 0.98)
+	for ws in [Vector3(-3.42, 0.028, 2.28), Vector3(-3.98, 0.028, 2.34), Vector3(-3.58, 0.028, 1.72), Vector3(-4.06, 0.028, 1.88)]:
+		_add_box(Vector3(0.11, 0.014, 0.055), ws, wood_shave, Vector3(0.0, ws.x * 48.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.74, 0.010, 0.48), Vector3(2.92, 0.026, 2.38), spar_scuff, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.05, 0.78, 0.03), Vector3(-1.92, 0.36, 1.48), wood_shave, Vector3(10.0, 8.0, 18.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	_add_prop_sprite("prop_knight_sword_rack.png", Vector3(-2.40, 0.024, 1.35), 1.02, "bottom", false, Color(0.95, 0.93, 0.90, 1.0))
 	_add_collider(Vector3(1.10, 1.0, 0.55), Vector3(-2.40, 0.50, 1.35))

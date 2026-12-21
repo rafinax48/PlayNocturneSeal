@@ -259,6 +259,12 @@ func _build_interior() -> void:
 	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-0.75, 0.016, 0.85), Vector2(1.90, 1.40), 0.78)
 	_add_floor_decal("prop_forge_charcoal_decal.png", Vector3(-3.55, 0.016, 2.35), Vector2(1.65, 1.25), 0.80)
 	_add_charcoal_lumps()
+	# Tahap 15A anti-slop wear: heat-crack seam on stone apron + leaning 3D iron tongs against hearth rail
+	var crack_mat := _mat_solid(Color(0.08, 0.08, 0.09, 1.0), 0.98)
+	_add_box(Vector3(0.62, 0.014, 0.032), Vector3(-0.98, 0.088, -2.26), crack_mat, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.32, 0.014, 0.026), Vector3(-0.76, 0.088, -2.18), crack_mat, Vector3(0.0, -32.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.04, 0.62, 0.03), Vector3(-2.06, 0.34, -2.38), iron_mat, Vector3(14.0, 10.0, -18.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.035, 0.56, 0.03), Vector3(-2.01, 0.32, -2.36), iron_mat, Vector3(12.0, 10.0, -12.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 8. STRICT 3 SHADOWLESS OMNILIGHT3Ds (L1 hearth, L2 dais/Borin, L3 west wall/grinding bay)

@@ -59,17 +59,17 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _mat_clear_glass() -> StandardMaterial3D:
-	# Thin clear glass tested cleanly for gl_compatibility: toned warm amber interior glow (Catatan 13D-1)
+	# Thin clear glass tested cleanly for gl_compatibility: balanced warm amber glow (~28% above 13D-2, Catatan 13D-2)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.76, 0.48, 0.18, 0.16)
-	m.roughness = 0.16
+	m.albedo_color = Color(0.84, 0.56, 0.22, 0.19)
+	m.roughness = 0.15
 	m.metallic = 0.06
 	m.emission_enabled = true
-	m.emission = Color(0.95, 0.48, 0.12, 1.0)
-	m.emission_energy_multiplier = 0.10
+	m.emission = Color(0.98, 0.56, 0.16, 1.0)
+	m.emission_energy_multiplier = 0.17
 	return m
 
 
@@ -89,7 +89,7 @@ func _build_exterior() -> void:
 	var iron_mat := _mat_solid(Color(0.13, 0.14, 0.18, 1.0), 0.45, 0.68)
 	var brass_mat := _mat_solid(Color(0.76, 0.60, 0.28, 1.0), 0.38, 0.55)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.25, 0.0, 0.90, Color(1.0, 0.58, 0.18, 1.0))
-	var glasshouse_bg := _mat_solid(Color(0.24, 0.14, 0.08, 1.0), 0.90, 0.0, 0.22, Color(0.94, 0.46, 0.12, 1.0))
+	var glasshouse_bg := _mat_solid(Color(0.30, 0.20, 0.11, 1.0), 0.88, 0.0, 0.34, Color(0.96, 0.54, 0.16, 1.0))
 
 	# ---------------------------------------------------------
 	# 1. LEFT MAIN LOW STONE COTTAGE (x = -2.70 .. +0.75, width 3.45m, depth 3.40m)
@@ -162,6 +162,14 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	_build_attached_glasshouse(stone_plinth, wood_dark, wood_warm, iron_mat, glass_clear, glasshouse_bg)
 
+	# Tahap 15A Anti-Slop: asymmetric mossy corner creep, chipped doorstep edge & tilted garden stake
+	var moss_mat := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	var soil_chip := _mat_solid(Color(0.22, 0.16, 0.12, 1.0), 0.96)
+	_add_box(Vector3(0.46, 0.22, 0.12), Vector3(-2.48, 0.24, 0.05), moss_mat, Vector3(0.0, 0.0, 6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.34, 0.10), Vector3(-2.62, 0.52, 0.04), moss_mat, Vector3(0.0, 0.0, -8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.06, 0.14), Vector3(-0.56, 0.04, 0.16), soil_chip, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.045, 0.56, 0.045), Vector3(2.60, 0.28, 0.06), wood_dark, Vector3(4.0, 0.0, -9.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
 	# ---------------------------------------------------------
 	# 3. FULL LOT PHYSICS COLLIDER (5.4m x 3.6m)
 	# ---------------------------------------------------------
@@ -195,7 +203,7 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	_add_box(Vector3(gw, curb_h, gd), Vector3(gcx, curb_h * 0.5, gcz), stone_mat)
 	_add_box(Vector3(gw - 0.14, 1.96, 0.08), Vector3(gcx, 1.42, gz_back + 0.08), glasshouse_bg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var inner_glow_mat := StandardMaterial3D.new()
-	inner_glow_mat.albedo_color = Color(0.96, 0.48, 0.12, 0.10)
+	inner_glow_mat.albedo_color = Color(1.0, 0.58, 0.18, 0.14)
 	inner_glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	inner_glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	inner_glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -210,8 +218,8 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	gq_mi.position = Vector3(gcx, (curb_h + eave_h) * 0.5, gz_front - 0.10)
 	gq_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(gq_mi)
-	# Warm amber hanging botanical lantern inside glasshouse roof ridge
-	var inner_bulb := _mat_solid(Color(0.94, 0.56, 0.18, 1.0), 0.24, 0.0, 0.66, Color(0.96, 0.48, 0.12, 1.0))
+	# Warm golden-amber hanging botanical lantern inside glasshouse roof ridge
+	var inner_bulb := _mat_solid(Color(0.98, 0.64, 0.22, 1.0), 0.23, 0.0, 0.80, Color(1.0, 0.56, 0.16, 1.0))
 	_add_box(Vector3(0.03, 0.34, 0.03), Vector3(gcx, 1.88, gcz + 0.10), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(0.18, 0.24, 0.18), Vector3(gcx, 1.62, gcz + 0.10), inner_bulb, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
@@ -224,10 +232,10 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	var pot_names: Array[String] = ["prop_pot_herb.png", "prop_pot_moonflower.png", "prop_pot_fern.png"]
 	for i in range(pot_xs.size()):
 		var px: float = pot_xs[i]
-		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
-		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
-	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
-	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(0.94, 0.82, 0.66, 1.0))
+		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
 
 	# Dark oak & iron corner posts, eaves sills, and top plates
 	var post_spots: Array[Vector2] = [

@@ -235,6 +235,47 @@ func _build_exterior() -> void:
 	_build_dome_assembly(ivory_wall, ivory_trim, ivory_recess, dome_patina, brass_mat, win_dim)
 
 	# ---------------------------------------------------------
+	# 8B. TAHAP 15A ANTI-SLOP WEATHERING (reuses ivory_recess/iron_mat + 1 ivy mat -> only +1 DC!)
+	# ---------------------------------------------------------
+	var soot_stain: Material = ivory_recess
+	var crack_dark: Material = iron_mat
+	var vine_leaf := _mat_solid(Color(0.17, 0.26, 0.14, 1.0), 0.94)
+	var vine_stem: Material = vine_leaf
+	var vine_leaf_dark: Material = vine_leaf
+	# (a) Subtle translucent soot & rain-runoff streaks below entablature & near transom arch
+	_add_box(Vector3(0.46, 0.22, 0.015), Vector3(-1.32, WALL_TOP_Y - 0.14, -0.22), soot_stain, Vector3(0.0, 0.0, 2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.60, 0.16, 0.015), Vector3(1.18, WALL_TOP_Y - 0.12, -0.22), soot_stain, Vector3(0.0, 0.0, -1.5), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.32, 0.36, 0.015), Vector3(-0.74, 2.76, BODY_Z_FRONT + 0.03), soot_stain, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.48, 0.14, 0.015), Vector3(1.86, 0.22, -0.21), soot_stain, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# (b) One hairline cracked & worn front stair tread (step 2 left + subtle step 4 right edge wear)
+	_add_box(Vector3(0.34, 0.012, 0.020), Vector3(-0.66, 0.386, 0.14), crack_dark, Vector3(0.0, 24.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.18, 0.012, 0.018), Vector3(-0.54, 0.386, 0.09), crack_dark, Vector3(0.0, -34.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.032, 0.035), Vector3(-0.75, 0.368, 0.22), crack_dark, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.012, 0.018), Vector3(0.84, 0.195, 0.62), crack_dark, Vector3(0.0, -18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# (c) Fine asymmetric climbing night-ivy tendrils on WEST side ONLY (cheek wall + outer west fluted pillar)
+	_add_box(Vector3(0.03, 0.48, 0.03), Vector3(-1.59, 0.28, 0.22), vine_stem, Vector3(6.0, 0.0, -8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.03, 1.32, 0.03), Vector3(-2.31, 1.12, -0.34), vine_stem, Vector3(0.0, 0.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.025, 0.68, 0.025), Vector3(-2.18, 0.96, -0.29), vine_stem, Vector3(0.0, 0.0, -12.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for leaf_cfg in [
+		[Vector3(-1.58, 0.38, 0.25), Vector3(0.09, 0.07, 0.05), 14.0, true],
+		[Vector3(-1.53, 0.48, 0.22), Vector3(0.10, 0.08, 0.05), -18.0, false],
+		[Vector3(-2.46, 0.50, -0.21), Vector3(0.12, 0.07, 0.06), 8.0, true],
+		[Vector3(-2.34, 0.68, -0.27), Vector3(0.11, 0.09, 0.06), -14.0, false],
+		[Vector3(-2.22, 0.84, -0.27), Vector3(0.10, 0.08, 0.06), 22.0, true],
+		[Vector3(-2.32, 1.06, -0.28), Vector3(0.11, 0.08, 0.06), -10.0, true],
+		[Vector3(-2.26, 1.24, -0.28), Vector3(0.09, 0.08, 0.05), 16.0, false],
+		[Vector3(-2.33, 1.44, -0.29), Vector3(0.10, 0.07, 0.05), -20.0, true],
+		[Vector3(-2.24, 1.64, -0.30), Vector3(0.08, 0.07, 0.05), 12.0, false],
+	]:
+		_add_box(
+			leaf_cfg[1] as Vector3,
+			leaf_cfg[0] as Vector3,
+			vine_leaf if (leaf_cfg[3] as bool) else vine_leaf_dark,
+			Vector3(0.0, float(leaf_cfg[2]), float(leaf_cfg[2]) * 0.5),
+			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+
+	# ---------------------------------------------------------
 	# 9. STRICT 2 SHADOWLESS OMNILIGHT3Ds (compact range & night-calibrated warmth)
 	# ---------------------------------------------------------
 	add_child(BuildingStandards.configure_shadowless_omni(

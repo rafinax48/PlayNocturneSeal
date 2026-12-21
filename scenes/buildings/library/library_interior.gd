@@ -72,6 +72,19 @@ func _mat_surf(
 	return m
 
 
+func _mat_solid(col: Color, roughness: float = 0.90, metallic: float = 0.0, em_energy: float = 0.0, em_col: Color = Color.BLACK) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = roughness
+	m.metallic = metallic
+	m.metallic_specular = 0.0 if metallic == 0.0 else 0.45
+	if em_energy > 0.0:
+		m.emission_enabled = true
+		m.emission = em_col
+		m.emission_energy_multiplier = em_energy
+	return m
+
+
 func _build_interior() -> void:
 	# Shell Fix #3 + 13B-B brightness balance: muted limestone & warm ivory calibrated to ~40 luma
 	var floor_stone := _mat_surf("floor_library_stone_dark.png", ROOM_W, ROOM_D, Color(0.78, 0.76, 0.78, 1.0), 0.96)
@@ -372,12 +385,31 @@ func _build_reading_table(wood_oak: Material, wood_top: Material) -> void:
 	_add_box(Vector3(3.56, 0.07, 0.09), table_pos + Vector3(0.0, 0.22, 0.0), wood_oak)
 	_add_collider(Vector3(4.16, 0.90, 1.18), table_pos + Vector3(0.0, 0.45, 0.0))
 
-	# 3 Emerald Green Banker Reading Lamps atop table (no extra OmniLight3D per lamp!)
-	for lx in [-1.35, 0.0, 1.35]:
-		_add_prop_sprite("prop_library_green_lamp.png", Vector3(lx, 0.79, 0.12), 0.52, "bottom", false, Color(1.06, 1.08, 1.04, 1.0))
-	# Asymmetric open/stacked books on reading table
+	# 3 Emerald Green Banker Reading Lamps atop table (Tahap 15A: subtle asymmetric offset on right lamp!)
+	for l_spec in [Vector3(-1.35, 0.79, 0.12), Vector3(0.04, 0.79, 0.10), Vector3(1.30, 0.79, 0.18)]:
+		_add_prop_sprite("prop_library_green_lamp.png", l_spec, 0.52, "bottom", false, Color(1.06, 1.08, 1.04, 1.0))
+	# Asymmetric open/stacked books + Tahap 15A tilted 3D folio, unrolled scroll & melted brass wax candle (0 extra OmniLight!)
 	_add_prop_sprite("prop_library_book_stacks.png", Vector3(0.68, 0.79, 0.36), 0.36, "bottom", false, Color(0.98, 0.96, 0.92, 1.0))
 	_add_prop_sprite("prop_library_book_stacks.png", Vector3(-0.76, 0.79, -0.10), 0.32, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
+	var leather_burg := _mat_solid(Color(0.36, 0.15, 0.16, 1.0), 0.90)
+	var page_cream := _mat_solid(Color(0.76, 0.70, 0.58, 1.0), 0.92)
+	var wax_mat := _mat_solid(Color(0.84, 0.78, 0.64, 1.0), 0.82)
+	var wick_glow := _mat_solid(Color(1.0, 0.80, 0.38, 1.0), 0.4, 0.0, 0.95, Color(1.0, 0.72, 0.28, 1.0))
+	var brass_sm := _mat_solid(Color(0.58, 0.46, 0.24, 1.0), 0.48, 0.52)
+	# Askew open tome on west-front reading table corner
+	_add_box(Vector3(0.30, 0.032, 0.22), table_pos + Vector3(-1.72, 0.80, 0.24), leather_burg, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.26, 0.022, 0.19), table_pos + Vector3(-1.72, 0.822, 0.24), page_cream, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Partially unrolled parchment scroll + brass wax candle on east-north reading table corner
+	_add_box(Vector3(0.28, 0.018, 0.16), table_pos + Vector3(0.76, 0.792, -0.24), page_cream, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.11, 0.025, 0.11), table_pos + Vector3(1.74, 0.795, -0.18), brass_sm, Vector3(0.0, 12.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.048, 0.13, 0.048), table_pos + Vector3(1.74, 0.87, -0.18), wax_mat, Vector3(0.0, 12.0, 3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.032, 0.055, 0.032), table_pos + Vector3(1.74, 0.96, -0.18), wick_glow, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Crooked open ledger resting on top of left-front catalog cabinet (x = -3.32, z = 2.24)
+	_add_box(Vector3(0.28, 0.035, 0.21), Vector3(-3.32, 1.05, 2.24), leather_burg, Vector3(0.0, -21.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.24, 0.022, 0.18), Vector3(-3.32, 1.072, 2.24), page_cream, Vector3(0.0, -21.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Subtle boot-scuff wear patch on bottom tread approach of NE mezzanine stair
+	var scuff_dark := _mat_solid(Color(0.16, 0.14, 0.13, 1.0), 0.98)
+	_add_box(Vector3(0.46, 0.010, 0.42), Vector3(3.52, 0.012, -2.38), scuff_dark, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 4 Askew Reading Chairs (2 north, 2 south)
 	var chair_specs: Array[Dictionary] = [

@@ -226,6 +226,12 @@ func _build_exterior() -> void:
 	# ---------------------------------------------------------
 	_build_courtyard_fence_and_gate(stone_moss, stone_trim, iron_mat)
 
+	# 5B. TAHAP 15A ANTI-SLOP WEAR (reuses existing stone_moss/ebony_mat/iron_mat -> 0 extra DC!)
+	_add_box(Vector3(0.42, 0.18, 0.06), Vector3(-2.48, 0.16, -1.04), stone_moss, Vector3(0.0, 0.0, 5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.14, 0.08), Vector3(-1.32, 0.42, -0.68), stone_moss, Vector3(0.0, 12.0, -4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.36, 0.28, 0.03), Vector3(1.18, 2.86, -1.08), ebony_mat, Vector3(0.0, 0.0, -2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.045, 0.28, 0.045), Vector3(-1.02, 0.62, 0.44), iron_mat, Vector3(0.0, 0.0, 11.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
 	# ---------------------------------------------------------
 	# 6. STRICT 2 SHADOWLESS OMNILIGHT3Ds (balanced door fill + forecourt gate pool)
 	# ---------------------------------------------------------

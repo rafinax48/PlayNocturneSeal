@@ -237,6 +237,10 @@ func _build_exterior() -> void:
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_firewood_stack.png", Vector3(-1.92, 0.12, front_z + 0.26), 0.46, "bottom", false, Color(0.98, 0.95, 0.90, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_flour_sack_tied.png", Vector3(-1.38, 0.12, front_z + 0.28), 0.52, "bottom", false, Color(1.00, 0.98, 0.94, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_bakery_bread_basket.png", Vector3(-0.92, 0.12, front_z + 0.26), 0.44, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
+	# Tahap 15A anti-slop wear: subtle chimney soot band + pale spilled flour dust (reuses iron_mat & plaster_1x1 -> 0 extra DC!)
+	_add_box(Vector3(0.48, 0.44, 0.03), Vector3(ch_pos.x + 0.06, 3.86, ch_pos.z + 0.34), iron_mat, Vector3(0.0, 0.0, -3.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.46, 0.012, 0.32), Vector3(-1.26, 0.126, front_z + 0.44), plaster_1x1, Vector3(0.0, 18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.012, 0.22), Vector3(0.76, 0.126, front_z + 0.26), plaster_1x1, Vector3(0.0, -22.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 7. FULL-LOT COLLIDER (4.68m x 3.6m x 3.00m centered at cottage footprint)

@@ -277,6 +277,14 @@ func _build_left_workspace(wood_dark: Material, wood_warm: Material, parchment: 
 	var wb_pos := Vector3(-2.85, 0.0, -2.75)
 	_add_box(Vector3(2.25, 0.78, 0.86), wb_pos + Vector3(0.0, 0.39, 0.0), wood_dark)
 	_add_box(Vector3(2.40, 0.09, 0.96), wb_pos + Vector3(0.0, 0.82, 0.0), wood_warm)
+	# Tahap 15A anti-slop wear: spilled dark potting soil & fallen dried leaves by workbench + skewed wooden seed box in glasshouse
+	var soil_spill := _mat_solid(Color(0.17, 0.13, 0.09, 1.0), 0.98)
+	var leaf_fall := _mat_solid(Color(0.24, 0.34, 0.16, 1.0), 0.94)
+	_add_box(Vector3(0.46, 0.012, 0.32), Vector3(-2.45, 0.014, -2.02), soil_spill, Vector3(0.0, 19.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.16, 0.014, 0.09), Vector3(-2.92, 0.014, -1.94), leaf_fall, Vector3(0.0, -28.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.014, 0.08), Vector3(-2.22, 0.014, -1.86), leaf_fall, Vector3(0.0, 34.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.46, 0.16, 0.32), Vector3(1.86, 0.08, 2.74), wood_warm, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.38, 0.04, 0.24), Vector3(1.86, 0.15, 2.74), soil_spill, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Open herbarium tome, stone mortar & pestle, pixel-art apothecary bottles & jars, brass balance scale & desk lantern
 	_add_box(Vector3(0.46, 0.04, 0.32), wb_pos + Vector3(-0.08, 0.88, 0.06), wood_dark)
 	_add_box(Vector3(0.20, 0.03, 0.28), wb_pos + Vector3(-0.19, 0.90, 0.06), parchment)

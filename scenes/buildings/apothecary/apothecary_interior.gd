@@ -130,6 +130,13 @@ func _build_interior() -> void:
 
 	# 5. Rear-Left Alchemist Mixing Counter (`meja racik`), Hanging Mushrooms & Anti-Slop Props
 	_build_mixing_desk_and_anti_slop_props(wood_dark, wood_warm)
+	# Tahap 15A anti-slop wear: spilled dark herbal-elixir puddle ring near cauldron + crooked leather grimoire & chalk smudge
+	var potion_spill := _mat_solid(Color(0.14, 0.26, 0.20, 1.0), 0.65)
+	var tome_plum := _mat_solid(Color(0.32, 0.16, 0.28, 1.0), 0.90)
+	var chalk_dust := _mat_solid(Color(0.68, 0.66, 0.62, 1.0), 0.96)
+	_add_box(Vector3(0.56, 0.012, 0.44), Vector3(0.92, 0.014, 0.68), potion_spill, Vector3(0.0, 22.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.30, 0.045, 0.22), Vector3(-1.32, 0.028, 1.62), tome_plum, Vector3(0.0, -24.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.38, 0.010, 0.26), Vector3(-1.58, 0.013, 1.38), chalk_dust, Vector3(0.0, 15.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 6. Strictly 3 Room OmniLight3D Shadowless + Additive Floor Wash (zero extra OmniLight3D)
 	_cauldron_light = _add_room_omni(Vector3(0.0, 1.20, 0.05), Color(1.0, 0.72, 0.35, 1.0), 1.98, 9.8)

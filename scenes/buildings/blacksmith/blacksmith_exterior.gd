@@ -273,8 +273,16 @@ func _build_exterior() -> void:
 	_add_ext_sprite("prop_forge_outdoor_anvil.png", Vector3(1.68, 0.10, -0.96), 0.98, "bottom", Color(0.95, 0.90, 0.86, 1.0))
 	_add_ext_sprite("prop_forge_water_barrel.png", Vector3(0.94, 0.10, -0.68), 0.86, "bottom", Color(0.90, 0.88, 0.86, 1.0))
 	_add_ext_sprite("prop_forge_coal_heap.png", Vector3(2.38, 0.10, -1.32), 0.62, "bottom", Color(0.88, 0.86, 0.86, 1.0))
-	# Soot smudge wear decal directly above glowing arched forge mouth
+	# Soot smudge wear decal directly above glowing arched forge mouth + Tahap 15A spilled coal lumps & crooked post strap
 	_add_alpha_decal("decal_forge_soot_arch.png", Vector3(1.72, 1.86, -2.01), Vector2(1.18, 0.72), Vector3.ZERO, 0.76)
+	_add_box(Vector3(0.19, 0.10, 0.19), Vector3(0.64, 1.18, -0.28), iron_mat, Vector3(0.0, 0.0, 6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for cl in [
+		Vector3(2.12, 0.125, -0.92),
+		Vector3(2.26, 0.12, -0.78),
+		Vector3(1.94, 0.118, -0.66),
+		Vector3(2.44, 0.125, -1.04),
+	]:
+		_add_box(Vector3(0.10, 0.06, 0.09), cl, soot_dark, Vector3(8.0, cl.x * 45.0, -6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 5. STRICT 2 SHADOWLESS OMNILIGHT3Ds

@@ -227,6 +227,12 @@ func _build_exterior() -> void:
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_dummy.png", Vector3(2.18, 0.06, -0.95), 1.16, "bottom", true, Color(0.98, 0.96, 0.92, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_sword_rack.png", Vector3(1.72, 0.06, -2.05), 0.86, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
 	_add_prop_sprite(self, PROP_DIR + "prop_knight_chest.png", Vector3(2.34, 0.06, -2.35), 0.62, "bottom", false, Color(0.96, 0.94, 0.90, 1.0))
+	# Tahap 15A anti-slop wear: creeping moss at watchtower base corner + splintered wood chips (reuses wood_fence -> only +1 DC!)
+	var moss_tw := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	_add_box(Vector3(0.32, 0.24, 0.06), Vector3(tw_cx - 0.34, 0.36, tw_cz + tw_d * 0.5 + 0.04), moss_tw, Vector3(0.0, 0.0, 8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.20, 0.42, 0.06), Vector3(tw_cx - 0.46, 0.68, tw_cz + tw_d * 0.5 + 0.04), moss_tw, Vector3(0.0, 0.0, -6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for wc in [Vector3(2.02, 0.068, -0.74), Vector3(2.30, 0.068, -0.82), Vector3(2.14, 0.068, -0.64)]:
+		_add_box(Vector3(0.09, 0.015, 0.05), wc, wood_fence, Vector3(0.0, wc.x * 55.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 6. FULL-LOT PHYSICS COLLIDER (5.24m x 4.5m x 3.46m)

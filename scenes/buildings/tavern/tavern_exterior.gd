@@ -184,6 +184,12 @@ func _build_exterior() -> void:
 	_add_ext_sprite("prop_tavern_terrace_bench.png", Vector3(1.52, 0.14, -0.82), 0.88, "bottom", Color(0.96, 0.92, 0.88, 1.0))
 	_add_ext_sprite("prop_tavern_terrace_kegs.png", Vector3(2.38, 0.14, -0.68), 0.94, "bottom", Color(0.95, 0.90, 0.86, 1.0))
 	_add_ext_sprite("prop_tavern_terrace_lantern.png", Vector3(0.74, 0.14, -0.56), 1.04, "bottom", Color(1.02, 0.98, 0.92, 1.0))
+	# Tahap 15A anti-slop wear: dark damp stain under terrace kegs (reuses wood_dark!), crooked baluster & subtle moss cluster
+	var moss_patch := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	_add_box(Vector3(0.56, 0.012, 0.42), Vector3(2.26, 0.148, -0.52), wood_dark, Vector3(0.0, 16.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.18, 0.10, 0.04), Vector3(-2.42, 0.18, -1.20), moss_patch, Vector3(0.0, 0.0, -6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.12, 0.09, 0.04), Vector3(-2.28, 0.23, -1.20), moss_patch, Vector3(0.0, 0.0, 8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.055, 0.56, 0.055), Vector3(1.18, 0.45, -0.23), wood_dark, Vector3(0.0, 0.0, 6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 3. LARGE STEEP GABLE ROOF (y = 3.74..4.95 m) & SMOKING CHIMNEY (5.28 m < 5.62 m!)

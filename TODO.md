@@ -40,8 +40,8 @@
   - Hamparan karpet merah jalur masuk tengah terlihat terlalu lebar dan memanjang mendominasi lantai batu.
 - [x] **(e) Gerigi kurang tinggi (`scenes/buildings/armory/armory_exterior.gd`)**:
   - Merlon/gerigi parapet atap datar benteng perlu ditinggikan sedikit agar siluet bentengnya terbaca lebih tegas.
-- [ ] **(f) Polesan anti-slop (`scenes/buildings/armory/armory_exterior.gd` & `armory_interior.gd`)**:
-  - Tambahkan tanda pemakaian nyata (baret/jelaga/stone chipping), asimetri tata letak agar tidak serba simetris kaku, isi rak senjata yang berbeda-beda antar rak (tidak mengulang `prop_armory_sword_rack` identik), dan gantungan busur pada kait kayu individual.
+- [x] **(f) Polesan anti-slop (`scenes/buildings/armory/armory_exterior.gd` & `armory_interior.gd`)**:
+  - Selesai Tahap 15A: 3 rak senjata berbeda (pedang, kapak/palu perang, pedang pendek/buckler), busur di kait kayu dinding, perisai/tombak asimetris, tanda pemakaian & streaks transparan.
 
 ## Utang Polesan Tahap 5 — Alchemist Apothecary (`apothecary`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
@@ -100,15 +100,15 @@
   - Perbesar dan tinggikan sedikit proporsi pulau lapak rempah tengah agar lebih berisi sebagai titik fokus ruangan tanpa menghalangi Pip. *(Selesai Tahap 13D-2: diperbesar ke 3,64×1,66 m + tingkat atas & gantry lampion).*
 - [x] **(d) Peti pojok terlihat datar (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/props/prop_market_crates_stack.png`)**:
   - Perkuat volume/perspektif 3/4 tumpukan peti dagangan di pojok ruangan (atau kombinasikan mesh peti bertekstur) agar tidak tampak seperti tempelan datar. *(Selesai Tahap 13D-2: tumpukan peti 3D berbingkai kayu & pita besi di kedua pojok depan).*
-- [ ] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
-  - Pecah keteraturan pola kotak tambal-sulam pada atap tenda agar terlihat lebih organik dan tidak repetitif.
+- [x] **(e) Pola atap tenda terlalu teratur (`scenes/buildings/market_hall/market_hall_exterior.gd` / `assets/buildings/textures/tent_market_patchwork.png`)**:
+  - Selesai Tahap 15A: 4 tambalan kain bertekstur (olive/rust/ochre), lapis tengah geser asimetris, 1 panel valance kiri miring, lilitan tali/besi tiang. *(Tekstur kain penuh versi Nano Banana tetap tercatat di daftar ganti aset di bawah).*
 
 ### Tahap 9 — Arsip Kerajaan (`library`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Eksterior (Tahap 9A — dikerjakan saat fase polesan akhir)**:
-  - [ ] `(a)` Pintu mahoni eksterior terlalu oranye (gelapkan/dinginkan sedikit).
-  - [ ] `(b)` Label pintu menutupi sebagian *entablature*.
+  - [x] `(a)` Pintu mahoni eksterior terlalu oranye (gelapkan/dinginkan sedikit). *(Selesai Tahap 13B).*
+  - [x] `(b)` Label pintu menutupi sebagian *entablature*. *(Selesai Tahap 13B).*
   - [x] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah. *(Selesai Tahap 13D-2: radius drum 1,38→1,62 m & kubah 1,40→1,66 m, puncak tetap 5,60 m ≤ 5,62 m).*
-  - [ ] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth).
+  - [x] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth). *(Selesai Tahap 15A: noda jelaga/hujan transparan di entablature, 1 anak tangga depan retak halus, sulur ivy malam di sisi barat).*
 - **Utang Interior & Sprite (Tahap 9B — dikerjakan saat fase polesan akhir)**:
   - [ ] `(e)` Proporsi sprite Aurelia (sedikit lebih lebar dari Kuroha — rapikan proporsi).
   - [x] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar. *(Selesai Tahap 13D-2: WALL_H 3,12→2,94 m & look_offset.y 2,38→2,00).*

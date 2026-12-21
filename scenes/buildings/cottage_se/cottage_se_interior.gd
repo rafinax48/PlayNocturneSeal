@@ -242,6 +242,12 @@ func _build_interior() -> void:
 	# Front-right upright tied flour sack
 	_add_prop_sprite("prop_bakery_flour_sack_tied.png", Vector3(3.68, 0.02, 2.48), 0.82, "bottom", false, Color(1.0, 0.98, 0.94, 1.0))
 	_add_collider(Vector3(0.70, 0.8, 0.70), Vector3(3.68, 0.40, 2.48))
+	# Tahap 15A anti-slop wear: extra spilled flour dust by kneading table & open sack + crooked stray firewood log
+	var flour_int := _mat_solid(Color(0.78, 0.74, 0.67, 1.0), 0.96)
+	var log_bark := _mat_solid(Color(0.28, 0.19, 0.13, 1.0), 0.94)
+	_add_box(Vector3(0.56, 0.012, 0.36), Vector3(1.22, 0.020, -0.62), flour_int, Vector3(0.0, -14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.44, 0.012, 0.34), Vector3(-2.88, 0.020, 2.66), flour_int, Vector3(0.0, 26.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.44, 0.09, 0.10), Vector3(-0.82, 0.055, -1.78), log_bark, Vector3(0.0, 28.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	_spawn_dust_sparks()
 

@@ -263,6 +263,13 @@ func _build_dining_area(ebony_solid: Material, ebony_tread: Material, cream_line
 	# 2 Feast settings (silver platter, goblets, gold candleholder w/ melted wax drips)
 	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.25, 0.80, -0.25), 0.56, "bottom", Color(0.92, 0.88, 0.82, 1.0))
 	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.22, 0.80, 1.15), 0.52, "bottom", Color(0.90, 0.86, 0.80, 1.0))
+	# Tahap 15A anti-slop wear: slightly skewed wax-dripped candle & spilled goblet accent on table south corner + hearth soot scuff
+	var wax_drip := _mat_solid(Color(0.80, 0.75, 0.64, 1.0), 0.86)
+	var soot_scuff := _mat_solid(Color(0.11, 0.10, 0.11, 1.0), 0.98)
+	_add_box(Vector3(0.09, 0.02, 0.09), table_pos + Vector3(0.32, 0.795, 1.24), wax_drip, Vector3(0.0, 18.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.24, 0.028, 0.18), table_pos + Vector3(-0.34, 0.80, 1.26), ebony_solid, Vector3(0.0, -16.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.68, 0.012, 0.34), Vector3(-1.52, 0.148, -3.44), soot_scuff, Vector3(0.0, -7.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.42, 0.010, 0.28), Vector3(1.56, 0.012, -2.18), soot_scuff, Vector3(0.0, 11.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# 5 Asymmetric High-Backed Gothic Dining Chairs (kept near-front yaw so sprites stay crisp!)
 	var chair_specs: Array[Dictionary] = [

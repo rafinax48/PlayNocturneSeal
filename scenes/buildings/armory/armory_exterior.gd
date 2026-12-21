@@ -206,21 +206,36 @@ func _build_exterior() -> void:
 		add_child(sp)
 
 	for sx in [-1.0, 1.0]:
-		# Crimson & gold royal pennants
-		_add_box(Vector3(0.50, 0.05, 0.06), Vector3(sx * 1.08, 2.48, -0.04), iron_mat)
+		# Crimson & gold royal pennants — asymmetric height & subtle wind tilt on right pennant (Tahap 15A anti-slop!)
+		var py_off: float = 0.0 if sx < 0.0 else -0.09
+		_add_box(Vector3(0.50, 0.05, 0.06), Vector3(sx * 1.08, 2.48 + py_off, -0.04), iron_mat, Vector3(0.0, 0.0, -3.5 if sx > 0.0 else 0.0))
 		var b_quad := QuadMesh.new()
 		b_quad.size = Vector2(0.42, 0.90)
 		var b_mi := MeshInstance3D.new()
 		b_mi.mesh = b_quad
 		b_mi.material_override = banner_mat
-		b_mi.position = Vector3(sx * 1.08, 2.00, -0.03)
+		b_mi.position = Vector3(sx * 1.08, 2.00 + py_off, -0.03)
+		if sx > 0.0:
+			b_mi.rotation_degrees = Vector3(0.0, 0.0, -3.5)
 		b_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(b_mi)
 
 		# Wrought-iron wall lanterns flanking the studded door + subtle warm additive wash (ZERO OmniLight3D)
-		_build_wall_lantern(Vector3(sx * 1.12, 1.24, 0.02), iron_mat, lantern_glow, sx * 1.3)
+		_build_wall_lantern(Vector3(sx * 1.12, 1.24 + (0.04 if sx < 0.0 else -0.03), 0.02), iron_mat, lantern_glow, sx * 1.3)
 		_add_additive_glow(Vector3(sx * 1.12, 1.24, 0.14), Vector2(1.95, 1.95), Color(1.0, 0.78, 0.44, 0.28))
 	_add_additive_glow(Vector3(0.0, 1.35, 0.12), Vector2(4.40, 2.75), Color(1.0, 0.82, 0.54, 0.22))
+
+	# Tahap 15A Anti-Slop: bastion rain/soot streaks (reuses darkened stone/iron mats -> 0 extra DC!), corner moss & repair brace
+	var moss_patch := _mat_solid(Color(0.15, 0.22, 0.14, 1.0), 0.96)
+	# Subtle darkened stone rain/soot patches under left bastion merlon gap & right parapet
+	_add_box(Vector3(0.30, 0.62, 0.015), Vector3(-2.16, 2.52, 0.075), stone_trim, Vector3(0.0, 0.0, 2.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.32, 0.015), Vector3(1.88, 2.12, 0.075), stone_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Subtle moss cluster & weathered iron repair brace tucked at corner buttresses
+	_add_box(Vector3(0.24, 0.14, 0.08), Vector3(-2.68, 0.14, 0.11), moss_patch, Vector3(0.0, 8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.14, 0.10, 0.08), Vector3(-2.52, 0.22, 0.11), moss_patch, Vector3(0.0, -6.0, 4.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.06, 0.06), Vector3(2.44, 0.72, 0.10), iron_mat, Vector3(0.0, 0.0, -5.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Scuffed threshold wear marks from weapon crates dragged through door
+	_add_box(Vector3(0.56, 0.014, 0.16), Vector3(-0.34, 0.096, 0.12), iron_mat, Vector3(0.0, 9.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 5. FULL-LOT PHYSICS COLLIDER (5.8m x 3.8m)

@@ -9,7 +9,9 @@ Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang mengganti aset
 1. **Nama berkas dan path wajib 100% identik** dengan berkas lama yang tercantum pada [`docs/asset_manifest.md`](asset_manifest.md). Jangan mengganti nama, memindahkan folder, atau menambahkan akhiran seperti `_v2` atau `_final`.
 2. **Dimensi piksel (`Lebar × Tinggi`) wajib sama persis** dengan kolom `Ukuran` di `docs/asset_manifest.md`. Skala UV bangunan (`32 px/m`) dan `pixel_size` sprite di skrip Godot bergantung langsung pada dimensi tersebut.
 3. **Format berkas:** PNG 8-bit RGBA (untuk sprite NPC, prop, dan decal berlatar transparan) atau PNG RGB/RGBA (untuk tekstur ubin dinding/lantai/atap). Dilarang menyimpan JPEG/WebP yang diganti ekstensi menjadi `.png`.
-4. **Standar Gaya Piksel & Lembar Gaya:**
+4. **Standar Gaya Piksel & Lembar Gaya (WAJIB BLOK GAYA BAKU):**
+   - **WAJIB:** Setiap kontributor **harus menggunakan BLOK GAYA BAKU** dan templat prompt di **[`docs/nano_banana_batch_plan.md`](nano_banana_batch_plan.md)** serta memproses hasil mentah lewat `tools/process_nano_banana_sheet.py`.
+   - **Aturan seragam NPC:** Seluruh 5 sprite NPC (`aset/npc-sprites`) **wajib dikerjakan oleh satu orang saja** agar gaya, tinggi, dan garis luar seragam dengan Kuroha (`57 px = 1.50 m`).
    - Resolusi permukaan `32 px/m`, filter `Nearest` (tepi piksel tajam, **tanpa blur / anti-aliasing lembut**).
    - **Sprite NPC (`128×64` px = 2 frame idle horizontal `64×64` px):**
      - **Proporsi tinggi terhadap Kuroha:** tinggi figur terlihat (*visible bounding box* pada frame 0 `64×64`) wajib berada dalam rentang **`0.90× – 1.08×` Kuroha** (`51–61 px`, referensi Kuroha `57 px`).
@@ -29,11 +31,12 @@ Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang mengganti aset
 - **DILARANG mengubah, menambah, atau menghapus berkas `.gd` atau `.tscn`** (termasuk skrip bangunan di `scenes/buildings/`, `stages/`, `autoload/`, `entities/`, `ui/`, `systems/`).
 - **DILARANG mengubah `project.godot`, `*.tres`, `data/*.json`, atau berkas `nocturne_save.json`**.
 - **DILARANG menyimpan kunci API, `.env`, gambar mentah resolusi tinggi, atau berkas cache `.godot/`** ke dalam commit.
-- **DILARANG menyentuh aset di luar cabang kerja Anda.** Pembagian 4 cabang di `docs/asset_manifest.md` dirancang memiliki **0 berkas tumpang-tindih**:
-  - `aset/npc-sprites` (5 sprite NPC)
-  - `aset/market-bakery` (32 aset: `cottage_se`, `market_hall`, 2 tekstur legacy)
-  - `aset/library-manor` (40 aset: `library`, `noble_manor`)
-  - `aset/tavern-blacksmith` (58 aset: `blacksmith`, `tavern`, 4 lapisan `flame_*`)
+- **DILARANG menyentuh aset di luar cabang kerja Anda.** Pembagian 5 cabang seimbang di `docs/asset_manifest.md` dirancang memiliki **0 berkas tumpang-tindih** untuk 4 kontributor (`31–40` berkas/orang):
+  - `aset/npc-sprites` (5 sprite NPC — **wajib 1 orang khusus**, dapat digabung oleh pemilik `aset/blacksmith`)
+  - `aset/blacksmith` (27 aset: `blacksmith` 23 + `shared (api)` 4)
+  - `aset/tavern` (31 aset: `tavern`)
+  - `aset/market-bakery` (32 aset: `cottage_se` 16, `market_hall` 14, 2 tekstur legacy)
+  - `aset/library-manor` (40 aset: `library` 20, `noble_manor` 20)
 
 Jika penggantian aset benar-benar membutuhkan penyesuaian posisi/skala di skrip `.gd`, **jangan ubah `.gd` di PR aset**—catat permintaan koordinatnya di deskripsi PR agar ditangani terpisah oleh maintainer kode.
 
@@ -49,7 +52,17 @@ git checkout -b aset/npc-sprites   # sesuaikan dengan cabang tugas Anda
 ```
 
 ### Skrip Pemroses Lembar (*Sprite/Prop Sheet Processors*) di `tools/`
-Proyek menyediakan skrip Python (Pillow) di `tools/` untuk memotong lembar grid Nano Banana (mis. 2×5 atau 1×3), membersihkan latar belakang, menyamakan ukuran kanvas, dan mengekspor langsung ke path target di `assets/`:
+Gunakan **jalur pemroses baku `tools/process_nano_banana_sheet.py`** untuk memotong lembar grid, menghapus latar magenta `#FF00FF`, menurunkan resolusi dengan `Nearest`, mengkuantisasi palet, dan langsung menjalankan validasi `tools/validate_asset_pr.py`:
+
+```powershell
+# Contoh 1: Memproses lembar grid 2x1 ke folder staging (aman, tidak menimpa assets/)
+python tools/process_nano_banana_sheet.py --input scratch/raw_sheet.png --cols 2 --rows 1 --targets assets/sprites/npcs/merchant_pip.png assets/buildings/props/prop_market_spice_baskets.png --out-dir scratch/staged
+
+# Contoh 2: Menulis langsung ke assets/ saat siap commit di cabang aset Anda
+python tools/process_nano_banana_sheet.py --input scratch/raw_sheet.png --cols 2 --rows 1 --targets assets/sprites/npcs/merchant_pip.png assets/buildings/props/prop_market_spice_baskets.png --write-to-assets
+```
+
+Skrip pemroses bangunan lama di `tools/` juga tetap tersedia sebagai referensi:
 
 | Cakupan Bangunan | Skrip Pemroses Prop / NPC | Skrip Tekstur |
 | :--- | :--- | :--- |

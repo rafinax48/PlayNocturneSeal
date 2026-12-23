@@ -1,14 +1,46 @@
-# Godot 4+ specific ignores
+# Godot 4+ caches & editor state
 .godot/
-
-# Godot-specific ignores
 *.translation
 export_presets.cfg
+.godot_exe_path.txt
 
-# Imported translations (automatically generated from CSV files)
-*.translation
-
-# Mono-specific ignores
+# Mono / C# ignores
 .mono/
 data_*/
 mono_crash.*.json
+
+# Game saves (NEVER commit player save files)
+nocturne_save.json
+*nocturne_save*.json
+*.save
+
+# Secrets, environment files & API keys (NEVER commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*api_key*
+*apikey*
+*secret*
+credentials*.json
+service_account*.json
+
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Scratch, temporary & OS files
+scratch/
+*.tmp
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

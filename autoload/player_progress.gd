@@ -4,8 +4,17 @@ signal progress_changed()
 signal guild_rank_up(new_level: int, rank_title: String)
 
 const SAVE_PATH := "user://nocturne_save.json"
+const DEV_MODE_PATH := "user://dev_mode.flag"
 const MAX_ENHANCE_LEVEL := 10
 const MAX_GUILD_LEVEL := 10
+const MC_FEMALE := "female"
+const MC_MALE := "male"
+const MC_FEMALE_SHEET_PATH := "res://assets/sprites/characters/mc_cewe_sheet.png"
+const MC_MALE_SHEET_PATH := "res://assets/sprites/characters/mc_cowo_sheet.png"
+const MC_FEMALE_COMBAT_SHEET_PATH := "res://assets/sprites/characters/mc_cewe_combat_sheet.png"
+const MC_MALE_COMBAT_SHEET_PATH := "res://assets/sprites/characters/mc_cowo_combat_sheet.png"
+const MC_FEMALE_GUN_ARM_PATH := "res://assets/sprites/characters/mc_cewe_gun_arm.png"
+const MC_MALE_GUN_ARM_PATH := "res://assets/sprites/characters/mc_cowo_gun_arm.png"
 
 const GUILD_RANKS := [
 	{"level": 1, "code": "F-Rank", "title": "Iron Initiate", "color": Color(0.62, 0.64, 0.72, 1.0)},
@@ -91,10 +100,47 @@ var potions: Dictionary = {
 var guild_level: int = 1
 var guild_xp: int = 0
 var active_mission: Dictionary = {}
+var selected_mc: String = ""
 
 
 func _ready() -> void:
 	load_progress()
+
+
+func has_selected_mc() -> bool:
+	return selected_mc == MC_FEMALE or selected_mc == MC_MALE
+
+
+func set_selected_mc(mc_id: String) -> void:
+	if mc_id != MC_FEMALE and mc_id != MC_MALE:
+		return
+	selected_mc = mc_id
+	save_progress()
+	progress_changed.emit()
+
+
+func get_selected_mc_sheet_path() -> String:
+	if selected_mc == MC_MALE:
+		return MC_MALE_SHEET_PATH
+	return MC_FEMALE_SHEET_PATH
+
+
+func get_selected_mc_combat_sheet_path() -> String:
+	if selected_mc == MC_MALE:
+		return MC_MALE_COMBAT_SHEET_PATH
+	return MC_FEMALE_COMBAT_SHEET_PATH
+
+
+func get_selected_mc_gun_arm_path() -> String:
+	if selected_mc == MC_MALE:
+		return MC_MALE_GUN_ARM_PATH
+	return MC_FEMALE_GUN_ARM_PATH
+
+
+func get_selected_mc_name() -> String:
+	if selected_mc == MC_MALE:
+		return "Gavin"
+	return "Grace"
 
 
 func add_gold(amount: int) -> void:
@@ -124,7 +170,13 @@ func get_guild_rank_info(lvl: int = -1) -> Dictionary:
 	return GUILD_RANKS[target - 1]
 
 
+func is_dev_mode() -> bool:
+	return FileAccess.file_exists(DEV_MODE_PATH)
+
+
 func max_unlocked_stage() -> int:
+	if is_dev_mode():
+		return MAX_GUILD_LEVEL
 	return clampi(guild_level, 1, MAX_GUILD_LEVEL)
 
 
@@ -390,6 +442,7 @@ func save_progress() -> void:
 		"guild_level": guild_level,
 		"guild_xp": guild_xp,
 		"active_mission": active_mission,
+		"selected_mc": selected_mc,
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -433,3 +486,6 @@ func load_progress() -> void:
 	var loaded_mission: Variant = data.get("active_mission", {})
 	if loaded_mission is Dictionary:
 		active_mission = (loaded_mission as Dictionary).duplicate(true)
+
+	var loaded_mc := str(data.get("selected_mc", ""))
+	selected_mc = loaded_mc if (loaded_mc == MC_FEMALE or loaded_mc == MC_MALE) else ""

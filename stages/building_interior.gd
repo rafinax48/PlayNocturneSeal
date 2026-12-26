@@ -49,6 +49,9 @@ const BUILDING_DEFS := {
 		"h": 12,
 		"counter": true,
 		"npc": {"name": "Bram", "role": "Innkeeper", "sprite": &"innkeeper_bram", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"extra_npcs": [
+			{"name": "Hana", "role": "Pelayan Bir", "sprite": &"tavern_server", "mode": &"dialogue", "dialogue_id": "tavern_server", "accent": Color(0.98, 0.80, 0.48, 1.0), "pos": Vector3(1.85, 0.0, 3.25)},
+		],
 	},
 	&"library": {
 		"title": "ROYAL LIBRARY & ARCHIVE",
@@ -138,6 +141,7 @@ func _ready() -> void:
 	var h_tiles: int = int(def.get("h", 10))
 	var has_counter: bool = bool(def.get("counter", false))
 	var npc_def: Dictionary = def["npc"] as Dictionary
+	var extra_npcs: Array = def.get("extra_npcs", []) as Array
 	var accent: Color = npc_def.get("accent", Color(0.95, 0.8, 0.45, 1.0)) as Color
 
 	lobby_hud.call(&"set_location_title", str(def.get("title", "ROYAL INTERIOR")))
@@ -152,14 +156,14 @@ func _ready() -> void:
 			room_root.add_child(int_inst)
 			PerfOpt.disable_micro_mesh_shadows(int_inst)
 			PerfOpt.merge_static_meshes(int_inst, "MergedInt_" + str(b_id))
-			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def)
+			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def, extra_npcs)
 		else:
 			_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
-			_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+			_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def, extra_npcs)
 			lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
 	else:
 		_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
-		_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+		_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def, extra_npcs)
 		lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
 
 	if hd2d_camera != null:
@@ -270,7 +274,7 @@ func _unlock_player() -> void:
 	lobby_player.set(&"is_ui_locked", false)
 
 
-func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: float, has_counter: bool, npc_def: Dictionary) -> void:
+func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: float, has_counter: bool, npc_def: Dictionary, extra_npcs: Array = []) -> void:
 	_min_walk = Vector2(-half_w + 0.65, -half_d + 0.82)
 	_max_walk = Vector2(half_w - 0.65, half_d - 0.55)
 
@@ -299,6 +303,7 @@ func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: flo
 	npc.set(&"accent_color", npc_def.get("accent", Color.WHITE))
 	world.add_child(npc)
 	npc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+	_spawn_extra_npcs(npc_scene, extra_npcs)
 
 	var exit_door := npc_scene.instantiate() as Node3D
 	var exit_anchor := int_inst.get_node_or_null("ExitAnchor") as Node3D
@@ -313,7 +318,7 @@ func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: flo
 	exit_door.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
 
 
-func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def: Dictionary) -> void:
+func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def: Dictionary, extra_npcs: Array = []) -> void:
 	var npc_scene := load(NPC_SCENE) as PackedScene
 	if npc_scene == null:
 		return
@@ -331,6 +336,7 @@ func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def:
 	npc.set(&"accent_color", npc_def.get("accent", Color.WHITE))
 	world.add_child(npc)
 	npc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+	_spawn_extra_npcs(npc_scene, extra_npcs)
 
 	var exit_door := npc_scene.instantiate() as Node3D
 	exit_door.position = Vector3(0.0, 0.0, half_d - 0.28)
@@ -342,6 +348,21 @@ func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def:
 	exit_door.set(&"accent_color", Color(0.98, 0.84, 0.42, 1.0))
 	world.add_child(exit_door)
 	exit_door.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+
+
+func _spawn_extra_npcs(npc_scene: PackedScene, extra_npcs: Array) -> void:
+	for entry_var in extra_npcs:
+		var edef := entry_var as Dictionary
+		var enpc := npc_scene.instantiate() as Node3D
+		enpc.position = edef.get("pos", Vector3(1.8, 0.0, 2.8)) as Vector3
+		enpc.set(&"npc_name", str(edef.get("name", "Resident")))
+		enpc.set(&"npc_role", str(edef.get("role", "NPC")))
+		enpc.set(&"sprite_key", edef.get("sprite", &"town_bard"))
+		enpc.set(&"interaction_mode", edef.get("mode", &"dialogue"))
+		enpc.set(&"dialogue_id", str(edef.get("dialogue_id", "")))
+		enpc.set(&"accent_color", edef.get("accent", Color.WHITE))
+		world.add_child(enpc)
+		enpc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
 
 
 func _build_interior_3d(b_id: StringName, w_tiles: int, h_tiles: int, has_counter: bool, accent: Color) -> void:

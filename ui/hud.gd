@@ -17,6 +17,13 @@ extends Control
 var _hp_ratio: float = 1.0
 var _pulse_time: float = 0.0
 var _stage_duration: float = 60.0
+var _objective_override: String = ""
+
+var _boss_box: VBoxContainer
+var _boss_name_label: Label
+var _boss_hp_bar: ProgressBar
+var _boss_skill_label: Label
+var _boss_skill_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -26,8 +33,84 @@ func _ready() -> void:
 	EventBus.equipment_changed.connect(_on_equipment_changed)
 	GameManager.kill_count_changed.connect(_on_kill_count_changed)
 	PlayerProgress.progress_changed.connect(_sync_potions)
+	_setup_boss_hud()
 	_on_kill_count_changed(GameManager.kill_count)
 	_sync_potions()
+
+
+func _setup_boss_hud() -> void:
+	var center_col := $TopMargin/TopBar/CenterColumn as VBoxContainer
+	if center_col == null:
+		return
+	_boss_box = VBoxContainer.new()
+	_boss_box.visible = false
+	_boss_box.add_theme_constant_override(&"separation", 4)
+	center_col.add_child(_boss_box)
+
+	_boss_name_label = Label.new()
+	_boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_name_label.add_theme_font_size_override(&"font_size", 14)
+	_boss_name_label.add_theme_color_override(&"font_color", Color(0.95, 0.32, 0.56, 1.0))
+	_boss_box.add_child(_boss_name_label)
+
+	_boss_hp_bar = ProgressBar.new()
+	_boss_hp_bar.custom_minimum_size = Vector2(360, 14)
+	_boss_hp_bar.show_percentage = false
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.10, 0.05, 0.14, 0.92)
+	bg.border_color = Color(0.75, 0.22, 0.88, 0.85)
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(4)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.86, 0.16, 0.44, 1.0)
+	fill.set_corner_radius_all(3)
+	_boss_hp_bar.add_theme_stylebox_override(&"background", bg)
+	_boss_hp_bar.add_theme_stylebox_override(&"fill", fill)
+	_boss_box.add_child(_boss_hp_bar)
+
+	_boss_skill_label = Label.new()
+	_boss_skill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_skill_label.add_theme_font_size_override(&"font_size", 12)
+	_boss_skill_label.add_theme_color_override(&"font_color", Color(0.98, 0.82, 0.42, 1.0))
+	_boss_box.add_child(_boss_skill_label)
+
+
+func set_minion_objective(remaining: int, total: int) -> void:
+	if remaining > 0:
+		_objective_override = "Kalahkan Kroco: %d / %d tersisa" % [remaining, total]
+	else:
+		_objective_override = "BOSS FASE 1 MUNCUL!"
+
+
+func show_boss_bar(boss_name: String, max_hp: float) -> void:
+	_objective_override = "KALAHKAN BOSS!"
+	if _boss_box != null:
+		_boss_box.visible = true
+	if _boss_name_label != null:
+		_boss_name_label.text = boss_name
+	if _boss_hp_bar != null:
+		_boss_hp_bar.max_value = maxf(1.0, max_hp)
+		_boss_hp_bar.value = max_hp
+
+
+func update_boss_hp(current: float, max_hp: float, boss_name: String) -> void:
+	if _boss_name_label != null:
+		_boss_name_label.text = "%s  (%d / %d)" % [boss_name, ceili(current), roundi(max_hp)]
+	if _boss_hp_bar != null:
+		_boss_hp_bar.max_value = maxf(1.0, max_hp)
+		_boss_hp_bar.value = current
+
+
+func show_boss_skill(skill_name: String) -> void:
+	if _boss_skill_label != null:
+		_boss_skill_label.text = "⚡ %s" % skill_name
+		_boss_skill_timer = 2.2
+
+
+func hide_boss_bar() -> void:
+	if _boss_box != null:
+		_boss_box.visible = false
+	_objective_override = ""
 
 
 func _sync_potions() -> void:
@@ -50,9 +133,17 @@ func set_stage_info(stage: StageData) -> void:
 
 
 func _process(delta: float) -> void:
-	var elapsed := int(GameManager.elapsed_time)
-	var target := int(_stage_duration)
-	timer_label.text = "%02d:%02d / %02d:%02d" % [elapsed / 60, elapsed % 60, target / 60, target % 60]
+	if _objective_override != "":
+		timer_label.text = _objective_override
+	else:
+		var elapsed := int(GameManager.elapsed_time)
+		var target := int(_stage_duration)
+		timer_label.text = "%02d:%02d / %02d:%02d" % [elapsed / 60, elapsed % 60, target / 60, target % 60]
+
+	if _boss_skill_timer > 0.0:
+		_boss_skill_timer -= delta
+		if _boss_skill_timer <= 0.0 and _boss_skill_label != null:
+			_boss_skill_label.text = ""
 
 	if vignette != null and vignette.material is ShaderMaterial:
 		var danger := 0.0

@@ -9,6 +9,12 @@ const NPC_SPRITES := {
 	&"guildmaster": "res://assets/sprites/npcs/guildmaster.png",
 	&"royal_guard": "res://assets/sprites/npcs/royal_guard.png",
 	&"town_bard": "res://assets/sprites/npcs/town_bard.png",
+	&"tavern_cashier": "res://assets/sprites/npcs/tavern_cashier.png",
+	&"tavern_server": "res://assets/sprites/npcs/tavern_server.png",
+	&"baker_girl": "res://assets/sprites/npcs/baker_girl.png",
+	&"market_merchant": "res://assets/sprites/npcs/market_merchant.png",
+	&"librarian_boy": "res://assets/sprites/npcs/librarian_boy.png",
+	&"noble_elder": "res://assets/sprites/npcs/noble_elder.png",
 	&"botanist_nona": "res://assets/sprites/npcs/botanist_nona.png",
 	&"artisan_mira": "res://assets/sprites/npcs/artisan_mira.png",
 	&"armorer_seraphina": "res://assets/sprites/npcs/armorer_seraphina.png",
@@ -20,6 +26,15 @@ const NPC_SPRITES := {
 	&"lord_valerian": "res://assets/sprites/npcs/lord_valerian.png",
 	&"borin_blacksmith": "res://assets/sprites/npcs/borin_blacksmith.png",
 	&"innkeeper_bram": "res://assets/sprites/npcs/innkeeper_bram.png",
+	&"villager_male_1": "res://assets/sprites/npcs/villager_male_1.png",
+	&"villager_male_2": "res://assets/sprites/npcs/villager_male_2.png",
+	&"villager_male_3": "res://assets/sprites/npcs/villager_male_3.png",
+	&"villager_female_1": "res://assets/sprites/npcs/villager_female_1.png",
+	&"villager_female_2": "res://assets/sprites/npcs/villager_female_2.png",
+	&"villager_female_3": "res://assets/sprites/npcs/villager_female_3.png",
+	&"child_play_1": "res://assets/sprites/npcs/child_play_1.png",
+	&"child_play_2": "res://assets/sprites/npcs/child_play_2.png",
+	&"child_walk": "res://assets/sprites/npcs/child_walk.png",
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
@@ -40,6 +55,9 @@ const SOFT_GLOW_TEX := "res://assets/textures/hd2d/soft_glow.png"
 @export var door_prompt_text: String = "[E] Masuk"
 @export var accent_color: Color = Color(0.98, 0.82, 0.42, 1.0)
 @export var wander_points: Array[Vector3] = []
+@export var sprite_height_m: float = 1.68
+@export var is_singing: bool = false
+@export var is_playing_child: bool = false
 
 @onready var sprite: AnimatedSprite3D = $Sprite
 @onready var name_label: Label3D = $NameLabel
@@ -53,6 +71,7 @@ var _pulse_time: float = 0.0
 
 var _door_ring: MeshInstance3D = null
 var _proximity_area: Area3D = null
+var _music_notes: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -87,11 +106,13 @@ func _ready() -> void:
 			prompt_label.position.z = door_label_z_override
 	else:
 		prompt_label.text = "[E] Bicara / Buka"
-		name_label.position.y = 2.00
-		prompt_label.position.y = 2.45
+		name_label.position.y = sprite_height_m + 0.32
+		prompt_label.position.y = sprite_height_m + 0.77
 
 	_setup_proximity_area()
 	_setup_visuals()
+	if wander_points.size() >= 2 and global_position.distance_to(wander_points[0]) < 0.35:
+		_wp_index = 1
 
 
 func _setup_proximity_area() -> void:
@@ -192,11 +213,33 @@ func _setup_visuals() -> void:
 		sf.add_frame(&"idle", atlas)
 
 	sprite.sprite_frames = sf
-	sprite.pixel_size = 1.68 / float(fh)
-	sprite.position.y = 0.84
+	sprite.pixel_size = sprite_height_m / float(fh)
+	sprite.position.y = sprite_height_m * 0.5
 	sprite.modulate = Color(0.84, 0.83, 0.86, 1.0)
 	sprite.play(&"idle")
 	_setup_contact_shadow()
+	if is_singing:
+		_setup_singing_notes()
+
+
+func _setup_singing_notes() -> void:
+	var glyphs := ["♪", "♫", "♪"]
+	for i in glyphs.size():
+		var lbl := Label3D.new()
+		lbl.text = glyphs[i]
+		lbl.font_size = 24
+		lbl.pixel_size = 0.0085
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl.modulate = Color(0.98, 0.88, 0.46, 0.92)
+		lbl.outline_size = 5
+		lbl.outline_modulate = Color(0.12, 0.08, 0.22, 0.85)
+		lbl.no_depth_test = false
+		add_child(lbl)
+		_music_notes.append({
+			"node": lbl,
+			"phase": float(i) * (TAU / 3.0),
+			"x_off": (float(i) - 1.0) * 0.38,
+		})
 
 
 func _build_door_marker() -> void:
@@ -341,6 +384,25 @@ func _process(delta: float) -> void:
 			_door_ring.rotate_y(delta * 1.8)
 		return
 
+	if is_singing:
+		if sprite != null:
+			sprite.position.y = sprite_height_m * 0.5 + absf(sin(_pulse_time * 3.6)) * 0.055
+			sprite.rotation_degrees.z = sin(_pulse_time * 2.5) * 3.2
+		for entry in _music_notes:
+			var n_lbl := entry["node"] as Label3D
+			var ph: float = float(entry["phase"])
+			var x_off: float = float(entry["x_off"])
+			var cyc: float = fmod(_pulse_time * 0.52 + ph / TAU, 1.0)
+			n_lbl.position = Vector3(
+				x_off + sin(_pulse_time * 2.4 + ph) * 0.18,
+				sprite_height_m + 0.10 + cyc * 0.85,
+				0.12
+			)
+			n_lbl.modulate.a = sin(cyc * PI) * 0.95
+
+	if is_playing_child and sprite != null:
+		sprite.position.y = sprite_height_m * 0.5 + absf(sin(_pulse_time * 8.2)) * 0.16
+
 	if wander_points.size() >= 2 and not _is_highlighted:
 		if _pause_timer > 0.0:
 			_pause_timer -= delta
@@ -350,10 +412,11 @@ func _process(delta: float) -> void:
 			var dist := diff.length()
 			if dist < 0.18:
 				_wp_index = (_wp_index + 1) % wander_points.size()
-				_pause_timer = randf_range(2.0, 3.8)
+				_pause_timer = randf_range(0.25, 0.70) if is_playing_child else randf_range(2.0, 3.8)
 			else:
 				var dir := diff / dist
-				global_position += dir * 1.45 * delta
+				var walk_spd: float = 2.35 if is_playing_child else 1.45
+				global_position += dir * walk_spd * delta
 				if not is_zero_approx(dir.x):
 					sprite.flip_h = dir.x < 0.0
 

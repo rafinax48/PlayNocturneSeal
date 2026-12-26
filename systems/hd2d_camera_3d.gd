@@ -11,15 +11,32 @@ extends Camera3D
 
 var _tracked_focus: Vector3 = Vector3.ZERO
 var _trauma: float = 0.0
+var _target_fov: float = 28.0
+var _target_camera_offset: Vector3 = Vector3(0.0, 8.8, 19.8)
+var _target_look_offset: Vector3 = Vector3(0.0, 1.25, -1.0)
 
 
 func _ready() -> void:
 	fov = camera_fov
+	_target_fov = camera_fov
+	_target_camera_offset = camera_offset
+	_target_look_offset = look_offset
 	near = 0.2
 	far = 140.0
 	if EventBus.has_signal(&"camera_shake_requested"):
 		EventBus.camera_shake_requested.connect(_on_shake_requested)
 	snap_to_target()
+
+
+func set_boss_colossus_view(enabled: bool) -> void:
+	if enabled:
+		_target_fov = 36.0
+		_target_camera_offset = Vector3(0.0, 8.0, 21.8)
+		_target_look_offset = Vector3(0.0, 2.85, -3.8)
+	else:
+		_target_fov = camera_fov
+		_target_camera_offset = Vector3(0.0, 8.8, 19.8)
+		_target_look_offset = Vector3(0.0, 1.25, -1.0)
 
 
 func set_bounds(min_xz: Vector2, max_xz: Vector2) -> void:
@@ -44,6 +61,9 @@ func _process(delta: float) -> void:
 		return
 	var desired := _clamped_focus(follow_target.global_position)
 	_tracked_focus = _tracked_focus.lerp(desired, clampf(delta * follow_speed, 0.0, 1.0))
+	fov = lerpf(fov, _target_fov, clampf(delta * 2.8, 0.0, 1.0))
+	camera_offset = camera_offset.lerp(_target_camera_offset, clampf(delta * 2.8, 0.0, 1.0))
+	look_offset = look_offset.lerp(_target_look_offset, clampf(delta * 2.8, 0.0, 1.0))
 
 	var shake_off := Vector3.ZERO
 	if _trauma > 0.0:

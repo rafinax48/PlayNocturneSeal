@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss_fase1_3d.gd" id="1_boss"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="2_hp"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
+radius = 0.62
+height = 2.0
+
+[node name="BossFase13D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_boss")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+cast_shadow = 1
+pixel_size = 0.0225
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+
+[node name="AuraLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.35)
+light_color = Color(0.76, 0.24, 0.96, 1)
+light_energy = 1.6
+omni_range = 6.5
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hp")

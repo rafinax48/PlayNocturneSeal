@@ -2,8 +2,6 @@ extends Control
 
 signal closed()
 
-const KUROHA_SHEET_PATH := "res://assets/sprites/characters/kuroha_sheet.png"
-
 @onready var card_panel: PanelContainer = $Center/CardPanel
 @onready var portrait: TextureRect = $Center/CardPanel/Margin/VBox/HeaderRow/PortraitFrame/Portrait
 @onready var rank_label: Label = $Center/CardPanel/Margin/VBox/HeaderRow/InfoCol/RankLabel
@@ -18,12 +16,22 @@ func _ready() -> void:
 	visible = false
 	close_button.pressed.connect(_close)
 	PlayerProgress.progress_changed.connect(refresh)
+	_refresh_portrait()
 
-	var tex := load(KUROHA_SHEET_PATH) as Texture2D
+
+func _refresh_portrait() -> void:
+	var sheet_path := PlayerProgress.get_selected_mc_sheet_path()
+	var tex := load(sheet_path) as Texture2D
+	if tex == null or tex.get_width() < 256:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(sheet_path))
+		if img != null and not img.is_empty():
+			tex = ImageTexture.create_from_image(img)
 	if tex != null:
+		var fw: int = maxi(1, tex.get_width() / 4)
+		var fh: int = fw if tex.get_height() >= fw * 6 else maxi(1, tex.get_height() / 2)
 		var atlas := AtlasTexture.new()
 		atlas.atlas = tex
-		atlas.region = Rect2(0, 0, 32, 32)
+		atlas.region = Rect2(0, 0, fw, fh)
 		portrait.texture = atlas
 
 
@@ -34,6 +42,7 @@ func open_card() -> void:
 
 
 func refresh() -> void:
+	_refresh_portrait()
 	var rank := PlayerProgress.get_guild_rank_info()
 	var col: Color = rank["color"]
 	var lvl := PlayerProgress.guild_level
@@ -59,12 +68,13 @@ func refresh() -> void:
 		card_panel.add_theme_stylebox_override(&"panel", style)
 
 	details_label.text = (
-		"Pemegang Kartu: Kuroha (Shrine Exorcist)\n"
+		"Pemegang Kartu: %s (Shrine Exorcist)\n"
 		+ "Akses Gerbang Dungeon: Level 1 – Level %d\n"
 		+ "Kekayaan Kerajaan: %d Gold\n"
 		+ "Senjata Terpasang: %s\n"
 		+ "Enhance Tempa: Weapon +%d | Armor +%d | Boots +%d"
 	) % [
+		PlayerProgress.get_selected_mc_name(),
 		PlayerProgress.max_unlocked_stage(),
 		PlayerProgress.gold,
 		String(PlayerProgress.equipped_weapon_id).capitalize(),

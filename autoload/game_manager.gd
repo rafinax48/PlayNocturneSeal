@@ -29,6 +29,7 @@ var current_stage_number: int = 1
 var current_stage_data: StageData = null
 var current_building_id: StringName = &""
 var lobby_return_pos: Vector2 = Vector2(0.0, -8.8)
+var boss_stage_active: bool = false
 var _stashed_lobby: Node = null
 
 
@@ -70,11 +71,17 @@ func _process(delta: float) -> void:
 	if state == GameState.PLAYING:
 		elapsed_time += delta
 		var stg := get_current_stage()
-		if stg != null and elapsed_time >= stg.duration_seconds:
-			PlayerProgress.record_stage_clear(current_stage_number)
-			last_run_gold = PlayerProgress.award_run_gold(kill_count, current_stage_number, true)
-			AudioManager.play_sfx(&"stage_clear", 0.0)
-			set_state(GameState.STAGE_CLEAR)
+		if not boss_stage_active and stg != null and elapsed_time >= stg.duration_seconds:
+			trigger_stage_clear()
+
+
+func trigger_stage_clear() -> void:
+	if state != GameState.PLAYING:
+		return
+	PlayerProgress.record_stage_clear(current_stage_number)
+	last_run_gold = PlayerProgress.award_run_gold(kill_count, current_stage_number, true)
+	AudioManager.play_sfx(&"stage_clear", 0.0)
+	set_state(GameState.STAGE_CLEAR)
 
 
 func get_stage_data(stage_num: int) -> StageData:
@@ -93,6 +100,7 @@ func start_new_run() -> void:
 	elapsed_time = 0.0
 	kill_count = 0
 	last_run_gold = 0
+	boss_stage_active = false
 	set_state(GameState.PLAYING)
 	kill_count_changed.emit(kill_count)
 

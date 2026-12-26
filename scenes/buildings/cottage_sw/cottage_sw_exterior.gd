@@ -1,6 +1,7 @@
 extends Node3D
 
 const TEX_DIR := "res://assets/buildings/textures/"
+const PROP_DIR := "res://assets/buildings/props/"
 const SIGN_PATH := "res://assets/buildings/props/sign_botany_leaf.png"
 
 # Fits exact cottage_sw lot: 5.4m x 3.6m, front facade at z = 0.0 extending to z = -3.6
@@ -11,6 +12,9 @@ var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	# Explicit label sits cleanly on mossy roof slope above door, ivy & leaf signboard
+	set_meta(&"door_label_y", 2.95)
+	set_meta(&"door_label_z", -0.45)
 	_build_exterior()
 
 
@@ -55,17 +59,17 @@ func _mat_solid(col: Color, roughness: float = 0.86, metallic: float = 0.0, emis
 
 
 func _mat_clear_glass() -> StandardMaterial3D:
-	# Thin clear glass tested cleanly for gl_compatibility: alpha blend, no depth write, double-sided
+	# Thin clear glass tested cleanly for gl_compatibility: balanced warm amber glow (~28% above 13D-2, Catatan 13D-2)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.74, 0.88, 0.96, 0.20)
-	m.roughness = 0.14
-	m.metallic = 0.08
+	m.albedo_color = Color(0.84, 0.56, 0.22, 0.19)
+	m.roughness = 0.15
+	m.metallic = 0.06
 	m.emission_enabled = true
-	m.emission = Color(0.50, 0.72, 0.86, 1.0)
-	m.emission_energy_multiplier = 0.10
+	m.emission = Color(0.98, 0.56, 0.16, 1.0)
+	m.emission_energy_multiplier = 0.17
 	return m
 
 
@@ -73,8 +77,8 @@ func _build_exterior() -> void:
 	var stone_wall := _mat_tex("stone_foundation_dark.png", 3.6, 1.92, Color(0.92, 0.94, 0.98, 1.0))
 	var stone_plinth := _mat_tex("stone_foundation_dark.png", 5.4, 0.42, Color(0.84, 0.86, 0.92, 1.0))
 	var stone_gable := _mat_tex("stone_foundation_dark.png", 3.4, 1.6)
-	# Dense proportional mossy wood shingle roof UVs (Vector2(2.6, 1.8) = 32 px/m crisp shingle rows!)
-	var roof_mossy := _mat_tex("roof_wood_mossy.png", 3.8, 2.6, Color.WHITE, 0.86, Color.BLACK, 0.0, false, Vector2(2.6, 1.8))
+	# Tahap 13D-1: denser 32 px/m mossy wood shingle roof UVs (smaller, crisper shakes!)
+	var roof_mossy := _mat_tex("roof_wood_mossy.png", 3.8, 2.6, Color.WHITE, 0.86, Color.BLACK, 0.0, false, Vector2(5.0, 3.4))
 	var wood_dark := _mat_tex("wood_dark_beams.png", 1.4, 1.8)
 	var wood_warm := _mat_tex("wood_floor_warm.png", 1.6, 1.4)
 
@@ -85,10 +89,7 @@ func _build_exterior() -> void:
 	var iron_mat := _mat_solid(Color(0.13, 0.14, 0.18, 1.0), 0.45, 0.68)
 	var brass_mat := _mat_solid(Color(0.76, 0.60, 0.28, 1.0), 0.38, 0.55)
 	var lantern_glow := _mat_solid(Color(0.95, 0.62, 0.22, 1.0), 0.25, 0.0, 0.90, Color(1.0, 0.58, 0.18, 1.0))
-	var glasshouse_bg := _mat_solid(Color(0.26, 0.23, 0.19, 1.0), 0.85, 0.0, 0.22, Color(0.92, 0.58, 0.22, 1.0))
-	var ivy_green := _mat_solid(Color(0.24, 0.42, 0.22, 1.0), 0.90)
-	var flower_purple := _mat_solid(Color(0.46, 0.30, 0.56, 1.0), 0.85)
-	var pot_clay := _mat_solid(Color(0.56, 0.30, 0.20, 1.0), 0.88)
+	var glasshouse_bg := _mat_solid(Color(0.30, 0.20, 0.11, 1.0), 0.88, 0.0, 0.34, Color(0.96, 0.54, 0.16, 1.0))
 
 	# ---------------------------------------------------------
 	# 1. LEFT MAIN LOW STONE COTTAGE (x = -2.70 .. +0.75, width 3.45m, depth 3.40m)
@@ -152,14 +153,22 @@ func _build_exterior() -> void:
 	_build_recessed_window(Vector3(-2.18, 0.96, 0.01), Vector2(0.46, 0.56), wood_dark, iron_mat, win_warm)
 	_build_recessed_window(Vector3(0.24, 0.96, 0.01), Vector2(0.52, 0.56), wood_dark, iron_mat, win_dim)
 
-	# Climbing Night Ivy & Muted Purple Moonflowers on Stone Facade + Sidewalk Clay Herb Pots
-	_build_facade_ivy_and_pots(ivy_green, flower_purple, pot_clay, wood_warm)
+	# Climbing Night Ivy & Muted Purple Moonflowers on Stone Facade + Sidewalk Clay Herb Pots (Pixel Sprites)
+	_build_facade_ivy_and_pots()
 
 	# ---------------------------------------------------------
 	# 2. RIGHT ATTACHED LEAN-TO GLASSHOUSE (x = +0.75 .. +2.70, width 1.95m, depth 3.0m)
 	#    Full mullioned glass walls & sloped mullioned glass roof (thin & transparent!)
 	# ---------------------------------------------------------
-	_build_attached_glasshouse(stone_plinth, wood_dark, wood_warm, iron_mat, glass_clear, glasshouse_bg, ivy_green, flower_purple, pot_clay)
+	_build_attached_glasshouse(stone_plinth, wood_dark, wood_warm, iron_mat, glass_clear, glasshouse_bg)
+
+	# Tahap 15A Anti-Slop: asymmetric mossy corner creep, chipped doorstep edge & tilted garden stake
+	var moss_mat := _mat_solid(Color(0.16, 0.24, 0.14, 1.0), 0.96)
+	var soil_chip := _mat_solid(Color(0.22, 0.16, 0.12, 1.0), 0.96)
+	_add_box(Vector3(0.46, 0.22, 0.12), Vector3(-2.48, 0.24, 0.05), moss_mat, Vector3(0.0, 0.0, 6.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.28, 0.34, 0.10), Vector3(-2.62, 0.52, 0.04), moss_mat, Vector3(0.0, 0.0, -8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.22, 0.06, 0.14), Vector3(-0.56, 0.04, 0.16), soil_chip, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.045, 0.56, 0.045), Vector3(2.60, 0.28, 0.06), wood_dark, Vector3(4.0, 0.0, -9.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# ---------------------------------------------------------
 	# 3. FULL LOT PHYSICS COLLIDER (5.4m x 3.6m)
@@ -177,7 +186,7 @@ func _build_exterior() -> void:
 	add_child(body)
 
 
-func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_warm: Material, iron_mat: Material, glass_clear: Material, glasshouse_bg: Material, ivy_green: Material, flower_purple: Material, pot_clay: Material) -> void:
+func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_warm: Material, iron_mat: Material, glass_clear: Material, glasshouse_bg: Material) -> void:
 	var gx0: float = 0.75
 	var gx1: float = 2.68
 	var gw: float = gx1 - gx0
@@ -190,21 +199,43 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	var eave_h: float = 1.66
 	var back_h: float = 2.52
 
-	# Low stone curb perimeter + interior flagstone floor + warm rear lit showcase backdrop
+	# Low stone curb perimeter + interior flagstone floor + warm rear lit showcase backdrop + hanging interior amber glow (0 extra OmniLights!)
 	_add_box(Vector3(gw, curb_h, gd), Vector3(gcx, curb_h * 0.5, gcz), stone_mat)
 	_add_box(Vector3(gw - 0.14, 1.96, 0.08), Vector3(gcx, 1.42, gz_back + 0.08), glasshouse_bg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var inner_glow_mat := StandardMaterial3D.new()
+	inner_glow_mat.albedo_color = Color(1.0, 0.58, 0.18, 0.14)
+	inner_glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	inner_glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	inner_glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inner_glow_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	inner_glow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gq := QuadMesh.new()
+	gq.size = Vector2(gw - 0.14, eave_h - curb_h - 0.10)
+	var gq_mi := MeshInstance3D.new()
+	gq_mi.name = "GlasshouseWarmGlow"
+	gq_mi.mesh = gq
+	gq_mi.material_override = inner_glow_mat
+	gq_mi.position = Vector3(gcx, (curb_h + eave_h) * 0.5, gz_front - 0.10)
+	gq_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(gq_mi)
+	# Warm golden-amber hanging botanical lantern inside glasshouse roof ridge
+	var inner_bulb := _mat_solid(Color(0.98, 0.64, 0.22, 1.0), 0.23, 0.0, 0.80, Color(1.0, 0.56, 0.16, 1.0))
+	_add_box(Vector3(0.03, 0.34, 0.03), Vector3(gcx, 1.88, gcz + 0.10), iron_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.18, 0.24, 0.18), Vector3(gcx, 1.62, gcz + 0.10), inner_bulb, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Visible tiered wooden herb shelves & glowing herb pots INSIDE the glasshouse
+	# Visible tiered wooden herb shelves & pixel-art herb pots / seedling trays INSIDE the glasshouse
 	_add_box(Vector3(gw - 0.34, 0.06, 0.34), Vector3(gcx, 0.86, gcz - 0.35), wood_warm, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(gw - 0.34, 0.06, 0.34), Vector3(gcx, 1.38, gcz - 0.55), wood_warm, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(gw - 0.46, 0.06, 0.42), Vector3(gcx, 0.56, gcz + 0.35), wood_warm, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	var pot_xs: Array[float] = [gcx - 0.52, gcx - 0.12, gcx + 0.28, gcx + 0.58]
+	var pot_names: Array[String] = ["prop_pot_herb.png", "prop_pot_moonflower.png", "prop_pot_fern.png"]
 	for i in range(pot_xs.size()):
 		var px: float = pot_xs[i]
-		_add_herb_pot(Vector3(px, 0.89, gcz - 0.35), 0.11, pot_clay, ivy_green, flower_purple if i % 2 == 0 else ivy_green)
-		_add_herb_pot(Vector3(px, 1.41, gcz - 0.55), 0.10, pot_clay, ivy_green, flower_purple if i == 1 else ivy_green)
-		_add_herb_pot(Vector3(px, 0.59, gcz + 0.35), 0.11, pot_clay, ivy_green, flower_purple if i == 2 else ivy_green)
+		_add_prop_sprite(self, pot_names[i % 3], Vector3(px, 0.89, gcz - 0.35), 0.34, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+		_add_prop_sprite(self, pot_names[(i + 1) % 3], Vector3(px, 1.41, gcz - 0.55), 0.32, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+	_add_prop_sprite(self, "prop_seedling_tray.png", Vector3(gcx - 0.30, 0.59, gcz + 0.35), 0.30, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
+	_add_prop_sprite(self, "prop_pot_moonflower.png", Vector3(gcx + 0.35, 0.59, gcz + 0.35), 0.34, "bottom", false, Color(1.02, 0.92, 0.78, 1.0))
 
 	# Dark oak & iron corner posts, eaves sills, and top plates
 	var post_spots: Array[Vector2] = [
@@ -256,52 +287,47 @@ func _build_attached_glasshouse(stone_mat: Material, wood_dark: Material, wood_w
 	_add_box(Vector3(0.05, 0.06, roof_len), Vector3(gx1 - 0.04, roof_mid_y, gcz), wood_dark, Vector3(roof_pitch, 0.0, 0.0))
 
 
-func _build_facade_ivy_and_pots(ivy_green: Material, flower_purple: Material, pot_clay: Material, _wood_warm: Material) -> void:
-	# Climbing ivy clusters & tiny muted purple moonflower blooms on stone facade
+func _build_facade_ivy_and_pots() -> void:
+	# Climbing pixel-art night ivy clusters with muted purple moonflowers on stone facade
 	var ivy_spots: Array[Vector3] = [
-		Vector3(-2.45, 1.48, 0.08),
-		Vector3(-2.52, 1.16, 0.08),
-		Vector3(-1.75, 1.68, 0.08),
-		Vector3(-0.32, 1.72, 0.08),
-		Vector3(0.45, 1.56, 0.08),
-		Vector3(0.56, 1.18, 0.08),
+		Vector3(-2.46, 1.72, 0.07),
+		Vector3(-1.78, 1.84, 0.07),
+		Vector3(-0.34, 1.84, 0.07),
+		Vector3(0.48, 1.72, 0.07),
 	]
 	for ip in ivy_spots:
-		_add_box(Vector3(0.24, 0.20, 0.08), ip, ivy_green, Vector3(0.0, 0.0, 12.0))
-		_add_box(Vector3(0.08, 0.08, 0.09), ip + Vector3(0.04, -0.02, 0.02), flower_purple)
+		_add_prop_sprite(self, "prop_ivy_cluster.png", ip, 0.52, "top", false, Color(0.88, 0.88, 0.92, 1.0))
 
-	# Ground herb terracotta pots resting neatly against stone wall
+	# Ground herb terracotta pixel-art pots resting neatly against stone wall
 	var ground_pots: Array[Vector3] = [
-		Vector3(-2.35, 0.0, 0.24),
-		Vector3(-1.82, 0.0, 0.24),
-		Vector3(-0.46, 0.0, 0.24),
-		Vector3(0.18, 0.0, 0.24),
-		Vector3(0.58, 0.0, 0.24),
+		Vector3(-2.35, 0.0, 0.26),
+		Vector3(-1.82, 0.0, 0.26),
+		Vector3(-0.46, 0.0, 0.26),
+		Vector3(0.18, 0.0, 0.26),
+		Vector3(0.58, 0.0, 0.26),
 	]
+	var pot_names: Array[String] = ["prop_pot_herb.png", "prop_pot_moonflower.png", "prop_pot_fern.png"]
 	for i in range(ground_pots.size()):
-		_add_herb_pot(ground_pots[i], 0.14, pot_clay, ivy_green, flower_purple if i % 2 == 1 else ivy_green)
+		_add_prop_sprite(self, pot_names[i % 3], ground_pots[i], 0.42, "bottom", true, Color(0.90, 0.90, 0.92, 1.0))
 
 
-func _add_herb_pot(pos: Vector3, radius: float, pot_mat: Material, leaf_mat: Material, bloom_mat: Material) -> void:
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius * 0.72
-	cyl.height = radius * 1.6
-	cyl.radial_segments = 8
-	var pot_mi := MeshInstance3D.new()
-	pot_mi.mesh = cyl
-	pot_mi.material_override = pot_mat
-	pot_mi.position = pos + Vector3(0.0, radius * 0.8, 0.0)
-	add_child(pot_mi)
-
-	# Organic clustered crossed leaf blades instead of a single cube
-	var leaf_angles: Array[float] = [-28.0, 0.0, 32.0]
-	for i in range(leaf_angles.size()):
-		var ang: float = leaf_angles[i]
-		_add_box(Vector3(radius * 1.35, radius * 1.15, radius * 0.32), pos + Vector3(0.0, radius * 1.92, 0.0), leaf_mat, Vector3(14.0, ang * 2.0, ang * 0.4))
-	if bloom_mat != leaf_mat:
-		_add_box(Vector3(radius * 0.42, radius * 0.42, radius * 0.42), pos + Vector3(-radius * 0.22, radius * 2.48, 0.04), bloom_mat)
-		_add_box(Vector3(radius * 0.38, radius * 0.38, radius * 0.38), pos + Vector3(radius * 0.20, radius * 2.55, -0.04), bloom_mat)
+func _add_prop_sprite(parent: Node3D, fname: String, pos: Vector3, height_m: float, anchor_mode: String = "bottom", billboard_y: bool = false, tint: Color = Color.WHITE) -> Sprite3D:
+	var tex := _load_tex(PROP_DIR + fname)
+	if tex == null:
+		return null
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	sp.pixel_size = height_m / float(maxi(1, tex.get_height()))
+	var y_off: float = height_m * 0.48 if anchor_mode == "bottom" else (-height_m * 0.48 if anchor_mode == "top" else 0.0)
+	sp.position = pos + Vector3(0.0, y_off, 0.0)
+	sp.shaded = true
+	sp.modulate = tint
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if billboard_y else BaseMaterial3D.BILLBOARD_DISABLED
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	parent.add_child(sp)
+	return sp
 
 
 func _build_leaf_sign(pos: Vector3, iron_mat: Material) -> void:

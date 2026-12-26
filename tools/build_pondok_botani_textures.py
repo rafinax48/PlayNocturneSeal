@@ -71,13 +71,73 @@ def build_roof_wood_mossy(sheet: np.ndarray) -> Image.Image:
 
 
 def build_floor_cobble_mossy(sheet: np.ndarray) -> Image.Image:
-    # Mossy cobbles from style sheet Row 1 Col 2 (y=337..451, x=466..553)
-    patch = overlap_crossfade_tile(sheet, 337, 451, 466, 553, blend_px=9)
-    im = Image.fromarray(patch, mode="RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-    im = im.filter(ImageFilter.UnsharpMask(radius=0.75, percent=110, threshold=2))
-    im = ImageEnhance.Contrast(im).enhance(1.06)
-    im = ImageEnhance.Brightness(im).enhance(0.84)
-    return quantize_crisp(im, n_colors=24)
+    # Darker, varied 128x128 seamless mossy stone floor directly from style sheet Row 1 Col 2 (zero quadrant seams)
+    patch = overlap_crossfade_tile(sheet, 337, 451, 466, 553, blend_px=10)
+    mosaic = Image.fromarray(patch, mode="RGB").resize((SIZE * 2, SIZE * 2), Image.Resampling.LANCZOS)
+    mosaic = mosaic.filter(ImageFilter.UnsharpMask(radius=0.75, percent=110, threshold=2))
+
+    # Darken significantly toward moody charcoal-slate & inject localized moss/stone color shifts
+    mosaic = ImageEnhance.Contrast(mosaic).enhance(1.18)
+    mosaic = ImageEnhance.Brightness(mosaic).enhance(0.56)
+    arr = np.array(mosaic.convert("RGBA"), dtype=np.int16)
+
+    rng = random.Random(4211)
+    # Apply subtle mottled stone stain & organic moss patches across the 128x128 tile
+    for _ in range(28):
+        cx = rng.randrange(SIZE * 2)
+        cy = rng.randrange(SIZE * 2)
+        rad = rng.randint(6, 13)
+        mode = rng.choice(["warm", "cool", "dark", "moss"])
+        for dy in range(-rad, rad + 1):
+            for dx in range(-rad, rad + 1):
+                if dx * dx + dy * dy > rad * rad:
+                    continue
+                px_x = (cx + dx) % (SIZE * 2)
+                px_y = (cy + dy) % (SIZE * 2)
+                luma = (arr[px_y, px_x, 0] + arr[px_y, px_x, 1] + arr[px_y, px_x, 2]) // 3
+                if mode == "moss" and luma < 72 and rng.random() < 0.42:
+                    arr[px_y, px_x, 0] = max(24, arr[px_y, px_x, 0] - 8)
+                    arr[px_y, px_x, 1] = min(98, arr[px_y, px_x, 1] + 14)
+                    arr[px_y, px_x, 2] = max(24, arr[px_y, px_x, 2] - 10)
+                elif mode == "warm":
+                    arr[px_y, px_x, 0] += 5
+                    arr[px_y, px_x, 2] -= 5
+                elif mode == "cool":
+                    arr[px_y, px_x, 0] -= 5
+                    arr[px_y, px_x, 2] += 7
+                elif mode == "dark":
+                    arr[px_y, px_x, :3] -= 8
+
+    res = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGBA")
+    return quantize_crisp(res, n_colors=28)
+
+
+def build_mat_rush_woven() -> Image.Image:
+    # Matte braided straw/rush doormat (64x64) in dark earth-brown tones (zero bright glow)
+    im = Image.new("RGBA", (SIZE, SIZE), (62, 46, 31, 255))
+    px = im.load()
+    border_dark = (36, 25, 17, 255)
+    trim = (76, 57, 38, 255)
+    base = (68, 50, 34, 255)
+    weave_hi = (88, 66, 44, 255)
+    weave_sh = (50, 36, 24, 255)
+    rng = random.Random(904)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if x < 3 or x >= SIZE - 3 or y < 3 or y >= SIZE - 3:
+                px[x, y] = border_dark
+            elif x < 6 or x >= SIZE - 6 or y < 6 or y >= SIZE - 6:
+                px[x, y] = trim if (x + y) % 2 == 0 else border_dark
+            else:
+                cell_x = (x // 4) % 2
+                cell_y = (y // 4) % 2
+                if (cell_x + cell_y) % 2 == 0:
+                    c = weave_hi if (x % 4) in (1, 2) else base
+                else:
+                    c = weave_sh if (y % 4) in (0, 3) else base
+                d = rng.randint(-4, 4)
+                px[x, y] = (max(0, min(255, c[0] + d)), max(0, min(255, c[1] + d)), max(0, min(255, c[2] + d)), 255)
+    return im
 
 
 def build_sign_botany_leaf() -> Image.Image:
@@ -170,22 +230,26 @@ def main() -> None:
 
     roof = build_roof_wood_mossy(sheet)
     cobble = build_floor_cobble_mossy(sheet)
+    rush_mat = build_mat_rush_woven()
     sign = build_sign_botany_leaf()
 
     roof.save(TEX_DIR / "roof_wood_mossy.png", format="PNG")
     cobble.save(TEX_DIR / "floor_cobble_mossy.png", format="PNG")
+    rush_mat.save(TEX_DIR / "mat_rush_woven.png", format="PNG")
     sign.save(PROP_DIR / "sign_botany_leaf.png", format="PNG")
 
     pad = 12
     bw = SIZE * 3
-    board = Image.new("RGBA", (bw * 3 + pad * 4, bw + pad * 2), (20, 18, 28, 255))
+    board = Image.new("RGBA", (bw * 4 + pad * 5, bw + pad * 2), (20, 18, 28, 255))
     board.paste(tile_3x3(roof), (pad, pad))
-    board.paste(tile_3x3(cobble), (pad * 2 + bw, pad))
-    board.paste(sign.resize((bw, bw), Image.Resampling.NEAREST), (pad * 3 + bw * 2, pad))
+    board.paste(cobble.resize((bw, bw), Image.Resampling.NEAREST), (pad * 2 + bw, pad))
+    board.paste(tile_3x3(rush_mat), (pad * 3 + bw * 2, pad))
+    board.paste(sign.resize((bw, bw), Image.Resampling.NEAREST), (pad * 4 + bw * 3, pad))
     board = board.resize((board.width * 2, board.height * 2), Image.Resampling.NEAREST)
     board.save(TEST_OUT, format="PNG")
     print("WROTE:", TEX_DIR / "roof_wood_mossy.png")
-    print("WROTE:", TEX_DIR / "floor_cobble_mossy.png")
+    print("WROTE:", TEX_DIR / "floor_cobble_mossy.png", cobble.size)
+    print("WROTE:", TEX_DIR / "mat_rush_woven.png", rush_mat.size)
     print("WROTE:", PROP_DIR / "sign_botany_leaf.png")
     print("WROTE_3X3:", TEST_OUT, board.size)
 

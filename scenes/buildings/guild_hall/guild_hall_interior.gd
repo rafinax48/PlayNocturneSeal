@@ -49,7 +49,8 @@ func _process(delta: float) -> void:
 		node.position.y = base_y + sway_y
 
 	if _hearth_light != null:
-		_hearth_light.light_energy = 1.92 + 0.16 * sin(_time_elapsed * 7.4) + 0.08 * cos(_time_elapsed * 13.1)
+		# Hearth light energy is driven smoothly by LayeredOrganicFlame
+		pass
 
 	for mote in _dust_motes:
 		var m_node := mote["node"] as Node3D
@@ -261,35 +262,12 @@ func _build_fireplace_and_trophy(hearth_pos: Vector3, stone_mat: Material, brick
 	_add_box(Vector3(2.34, 0.16, 0.92), Vector3(hx, 1.62, fz + 0.06), wood_mat)
 	_add_box(Vector3(1.48, 1.24, 0.70), Vector3(hx, 2.32, fz - 0.04), stone_mat)
 
-	# Polesan 1: Glowing ember bed + firewood logs + 3-layered animated flames (red outer, orange mid, golden core)
-	var ember_mat := _mat_solid(Color(0.86, 0.20, 0.06, 1.0), 0.4, 0.0, 0.95, Color(0.95, 0.24, 0.06, 1.0))
-	var flame_outer_mat := _mat_solid(Color(0.95, 0.26, 0.08, 1.0), 0.25, 0.0, 1.15, Color(0.95, 0.24, 0.06, 1.0))
-	var flame_mid_mat := _mat_solid(Color(1.0, 0.54, 0.14, 1.0), 0.22, 0.0, 1.45, Color(1.0, 0.52, 0.12, 1.0))
-	var flame_core_mat := _mat_solid(Color(1.0, 0.86, 0.36, 1.0), 0.18, 0.0, 1.75, Color(1.0, 0.86, 0.34, 1.0))
-
-	_add_box(Vector3(0.96, 0.07, 0.24), Vector3(hx, 0.41, fz + 0.36), ember_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_cylinder(0.095, 0.72, Vector3(hx - 0.18, 0.46, fz + 0.36), wood_mat, Vector3(0.0, 0.0, 84.0))
-	_add_cylinder(0.095, 0.72, Vector3(hx + 0.18, 0.46, fz + 0.36), wood_mat, Vector3(0.0, 0.0, -82.0))
-
-	var outer_xs: Array[float] = [-0.34, -0.14, 0.0, 0.14, 0.34]
-	for i in range(outer_xs.size()):
-		var h_out: float = 0.42 if i == 2 else (0.36 if (i == 1 or i == 3) else 0.28)
-		var base_y_out: float = 0.58 + h_out * 0.28
-		var fl_out := _add_cone(0.145, h_out, Vector3(hx + outer_xs[i], base_y_out, fz + 0.36), flame_outer_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_animated_flames.append({"node": fl_out, "phase": float(i) * 1.1, "scale": 1.0, "base_y": base_y_out})
-
-	var mid_xs: Array[float] = [-0.22, 0.0, 0.22]
-	for i in range(mid_xs.size()):
-		var h_mid: float = 0.38 if i == 1 else 0.30
-		var base_y_mid: float = 0.58 + h_mid * 0.30
-		var fl_mid := _add_cone(0.11, h_mid, Vector3(hx + mid_xs[i], base_y_mid, fz + 0.39), flame_mid_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_animated_flames.append({"node": fl_mid, "phase": float(i) * 1.7 + 0.5, "scale": 1.0, "base_y": base_y_mid})
-
-	var core_xs: Array[float] = [-0.10, 0.10]
-	for i in range(core_xs.size()):
-		var base_y_core: float = 0.60
-		var fl_core := _add_cone(0.075, 0.24, Vector3(hx + core_xs[i], base_y_core, fz + 0.42), flame_core_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_animated_flames.append({"node": fl_core, "phase": float(i) * 2.1 + 1.2, "scale": 1.0, "base_y": base_y_core})
+	# Step 4 Requirement: Replace geometric cone/triangle flames with shared LayeredOrganicFlame + pixel ember bed
+	var flame := LayeredOrganicFlame.new()
+	flame.name = "GuildHearthOrganicFlame"
+	flame.position = Vector3(hx, 0.34, fz + 0.48)
+	flame.configure(1.18, 0.84, 1.08, true, _hearth_light, 1.98)
+	add_child(flame)
 
 	# Stacked firewood logs neatly to the right of fireplace
 	for li in range(3):
@@ -367,6 +345,8 @@ func _build_rear_beams_and_chandelier(wood_mat: Material, iron_mat: Material, ca
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.50
 	ring.outer_radius = 0.60
+	ring.rings = 18
+	ring.ring_segments = 10
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.mesh = ring
 	ring_mi.material_override = iron_mat
@@ -397,6 +377,9 @@ func _build_reception_counter(wood_dark: Material, wood_warm: Material, gold_mat
 	_add_cylinder(0.045, 0.09, Vector3(0.32, 1.05, cz + 0.06), iron_mat)
 
 	_add_mini_lantern(Vector3(-1.12, 1.00, cz + 0.08), iron_mat, fire_mat)
+	# Tahap 15A anti-slop wear: worn boot-scuff trail on floorboards directly in front of Aldric's reception counter
+	var scuff_mat := _mat_solid(Color(0.11, 0.09, 0.08, 1.0), 0.98)
+	_add_box(Vector3(1.18, 0.012, 0.52), Vector3(-0.14, 0.014, cz + 0.72), scuff_mat, Vector3(0.0, 4.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_collider(Vector3(cw + 0.12, 1.2, 0.76), Vector3(0.0, 0.6, cz))
 
 
@@ -451,6 +434,10 @@ func _build_right_tables_wing(wood_warm: Material, wood_dark: Material, iron_mat
 		_build_tankard(tpos + Vector3(0.55, 0.73, -0.14), wood_warm, iron_mat)
 		_build_tankard(tpos + Vector3(0.78, 0.73, 0.22), wood_warm, gold_mat)
 		_add_mini_lantern(tpos + Vector3(0.0, 0.73, 0.0), iron_mat, fire_mat)
+		# Tahap 15A: break twin-table symmetry with crooked quest contract & wax seal on front table only!
+		if tpos.z > -0.5:
+			_add_box(Vector3(0.36, 0.018, 0.26), tpos + Vector3(-0.34, 0.74, -0.18), _parchment, Vector3(0.0, 17.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			_add_box(Vector3(0.06, 0.022, 0.06), tpos + Vector3(-0.26, 0.752, -0.14), gold_mat, Vector3(0.0, 17.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 		_add_collider(Vector3(2.40, 1.0, 1.90), tpos + Vector3(0.0, 0.5, 0.0))
 
@@ -536,7 +523,8 @@ func _add_cylinder(radius: float, height: float, pos: Vector3, mat: Material, ro
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 12
+	cyl.radial_segments = 10
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos
@@ -552,7 +540,8 @@ func _add_cone(radius: float, height: float, pos: Vector3, mat: Material, cast_m
 	cyl.top_radius = 0.005
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 10
+	cyl.radial_segments = 8
+	cyl.rings = 1
 	mi.mesh = cyl
 	mi.material_override = mat
 	mi.position = pos

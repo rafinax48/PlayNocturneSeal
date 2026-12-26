@@ -52,6 +52,31 @@ func _ready() -> void:
 	tw.tween_callback(func() -> void: fade_rect.visible = false)
 
 
+func on_return_from_building() -> void:
+	# Restores player position, HUD state, camera & fade when re-attaching preserved town scene
+	_is_transitioning = false
+	GameManager.set_state(GameManager.GameState.LOBBY)
+	AudioManager.play_music(LOBBY_BGM_PATH, 0.8)
+	var ret := GameManager.lobby_return_pos
+	var ground_y: float = 0.0
+	if kingdom_map != null:
+		ground_y = float(kingdom_map.call(&"get_ground_y_for_z", ret.y))
+	if lobby_player != null:
+		lobby_player.set(&"is_ui_locked", false)
+		lobby_player.global_position = Vector3(ret.x, ground_y, ret.y)
+		lobby_player.velocity = Vector3.ZERO
+	if hd2d_camera != null:
+		hd2d_camera.call(&"snap_to_target")
+	if lobby_hud != null and lobby_hud.has_method(&"_refresh"):
+		lobby_hud.call(&"_refresh")
+	if fade_rect != null:
+		fade_rect.visible = true
+		fade_rect.modulate.a = 1.0
+		var tw := create_tween()
+		tw.tween_property(fade_rect, "modulate:a", 0.0, 0.16)
+		tw.tween_callback(func() -> void: fade_rect.visible = false)
+
+
 func _spawn_building_doors() -> void:
 	var door_scene := load(NPC_SCENE) as PackedScene
 	if door_scene == null:
@@ -68,6 +93,10 @@ func _spawn_building_doors() -> void:
 		door.set(&"interaction_mode", &"enter_building")
 		door.set(&"door_prompt_text", "[E] Masuk")
 		door.set(&"accent_color", entry["accent"] as Color)
+		if float(entry.get("label_y", -1.0)) >= 0.0:
+			door.set(&"door_label_y_override", float(entry["label_y"]))
+		if not is_zero_approx(float(entry.get("label_z", 0.0))):
+			door.set(&"door_label_z_override", float(entry["label_z"]))
 		door.set_meta(&"return_pos", entry["return_pos"])
 		world.add_child(door)
 

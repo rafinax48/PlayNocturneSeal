@@ -19,11 +19,11 @@ ambient_light_source = 2
 ambient_light_color = Color(0.24, 0.22, 0.3, 1)
 ambient_light_energy = 0.68
 tonemap_mode = 3
-tonemap_exposure = 1.0
+tonemap_exposure = 1.02
 glow_enabled = true
 glow_hdr_threshold = 1.25
-glow_intensity = 0.35
-glow_bloom = 0.08
+glow_intensity = 0.28
+glow_bloom = 0.07
 fog_enabled = true
 fog_light_color = Color(0.11, 0.12, 0.2, 1)
 fog_light_energy = 0.72
@@ -33,10 +33,10 @@ fog_density = 0.013
 shader = ExtResource("6_hd2dshader")
 shader_parameter/focus_center = 0.52
 shader_parameter/focus_band = 0.22
-shader_parameter/top_blur_strength = 3.2
-shader_parameter/bottom_blur_strength = 4.2
-shader_parameter/bloom_threshold = 0.86
-shader_parameter/bloom_intensity = 0.16
+shader_parameter/top_blur_strength = 2.6
+shader_parameter/bottom_blur_strength = 3.6
+shader_parameter/bloom_threshold = 0.92
+shader_parameter/bloom_intensity = 0.1
 shader_parameter/vignette_strength = 0.34
 
 [node name="KingdomLobby" type="Node3D"]
@@ -127,9 +127,12 @@ accent_color = Color(0.74, 0.92, 0.86, 1)
 
 [node name="HD2DCamera3D" type="Camera3D" parent="." node_paths=PackedStringArray("follow_target")]
 current = true
-fov = 33.0
+fov = 28.0
 script = ExtResource("5_cam3d")
 follow_target = NodePath("../World/LobbyPlayer3D")
+camera_fov = 28.0
+camera_offset = Vector3(0, 8.8, 19.8)
+look_offset = Vector3(0, 1.25, -1)
 
 [node name="PostProcessLayer" type="CanvasLayer" parent="."]
 layer = 1

@@ -141,19 +141,44 @@ func _ready() -> void:
 
 	lobby_hud.call(&"set_location_title", str(def.get("title", "ROYAL INTERIOR")))
 
-	_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
-	_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
-
 	var half_d: float = (float(h_tiles) * 0.85) * 0.5
 	var half_w: float = (float(w_tiles) * 0.85) * 0.5
-	lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
+	var custom_int_path: String = "res://scenes/buildings/%s/interior.tscn" % str(b_id)
+	if ResourceLoader.exists(custom_int_path):
+		var int_packed := load(custom_int_path) as PackedScene
+		if int_packed != null:
+			var int_inst := int_packed.instantiate() as Node3D
+			room_root.add_child(int_inst)
+			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def)
+		else:
+			_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
+			_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+			lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
+	else:
+		_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
+		_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+		lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
 
 	if hd2d_camera != null:
 		var cam_min := Vector2(-maxf(1.2, half_w - 4.0), -maxf(1.0, half_d - 2.8))
 		var cam_max := Vector2(maxf(1.2, half_w - 4.0), maxf(1.0, half_d - 2.4))
+		var cam_off := Vector3(0.0, 7.8, 12.6)
+		var look_off := Vector3(0.0, 0.85, -0.45)
+		var custom_int := room_root.get_child(0) if room_root.get_child_count() > 0 else null
+		if custom_int != null:
+			var cam_cfg := custom_int.get_node_or_null("CameraConfig")
+			if cam_cfg != null:
+				if cam_cfg.has_meta(&"min_cam"):
+					cam_min = cam_cfg.get_meta(&"min_cam") as Vector2
+				if cam_cfg.has_meta(&"max_cam"):
+					cam_max = cam_cfg.get_meta(&"max_cam") as Vector2
+				if cam_cfg.has_meta(&"camera_offset"):
+					cam_off = cam_cfg.get_meta(&"camera_offset") as Vector3
+				if cam_cfg.has_meta(&"look_offset"):
+					look_off = cam_cfg.get_meta(&"look_offset") as Vector3
+		hd2d_camera.set(&"camera_offset", cam_off)
+		hd2d_camera.set(&"look_offset", look_off)
 		hd2d_camera.call(&"set_bounds", cam_min, cam_max)
-		hd2d_camera.set(&"camera_offset", Vector3(0.0, 7.8, 12.6))
-		hd2d_camera.set(&"look_offset", Vector3(0.0, 0.85, -0.45))
 		hd2d_camera.call(&"snap_to_target")
 
 	lobby_hud.connect(&"guild_card_requested", Callable(self, &"_open_guild_card"))
@@ -240,6 +265,49 @@ func _open_guild_card() -> void:
 
 func _unlock_player() -> void:
 	lobby_player.set(&"is_ui_locked", false)
+
+
+func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: float, has_counter: bool, npc_def: Dictionary) -> void:
+	_min_walk = Vector2(-half_w + 0.65, -half_d + 0.82)
+	_max_walk = Vector2(half_w - 0.65, half_d - 0.55)
+
+	var bounds_node := int_inst.get_node_or_null("WalkBounds") as Node
+	if bounds_node != null:
+		if bounds_node.has_meta(&"min_xz"):
+			_min_walk = bounds_node.get_meta(&"min_xz") as Vector2
+		if bounds_node.has_meta(&"max_xz"):
+			_max_walk = bounds_node.get_meta(&"max_xz") as Vector2
+
+	var spawn_node := int_inst.get_node_or_null("PlayerSpawn") as Node3D
+	lobby_player.global_position = spawn_node.global_position if spawn_node != null else Vector3(0.0, 0.0, half_d - 1.35)
+
+	var npc_scene := load(NPC_SCENE) as PackedScene
+	if npc_scene == null:
+		return
+
+	var npc := npc_scene.instantiate() as Node3D
+	var npc_anchor := int_inst.get_node_or_null("NPCAnchor") as Node3D
+	npc.position = npc_anchor.global_position if npc_anchor != null else Vector3(0.0, 0.0, -half_d + (1.85 if has_counter else 2.2))
+	npc.set(&"npc_name", str(npc_def.get("name", "Resident")))
+	npc.set(&"npc_role", str(npc_def.get("role", "NPC")))
+	npc.set(&"sprite_key", npc_def.get("sprite", &"town_bard"))
+	npc.set(&"interaction_mode", npc_def.get("mode", &"dialogue"))
+	npc.set(&"dialogue_id", str(npc_def.get("dialogue_id", "")))
+	npc.set(&"accent_color", npc_def.get("accent", Color.WHITE))
+	world.add_child(npc)
+	npc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+
+	var exit_door := npc_scene.instantiate() as Node3D
+	var exit_anchor := int_inst.get_node_or_null("ExitAnchor") as Node3D
+	exit_door.position = exit_anchor.global_position if exit_anchor != null else Vector3(0.0, 0.0, half_d - 0.28)
+	exit_door.set(&"npc_name", "Pintu Keluar")
+	exit_door.set(&"npc_role", "Kembali ke Kota")
+	exit_door.set(&"is_door", true)
+	exit_door.set(&"interaction_mode", &"exit_building")
+	exit_door.set(&"door_prompt_text", "[E] Keluar")
+	exit_door.set(&"accent_color", Color(0.98, 0.84, 0.42, 1.0))
+	world.add_child(exit_door)
+	exit_door.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
 
 
 func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def: Dictionary) -> void:

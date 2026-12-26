@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/buildings/guild_hall/guild_hall_interior.gd" id="1_ghint"]
+
+[node name="GuildHallInterior" type="Node3D"]
+script = ExtResource("1_ghint")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.1)
+
+[node name="NPCAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.55)
+
+[node name="ExitAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.22)
+
+[node name="WalkBounds" type="Node" parent="."]
+
+[node name="CameraConfig" type="Node" parent="."]

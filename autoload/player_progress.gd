@@ -377,6 +377,8 @@ func award_run_gold(kills: int, stage_num: int, cleared: bool) -> int:
 
 
 func save_progress() -> void:
+	if OS.get_environment("NOCTURNE_NO_SAVE") == "1":
+		return
 	var payload := {
 		"gold": gold,
 		"owned_weapons": owned_weapons,

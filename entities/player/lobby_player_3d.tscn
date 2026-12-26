@@ -26,7 +26,7 @@ alpha_cut = 1
 texture_filter = 0
 
 [node name="LanternLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.55)
 light_color = Color(1, 0.78, 0.48, 1)
-light_energy = 0.55
-omni_range = 6.5
+light_energy = 0.22
+omni_range = 4.6

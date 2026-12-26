@@ -36,9 +36,14 @@ func _ready() -> void:
 
 	upgrade_system.call(&"setup", player)
 
-	var starting_weapon := load("res://data/weapons/ofuda_barrage.tres") as WeaponData
+	var starting_weapon := load(PlayerProgress.get_equipped_weapon_path()) as WeaponData
+	if starting_weapon == null:
+		starting_weapon = load("res://data/weapons/ofuda_barrage.tres") as WeaponData
 	player.call(&"initialize_weapons", projectiles, starting_weapon)
-	wave_spawner.call(&"setup", player, enemies, pickups)
+	wave_spawner.call(&"setup", player, enemies, pickups, effects)
+	wave_spawner.connect(&"minion_progress_changed", Callable(hud, &"set_minion_objective"))
+	wave_spawner.connect(&"boss_spawned", Callable(self, &"_on_boss_spawned"))
+	wave_spawner.connect(&"final_boss_spawned", Callable(self, &"_on_final_boss_spawned"))
 	wave_spawner.call(&"configure_stage", stage)
 
 	if shrine_map != null:
@@ -50,6 +55,41 @@ func _ready() -> void:
 	upgrade_system.connect(&"choices_generated", Callable(level_up_modal, &"show_choices"))
 	level_up_modal.connect(&"choice_selected", Callable(upgrade_system, &"apply_choice"))
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+
+
+func _on_boss_spawned(boss: Node3D) -> void:
+	if boss == null:
+		return
+	if hud != null:
+		hud.call(&"show_boss_bar", "PARASITE LORD · FASE 1", 2000.0)
+		boss.connect(&"boss_hp_changed", Callable(hud, &"update_boss_hp"))
+		boss.connect(&"boss_skill_announced", Callable(hud, &"show_boss_skill"))
+	if not bool(boss.get(&"triggers_phase2_transform")):
+		boss.connect(&"boss_defeated", Callable(self, &"_on_boss_defeated"))
+
+
+func _on_final_boss_spawned(boss: Node3D) -> void:
+	if boss == null:
+		return
+	if player != null:
+		player.set(&"north_wall_limit", -5.8)
+	if hd2d_camera != null and hd2d_camera.has_method(&"set_boss_colossus_view"):
+		hd2d_camera.call(&"set_boss_colossus_view", true)
+	if hud != null:
+		hud.call(&"show_boss_bar", "PARASITE OVERLORD · FASE AKHIR", 6000.0)
+		boss.connect(&"boss_hp_changed", Callable(hud, &"update_boss_hp"))
+		boss.connect(&"boss_skill_announced", Callable(hud, &"show_boss_skill"))
+	boss.connect(&"boss_defeated", Callable(self, &"_on_boss_defeated"))
+
+
+func _on_boss_defeated() -> void:
+	if player != null:
+		player.set(&"north_wall_limit", -999.0)
+	if hd2d_camera != null and hd2d_camera.has_method(&"set_boss_colossus_view"):
+		hd2d_camera.call(&"set_boss_colossus_view", false)
+	if hud != null:
+		hud.call(&"hide_boss_bar")
+	GameManager.trigger_stage_clear()
 
 
 func _on_damage_dealt(world_pos: Vector2, amount: float, is_crit: bool, is_player_hit: bool) -> void:

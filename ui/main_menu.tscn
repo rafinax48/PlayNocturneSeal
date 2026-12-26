@@ -194,7 +194,7 @@ stretch_mode = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 24
-text = "Kuroha"
+text = "Grace"
 horizontal_alignment = 1
 
 [node name="CharTitleLabel" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
@@ -221,6 +221,19 @@ theme_override_colors/font_color = Color(0.78, 0.76, 0.88, 0.88)
 theme_override_font_sizes/font_size = 13
 text = "HP 120  |  SPD 200  |  CRIT 8%"
 horizontal_alignment = 1
+
+[node name="ChangeMcButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 34.0
+offset_right = -68.0
+offset_bottom = 74.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 13
+text = "PILIH ULANG KARAKTER"
 
 [node name="ControlsOverlay" type="Control" parent="."]
 visible = false
@@ -351,3 +364,154 @@ columns = 2
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Back (Esc)"
+
+[node name="McSelectOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="McSelectOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.05, 0.78)
+
+[node name="Center" type="CenterContainer" parent="McSelectOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SelectPanel" type="PanelContainer" parent="McSelectOverlay/Center"]
+custom_minimum_size = Vector2(680, 490)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_overlay_panel")
+
+[node name="SelectMargin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="SelectVBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SelectEyebrow" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.38, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "✦ NOCTURNE SEAL ✦"
+horizontal_alignment = 1
+
+[node name="SelectHeader" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "PILIH KARAKTER MC"
+horizontal_alignment = 1
+
+[node name="SelectSub" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.9, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "Pilih karakter utamamu terlebih dahulu. Pilihan akan tersimpan otomatis."
+horizontal_alignment = 1
+
+[node name="CardsRow" type="HBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="FemaleCard" type="PanelContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow"]
+custom_minimum_size = Vector2(280, 320)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SpriteBox" type="CenterContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
+custom_minimum_size = Vector2(180, 180)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FemaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox/SpriteBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FemaleName" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Grace"
+horizontal_alignment = 1
+
+[node name="SelectFemaleButton" type="Button" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "PILIH GRACE"
+
+[node name="MaleCard" type="PanelContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow"]
+custom_minimum_size = Vector2(280, 320)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SpriteBox" type="CenterContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
+custom_minimum_size = Vector2(180, 180)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox/SpriteBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MaleName" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Gavin"
+horizontal_alignment = 1
+
+[node name="SelectMaleButton" type="Button" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "PILIH GAVIN"

@@ -1,6 +1,5 @@
 extends CharacterBody3D
 
-const KUROHA_SHEET_PATH := "res://assets/sprites/characters/kuroha_sheet.png"
 const SPEED_SCALE := 0.035
 
 @export var character_data: CharacterData
@@ -40,6 +39,19 @@ var _stat_dash_cooldown: float = 2.4
 var _stat_hp_regen: float = 0.0
 var _fury_timer: float = 0.0
 var _ward_timer: float = 0.0
+var _stun_timer: float = 0.0
+var north_wall_limit: float = -999.0
+var _stun_ring: MeshInstance3D
+var _facing: StringName = &"down"
+var _is_4dir: bool = false
+var _aim_yaw: float = 0.0
+var _recoil_amount: float = 0.0
+var _recoil_dir: Vector3 = Vector3.RIGHT
+var _muzzle_flash_timer: float = 0.0
+
+var _gun_arm_pivot: Node3D
+var _gun_arm_sprite: AnimatedSprite3D
+var _muzzle_light: OmniLight3D
 
 
 func _ready() -> void:
@@ -48,6 +60,7 @@ func _ready() -> void:
 
 	GameManager.player = self
 	_setup_sprite()
+	_setup_combat_weapon_rig()
 	_recalculate_stats(true)
 
 	health.hp_changed.connect(_on_hp_changed)
@@ -70,42 +83,66 @@ func _load_texture_safe(res_path: String) -> Texture2D:
 
 
 func _setup_sprite() -> void:
-	var tex := _load_texture_safe(KUROHA_SHEET_PATH)
+	var tex := _load_texture_safe(PlayerProgress.get_selected_mc_combat_sheet_path())
+	if tex == null:
+		tex = _load_texture_safe(PlayerProgress.get_selected_mc_sheet_path())
 	if tex == null or sprite == null:
 		return
 
 	var fw: int = maxi(1, tex.get_width() / 4)
-	var fh: int = maxi(1, tex.get_height() / 2)
+	_is_4dir = tex.get_height() >= fw * 6
+	var fh: int = fw if _is_4dir else maxi(1, tex.get_height() / 2)
 
 	var sf := SpriteFrames.new()
-	sf.add_animation(&"idle")
-	sf.set_animation_speed(&"idle", 6.0)
-	sf.set_animation_loop(&"idle", true)
-
-	sf.add_animation(&"walk")
-	sf.set_animation_speed(&"walk", 10.0)
-	sf.set_animation_loop(&"walk", true)
-
-	for col in 4:
-		var idle_at := AtlasTexture.new()
-		idle_at.atlas = tex
-		idle_at.region = Rect2(col * fw, 0, fw, fh)
-		sf.add_frame(&"idle", idle_at)
-
-		var walk_at := AtlasTexture.new()
-		walk_at.atlas = tex
-		walk_at.region = Rect2(col * fw, fh, fw, fh)
-		sf.add_frame(&"walk", walk_at)
+	if _is_4dir:
+		var row_specs := [
+			[&"idle_down", 0, 5.5],
+			[&"walk_down", 1, 9.0],
+			[&"idle_up", 2, 5.5],
+			[&"walk_up", 3, 9.0],
+			[&"idle_right", 4, 5.5],
+			[&"walk_right", 5, 9.5],
+		]
+		for spec in row_specs:
+			var anim_name: StringName = spec[0]
+			var row_idx: int = spec[1]
+			var fps: float = spec[2]
+			sf.add_animation(anim_name)
+			sf.set_animation_speed(anim_name, fps)
+			sf.set_animation_loop(anim_name, true)
+			for col in 4:
+				var at := AtlasTexture.new()
+				at.atlas = tex
+				at.region = Rect2(col * fw, row_idx * fh, fw, fh)
+				sf.add_frame(anim_name, at)
+	else:
+		sf.add_animation(&"idle")
+		sf.set_animation_speed(&"idle", 6.0)
+		sf.set_animation_loop(&"idle", true)
+		sf.add_animation(&"walk")
+		sf.set_animation_speed(&"walk", 10.0)
+		sf.set_animation_loop(&"walk", true)
+		for col in 4:
+			var idle_at := AtlasTexture.new()
+			idle_at.atlas = tex
+			idle_at.region = Rect2(col * fw, 0, fw, fh)
+			sf.add_frame(&"idle", idle_at)
+			var walk_at := AtlasTexture.new()
+			walk_at.atlas = tex
+			walk_at.region = Rect2(col * fw, fh, fw, fh)
+			sf.add_frame(&"walk", walk_at)
 
 	sprite.sprite_frames = sf
 	sprite.pixel_size = 1.40 / float(fh)
 	sprite.position.y = 0.70
-	sprite.play(&"idle")
+	_apply_sprite_animation(false, 0.0, _stat_move_speed)
 
 
 func initialize_weapons(projectile_parent: Node3D, starting_weapon: WeaponData) -> void:
 	if basic_attack != null:
 		basic_attack.call(&"setup", self, projectile_parent, starting_weapon)
+	if starting_weapon != null:
+		_apply_gun_weapon_tint(starting_weapon.id)
 	_emit_equipment_changed()
 
 
@@ -115,11 +152,20 @@ func _physics_process(delta: float) -> void:
 
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	if _stun_timer > 0.0:
+		_stun_timer = maxf(0.0, _stun_timer - delta)
+		if _stun_ring != null:
+			_stun_ring.visible = true
+			_stun_ring.rotation.y += delta * 6.5
+	elif _stun_ring != null:
+		_stun_ring.visible = false
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
 		if sprite != null:
 			var t: float = _hit_flash_timer / 0.16
 			sprite.modulate = Color(1.0, 0.35 + 0.65 * (1.0 - t), 0.45 + 0.55 * (1.0 - t), 1.0)
+	elif sprite != null and _stun_timer > 0.0:
+		sprite.modulate = Color(0.86, 0.58, 1.0, 1.0)
 	elif sprite != null and _ward_timer > 0.0:
 		sprite.modulate = Color(0.65, 0.92, 1.0, 0.85)
 	elif sprite != null:
@@ -128,7 +174,8 @@ func _physics_process(delta: float) -> void:
 	_update_aim()
 	_handle_potions(delta)
 	_handle_dash(delta)
-	_handle_movement()
+	_handle_movement(delta)
+	_update_combat_visuals(delta)
 	_handle_regen(delta)
 
 	_light_time += delta
@@ -174,6 +221,165 @@ func _update_aim() -> void:
 
 	if reticle != null:
 		reticle.rotation.y = atan2(aim_direction.x, aim_direction.z)
+	_aim_yaw = atan2(aim_direction.x, aim_direction.z)
+	_update_facing_from_aim()
+
+
+func _setup_combat_weapon_rig() -> void:
+	_gun_arm_pivot = Node3D.new()
+	_gun_arm_pivot.name = "GunArmPivot"
+	_gun_arm_pivot.position = Vector3(-0.14, 0.80, 0.06)
+	add_child(_gun_arm_pivot)
+
+	var arm_tex := _load_texture_safe(PlayerProgress.get_selected_mc_gun_arm_path())
+	if arm_tex == null:
+		return
+
+	var fw: int = maxi(1, arm_tex.get_width() / 4)
+	var fh: int = maxi(1, arm_tex.get_height())
+
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"ready")
+	sf.set_animation_speed(&"ready", 4.0)
+	sf.set_animation_loop(&"ready", true)
+	var ready_at := AtlasTexture.new()
+	ready_at.atlas = arm_tex
+	ready_at.region = Rect2(0, 0, fw, fh)
+	sf.add_frame(&"ready", ready_at)
+
+	sf.add_animation(&"shoot")
+	sf.set_animation_speed(&"shoot", 11.5)
+	sf.set_animation_loop(&"shoot", false)
+	for frame_i in [1, 2, 3, 0]:
+		var at := AtlasTexture.new()
+		at.atlas = arm_tex
+		at.region = Rect2(frame_i * fw, 0, fw, fh)
+		sf.add_frame(&"shoot", at)
+
+	_gun_arm_sprite = AnimatedSprite3D.new()
+	_gun_arm_sprite.name = "GunArmSprite"
+	_gun_arm_sprite.sprite_frames = sf
+	_gun_arm_sprite.pixel_size = (1.40 / 64.0) * 1.12
+	_gun_arm_sprite.centered = true
+	# Anchor shoulder pixel (7, 22) in 44x36 frame right onto pivot (0, 0)
+	_gun_arm_sprite.offset = Vector2(float(fw) * 0.5 - 7.0, 22.0 - float(fh) * 0.5)
+	_gun_arm_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_gun_arm_sprite.shaded = true
+	_gun_arm_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_gun_arm_sprite.double_sided = true
+	_gun_arm_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gun_arm_sprite.play(&"ready")
+	_gun_arm_pivot.add_child(_gun_arm_sprite)
+
+	_muzzle_light = OmniLight3D.new()
+	_muzzle_light.light_color = Color(0.45, 0.90, 1.0, 1.0)
+	_muzzle_light.light_energy = 0.0
+	_muzzle_light.omni_range = 3.2
+	_muzzle_light.position = Vector3(0.55, 0.05, 0.05)
+	_gun_arm_pivot.add_child(_muzzle_light)
+
+	_update_gun_arm_transform(0.0)
+
+
+func get_muzzle_world_position() -> Vector3:
+	return global_position + Vector3(0.0, 0.78, 0.0) + aim_direction * 0.68
+
+
+func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
+	var light_col := Color(0.45, 0.90, 1.0, 1.0)
+	var arm_tint := Color.WHITE
+	match weapon_id:
+		&"eclipse_slash":
+			light_col = Color(1.0, 0.36, 0.56, 1.0)
+			arm_tint = Color(1.0, 0.88, 0.94, 1.0)
+		&"spirit_lanterns":
+			light_col = Color(0.32, 0.84, 1.0, 1.0)
+			arm_tint = Color(0.92, 0.98, 1.0, 1.0)
+
+	if _muzzle_light != null:
+		_muzzle_light.light_color = light_col
+	if _gun_arm_sprite != null:
+		_gun_arm_sprite.modulate = arm_tint
+
+
+func on_weapon_fired(fire_dir: Vector3, weapon_id: StringName = &"ofuda_barrage") -> void:
+	_recoil_amount = 1.0
+	_recoil_dir = Vector3(fire_dir.x, 0.0, fire_dir.z).normalized()
+	if _recoil_dir.is_zero_approx():
+		_recoil_dir = aim_direction
+	_muzzle_flash_timer = 0.095
+	_apply_gun_weapon_tint(weapon_id)
+	if _gun_arm_sprite != null:
+		_gun_arm_sprite.stop()
+		_gun_arm_sprite.play(&"shoot")
+
+
+func _update_facing_from_aim() -> void:
+	var ax := absf(aim_direction.x)
+	var az := absf(aim_direction.z)
+	var hys := 0.08
+	if _facing == &"left" or _facing == &"right":
+		if az > ax + hys:
+			_facing = &"down" if aim_direction.z > 0.0 else &"up"
+		else:
+			_facing = &"right" if aim_direction.x >= 0.0 else &"left"
+	else:
+		if ax > az + hys:
+			_facing = &"right" if aim_direction.x >= 0.0 else &"left"
+		else:
+			_facing = &"down" if aim_direction.z >= 0.0 else &"up"
+
+
+func _update_gun_arm_transform(recoil_kick: float) -> void:
+	if _gun_arm_pivot == null:
+		return
+
+	var shoulder_pos := Vector3(-0.14, 0.80, 0.06)
+	match _facing:
+		&"down":
+			shoulder_pos = Vector3(-0.18, 0.80, 0.06)
+		&"up":
+			shoulder_pos = Vector3(0.18, 0.80, -0.05)
+		&"right":
+			shoulder_pos = Vector3(-0.10, 0.80, 0.06)
+		&"left":
+			shoulder_pos = Vector3(0.10, 0.80, 0.06)
+
+	var aim_sx := aim_direction.x
+	var aim_sy := -aim_direction.z * 0.58
+	var aim_ang := atan2(aim_sy, aim_sx)
+	var idle_sway := sin(_light_time * 5.2) * 0.035
+
+	var recoil_offset := -_recoil_dir * (recoil_kick * 0.055)
+	_gun_arm_pivot.position = shoulder_pos + Vector3(recoil_offset.x, sin(_light_time * 5.2) * 0.012, 0.0)
+
+	var aiming_left := aim_sx < 0.0
+	_gun_arm_pivot.scale = Vector3.ONE
+	if _gun_arm_sprite != null:
+		_gun_arm_sprite.flip_v = aiming_left
+		_gun_arm_sprite.offset = Vector2(15.0, -4.0 if aiming_left else 4.0)
+	var recoil_ang := recoil_kick * 0.16 * (-1.0 if aiming_left else 1.0)
+	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, aim_ang + idle_sway + recoil_ang)
+
+
+func _update_combat_visuals(delta: float) -> void:
+	if _recoil_amount > 0.0:
+		_recoil_amount = maxf(0.0, _recoil_amount - delta * 6.5)
+	if _muzzle_flash_timer > 0.0:
+		_muzzle_flash_timer = maxf(0.0, _muzzle_flash_timer - delta)
+
+	_update_gun_arm_transform(_recoil_amount)
+
+	if _muzzle_light != null:
+		var flash_ratio := clampf(_muzzle_flash_timer / 0.095, 0.0, 1.0)
+		_muzzle_light.light_energy = flash_ratio * 2.1
+
+	if sprite != null:
+		var recoil_offset := -_recoil_dir * (_recoil_amount * 0.055)
+		var ready_stance_y := 0.68 - _recoil_amount * 0.02
+		sprite.position = Vector3(recoil_offset.x, ready_stance_y, recoil_offset.z)
+		sprite.scale = Vector3(1.0 + _recoil_amount * 0.05, 1.0 - _recoil_amount * 0.04, 1.0)
+		sprite.rotation_degrees.y = clampf(aim_direction.x * 12.0, -12.0, 12.0)
 
 
 func _handle_dash(delta: float) -> void:
@@ -186,38 +392,74 @@ func _handle_dash(delta: float) -> void:
 		_dash_timer -= delta
 		return
 
-	if Input.is_action_just_pressed(&"dash") and _dash_cooldown_timer <= 0.0:
+	if Input.is_action_just_pressed(&"dash") and _dash_cooldown_timer <= 0.0 and _stun_timer <= 0.0:
 		var input_dir := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		_dash_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized() if not input_dir.is_zero_approx() else aim_direction
-		_dash_timer = 0.18
+		_dash_timer = 0.20
 		_dash_cooldown_timer = _stat_dash_cooldown
-		_invuln_timer = maxf(_invuln_timer, 0.24)
+		_invuln_timer = maxf(_invuln_timer, 0.30)
 		AudioManager.play_sfx(&"dash", 0.06)
 		EventBus.player_dash_changed.emit(0.0)
 
 
-func _handle_movement() -> void:
+func _handle_movement(delta: float) -> void:
 	var spd: float = _stat_move_speed * (1.35 if _ward_timer > 0.0 else 1.0)
-	if _dash_timer > 0.0:
+	var input_dir := Vector2.ZERO if _stun_timer > 0.0 else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if _dash_timer > 0.0 and _stun_timer <= 0.0:
 		velocity.x = _dash_dir.x * (spd * 2.85)
 		velocity.z = _dash_dir.z * (spd * 2.85)
 	else:
-		var input_dir := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-		velocity.x = input_dir.x * spd
-		velocity.z = input_dir.y * spd
+		var accel: float = spd * 11.0
+		var friction: float = spd * 13.0
+		var rate: float = accel if not input_dir.is_zero_approx() else friction
+		velocity.x = move_toward(velocity.x, input_dir.x * spd, rate * delta)
+		velocity.z = move_toward(velocity.z, input_dir.y * spd, rate * delta)
 	velocity.y = 0.0
 	move_and_slide()
 	global_position.y = 0.0
+	if global_position.z < north_wall_limit:
+		global_position.z = north_wall_limit
 
-	if sprite != null:
-		var speed_sq: float = velocity.x * velocity.x + velocity.z * velocity.z
-		var desired := &"walk" if speed_sq > 0.25 else &"idle"
-		if sprite.animation != desired:
-			sprite.play(desired)
-		if not is_zero_approx(velocity.x):
-			sprite.flip_h = velocity.x < 0.0
-		elif not is_zero_approx(aim_direction.x):
-			sprite.flip_h = aim_direction.x < 0.0
+	var planar_vel := Vector2(velocity.x, velocity.z)
+	var planar_speed := planar_vel.length()
+	var is_moving := not input_dir.is_zero_approx() or _dash_timer > 0.0 or planar_speed > 0.35
+	_apply_sprite_animation(is_moving, planar_speed, spd, planar_vel)
+
+
+func _apply_sprite_animation(is_moving: bool, planar_speed: float, max_spd: float, planar_vel: Vector2 = Vector2.ZERO) -> void:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var anim: StringName
+	if _is_4dir:
+		var prefix := "walk_" if is_moving else "idle_"
+		match _facing:
+			&"up":
+				anim = StringName(prefix + "up")
+				sprite.flip_h = false
+			&"down":
+				anim = StringName(prefix + "down")
+				sprite.flip_h = false
+			&"left":
+				anim = StringName(prefix + "right")
+				sprite.flip_h = true
+			_:
+				anim = StringName(prefix + "right")
+				sprite.flip_h = false
+	else:
+		anim = &"walk" if is_moving else &"idle"
+		if _facing == &"left":
+			sprite.flip_h = true
+		elif _facing == &"right":
+			sprite.flip_h = false
+
+	if sprite.animation != anim:
+		sprite.play(anim)
+	if is_moving:
+		var rate := clampf(planar_speed / maxf(0.1, max_spd), 0.65, 1.25)
+		var move_dot := planar_vel.normalized().dot(Vector2(aim_direction.x, aim_direction.z).normalized()) if planar_speed > 0.2 else 1.0
+		sprite.speed_scale = -rate if move_dot < -0.35 else rate
+	else:
+		sprite.speed_scale = 1.0
 
 
 func _handle_regen(delta: float) -> void:
@@ -240,6 +482,37 @@ func take_contact_damage(amount: float, push_dir: Vector3) -> void:
 	EventBus.damage_dealt.emit(Vector2(global_position.x, global_position.z), amount, false, true)
 	if not push_dir.is_zero_approx():
 		global_position += Vector3(push_dir.x, 0.0, push_dir.z).normalized() * 0.35
+
+
+func is_invulnerable() -> bool:
+	return _invuln_timer > 0.0 or _dash_timer > 0.0
+
+
+func apply_stun(duration: float) -> void:
+	if health.is_dead or is_invulnerable() or duration <= 0.0:
+		return
+	_stun_timer = maxf(_stun_timer, duration)
+	_dash_timer = 0.0
+	velocity = Vector3.ZERO
+	if _stun_ring == null:
+		_stun_ring = MeshInstance3D.new()
+		var tmesh := TorusMesh.new()
+		tmesh.inner_radius = 0.28
+		tmesh.outer_radius = 0.36
+		tmesh.rings = 18
+		tmesh.ring_segments = 8
+		_stun_ring.mesh = tmesh
+		var smat := StandardMaterial3D.new()
+		smat.albedo_color = Color(0.92, 0.42, 1.0, 0.95)
+		smat.emission_enabled = true
+		smat.emission = Color(0.95, 0.55, 1.0, 1.0)
+		smat.emission_energy_multiplier = 2.4
+		_stun_ring.material_override = smat
+		_stun_ring.position = Vector3(0.0, 1.52, 0.0)
+		_stun_ring.scale = Vector3(1.0, 0.25, 1.0)
+		_stun_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_stun_ring)
+	_stun_ring.visible = true
 
 
 func get_aim_direction_3d() -> Vector3:
@@ -271,6 +544,8 @@ func get_passive_level(passive_id: StringName) -> int:
 func equip_or_upgrade_weapon(data: WeaponData) -> void:
 	if basic_attack != null:
 		basic_attack.call(&"equip_or_upgrade", data)
+	if data != null:
+		_apply_gun_weapon_tint(data.id)
 	_emit_equipment_changed()
 	check_pending_level_up()
 

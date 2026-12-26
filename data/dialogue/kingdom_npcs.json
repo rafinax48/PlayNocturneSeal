@@ -264,5 +264,82 @@
       },
       "end": { "end": true }
     }
+  },
+  "tavern_server": {
+    "start": "server_hello",
+    "nodes": {
+      "server_hello": {
+        "speaker": "Hana",
+        "role": "Pelayan Bir Tavern",
+        "line": "Selamat datang di Moonlit Tankard! Segelas bir madu dingin baru saja dituang—silakan langsung ke kasir kalau mau memesan atau istirahat sejenak.",
+        "choices": [
+          { "text": "Birnya kelihatan segar sekali!", "to": "server_cheer" },
+          { "text": "Terima kasih, saya lihat-lihat dulu.", "to": "end" }
+        ]
+      },
+      "server_cheer": {
+        "speaker": "Hana",
+        "role": "Pelayan Bir Tavern",
+        "line": "Tentu saja! Resep bir khusus kedai ini selalu jadi favorit para Exorcist selepas bertarung di dungeon.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "town_citizen_m": {
+    "start": "cm_hello",
+    "nodes": {
+      "cm_hello": {
+        "speaker": "Warga Kota",
+        "role": "Penduduk Ibu Kota",
+        "line": "Malam ini jalanan ibu kota terasa ramai dan aman berkat para Exorcist yang menjaga gerbang utara.",
+        "choices": [
+          { "text": "Selamat beraktivitas!", "to": "end" }
+        ]
+      },
+      "end": { "end": true }
+    }
+  },
+  "town_citizen_f": {
+    "start": "cf_hello",
+    "nodes": {
+      "cf_hello": {
+        "speaker": "Warga Kota",
+        "role": "Penduduk Ibu Kota",
+        "line": "Nyanyian Lyra di dekat air mancur tengah malam ini merdu sekali ya! Suasana kota jadi hangat sekali.",
+        "choices": [
+          { "text": "Benar sekali, selamat malam!", "to": "end" }
+        ]
+      },
+      "end": { "end": true }
+    }
+  },
+  "child_playing": {
+    "start": "cp_hello",
+    "nodes": {
+      "cp_hello": {
+        "speaker": "Anak Kota",
+        "role": "Sedang Bermain",
+        "line": "Hihihi, tangkap aku kalau bisa! Nanti kalau sudah besar aku juga mau jadi Exorcist hebat sepertimu!",
+        "choices": [
+          { "text": "Hati-hati saat bermain ya!", "to": "end" }
+        ]
+      },
+      "end": { "end": true }
+    }
+  },
+  "child_walking": {
+    "start": "cw_hello",
+    "nodes": {
+      "cw_hello": {
+        "speaker": "Kiko",
+        "role": "Anak Kota",
+        "line": "Aku lagi jalan-jalan lihat lampu lentera kota sambil menunggu roti hangat dari toko roti malam!",
+        "choices": [
+          { "text": "Jangan jalan terlalu jauh ya!", "to": "end" }
+        ]
+      },
+      "end": { "end": true }
+    }
   }
 }

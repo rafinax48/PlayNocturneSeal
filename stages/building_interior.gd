@@ -47,35 +47,38 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": true,
-		"npc": {"name": "Bram", "role": "Innkeeper", "sprite": &"blacksmith", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"npc": {"name": "Bram", "role": "Innkeeper · Kasir", "sprite": &"tavern_cashier", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"extra_npcs": [
+			{"name": "Hana", "role": "Pelayan Bir", "sprite": &"tavern_server", "mode": &"dialogue", "dialogue_id": "tavern_server", "accent": Color(0.98, 0.80, 0.48, 1.0), "pos": Vector3(1.85, 0.0, 3.25)},
+		],
 	},
 	&"library": {
 		"title": "ROYAL LIBRARY & ARCHIVE",
 		"w": 18,
 		"h": 12,
 		"counter": false,
-		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"alchemist", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.72, 0.76, 1.0, 1.0)},
+		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"librarian_boy", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.72, 0.76, 1.0, 1.0)},
 	},
 	&"noble_manor": {
 		"title": "NOBLE MANOR HOUSE",
 		"w": 16,
 		"h": 11,
 		"counter": false,
-		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"guildmaster", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.98, 0.84, 0.42, 1.0)},
+		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"noble_elder", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.98, 0.84, 0.42, 1.0)},
 	},
 	&"market_hall": {
 		"title": "NIGHT MARKET HALL",
 		"w": 16,
 		"h": 11,
 		"counter": true,
-		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"weapon_merchant", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
+		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"market_merchant", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
 	},
 	&"house_sw": {
 		"title": "RUMAH PENGRAJIN MIRA",
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Mira", "role": "Artisan", "sprite": &"town_bard", "mode": &"dialogue", "dialogue_id": "merchant_house", "accent": Color(0.94, 0.78, 0.86, 1.0)},
+		"npc": {"name": "Mira", "role": "Artisan", "sprite": &"artisan_mira", "mode": &"dialogue", "dialogue_id": "merchant_house", "accent": Color(0.94, 0.78, 0.86, 1.0)},
 	},
 	&"house_se": {
 		"title": "RUMAH KSATRIA SIR ROWAN",
@@ -89,14 +92,14 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Nona", "role": "Night Botanist", "sprite": &"town_bard", "mode": &"dialogue", "dialogue_id": "herbalist_nona", "accent": Color(0.56, 0.95, 0.74, 1.0)},
+		"npc": {"name": "Nona", "role": "Night Botanist", "sprite": &"botanist_nona", "mode": &"dialogue", "dialogue_id": "herbalist_nona", "accent": Color(0.56, 0.95, 0.74, 1.0)},
 	},
 	&"cottage_se": {
 		"title": "TOKO ROTI MALAM OTTO",
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"blacksmith", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
+		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"baker_girl", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
 	},
 }
 
@@ -137,6 +140,7 @@ func _ready() -> void:
 	var h_tiles: int = int(def.get("h", 10))
 	var has_counter: bool = bool(def.get("counter", false))
 	var npc_def: Dictionary = def["npc"] as Dictionary
+	var extra_npcs: Array = def.get("extra_npcs", []) as Array
 	var accent: Color = npc_def.get("accent", Color(0.95, 0.8, 0.45, 1.0)) as Color
 
 	lobby_hud.call(&"set_location_title", str(def.get("title", "ROYAL INTERIOR")))
@@ -149,14 +153,14 @@ func _ready() -> void:
 		if int_packed != null:
 			var int_inst := int_packed.instantiate() as Node3D
 			room_root.add_child(int_inst)
-			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def)
+			_apply_custom_interior_anchors(int_inst, half_w, half_d, has_counter, npc_def, extra_npcs)
 		else:
 			_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
-			_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+			_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def, extra_npcs)
 			lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
 	else:
 		_build_interior_3d(b_id, w_tiles, h_tiles, has_counter, accent)
-		_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def)
+		_spawn_npc_and_exit(w_tiles, h_tiles, has_counter, npc_def, extra_npcs)
 		lobby_player.global_position = Vector3(0.0, 0.0, half_d - 1.35)
 
 	if hd2d_camera != null:
@@ -267,7 +271,7 @@ func _unlock_player() -> void:
 	lobby_player.set(&"is_ui_locked", false)
 
 
-func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: float, has_counter: bool, npc_def: Dictionary) -> void:
+func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: float, has_counter: bool, npc_def: Dictionary, extra_npcs: Array = []) -> void:
 	_min_walk = Vector2(-half_w + 0.65, -half_d + 0.82)
 	_max_walk = Vector2(half_w - 0.65, half_d - 0.55)
 
@@ -296,6 +300,7 @@ func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: flo
 	npc.set(&"accent_color", npc_def.get("accent", Color.WHITE))
 	world.add_child(npc)
 	npc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+	_spawn_extra_npcs(npc_scene, extra_npcs)
 
 	var exit_door := npc_scene.instantiate() as Node3D
 	var exit_anchor := int_inst.get_node_or_null("ExitAnchor") as Node3D
@@ -310,7 +315,7 @@ func _apply_custom_interior_anchors(int_inst: Node3D, half_w: float, half_d: flo
 	exit_door.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
 
 
-func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def: Dictionary) -> void:
+func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def: Dictionary, extra_npcs: Array = []) -> void:
 	var npc_scene := load(NPC_SCENE) as PackedScene
 	if npc_scene == null:
 		return
@@ -328,6 +333,7 @@ func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def:
 	npc.set(&"accent_color", npc_def.get("accent", Color.WHITE))
 	world.add_child(npc)
 	npc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+	_spawn_extra_npcs(npc_scene, extra_npcs)
 
 	var exit_door := npc_scene.instantiate() as Node3D
 	exit_door.position = Vector3(0.0, 0.0, half_d - 0.28)
@@ -339,6 +345,21 @@ func _spawn_npc_and_exit(w_tiles: int, h_tiles: int, has_counter: bool, npc_def:
 	exit_door.set(&"accent_color", Color(0.98, 0.84, 0.42, 1.0))
 	world.add_child(exit_door)
 	exit_door.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
+
+
+func _spawn_extra_npcs(npc_scene: PackedScene, extra_npcs: Array) -> void:
+	for entry_var in extra_npcs:
+		var edef := entry_var as Dictionary
+		var enpc := npc_scene.instantiate() as Node3D
+		enpc.position = edef.get("pos", Vector3(1.8, 0.0, 2.8)) as Vector3
+		enpc.set(&"npc_name", str(edef.get("name", "Resident")))
+		enpc.set(&"npc_role", str(edef.get("role", "NPC")))
+		enpc.set(&"sprite_key", edef.get("sprite", &"town_bard"))
+		enpc.set(&"interaction_mode", edef.get("mode", &"dialogue"))
+		enpc.set(&"dialogue_id", str(edef.get("dialogue_id", "")))
+		enpc.set(&"accent_color", edef.get("accent", Color.WHITE))
+		world.add_child(enpc)
+		enpc.connect(&"interacted", Callable(self, &"_on_npc_interacted"))
 
 
 func _build_interior_3d(b_id: StringName, w_tiles: int, h_tiles: int, has_counter: bool, accent: Color) -> void:

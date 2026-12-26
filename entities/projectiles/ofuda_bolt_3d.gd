@@ -1,6 +1,11 @@
 extends Node3D
 
 @onready var visual_pivot: Node3D = $VisualPivot
+@onready var bullet_tip: MeshInstance3D = $VisualPivot/BulletTip
+@onready var bullet_body: MeshInstance3D = $VisualPivot/BulletBody
+@onready var bullet_casing: MeshInstance3D = $VisualPivot/BulletCasing
+@onready var aura_trail: MeshInstance3D = $VisualPivot/AuraTrail
+@onready var seal_halo: MeshInstance3D = $VisualPivot/SealHalo
 
 var _direction: Vector3 = Vector3.RIGHT
 var _speed: float = 18.0
@@ -10,12 +15,44 @@ var _pierce_left: int = 1
 var _lifetime: float = 1.45
 var _hit_ids: Dictionary = {}
 var _released: bool = false
+var _spin_time: float = 0.0
+
+var _tip_mat: StandardMaterial3D
+var _body_mat: StandardMaterial3D
+var _casing_mat: StandardMaterial3D
+var _trail_mat: StandardMaterial3D
+var _halo_mat: StandardMaterial3D
+
+
+func _ready() -> void:
+	_ensure_unique_materials()
+
+
+func _ensure_unique_materials() -> void:
+	if _tip_mat != null:
+		return
+	if bullet_tip != null and bullet_tip.get_surface_override_material(0) != null:
+		_tip_mat = bullet_tip.get_surface_override_material(0).duplicate() as StandardMaterial3D
+		bullet_tip.set_surface_override_material(0, _tip_mat)
+	if bullet_body != null and bullet_body.get_surface_override_material(0) != null:
+		_body_mat = bullet_body.get_surface_override_material(0).duplicate() as StandardMaterial3D
+		bullet_body.set_surface_override_material(0, _body_mat)
+	if bullet_casing != null and bullet_casing.get_surface_override_material(0) != null:
+		_casing_mat = bullet_casing.get_surface_override_material(0).duplicate() as StandardMaterial3D
+		bullet_casing.set_surface_override_material(0, _casing_mat)
+	if aura_trail != null and aura_trail.get_surface_override_material(0) != null:
+		_trail_mat = aura_trail.get_surface_override_material(0).duplicate() as StandardMaterial3D
+		aura_trail.set_surface_override_material(0, _trail_mat)
+	if seal_halo != null and seal_halo.get_surface_override_material(0) != null:
+		_halo_mat = seal_halo.get_surface_override_material(0).duplicate() as StandardMaterial3D
+		seal_halo.set_surface_override_material(0, _halo_mat)
 
 
 func on_pool_acquire() -> void:
 	_released = false
 	_hit_ids.clear()
 	_lifetime = 1.45
+	_spin_time = 0.0
 
 
 func on_pool_release() -> void:
@@ -23,20 +60,81 @@ func on_pool_release() -> void:
 	_hit_ids.clear()
 
 
-func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int) -> void:
+func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, weapon_id: StringName = &"ofuda_barrage") -> void:
+	_ensure_unique_materials()
 	_direction = Vector3(dir.x, 0.0, dir.z).normalized()
 	if _direction.is_zero_approx():
 		_direction = Vector3.RIGHT
-	_speed = speed
+	_speed = maxf(speed, 12.0)
 	_damage = dmg
 	_is_crit = is_crit
 	_pierce_left = maxi(1, pierce)
 	_lifetime = 1.45
 	_hit_ids.clear()
 	_released = false
+	_spin_time = 0.0
+
+	_apply_weapon_style(weapon_id, is_crit)
 
 	if visual_pivot != null:
 		visual_pivot.rotation.y = atan2(_direction.x, _direction.z)
+		var sc: float = 1.24 if is_crit else 1.05
+		visual_pivot.scale = Vector3(sc, sc, sc)
+
+
+func _apply_weapon_style(weapon_id: StringName, is_crit: bool) -> void:
+	var tip_col := Color(0.82, 0.92, 0.99, 1.0)
+	var tip_emit := Color(0.30, 0.84, 1.0, 1.0)
+	var body_col := Color(0.56, 0.62, 0.72, 1.0)
+	var casing_col := Color(0.88, 0.67, 0.24, 1.0)
+	var trail_col := Color(0.30, 0.82, 1.0, 0.65)
+	var halo_col := Color(0.58, 0.88, 1.0, 0.75)
+
+	match weapon_id:
+		&"eclipse_slash":
+			tip_col = Color(0.95, 0.42, 0.56, 1.0)
+			tip_emit = Color(0.94, 0.22, 0.42, 1.0)
+			body_col = Color(0.28, 0.22, 0.34, 1.0)
+			casing_col = Color(0.76, 0.32, 0.92, 1.0)
+			trail_col = Color(0.88, 0.22, 0.48, 0.70)
+			halo_col = Color(0.78, 0.34, 0.98, 0.80)
+		&"spirit_lanterns":
+			tip_col = Color(0.68, 0.95, 1.0, 1.0)
+			tip_emit = Color(0.24, 0.74, 1.0, 1.0)
+			body_col = Color(0.36, 0.48, 0.68, 1.0)
+			casing_col = Color(0.62, 0.82, 0.96, 1.0)
+			trail_col = Color(0.24, 0.72, 1.0, 0.72)
+			halo_col = Color(0.42, 0.92, 1.0, 0.82)
+		_:
+			# Consecrated Silver-Brass Revolver Bullet (Exorcist Aura)
+			tip_col = Color(0.84, 0.94, 1.0, 1.0)
+			tip_emit = Color(0.32, 0.86, 1.0, 1.0)
+			body_col = Color(0.58, 0.64, 0.74, 1.0)
+			casing_col = Color(0.90, 0.68, 0.24, 1.0)
+			trail_col = Color(0.32, 0.84, 1.0, 0.66)
+			halo_col = Color(0.68, 0.54, 1.0, 0.74)
+
+	if is_crit:
+		tip_emit = Color(1.0, 0.82, 0.32, 1.0)
+		trail_col = Color(1.0, 0.76, 0.30, 0.78)
+		halo_col = Color(1.0, 0.88, 0.44, 0.88)
+
+	if _tip_mat != null:
+		_tip_mat.albedo_color = tip_col
+		_tip_mat.emission = tip_emit
+		_tip_mat.emission_energy_multiplier = 1.35 if is_crit else 0.90
+	if _body_mat != null:
+		_body_mat.albedo_color = body_col
+		_body_mat.emission = body_col.lerp(tip_emit, 0.25)
+		_body_mat.emission_energy_multiplier = 0.65
+	if _casing_mat != null:
+		_casing_mat.albedo_color = casing_col
+		_casing_mat.emission = casing_col
+		_casing_mat.emission_energy_multiplier = 0.78
+	if _trail_mat != null:
+		_trail_mat.albedo_color = trail_col
+	if _halo_mat != null:
+		_halo_mat.albedo_color = halo_col
 
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +147,15 @@ func _physics_process(delta: float) -> void:
 		return
 
 	global_position += _direction * (_speed * delta)
+
+	_spin_time += delta
+	if seal_halo != null:
+		seal_halo.rotation.z = _spin_time * 14.0
+		var pulse := 1.0 + sin(_spin_time * 24.0) * 0.12
+		seal_halo.scale = Vector3(pulse, pulse, 1.0)
+	if aura_trail != null:
+		var flicker := 0.92 + sin(_spin_time * 32.0) * 0.14
+		aura_trail.scale = Vector3(flicker, 1.0, flicker)
 
 	var hit_radius: float = 0.65
 	var enemies := get_tree().get_nodes_in_group(&"enemies_3d")

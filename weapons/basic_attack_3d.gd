@@ -73,6 +73,17 @@ func _get_effective_cooldown() -> float:
 			return base_cd * 0.72
 
 
+func _get_bullet_speed(weapon_id: StringName) -> float:
+	match weapon_id:
+		&"spirit_lanterns":
+			return 19.5
+		&"eclipse_slash":
+			return 17.5
+		_:
+			var raw_speed: float = weapon_data.base_speed if weapon_data else 540.0
+			return maxf(raw_speed * SPEED_SCALE, 18.0)
+
+
 func fire_basic_ofuda() -> void:
 	var aim_dir: Vector3 = Vector3.RIGHT
 	if player.has_method(&"get_aim_direction_3d"):
@@ -104,13 +115,21 @@ func fire_basic_ofuda() -> void:
 			dmg_scale = 1.75
 
 	var base_dmg: float = (weapon_data.base_damage if weapon_data else 19.0) * dmg_scale
-	var speed: float = (weapon_data.base_speed if weapon_data else 540.0) * SPEED_SCALE
+	var weapon_id: StringName = weapon_data.id if weapon_data != null else &"ofuda_barrage"
+	var speed: float = _get_bullet_speed(weapon_id)
 	var dmg_mult: float = float(player.call(&"get_damage_multiplier"))
 	var crit_chance: float = float(player.call(&"get_crit_chance"))
 	var crit_mult: float = float(player.call(&"get_crit_multiplier"))
 
 	var spread_step: float = deg_to_rad(10.0)
 	var start_angle: float = -spread_step * float(count - 1) * 0.5
+
+	var spawn_origin: Vector3 = player.global_position + Vector3(0.0, 0.72, 0.0) + aim_dir * 0.65
+	if player.has_method(&"get_muzzle_world_position"):
+		spawn_origin = player.call(&"get_muzzle_world_position")
+
+	if player.has_method(&"on_weapon_fired"):
+		player.call(&"on_weapon_fired", aim_dir, weapon_id)
 
 	for i in count:
 		var angle: float = start_angle + spread_step * float(i)
@@ -120,5 +139,5 @@ func fire_basic_ofuda() -> void:
 			continue
 		var is_crit: bool = randf() < crit_chance
 		var dmg: float = base_dmg * dmg_mult * (crit_mult if is_crit else 1.0)
-		bolt.global_position = player.global_position + Vector3(0.0, 0.72, 0.0) + dir * 0.65
-		bolt.call(&"launch", dir, speed, dmg, is_crit, pierce)
+		bolt.global_position = spawn_origin + dir * 0.12
+		bolt.call(&"launch", dir, speed, dmg, is_crit, pierce, weapon_id)

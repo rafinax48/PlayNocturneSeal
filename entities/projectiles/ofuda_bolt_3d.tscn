@@ -1,36 +1,104 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/projectiles/ofuda_bolt_3d.gd" id="1_bolt"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_card"]
-size = Vector3(0.24, 0.04, 0.56)
+[sub_resource type="CylinderMesh" id="CylinderMesh_tip"]
+top_radius = 0.0
+bottom_radius = 0.056
+height = 0.19
+radial_segments = 12
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card"]
-albedo_color = Color(0.98, 0.9, 0.84, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tip"]
+albedo_color = Color(0.92, 0.96, 1.0, 1)
+metallic = 0.72
+roughness = 0.22
 emission_enabled = true
-emission = Color(0.96, 0.34, 0.46, 1)
-emission_energy_multiplier = 1.9
+emission = Color(0.45, 0.88, 1.0, 1)
+emission_energy_multiplier = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_core"]
-size = Vector3(0.1, 0.05, 0.38)
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.056
+bottom_radius = 0.056
+height = 0.17
+radial_segments = 12
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
-albedo_color = Color(1, 0.85, 0.42, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.84, 0.88, 0.94, 1)
+metallic = 0.68
+roughness = 0.28
 emission_enabled = true
-emission = Color(1, 0.72, 0.36, 1)
-emission_energy_multiplier = 2.6
+emission = Color(0.46, 0.56, 0.68, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_casing"]
+top_radius = 0.060
+bottom_radius = 0.062
+height = 0.10
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_casing"]
+albedo_color = Color(0.95, 0.74, 0.30, 1)
+metallic = 0.75
+roughness = 0.26
+emission_enabled = true
+emission = Color(0.92, 0.66, 0.22, 1)
+emission_energy_multiplier = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trail"]
+top_radius = 0.044
+bottom_radius = 0.0
+height = 0.56
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trail"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.36, 0.84, 1.0, 0.58)
+
+[sub_resource type="TorusMesh" id="TorusMesh_halo"]
+inner_radius = 0.064
+outer_radius = 0.084
+rings = 16
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.62, 0.86, 1.0, 0.65)
 
 [node name="OfudaBolt3D" type="Node3D"]
 script = ExtResource("1_bolt")
 
 [node name="VisualPivot" type="Node3D" parent="."]
 
-[node name="CardMesh" type="MeshInstance3D" parent="VisualPivot"]
+[node name="BulletTip" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.18)
 cast_shadow = 0
-mesh = SubResource("BoxMesh_card")
-surface_material_override/0 = SubResource("StandardMaterial3D_card")
+mesh = SubResource("CylinderMesh_tip")
+surface_material_override/0 = SubResource("StandardMaterial3D_tip")
 
-[node name="SealCore" type="MeshInstance3D" parent="VisualPivot"]
+[node name="BulletBody" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.0)
 cast_shadow = 0
-mesh = SubResource("BoxMesh_core")
-surface_material_override/0 = SubResource("StandardMaterial3D_core")
+mesh = SubResource("CylinderMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+
+[node name="BulletCasing" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.135)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_casing")
+surface_material_override/0 = SubResource("StandardMaterial3D_casing")
+
+[node name="AuraTrail" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.45)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_trail")
+surface_material_override/0 = SubResource("StandardMaterial3D_trail")
+
+[node name="SealHalo" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.02)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_halo")
+surface_material_override/0 = SubResource("StandardMaterial3D_halo")

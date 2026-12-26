@@ -2,9 +2,10 @@ extends Control
 
 const CHARACTER_PATH := "res://data/characters/exorcist.tres"
 const WEAPON_PATH := "res://data/weapons/ofuda_barrage.tres"
-const KUROHA_SHEET_PATH := "res://assets/sprites/characters/kuroha_sheet.png"
 const MENU_BGM_PATH := "res://assets/audio/bgm/menu.wav"
 
+@onready var main_margin: MarginContainer = $MainMargin
+@onready var change_mc_button: Button = $ChangeMcButton
 @onready var play_button: Button = $MainMargin/LayoutRow/LeftColumn/ButtonStack/PlayButton
 @onready var stage_select_button: Button = $MainMargin/LayoutRow/LeftColumn/ButtonStack/StageSelectButton
 @onready var controls_button: Button = $MainMargin/LayoutRow/LeftColumn/ButtonStack/ControlsButton
@@ -25,7 +26,15 @@ const MENU_BGM_PATH := "res://assets/audio/bgm/menu.wav"
 @onready var stage_grid: GridContainer = $StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageScroll/StageGrid
 @onready var stage_back_button: Button = $StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageBackButton
 
+@onready var mc_select_overlay: Control = $McSelectOverlay
+@onready var female_sprite: TextureRect = $McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox/SpriteBox/FemaleSprite
+@onready var select_female_button: Button = $McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox/SelectFemaleButton
+@onready var male_sprite: TextureRect = $McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox/SpriteBox/MaleSprite
+@onready var select_male_button: Button = $McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox/SelectMaleButton
+
 var _idle_frames: Array[AtlasTexture] = []
+var _female_idle_frames: Array[AtlasTexture] = []
+var _male_idle_frames: Array[AtlasTexture] = []
 var _anim_timer: float = 0.0
 var _frame_idx: int = 0
 
@@ -43,8 +52,12 @@ func _ready() -> void:
 	_style_button(quit_button, Color(0.55, 0.48, 0.72, 0.9), Color(0.09, 0.07, 0.15, 0.92))
 	_style_button(close_button, Color(0.75, 0.38, 0.98, 1.0), Color(0.14, 0.09, 0.24, 0.96))
 	_style_button(stage_back_button, Color(0.75, 0.38, 0.98, 1.0), Color(0.14, 0.09, 0.24, 0.96))
+	_style_button(select_female_button, Color(0.92, 0.28, 0.48, 1.0), Color(0.22, 0.08, 0.16, 0.96))
+	_style_button(select_male_button, Color(0.45, 0.78, 0.96, 1.0), Color(0.09, 0.12, 0.22, 0.96))
+	_style_button(change_mc_button, Color(0.75, 0.46, 0.98, 1.0), Color(0.11, 0.08, 0.20, 0.94))
 
 	_populate_character_card()
+	_setup_mc_select_previews()
 	_setup_preview_frames()
 	_sync_selected_stage()
 	_sync_mute_label()
@@ -56,8 +69,20 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	close_button.pressed.connect(_on_close_controls_pressed)
 	stage_back_button.pressed.connect(_on_close_stage_pressed)
+	change_mc_button.pressed.connect(_on_change_mc_pressed)
+	select_female_button.pressed.connect(_on_mc_selected.bind(PlayerProgress.MC_FEMALE))
+	select_male_button.pressed.connect(_on_mc_selected.bind(PlayerProgress.MC_MALE))
 
-	play_button.grab_focus()
+	if PlayerProgress.has_selected_mc():
+		mc_select_overlay.visible = false
+		main_margin.visible = true
+		change_mc_button.visible = true
+		play_button.grab_focus()
+	else:
+		main_margin.visible = false
+		change_mc_button.visible = false
+		mc_select_overlay.visible = true
+		select_female_button.grab_focus()
 
 	modulate.a = 0.0
 	var tw := create_tween()
@@ -65,18 +90,28 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _idle_frames.is_empty():
-		return
 	_anim_timer += delta
 	if _anim_timer >= 1.0 / 6.0:
 		_anim_timer -= 1.0 / 6.0
-		_frame_idx = (_frame_idx + 1) % _idle_frames.size()
-		preview_sprite.texture = _idle_frames[_frame_idx]
+		_frame_idx += 1
+		if not _idle_frames.is_empty():
+			preview_sprite.texture = _idle_frames[_frame_idx % _idle_frames.size()]
+		if mc_select_overlay.visible:
+			if not _female_idle_frames.is_empty():
+				female_sprite.texture = _female_idle_frames[_frame_idx % _female_idle_frames.size()]
+			if not _male_idle_frames.is_empty():
+				male_sprite.texture = _male_idle_frames[_frame_idx % _male_idle_frames.size()]
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
-		if stage_overlay.visible:
+		if mc_select_overlay.visible and PlayerProgress.has_selected_mc():
+			mc_select_overlay.visible = false
+			main_margin.visible = true
+			change_mc_button.visible = true
+			play_button.grab_focus()
+			get_viewport().set_input_as_handled()
+		elif stage_overlay.visible:
 			_on_close_stage_pressed()
 			get_viewport().set_input_as_handled()
 		elif controls_overlay.visible:
@@ -105,7 +140,7 @@ func _populate_character_card() -> void:
 	var wpn_data := load(WEAPON_PATH) as WeaponData
 
 	if char_data != null:
-		char_name_label.text = char_data.display_name
+		char_name_label.text = PlayerProgress.get_selected_mc_name()
 		char_title_label.text = char_data.title
 		stats_label.text = "HP %d  |  SPD %d  |  CRIT %d%%" % [
 			roundi(char_data.max_hp),
@@ -116,18 +151,64 @@ func _populate_character_card() -> void:
 		weapon_label.text = "Starting Seal: %s" % wpn_data.display_name
 
 
-func _setup_preview_frames() -> void:
-	var tex := load(KUROHA_SHEET_PATH) as Texture2D
+func _load_texture_safe(res_path: String) -> Texture2D:
+	var tex := load(res_path) as Texture2D
+	if tex != null:
+		return tex
+	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
+	if img != null and not img.is_empty():
+		return ImageTexture.create_from_image(img)
+	return null
+
+
+func _build_idle_frames(sheet_path: String) -> Array[AtlasTexture]:
+	var frames: Array[AtlasTexture] = []
+	var tex := _load_texture_safe(sheet_path)
 	if tex == null:
-		return
-	_idle_frames.clear()
+		return frames
+	var fw: int = maxi(1, tex.get_width() / 4)
+	var fh: int = fw if tex.get_height() >= fw * 6 else maxi(1, tex.get_height() / 2)
 	for col in 4:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = tex
-		atlas.region = Rect2(col * 32, 0, 32, 32)
-		_idle_frames.append(atlas)
+		atlas.region = Rect2(col * fw, 0, fw, fh)
+		frames.append(atlas)
+	return frames
+
+
+func _setup_mc_select_previews() -> void:
+	_female_idle_frames = _build_idle_frames(PlayerProgress.MC_FEMALE_SHEET_PATH)
+	_male_idle_frames = _build_idle_frames(PlayerProgress.MC_MALE_SHEET_PATH)
+	if not _female_idle_frames.is_empty():
+		female_sprite.texture = _female_idle_frames[0]
+	if not _male_idle_frames.is_empty():
+		male_sprite.texture = _male_idle_frames[0]
+
+
+func _setup_preview_frames() -> void:
+	_idle_frames = _build_idle_frames(PlayerProgress.get_selected_mc_sheet_path())
 	if not _idle_frames.is_empty():
 		preview_sprite.texture = _idle_frames[0]
+
+
+func _on_change_mc_pressed() -> void:
+	main_margin.visible = false
+	change_mc_button.visible = false
+	mc_select_overlay.visible = true
+	if PlayerProgress.selected_mc == PlayerProgress.MC_MALE:
+		select_male_button.grab_focus()
+	else:
+		select_female_button.grab_focus()
+
+
+func _on_mc_selected(mc_id: String) -> void:
+	PlayerProgress.set_selected_mc(mc_id)
+	_populate_character_card()
+	_setup_preview_frames()
+	mc_select_overlay.visible = false
+	main_margin.visible = true
+	change_mc_button.visible = true
+	play_button.grab_focus()
 
 
 func _build_stage_grid() -> void:

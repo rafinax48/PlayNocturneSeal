@@ -1,11 +1,19 @@
 extends Node
 
+signal minion_progress_changed(remaining: int, total: int)
+signal boss_spawned(boss: Node3D)
+signal final_boss_spawned(boss: Node3D)
+
 const ENEMY_SCENE := "res://entities/enemies/enemy_3d.tscn"
+const BOSS_FASE1_SCENE := "res://entities/enemies/boss_fase1_3d.tscn"
+const BOSS_FASE_AKHIR_SCENE := "res://entities/enemies/boss_fase_akhir_3d.tscn"
 const SHARD_SCENE := "res://entities/pickups/soul_shard_3d.tscn"
+const LEVEL5_TOTAL_MINIONS := 24
 
 var player: Node3D
 var enemies_parent: Node3D
 var pickups_parent: Node3D
+var effects_parent: Node3D
 
 var spawn_bounds: Rect2 = Rect2(-19.5, -19.5, 39.0, 39.0)
 var max_enemies: int = 85
@@ -18,21 +26,43 @@ var _spawn_rate_mult: float = 1.0
 var _spawn_timer: float = 0.6
 var _elite_timer: float = 28.0
 
+var _is_level5_boss_stage: bool = false
+var _is_level10_final_stage: bool = false
+var _level5_spawned_minions: int = 0
+var _level5_defeated_minions: int = 0
+var _boss_spawned_flag: bool = false
+var _final_boss_spawned_flag: bool = false
 
-func setup(p_player: Node3D, p_enemies: Node3D, p_pickups: Node3D) -> void:
+
+func setup(p_player: Node3D, p_enemies: Node3D, p_pickups: Node3D, p_effects: Node3D = null) -> void:
 	player = p_player
 	enemies_parent = p_enemies
 	pickups_parent = p_pickups
+	effects_parent = p_effects
 	if not EventBus.enemy_died.is_connected(_on_enemy_died):
 		EventBus.enemy_died.connect(_on_enemy_died)
 
 
 func configure_stage(stage: StageData) -> void:
 	_stage_enemies.clear()
+	_is_level5_boss_stage = false
+	_is_level10_final_stage = false
+	_level5_spawned_minions = 0
+	_level5_defeated_minions = 0
+	_boss_spawned_flag = false
+	_final_boss_spawned_flag = false
 	if stage != null:
 		max_enemies = stage.max_enemies
 		_hp_mult = stage.hp_multiplier
 		_spawn_rate_mult = stage.spawn_rate_multiplier
+		_is_level5_boss_stage = stage.stage_number == 5
+		_is_level10_final_stage = stage.stage_number == 10
+		if _is_level5_boss_stage:
+			GameManager.boss_stage_active = true
+			minion_progress_changed.emit(LEVEL5_TOTAL_MINIONS, LEVEL5_TOTAL_MINIONS)
+		elif _is_level10_final_stage:
+			GameManager.boss_stage_active = true
+			call_deferred(&"_spawn_level10_phase1_boss")
 		for p in stage.enemy_paths:
 			var ed := load(p) as EnemyData
 			if ed != null:
@@ -56,6 +86,21 @@ func _physics_process(delta: float) -> void:
 	if player == null or enemies_parent == null or _stage_enemies.is_empty():
 		return
 
+	if _is_level10_final_stage:
+		return
+
+	if _is_level5_boss_stage:
+		if not _boss_spawned_flag:
+			if _level5_spawned_minions < LEVEL5_TOTAL_MINIONS:
+				_spawn_timer -= delta
+				if _spawn_timer <= 0.0:
+					_spawn_level5_minion_batch()
+					_spawn_timer = 0.95
+			elif _count_active_enemies() == 0:
+				_spawn_level5_boss()
+		_apply_separation()
+		return
+
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_wave_batch()
@@ -69,6 +114,71 @@ func _physics_process(delta: float) -> void:
 		_spawn_enemy(_elite_enemy, _hp_mult * 1.15)
 
 	_apply_separation()
+
+
+func _spawn_level5_minion_batch() -> void:
+	var active: int = _count_active_enemies()
+	var left_to_spawn: int = LEVEL5_TOTAL_MINIONS - _level5_spawned_minions
+	if left_to_spawn <= 0 or active >= 16:
+		return
+	var batch: int = mini(4, mini(left_to_spawn, 16 - active))
+	for _i in batch:
+		var ed: EnemyData = _stage_enemies[randi() % _stage_enemies.size()]
+		_spawn_enemy(ed, _hp_mult)
+		_level5_spawned_minions += 1
+
+
+func _spawn_level5_boss() -> void:
+	if _boss_spawned_flag:
+		return
+	_boss_spawned_flag = true
+	var packed := load(BOSS_FASE1_SCENE) as PackedScene
+	if packed == null:
+		return
+	var boss := packed.instantiate() as Node3D
+	enemies_parent.add_child(boss)
+	var spawn_z := clampf(player.global_position.z - 8.5, spawn_bounds.position.y + 2.0, spawn_bounds.end.y - 2.0)
+	var spawn_x := clampf(player.global_position.x, spawn_bounds.position.x + 2.0, spawn_bounds.end.x - 2.0)
+	boss.global_position = Vector3(spawn_x, 0.0, spawn_z)
+	boss.call(&"setup_boss", player, effects_parent if effects_parent != null else enemies_parent, spawn_bounds)
+	EventBus.camera_shake_requested.emit(0.55)
+	AudioManager.play_sfx(&"level_up", 0.0)
+	boss_spawned.emit(boss)
+
+
+func _spawn_level10_phase1_boss() -> void:
+	if _boss_spawned_flag or enemies_parent == null:
+		return
+	_boss_spawned_flag = true
+	var packed := load(BOSS_FASE1_SCENE) as PackedScene
+	if packed == null:
+		return
+	var boss := packed.instantiate() as Node3D
+	boss.set(&"triggers_phase2_transform", true)
+	enemies_parent.add_child(boss)
+	boss.global_position = Vector3(0.0, 0.0, -7.5)
+	boss.call(&"setup_boss", player, effects_parent if effects_parent != null else enemies_parent, spawn_bounds)
+	if boss.has_signal(&"phase2_transform_ready"):
+		boss.connect(&"phase2_transform_ready", Callable(self, &"spawn_level10_final_boss"))
+	EventBus.camera_shake_requested.emit(0.55)
+	AudioManager.play_sfx(&"level_up", 0.0)
+	boss_spawned.emit(boss)
+
+
+func spawn_level10_final_boss() -> void:
+	if _final_boss_spawned_flag or enemies_parent == null:
+		return
+	_final_boss_spawned_flag = true
+	var packed := load(BOSS_FASE_AKHIR_SCENE) as PackedScene
+	if packed == null:
+		return
+	var boss := packed.instantiate() as Node3D
+	enemies_parent.add_child(boss)
+	boss.global_position = Vector3(0.0, 0.0, -9.8)
+	boss.call(&"setup_boss", player, effects_parent if effects_parent != null else enemies_parent, spawn_bounds)
+	EventBus.camera_shake_requested.emit(0.75)
+	AudioManager.play_sfx(&"level_up", 0.0)
+	final_boss_spawned.emit(boss)
 
 
 func _count_active_enemies() -> int:
@@ -131,6 +241,10 @@ func _apply_separation() -> void:
 
 
 func _on_enemy_died(world_pos: Vector2, enemy_data: Resource) -> void:
+	if _is_level5_boss_stage and not _boss_spawned_flag:
+		_level5_defeated_minions += 1
+		var rem: int = maxi(0, LEVEL5_TOTAL_MINIONS - _level5_defeated_minions)
+		minion_progress_changed.emit(rem, LEVEL5_TOTAL_MINIONS)
 	if pickups_parent == null or not is_instance_valid(pickups_parent):
 		return
 	var shard := PoolManager.acquire(SHARD_SCENE, pickups_parent) as Node3D

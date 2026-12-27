@@ -334,5 +334,7 @@
 - [ ] **`blacksmith` interior (`prop_forge_tool_rack`):** rak perkakas dinding barat masih tampak miring/tipis di sudut kamera; rapikan rotasi/posisi x pada sesi polesan kode akhir.
 - [x] **Verifikasi langsung nyala api `cottage_se` (oven) & `house_se` (obor/lentera):** diverifikasi langsung di dalam game pada sesi cabang `aset/market-bakery` (dengan tangkapan close-up langsung pada mulut oven & 6 titik api `house_se`).
 - [ ] **Standar pelaporan metrik visual:** hindari frasa "identik 100%" apabila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
+- [ ] **`house_se` interior (luma `75.1`, batas `<= 75`):** sedikit melewati batas atas luma interior; turunkan sedikit kecerahan ambient/modulate lantai atau lampu pada sesi polesan kode akhir agar kembali nyaman di bawah 75.
+- [ ] **`armory` interior (luma `38.6`):** terlalu gelap dibanding rentang interior lain; naikkan sedikit kecerahan lewat tint/ambient atau cahaya aditif (tanpa menambah `OmniLight3D`) pada sesi polesan kode akhir.
 
 

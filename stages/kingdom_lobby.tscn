@@ -53,7 +53,7 @@ shadow_enabled = true
 shadow_blur = 2.0
 directional_shadow_mode = 1
 directional_shadow_split_1 = 0.25
-directional_shadow_max_distance = 38.0
+directional_shadow_max_distance = 30.0
 
 [node name="KingdomMap3D" type="Node3D" parent="."]
 script = ExtResource("2_builder")
@@ -114,7 +114,7 @@ wander_points = Array[Vector3]([Vector3(-10, -1.2, 10.6), Vector3(10, -1.2, 10.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.12, -11.6)
 npc_name = "Warga Malam"
 npc_role = "Pedagang Keliling"
-sprite_key = &"royal_guard"
+sprite_key = &"market_merchant"
 interaction_mode = &"dialogue"
 dialogue_id = "sidewalk_patron_a"
 accent_color = Color(0.88, 0.82, 0.68, 1)
@@ -123,7 +123,7 @@ accent_color = Color(0.88, 0.82, 0.68, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.12, -11.4)
 npc_name = "Penjelajah"
 npc_role = "Petualang Kota"
-sprite_key = &"weapon_merchant"
+sprite_key = &"villager_male_1"
 interaction_mode = &"dialogue"
 dialogue_id = "sidewalk_patron_b"
 accent_color = Color(0.74, 0.92, 0.86, 1)

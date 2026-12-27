@@ -88,8 +88,8 @@ static func merge_static_meshes(root: Node3D, group_tag: String = "MergedStatic"
 				var has_uv: bool = surf_arrays[Mesh.ARRAY_TEX_UV] != null
 				var has_tan: bool = surf_arrays[Mesh.ARRAY_TANGENT] != null
 				var has_col: bool = surf_arrays[Mesh.ARRAY_COLOR] != null
-				var key: String = "%d|%d|%d|%d|%d" % [
-					mat.get_instance_id() if mat != null else 0,
+				var key: String = "%s|%d|%d|%d|%d" % [
+					_material_signature(mat),
 					int(mi.cast_shadow),
 					1 if has_uv else 0,
 					1 if has_tan else 0,
@@ -221,6 +221,30 @@ static func _is_excluded_subtree(node: Node, protected_ids: Dictionary) -> bool:
 		if nm.contains(kw):
 			return true
 	return false
+
+
+static func _material_signature(mat: Material) -> String:
+	if mat == null:
+		return "null"
+	if mat is StandardMaterial3D:
+		var sm := mat as StandardMaterial3D
+		if sm.normal_enabled or sm.roughness_texture != null or sm.metallic_texture != null or sm.emission_texture != null or sm.uv1_triplanar:
+			return "id:%d" % sm.get_instance_id()
+		var tex_id: int = sm.albedo_texture.get_instance_id() if sm.albedo_texture != null else 0
+		return "std:%d|%s|%.2f|%.2f|%.2f|%d|%s|%.2f|%d|%d|%s" % [
+			tex_id,
+			sm.albedo_color.to_html(true),
+			sm.roughness,
+			sm.metallic,
+			sm.metallic_specular,
+			1 if sm.emission_enabled else 0,
+			sm.emission.to_html(false) if sm.emission_enabled else "",
+			sm.emission_energy_multiplier if sm.emission_enabled else 0.0,
+			int(sm.cull_mode),
+			int(sm.shading_mode),
+			"%.2f,%.2f,%.2f,%.2f" % [sm.uv1_scale.x, sm.uv1_scale.y, sm.uv1_offset.x, sm.uv1_offset.y],
+		]
+	return "id:%d" % mat.get_instance_id()
 
 
 static func _get_effective_material(mi: MeshInstance3D) -> Material:

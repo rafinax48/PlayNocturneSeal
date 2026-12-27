@@ -32,27 +32,37 @@ void fragment() {
 		vec2( 0.045, -0.985)
 	);
 
+	const vec2 BLOOM_RING[6] = vec2[6](
+		vec2( 1.000,  0.000), vec2( 0.500,  0.866), vec2(-0.500,  0.866),
+		vec2(-1.000,  0.000), vec2(-0.500, -0.866), vec2( 0.500, -0.866)
+	);
+
 	vec3 sharp_col = texture(screen_tex, uv).rgb;
-	vec3 accum = sharp_col;
+	vec3 dof_col = sharp_col;
 	vec3 bloom_accum = vec3(0.0);
 	float bloom_radius = 6.5 + blur_px * 0.5;
 
-	for (int i = 0; i < 10; i++) {
-		vec2 inner_uv = clamp(uv + POISSON_INNER[i] * SCREEN_PIXEL_SIZE * (blur_px * 0.52), vec2(0.002), vec2(0.998));
-		accum += texture(screen_tex, inner_uv).rgb;
+	if (blur_px > 0.05) {
+		vec3 accum = sharp_col;
+		for (int i = 0; i < 10; i++) {
+			vec2 inner_uv = clamp(uv + POISSON_INNER[i] * SCREEN_PIXEL_SIZE * (blur_px * 0.52), vec2(0.002), vec2(0.998));
+			accum += texture(screen_tex, inner_uv).rgb;
 
-		vec2 outer_uv = clamp(uv + POISSON_OUTER[i] * SCREEN_PIXEL_SIZE * blur_px, vec2(0.002), vec2(0.998));
-		accum += texture(screen_tex, outer_uv).rgb;
+			vec2 outer_uv = clamp(uv + POISSON_OUTER[i] * SCREEN_PIXEL_SIZE * blur_px, vec2(0.002), vec2(0.998));
+			accum += texture(screen_tex, outer_uv).rgb;
+		}
+		dof_col = accum / 21.0;
+	}
 
-		vec2 bl_uv = clamp(uv + POISSON_OUTER[i] * SCREEN_PIXEL_SIZE * bloom_radius, vec2(0.002), vec2(0.998));
+	for (int j = 0; j < 6; j++) {
+		vec2 bl_uv = clamp(uv + BLOOM_RING[j] * SCREEN_PIXEL_SIZE * bloom_radius, vec2(0.002), vec2(0.998));
 		vec3 s_col = texture(screen_tex, bl_uv).rgb;
 		float luma = dot(s_col, vec3(0.299, 0.587, 0.114));
 		float bright = max(0.0, luma - bloom_threshold) / max(0.001, 1.0 - bloom_threshold);
 		bloom_accum += s_col * bright;
 	}
 
-	vec3 dof_col = accum / 21.0;
-	vec3 warm_bloom = (bloom_accum / 10.0) * vec3(1.10, 0.94, 0.72) * bloom_intensity;
+	vec3 warm_bloom = (bloom_accum / 6.0) * vec3(1.10, 0.94, 0.72) * bloom_intensity;
 
 	// Warm-filmic HD-2D curve and subtle neutral twilight edge vignette
 	vec3 col = dof_col + warm_bloom;

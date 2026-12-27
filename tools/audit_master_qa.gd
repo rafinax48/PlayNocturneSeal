@@ -106,9 +106,9 @@ var _report: Dictionary = {
 
 
 func _ready() -> void:
-	# Strictly enforce VSync 60 Hz for consistent frame pacing across all scenes
+	# Strictly enforce hardware VSync 60 Hz ONLY (Engine.max_fps = 0 so software sleep never fights DWM VSync!)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-	Engine.max_fps = 60
+	Engine.max_fps = 0
 
 	var t := OS.get_environment("PASS_TAG")
 	if not t.is_empty():

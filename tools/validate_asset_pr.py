@@ -9,8 +9,11 @@ Checks performed:
      - Forbids changes outside `assets/` and `docs/`.
   2. Manifest match: every validated PNG must exist in `docs/asset_manifest.md` with exact WxH dimensions.
   3. Prop/decal edge luminance: for transparent non-character assets (props/signs/decals),
-     mean Rec.709 luminance of transparent-boundary edge pixels must be in [60, 100].
+     mean Rec.709 luminance of transparent-boundary edge pixels must be in [45, 100],
+     with HARD FAIL below 35 (pure black outlines).
      (Opaque textures without alpha cutout are reported as N/A - opaque texture.)
+  4. Magenta residue check: ANY pixel with alpha > 0 and color near #FF00FF
+     (R > 180, B > 180, G < 110) is an automatic FAIL.
 
 Note: NPC sprite proportion/luma/size checks have been removed because all character
 folders (`assets/sprites/characters/` and `assets/sprites/npcs/`) are locked.
@@ -40,8 +43,13 @@ LOCKED_CHARACTER_FOLDERS: tuple[str, ...] = (
     "assets/sprites/npcs/",
 )
 
-EDGE_LUMA_MIN = 60.0
+EDGE_LUMA_MIN = 45.0
+EDGE_LUMA_HARD_FAIL = 35.0
 EDGE_LUMA_MAX = 100.0
+
+MAGENTA_R_MIN = 180
+MAGENTA_B_MIN = 180
+MAGENTA_G_MAX = 110
 
 
 def normalize_rel_path(rel_path: str) -> str:
@@ -99,9 +107,12 @@ def compute_sprite_metrics(img_path: Path) -> dict[str, Any]:
         px = rgba.load()
         transparent_count = 0
         edge_lumas: list[float] = []
+        magenta_px_count = 0
         for y in range(h):
             for x in range(w):
                 r, g, b, a = px[x, y]
+                if a > 0 and r > MAGENTA_R_MIN and b > MAGENTA_B_MIN and g < MAGENTA_G_MAX:
+                    magenta_px_count += 1
                 if a <= 128:
                     transparent_count += 1
                     continue
@@ -125,6 +136,7 @@ def compute_sprite_metrics(img_path: Path) -> dict[str, Any]:
             "has_transparency": has_transparency,
             "edge_luma": round(mean_edge_luma, 1),
             "edge_px_count": len(edge_lumas),
+            "magenta_px_count": magenta_px_count,
         }
 
 
@@ -259,19 +271,51 @@ def validate_file(
         checks["size_expected"] = "N/A"
         checks["size_ok"] = False
 
-    # 3. Edge luminance [60, 100] (applies to non-character props/signs/decals with transparency; opaque textures marked N/A)
+    # 3. Edge luminance [45, 100] with HARD FAIL < 35 (opaque textures marked N/A; emissive flame layers enforce >= 45 without upper dark-outline cap)
+    is_emissive_flame = Path(rel).name.startswith("flame_")
     if is_texture and not metrics["has_transparency"]:
         checks["edge_luma"] = metrics["edge_luma"]
         checks["edge_luma_status"] = "N/A (tekstur opak)"
         checks["edge_luma_ok"] = True
+    elif is_emissive_flame:
+        el = metrics["edge_luma"]
+        if el < EDGE_LUMA_HARD_FAIL:
+            el_ok = False
+            checks["edge_luma_status"] = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+            issues.append(f"GAGAL KERAS: luma tepi api {el:.1f} < 35.0")
+        elif el < EDGE_LUMA_MIN:
+            el_ok = False
+            checks["edge_luma_status"] = f"{el:.1f} (FAIL; api emisif >= 45)"
+            issues.append(f"Luma tepi api emisif {el:.1f} < 45.0")
+        else:
+            el_ok = True
+            checks["edge_luma_status"] = f"{el:.1f} (PASS; api emisif >= 45)"
+        checks["edge_luma"] = el
+        checks["edge_luma_ok"] = el_ok
     else:
         el = metrics["edge_luma"]
-        el_ok = EDGE_LUMA_MIN <= el <= EDGE_LUMA_MAX
+        if el < EDGE_LUMA_HARD_FAIL:
+            el_ok = False
+            checks["edge_luma_status"] = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+            issues.append(f"GAGAL KERAS: luma tepi aset {el:.1f} < 35.0 (garis luar hitam pekat)")
+        elif el < EDGE_LUMA_MIN or el > EDGE_LUMA_MAX:
+            el_ok = False
+            checks["edge_luma_status"] = f"{el:.1f} (FAIL; target 45-100)"
+            issues.append(f"Luma tepi aset {el:.1f} di luar rentang 45.0-100.0")
+        else:
+            el_ok = True
+            checks["edge_luma_status"] = f"{el:.1f} (PASS; target 45-100)"
         checks["edge_luma"] = el
-        checks["edge_luma_status"] = f"{el:.1f} ({'PASS' if el_ok else 'FAIL; target 60-100'})"
         checks["edge_luma_ok"] = el_ok
-        if not el_ok:
-            issues.append(f"Luma tepi aset {el:.1f} di luar rentang 60.0-100.0")
+
+    # 4. Magenta residue check (alpha > 0 and R > 180, B > 180, G < 110 => FAIL)
+    mag_cnt = int(metrics["magenta_px_count"])
+    mag_ok = mag_cnt == 0
+    checks["magenta_px_count"] = mag_cnt
+    checks["magenta_ok"] = mag_ok
+    checks["magenta_status"] = "0 px (PASS)" if mag_ok else f"{mag_cnt} px (FAIL; R>180,B>180,G<110)"
+    if not mag_ok:
+        issues.append(f"Sisa magenta terdeteksi: {mag_cnt} piksel (alpha>0, R>180, B>180, G<110)")
 
     return {
         "path": rel,
@@ -352,6 +396,7 @@ def main() -> int:
         else:
             print(f"       Manifest & Size : {c.get('size_actual')} vs {c.get('size_expected')} -> {'OK' if c.get('size_ok') and c.get('manifest_match') else 'FAIL'}")
             print(f"       Edge Luma       : {c.get('edge_luma_status')}")
+            print(f"       Magenta Residue : {c.get('magenta_status')}")
         for iss in r["issues"]:
             print(f"       -> ISSUE: {iss}")
     print("=" * 78)

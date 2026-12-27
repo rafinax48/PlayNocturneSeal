@@ -16,7 +16,7 @@ Salin blok berikut secara utuh di setiap prompt generasi:
 [STYLE BLOCK — NOCTURNE SEAL HD-2D]
 16-bit HD-2D dark medieval occult RPG pixel art (Octopath Traveler / classic JRPG style), proportioned to match the active locked character sprites (mc_cewe_sheet.png / mc_cowo_sheet.png and town NPCs: 56-57 px visible adult height = 1.47-1.50 m inside a 64x64 cell at 1.68 m world height).
 Crisp pixel clusters, muted nocturnal medieval palette (warm dark wood, weathered stone, antique brass, dusty plum/teal/burgundy — NO neon saturation, NO pure white highlights).
-Soft dark colored pixel outlines (muted warm charcoal, deep umber, or slate with edge luminance 60–100 — STRICTLY NO harsh pure black #000000 outlines, NO white rim glow, NO anti-aliased blur, NO soft drop shadow, NO text unless specified).
+Soft dark colored pixel outlines (muted warm charcoal, deep umber, or slate with edge luminance 45–100 — STRICTLY NO harsh pure black #000000 outlines < 35, NO white rim glow, NO anti-aliased blur, NO soft drop shadow, NO text unless specified).
 Flat solid #FF00FF pure magenta background for clean chroma-key extraction (except seamless tileable textures).
 Target export will be downscaled via Nearest Neighbor to exact manifest pixel size at 32 px/m texel density.
 ```
@@ -26,7 +26,8 @@ Target export will be downscaled via Nearest Neighbor to exact manifest pixel si
 | :--- | :--- | :--- |
 | Kunci Folder Karakter | **KARAKTER TERKUNCI** (0 perubahan pada `assets/sprites/characters/` & `assets/sprites/npcs/`) | `tools/validate_asset_pr.py` |
 | Acuan Skala Prop | Mengacu tinggi figur dewasa aktif `1.47–1.50 m` (`56–57 px` dalam sel `64×64`) | `docs/CONTRIBUTING_ASET.md` |
-| Luma Tepi Prop/Tanda/Decal | `60.0 – 100.0` (Rec.709, piksel batas transparan; N/A untuk tekstur opak) | `tools/validate_asset_pr.py` |
+| Luma Tepi Prop/Tanda/Decal | `45.0 – 100.0` (Rec.709, GAGAL KERAS `< 35.0`; N/A untuk tekstur opak) | `tools/validate_asset_pr.py` |
+| Sisa Magenta Chroma Key | `0 piksel` (`alpha > 0`, `R>180, B>180, G<110` = FAIL) | `tools/validate_asset_pr.py` |
 | Latar Ekstraksi | Solid datar `#FF00FF` (magenta murni, dihapus chroma key) | `tools/process_nano_banana_sheet.py` |
 | Filter Downscale & Palet | `Nearest Neighbor`, kuantisasi `28–40` warna | `docs/asset_manifest.md` |
 
@@ -53,7 +54,7 @@ python tools/process_nano_banana_sheet.py --input scratch/raw_bakery_sheet.png -
 [PASTE BLOK GAYA BAKU]
 Generate ONE hanging medieval wrought-iron and carved oak shop signboard emblem on a flat solid #FF00FF magenta background (front-facing flat elevation, NO text letters, iconic clear silhouette readable at 64x64 pixels).
 Emblem subject: <MIS. timbangan kuningan & lentera / buku terbuka / landasan pandai besi / tankard & bulan sabit>.
-Weathered dark iron frame, subtle warm lantern-lit patina, soft dark colored outline (edge luma 60-100).
+Weathered dark iron frame, subtle warm lantern-lit patina, soft dark colored outline (edge luma 45-100, no pure black < 35).
 ```
 
 ### C. Templat Tekstur Seamless (`64×64` / `128×128` — Dinding, Lantai, Atap, Pintu)

@@ -104,6 +104,7 @@ var _motes: Array[Dictionary] = []
 var _mist_wisps: Array[Dictionary] = []
 var _flame_nodes: Array[Dictionary] = []
 var _custom_exteriors: Dictionary = {}
+var _motes_mm: MultiMesh = null
 var _time_accum: float = 0.0
 var _collider_body: StaticBody3D
 
@@ -134,16 +135,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time_accum += delta
-	for m in _motes:
-		var sp := m["node"] as Node3D
-		var base := m["base"] as Vector3
-		var ph := float(m["phase"])
-		var spd := float(m["speed"])
-		sp.position.x = base.x + sin(_time_accum * spd + ph) * 0.42
-		sp.position.y = base.y + fmod(_time_accum * 0.28 + ph, 2.0)
-		sp.position.z = base.z + cos(_time_accum * spd * 0.8 + ph) * 0.32
-		var pulse: float = 0.45 + 0.55 * absf(sin(_time_accum * 1.9 + ph))
-		sp.scale = Vector3.ONE * pulse
+	if _motes_mm != null:
+		for i in _motes.size():
+			var m: Dictionary = _motes[i]
+			var base := m["base"] as Vector3
+			var ph := float(m["phase"])
+			var spd := float(m["speed"])
+			var pos := Vector3(
+				base.x + sin(_time_accum * spd + ph) * 0.42,
+				base.y + fmod(_time_accum * 0.28 + ph, 2.0),
+				base.z + cos(_time_accum * spd * 0.8 + ph) * 0.32
+			)
+			var pulse: float = 0.45 + 0.55 * absf(sin(_time_accum * 1.9 + ph))
+			var xform := Transform3D(Basis.from_scale(Vector3.ONE * pulse), pos)
+			_motes_mm.set_instance_transform(i, xform)
 
 	for w in _mist_wisps:
 		var wsp := w["sprite"] as Sprite3D
@@ -499,6 +504,9 @@ func _build_plaza_ground_details() -> void:
 
 
 func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
+	var stair_grp := Node3D.new()
+	stair_grp.name = "Stair_%d" % roundi(center_x)
+	parent.add_child(stair_grp)
 	var steps: int = 8
 	var z_span: float = STAIR_Z_BOT - STAIR_Z_TOP
 	var dz: float = z_span / float(steps)
@@ -508,7 +516,7 @@ func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
 		var step_h: float = step_y_top - LOWER_Y
 		var sz: float = STAIR_Z_TOP + (float(i) + 0.5) * dz
 		if step_h > 0.05:
-			_add_box_mesh(parent, Vector3(width, step_h, dz + 0.04), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), _mats["castle_step"])
+			_add_box_mesh(stair_grp, Vector3(width, step_h, dz + 0.04), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), _mats["castle_step"])
 
 	var rail_angle: float = atan2(UPPER_Y - LOWER_Y, z_span)
 	var rail_dy: float = UPPER_Y - LOWER_Y
@@ -516,8 +524,10 @@ func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
 	var rail_sides: Array[float] = [-1.0, 1.0]
 	for side in rail_sides:
 		var rx: float = center_x + side * (width * 0.5 + 0.18)
-		_add_box_mesh(parent, Vector3(0.32, 0.65, rail_len), Vector3(rx, -0.28, 0.8), _mats["trim_stone"], Vector3(rad_to_deg(rail_angle), 0.0, 0.0))
+		_add_box_mesh(stair_grp, Vector3(0.32, 0.65, rail_len), Vector3(rx, -0.28, 0.8), _mats["trim_stone"], Vector3(rad_to_deg(rail_angle), 0.0, 0.0))
 		_add_box_collider(Vector3(0.35, 1.4, rail_len), Vector3(rx, 0.0, 0.8))
+
+	PerfOpt.merge_static_meshes(stair_grp, "Town_Stair_%d" % roundi(center_x))
 
 	var thick: float = 0.30
 	var ramp_center := Vector3(
@@ -556,21 +566,33 @@ func _build_north_castle_rampart() -> void:
 	cr.name = "NorthCastleRampart"
 	add_child(cr)
 
-	_add_box_mesh(cr, Vector3(24.0, 6.2, 2.4), Vector3(-16.0, 3.1, -22.2), _mats["castle_stone"])
-	_add_box_mesh(cr, Vector3(24.0, 6.2, 2.4), Vector3(16.0, 3.1, -22.2), _mats["castle_stone"])
-	_add_box_mesh(cr, Vector3(8.5, 2.6, 2.6), Vector3(0.0, 5.4, -22.1), _mats["castle_stone"])
+	var cr_w := Node3D.new()
+	cr_w.name = "RampartWest"
+	cr.add_child(cr_w)
+	var cr_e := Node3D.new()
+	cr_e.name = "RampartEast"
+	cr.add_child(cr_e)
+
+	_add_box_mesh(cr_w, Vector3(24.0, 6.2, 2.4), Vector3(-16.0, 3.1, -22.2), _mats["castle_stone"])
+	_add_box_mesh(cr_e, Vector3(24.0, 6.2, 2.4), Vector3(16.0, 3.1, -22.2), _mats["castle_stone"])
+	_add_box_mesh(cr_e, Vector3(8.5, 2.6, 2.6), Vector3(0.0, 5.4, -22.1), _mats["castle_stone"])
 
 	for cx in range(-26, 28, 2):
 		if absi(cx) > 2:
-			_add_box_mesh(cr, Vector3(1.1, 0.85, 0.55), Vector3(float(cx), 6.6, -21.2), _mats["trim_stone"])
+			var target_half := cr_w if cx < 0 else cr_e
+			_add_box_mesh(target_half, Vector3(1.1, 0.85, 0.55), Vector3(float(cx), 6.6, -21.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	var tower_xs: Array[float] = [-4.6, 4.6]
 	for sx in tower_xs:
-		_add_box_mesh(cr, Vector3(2.8, 8.2, 2.8), Vector3(sx, 4.1, -21.2), _mats["castle_stone"])
-		_add_box_mesh(cr, Vector3(3.1, 0.35, 3.1), Vector3(sx, 8.3, -21.2), _mats["trim_stone"])
-		_add_box_mesh(cr, Vector3(0.65, 2.2, 0.08), Vector3(sx, 4.8, -19.75), _mats["banner"])
-		_add_box_mesh(cr, Vector3(0.28, 0.42, 0.24), Vector3(sx, 2.2, -19.7), _mats["lantern_glow"])
+		var target_half := cr_w if sx < 0.0 else cr_e
+		_add_box_mesh(target_half, Vector3(2.8, 8.2, 2.8), Vector3(sx, 4.1, -21.2), _mats["castle_stone"])
+		_add_box_mesh(target_half, Vector3(3.1, 0.35, 3.1), Vector3(sx, 8.3, -21.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box_mesh(target_half, Vector3(0.65, 2.2, 0.08), Vector3(sx, 4.8, -19.75), _mats["banner"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box_mesh(target_half, Vector3(0.28, 0.42, 0.24), Vector3(sx, 2.2, -19.7), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		_add_box_collider(Vector3(2.8, 6.0, 2.8), Vector3(sx, 3.0, -21.2))
+
+	PerfOpt.merge_static_meshes(cr_w, "Town_NorthRampart_W")
+	PerfOpt.merge_static_meshes(cr_e, "Town_NorthRampart_E")
 
 
 func _build_distant_citadel_backdrop() -> void:
@@ -667,6 +689,7 @@ func _build_distant_citadel_backdrop() -> void:
 	moon_mi.position = Vector3(11.5, 13.8, -33.5)
 	moon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bg.add_child(moon_mi)
+	PerfOpt.merge_static_meshes(bg, "Town_DistantCitadel")
 
 
 func _build_all_townhouses() -> void:
@@ -955,18 +978,23 @@ func _add_crafted_wall_lantern(parent: Node3D, pos: Vector3) -> void:
 
 func _add_standing_lantern(parent: Node3D, pos: Vector3) -> void:
 	# Carved stone plinth + dark wrought-iron post + framed lantern cage + pitched iron roof
-	_add_box_mesh(parent, Vector3(0.56, 0.24, 0.56), pos + Vector3(0.0, 0.12, 0.0), _mats["trim_stone"])
-	_add_box_mesh(parent, Vector3(0.40, 0.42, 0.40), pos + Vector3(0.0, 0.45, 0.0), _mats["castle_stone"])
-	_add_box_mesh(parent, Vector3(0.46, 0.08, 0.46), pos + Vector3(0.0, 0.70, 0.0), _mats["iron"])
-	var glass := _add_box_mesh(parent, Vector3(0.26, 0.34, 0.26), pos + Vector3(0.0, 0.91, 0.0), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_flame_nodes.append({"node": glass, "phase": pos.x * 1.1 + pos.z})
+	var lgrp := Node3D.new()
+	lgrp.name = "Lantern_%d_%d" % [roundi(pos.x * 10.0), roundi(pos.z * 10.0)]
+	parent.add_child(lgrp)
+	_add_box_mesh(lgrp, Vector3(0.56, 0.24, 0.56), pos + Vector3(0.0, 0.12, 0.0), _mats["trim_stone"])
+	_add_box_mesh(lgrp, Vector3(0.40, 0.42, 0.40), pos + Vector3(0.0, 0.45, 0.0), _mats["castle_stone"])
+	_add_box_mesh(lgrp, Vector3(0.46, 0.08, 0.46), pos + Vector3(0.0, 0.70, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Corner iron cage ribs
 	var ribs: Array[Vector2] = [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]
 	for r in ribs:
-		_add_box_mesh(parent, Vector3(0.05, 0.36, 0.05), pos + Vector3(r.x, 0.91, r.y), _mats["iron"])
+		_add_box_mesh(lgrp, Vector3(0.05, 0.36, 0.05), pos + Vector3(r.x, 0.91, r.y), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Pitched lantern roof cap & finial
-	_add_box_mesh(parent, Vector3(0.52, 0.10, 0.52), pos + Vector3(0.0, 1.12, 0.0), _mats["iron"])
-	_add_box_mesh(parent, Vector3(0.26, 0.12, 0.26), pos + Vector3(0.0, 1.22, 0.0), _mats["iron"])
+	_add_box_mesh(lgrp, Vector3(0.52, 0.10, 0.52), pos + Vector3(0.0, 1.12, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(lgrp, Vector3(0.26, 0.12, 0.26), pos + Vector3(0.0, 1.22, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	PerfOpt.disable_micro_mesh_shadows(lgrp)
+	PerfOpt.merge_static_meshes(lgrp, "Town_" + lgrp.name)
+	var glass := _add_box_mesh(parent, Vector3(0.26, 0.34, 0.26), pos + Vector3(0.0, 0.91, 0.0), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_flame_nodes.append({"node": glass, "phase": pos.x * 1.1 + pos.z})
 	_add_ground_glow_pool(parent, pos, 4.8, Color(1.0, 0.64, 0.24, 0.34))
 	_add_box_collider(Vector3(0.68, 1.35, 0.68), pos + Vector3(0.0, 0.675, 0.0))
 
@@ -1001,8 +1029,11 @@ func _build_plaza_life() -> void:
 
 func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
 	var table_y: float = pos.y
+	var tgrp := Node3D.new()
+	tgrp.name = "PlazaTable_%d_%d" % [roundi(pos.x * 10.0), roundi(pos.z * 10.0)]
+	parent.add_child(tgrp)
 	# Tabletop & legs
-	_add_box_mesh(parent, Vector3(1.55, 0.10, 0.92), Vector3(pos.x, table_y + 0.62, pos.z), _mats["wood"])
+	_add_box_mesh(tgrp, Vector3(1.55, 0.10, 0.92), Vector3(pos.x, table_y + 0.62, pos.z), _mats["wood"])
 	var leg_offsets: Array[Vector2] = [
 		Vector2(-0.62, -0.34),
 		Vector2(0.62, -0.34),
@@ -1010,20 +1041,23 @@ func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
 		Vector2(0.62, 0.34),
 	]
 	for lo in leg_offsets:
-		_add_box_mesh(parent, Vector3(0.11, 0.60, 0.11), Vector3(pos.x + lo.x, table_y + 0.30, pos.z + lo.y), _mats["wood"])
+		_add_box_mesh(tgrp, Vector3(0.11, 0.60, 0.11), Vector3(pos.x + lo.x, table_y + 0.30, pos.z + lo.y), _mats["wood"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# Two flanking stools
 	var stool_xs: Array[float] = [-0.45, 0.45]
 	for sx in stool_xs:
-		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z + 0.74), _mats["wood"])
-		_add_cylinder_mesh(parent, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z - 0.74), _mats["wood"])
+		_add_cylinder_mesh(tgrp, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z + 0.74), _mats["wood"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_cylinder_mesh(tgrp, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z - 0.74), _mats["wood"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	# Crafted wrought-iron mini lantern on table + warm ground spill (replaces plain yellow box)
-	_add_box_mesh(parent, Vector3(0.20, 0.04, 0.20), Vector3(pos.x, table_y + 0.69, pos.z), _mats["iron"])
+	_add_box_mesh(tgrp, Vector3(0.20, 0.04, 0.20), Vector3(pos.x, table_y + 0.69, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(tgrp, Vector3(0.22, 0.05, 0.22), Vector3(pos.x, table_y + 0.87, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box_mesh(tgrp, Vector3(0.12, 0.05, 0.12), Vector3(pos.x, table_y + 0.92, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	PerfOpt.disable_micro_mesh_shadows(tgrp)
+	PerfOpt.merge_static_meshes(tgrp, "Town_" + tgrp.name)
+
 	var candle := _add_cylinder_mesh(parent, 0.055, 0.14, Vector3(pos.x, table_y + 0.78, pos.z), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_flame_nodes.append({"node": candle, "phase": pos.x + pos.z * 0.7})
-	_add_box_mesh(parent, Vector3(0.22, 0.05, 0.22), Vector3(pos.x, table_y + 0.87, pos.z), _mats["iron"])
-	_add_box_mesh(parent, Vector3(0.12, 0.05, 0.12), Vector3(pos.x, table_y + 0.92, pos.z), _mats["iron"])
 	_add_ground_glow_pool(parent, pos, 3.0, Color(1.0, 0.72, 0.32, 0.18))
 	_add_box_collider(Vector3(1.65, 1.0, 1.35), Vector3(pos.x, table_y + 0.5, pos.z))
 
@@ -1069,28 +1103,35 @@ func _build_dust_motes() -> void:
 	spark_mat.emission_energy_multiplier = 1.6
 	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	spark_mat.billboard_keep_scale = true
 	spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 	var spark_quad := QuadMesh.new()
 	spark_quad.size = Vector2(0.065, 0.065)
 
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = spark_quad
+	mm.instance_count = 36
+	_motes_mm = mm
+
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "FirefliesMultiMesh"
+	mmi.multimesh = mm
+	mmi.material_override = spark_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	motes_root.add_child(mmi)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 918273
 
 	for i in 36:
-		var mi := MeshInstance3D.new()
-		mi.mesh = spark_quad
-		mi.material_override = spark_mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var bx: float = rng.randf_range(-24.0, 24.0)
 		var bz: float = rng.randf_range(-17.0, 11.5)
 		var by: float = get_ground_y_for_z(bz) + rng.randf_range(0.6, 2.9)
 		var base := Vector3(bx, by, bz)
-		mi.position = base
-		mi.rotation_degrees = Vector3(0.0, 0.0, 45.0)
-		motes_root.add_child(mi)
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, base))
 		_motes.append({
-			"node": mi,
 			"base": base,
 			"phase": rng.randf_range(0.0, TAU),
 			"speed": rng.randf_range(0.5, 1.25),

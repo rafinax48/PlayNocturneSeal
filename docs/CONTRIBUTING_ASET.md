@@ -23,7 +23,8 @@ Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang mengganti aset
 4. **Standar Gaya Piksel & Lembar Gaya (WAJIB BLOK GAYA BAKU):**
    - **WAJIB:** Setiap kontributor **harus menggunakan BLOK GAYA BAKU** dan templat prompt di **[`docs/nano_banana_batch_plan.md`](nano_banana_batch_plan.md)** serta memproses hasil mentah lewat `tools/process_nano_banana_sheet.py`.
    - Resolusi permukaan `32 px/m`, filter `Nearest` (tepi piksel tajam, **tanpa blur / anti-aliasing lembut**).
-   - **Luma tepi prop/tanda/decal transparan (*outline/edge luminance*):** rata-rata luma piksel tepi non-transparan wajib berada di rentang **`60 – 100`** (garis luar gelap berwarna lembut sesuai gaya HD-2D Nano Banana, **bukan** hitam pekat `#000000` dengan luma 15–38).
+   - **Luma tepi prop/tanda/decal transparan (*outline/edge luminance*):** rata-rata luma piksel tepi non-transparan wajib berada di rentang **`45 – 100`** (**GAGAL KERAS jika `< 35`** karena garis luar hitam pekat `#000000` merusak integrasi HD-2D malam; khusus lapisan api emisif `flame_*.png`, batas atas 100 dikecualikan agar inti api kuning-oranye tetap berpendar alami sambil tetap mewajibkan `>= 45`). *Catatan teknis:* ambang lama `60–100` hanya relevan untuk sprite karakter (yang kini berstatus **KARAKTER TERKUNCI**); untuk prop logam, besi tempa, kayu hangus, dan batu gelap, memaksa luma tepi `>= 60` atau menaikkan batas bawah *despill* (`48 -> 64`) justru memucatkan tepi dan menciptakan *halo* semu.
+   - **Bebas sisa magenta (*chroma-key residue*):** wajib **`0 piksel`** dengan `alpha > 0` yang warnanya mendekati `#FF00FF` (`R > 180`, `B > 180`, `G < 110`). Terdeteksi 1 piksel saja langsung **GAGAL** di validator.
    - **Tekstur dinding, lantai, dan atap (`64×64` / `128×128` px):** wajib *seamless* tanpa bingkai tepi (uji susunan 3×3).
    - **Prop & decal:** jaga orientasi dan jangkar bawah (*bottom-aligned*) agar prop tidak melayang dari meja atau lantai.
 
@@ -110,7 +111,7 @@ Skrip pemroses bangunan lama di `tools/` tetap tersedia sebagai referensi teknis
 Jalankan **ketiga perintah berikut** dari root proyek sebelum membuka PR. Seluruh pengujian wajib memakai `NOCTURNE_NO_SAVE=1` agar save game lokal tidak berubah.
 
 ### (1) Validator PR Aset Otomatis
-Memeriksa kecocokan nama & ukuran terhadap `docs/asset_manifest.md`, memastikan folder **KARAKTER TERKUNCI** (`assets/sprites/characters/`, `assets/sprites/npcs/`) serta `.gd`/`.tscn` tidak tersentuh, dan mengecek luma tepi prop transparan `60–100`:
+Memeriksa kecocokan nama & ukuran terhadap `docs/asset_manifest.md`, memastikan folder **KARAKTER TERKUNCI** (`assets/sprites/characters/`, `assets/sprites/npcs/`) serta `.gd`/`.tscn` tidak tersentuh, mengecek luma tepi prop transparan `45–100` (GAGAL KERAS `< 35`), serta memastikan **0 piksel sisa magenta**:
 ```powershell
 python tools/validate_asset_pr.py --base feat/rombak-12-bangunan
 ```
@@ -159,7 +160,7 @@ Berikut contoh teks Pull Request yang benar untuk mengganti 2 aset di cabang `as
 [Aset/market-bakery] Ganti 2 prop PIL Night Market Hall ke Nano Banana
 
 ### Ringkasan
-Mengganti 2 prop placeholder buatan skrip PIL dengan aset piksel-art Nano Banana yang mengikuti lembar gaya HD-2D Nocturne Seal (garis luar lembut luma 60–100, skala proporsional terhadap karakter aktif 1.47–1.50 m, filter Nearest).
+Mengganti 2 prop placeholder buatan skrip PIL dengan aset piksel-art Nano Banana yang mengikuti lembar gaya HD-2D Nocturne Seal (garis luar lembut luma 45–100 tanpa hitam pekat < 35, 0 piksel sisa magenta, skala proporsional terhadap karakter aktif 1.47–1.50 m, filter Nearest).
 
 ### Cabang & Cakupan
 - **Source branch:** `aset/market-bakery`
@@ -178,7 +179,7 @@ Mengganti 2 prop placeholder buatan skrip PIL dengan aset piksel-art Nano Banana
 | ![Market Sebelum](link_screenshot_before_market_hall.png) | ![Market Sesudah](link_screenshot_after_market_hall.png) |
 
 ### Bukti Validasi Otomatis
-- `python tools/validate_asset_pr.py --base feat/rombak-12-bangunan` -> **PASS (2/2 berkas lolos manifest, dimensi, scope folder, kunci karakter, luma tepi 60–100)**
+- `python tools/validate_asset_pr.py --base feat/rombak-12-bangunan` -> **PASS (2/2 berkas lolos manifest, dimensi, scope folder, kunci karakter, luma tepi 45–100, 0 sisa magenta)**
 - `python .agent/skills/godot-nodes-scenes/scripts/check_godot_project.py .` -> **Summary: 0 errors, 0 warnings**
 - `NOCTURNE_NO_SAVE=1 godot --path . res://tools/audit_master_qa.tscn --resolution 1280x720` -> **0 Godot errors, interior 60.0 FPS, dialog Pip OK**
 

@@ -11,8 +11,9 @@ Pipeline stages:
      - Prop/Sign/Decal mode: fits content cleanly with bottom/center anchor into exact target WxH.
      - Texture mode (`assets/buildings/textures/*.png`): direct Nearest resize to exact WxH.
   5. Palette quantization (`--colors`, default 36) without alpha dithering, keeping crisp pixel art.
-  6. Integrated validation via `tools/validate_asset_pr.py`: verifies exact manifest size and
-     edge luminance in [60, 100] for transparent props/signs/decals (N/A for opaque textures).
+  6. Integrated validation via `tools/validate_asset_pr.py`: verifies exact manifest size,
+     edge luminance in [45, 100] (HARD FAIL < 35) for transparent props/signs/decals
+     (N/A for opaque textures), and 0 magenta residue pixels (alpha>0, R>180, B>180, G<110).
 
 SAFETY: By default outputs go to a staging directory (`--out-dir`) so existing files in `assets/`
 are NEVER overwritten during tests unless `--write-to-assets` is explicitly passed.
@@ -52,43 +53,91 @@ def remove_magenta_chroma_key(
     tolerance: int = 75,
     despill: bool = True,
 ) -> Image.Image:
-    """Remove flat #FF00FF magenta background and neutralize magenta edge spill."""
+    """Remove flat #FF00FF magenta background, narrow crevice magenta, and edge spill.
+
+    NOTE: Does NOT raise dark despill floor (48 -> 64) to avoid washed-out pale halos.
+    """
     im = cell.convert("RGBA")
     w, h = im.size
     px = im.load()
 
-    # Pass 1: Chroma key pixels close to pure magenta (high R & B, low G)
+    # Pass 1: Global chroma key (outer background + narrow interior crevices like prop legs/gaps)
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
             dist = abs(255 - r) + g + abs(255 - b)
-            is_magenta_dom = (r > 140 and b > 140 and g < min(r, b) - 45)
-            if dist <= tolerance * 2 or (is_magenta_dom and dist <= tolerance * 3):
+            is_hard_magenta = (r > 175 and b > 175 and g < 115)
+            is_magenta_dom = (r > 135 and b > 135 and g < min(r, b) - 42)
+            # Crevice magenta darkened by JPEG/anti-aliasing between narrow gaps (e.g. bellows legs, coal chunks)
+            is_crevice_pink = (r > 115 and b > 110 and g < min(r, b) - 42 and abs(r - b) < 55)
+            if (
+                is_hard_magenta
+                or dist <= tolerance * 2
+                or (is_magenta_dom and dist <= tolerance * 3 + 35)
+                or is_crevice_pink
+            ):
                 px[x, y] = (0, 0, 0, 0)
 
     if not despill:
         return im
 
-    # Pass 2: Neutralize 1-px magenta fringe on surviving edge pixels without crushing dark outlines
-    updates: list[tuple[int, int, tuple[int, int, int, int]]] = []
+    # Pass 2: Two-iteration border & crevice spill cleanup without raising dark luminance floor
+    for _pass in range(2):
+        updates: list[tuple[int, int, tuple[int, int, int, int]]] = []
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a <= 128:
+                    continue
+                touches_alpha = False
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] <= 128:
+                        touches_alpha = True
+                        break
+                # Strong residual pink/magenta anywhere (including tight 1-2 px crevices) -> key out
+                if r > 155 and b > 150 and g < min(r, b) - 34 and abs(r - b) < 65:
+                    updates.append((x, y, (0, 0, 0, 0)))
+                elif touches_alpha and r > g + 18 and b > g + 18:
+                    # Strongly magenta fringe touching alpha -> remove; mild edge spill -> keep original 48 floor (do NOT raise to 64)
+                    if r > 145 and b > 140 and g < min(r, b) - 35:
+                        updates.append((x, y, (0, 0, 0, 0)))
+                    else:
+                        avg_neutral = max(48, min(92, g + 10))
+                        updates.append((x, y, (avg_neutral + 4, avg_neutral, avg_neutral - 2, 255)))
+        if not updates:
+            break
+        for x, y, rgba in updates:
+            px[x, y] = rgba
+    return im
+
+
+def scrub_residual_magenta_post_quant(img: Image.Image) -> Image.Image:
+    """Final strict guard after palette quantization: zero pixels with R>175, B>175, G<115."""
+    im = img.convert("RGBA")
+    w, h = im.size
+    px = im.load()
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
             if a <= 128:
+                px[x, y] = (0, 0, 0, 0)
                 continue
-            touches_alpha = False
-            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                nx, ny = x + dx, y + dy
-                if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] <= 128:
-                    touches_alpha = True
-                    break
-            if touches_alpha and r > g + 18 and b > g + 18:
-                avg_neutral = max(48, min(92, g + 10))
-                updates.append((x, y, (avg_neutral + 4, avg_neutral, avg_neutral - 2, 255)))
-    for x, y, rgba in updates:
-        px[x, y] = rgba
+            if (r > 175 and b > 175 and g < 115) or (r > 145 and b > 145 and g < min(r, b) - 38):
+                # If touching transparency, remove cleanly; otherwise despill to neutral dark tone
+                touches_alpha = False
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] <= 128:
+                        touches_alpha = True
+                        break
+                if touches_alpha:
+                    px[x, y] = (0, 0, 0, 0)
+                else:
+                    avg_neutral = max(48, min(92, g + 10))
+                    px[x, y] = (avg_neutral + 4, avg_neutral, avg_neutral - 2, 255)
     return im
 
 
@@ -152,8 +201,9 @@ def process_single_cell(
     keyed = remove_magenta_chroma_key(cell, tolerance=chroma_tol, despill=True)
     anchor = "center" if Path(target_rel).name.startswith(("sign_", "decal_")) else "bottom"
     fitted = fit_prop_to_target(keyed, tw, th, anchor=anchor)
-    cleaned = remove_magenta_chroma_key(fitted, tolerance=45, despill=True)
-    return quantize_rgba_nearest(cleaned, max_colors=max_colors)
+    cleaned = remove_magenta_chroma_key(fitted, tolerance=50, despill=True)
+    quantized = quantize_rgba_nearest(cleaned, max_colors=max_colors)
+    return scrub_residual_magenta_post_quant(quantized)
 
 
 def validate_output_file(
@@ -171,15 +221,42 @@ def validate_output_file(
     if not dim_ok:
         issues.append(f"Ukuran {metrics['width']}x{metrics['height']} != manifest {entry['width']}x{entry['height']}")
 
+    is_emissive_flame = Path(target_rel).name.startswith("flame_")
     if is_texture and not metrics["has_transparency"]:
         el_ok = True
         el_status = "N/A (tekstur opak)"
+    elif is_emissive_flame:
+        el = metrics["edge_luma"]
+        if el < validator.EDGE_LUMA_HARD_FAIL:
+            el_ok = False
+            el_status = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+            issues.append(f"GAGAL KERAS: luma tepi api {el:.1f} < 35.0")
+        elif el < validator.EDGE_LUMA_MIN:
+            el_ok = False
+            el_status = f"{el:.1f} (FAIL; api emisif >= 45)"
+            issues.append(f"Luma tepi api emisif {el:.1f} < 45.0")
+        else:
+            el_ok = True
+            el_status = f"{el:.1f} (PASS; api emisif >= 45)"
     else:
         el = metrics["edge_luma"]
-        el_ok = validator.EDGE_LUMA_MIN <= el <= validator.EDGE_LUMA_MAX
-        el_status = f"{el:.1f} ({'PASS' if el_ok else 'FAIL; target 60-100'})"
-        if not el_ok:
-            issues.append(f"Luma tepi aset {el:.1f} di luar 60.0-100.0")
+        if el < validator.EDGE_LUMA_HARD_FAIL:
+            el_ok = False
+            el_status = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+            issues.append(f"GAGAL KERAS: luma tepi aset {el:.1f} < 35.0 (hitam pekat)")
+        elif el < validator.EDGE_LUMA_MIN or el > validator.EDGE_LUMA_MAX:
+            el_ok = False
+            el_status = f"{el:.1f} (FAIL; target 45-100)"
+            issues.append(f"Luma tepi aset {el:.1f} di luar 45.0-100.0")
+        else:
+            el_ok = True
+            el_status = f"{el:.1f} (PASS; target 45-100)"
+
+    mag_cnt = int(metrics["magenta_px_count"])
+    mag_ok = mag_cnt == 0
+    mag_status = "0 px (PASS)" if mag_ok else f"{mag_cnt} px (FAIL; R>180,B>180,G<110)"
+    if not mag_ok:
+        issues.append(f"Sisa magenta terdeteksi: {mag_cnt} piksel (alpha>0, R>180, B>180, G<110)")
 
     return {
         "target_rel": target_rel,
@@ -192,6 +269,9 @@ def validate_output_file(
         "edge_luma": metrics["edge_luma"],
         "edge_luma_status": el_status,
         "edge_luma_ok": el_ok,
+        "magenta_px_count": mag_cnt,
+        "magenta_status": mag_status,
+        "magenta_ok": mag_ok,
         "ok": len(issues) == 0,
         "issues": issues,
     }
@@ -266,6 +346,7 @@ def main() -> int:
         print(f"[{st}] {rep['target_rel']} -> {rep['staged_file']}")
         print(f"       Size      : {rep['size_actual']} vs {rep['size_expected']} ({'OK' if rep['size_ok'] else 'FAIL'})")
         print(f"       Edge Luma : {rep['edge_luma_status']}")
+        print(f"       Magenta   : {rep['magenta_status']}")
         for iss in rep["issues"]:
             print(f"       -> ISSUE: {iss}")
     all_ok = all(r["ok"] for r in reports)

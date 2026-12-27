@@ -3,7 +3,7 @@
 Outputs in Artifact Directory:
 - audit_12_exteriors_contact_sheet.png (4x3 grid of all 12 exteriors, identical camera/distance)
 - audit_12_interiors_contact_sheet.png (4x3 grid of all 12 interiors)
-- audit_12_npcs_comparison.png (Kuroha + all 12 NPCs aligned on ground line at 3x zoom w/ bbox stats)
+- audit_12_npcs_comparison.png (MC Grace/Gavin + all active building NPCs aligned on ground line at 3x zoom w/ bbox stats)
 - scratch/audit_12_computed_metrics.json (luminance stats + outlier flags + NPC pixel/outline metrics)
 """
 
@@ -33,21 +33,23 @@ BUILDINGS = [
     ("cottage_se", "Toko Roti Malam Otto"),
 ]
 
-# All 12 building NPCs + Kuroha reference
+# Active locked character sprites (MC + 13 building NPCs from current pack)
 NPCS = [
-    ("Kuroha (REF)", "assets/sprites/characters/kuroha_sheet.png", "Asset Utama", (0, 0, 64, 64)),
-    ("Aldric (Guild)", "assets/sprites/npcs/guildmaster.png", "AI / Awal", (0, 0, 64, 64)),
-    ("Nona (Botani)", "assets/sprites/npcs/botanist_nona.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Mira (Kerajinan)", "assets/sprites/npcs/artisan_mira.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Seraphina (Armory)", "assets/sprites/npcs/armorer_seraphina.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Vespera (Apoth.)", "assets/sprites/npcs/alchemist_vespera.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Sir Rowan (Knight)", "assets/sprites/npcs/knight_rowan.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Otto (Bakery)", "assets/sprites/npcs/baker_otto.png", "Nano Banana", (0, 0, 64, 64)),
-    ("Pip (Market)", "assets/sprites/npcs/merchant_pip.png", "Skrip PIL", (0, 0, 64, 64)),
-    ("Aurelia (Library)", "assets/sprites/npcs/librarian_aurelia.png", "Skrip PIL", (0, 0, 64, 64)),
-    ("Valerian (Manor)", "assets/sprites/npcs/lord_valerian.png", "Skrip PIL", (0, 0, 64, 64)),
-    ("Borin (Blacksmith)", "assets/sprites/npcs/borin_blacksmith.png", "Skrip PIL", (0, 0, 64, 64)),
-    ("Bram (Tavern)", "assets/sprites/npcs/innkeeper_bram.png", "Skrip PIL", (0, 0, 64, 64)),
+    ("Grace MC (REF)", "assets/sprites/characters/mc_cewe_sheet.png", "Terkunci", (0, 0, 64, 64)),
+    ("Gavin MC", "assets/sprites/characters/mc_cowo_sheet.png", "Terkunci", (0, 0, 64, 64)),
+    ("Aldric (Guild)", "assets/sprites/npcs/guildmaster.png", "Terkunci", (0, 0, 64, 64)),
+    ("Nona (Botani)", "assets/sprites/npcs/botanist_nona.png", "Terkunci", (0, 0, 64, 64)),
+    ("Mira (Kerajinan)", "assets/sprites/npcs/artisan_mira.png", "Terkunci", (0, 0, 64, 64)),
+    ("Seraphina (Armory)", "assets/sprites/npcs/weapon_merchant.png", "Terkunci", (0, 0, 64, 64)),
+    ("Vespera (Apoth.)", "assets/sprites/npcs/alchemist.png", "Terkunci", (0, 0, 64, 64)),
+    ("Sir Rowan (Knight)", "assets/sprites/npcs/royal_guard.png", "Terkunci", (0, 0, 64, 64)),
+    ("Otto (Bakery)", "assets/sprites/npcs/baker_girl.png", "Terkunci", (0, 0, 64, 64)),
+    ("Pip (Market)", "assets/sprites/npcs/market_merchant.png", "Terkunci", (0, 0, 64, 64)),
+    ("Aurelia (Library)", "assets/sprites/npcs/librarian_boy.png", "Terkunci", (0, 0, 64, 64)),
+    ("Valerian (Manor)", "assets/sprites/npcs/noble_elder.png", "Terkunci", (0, 0, 64, 64)),
+    ("Borin (Blacksmith)", "assets/sprites/npcs/blacksmith.png", "Terkunci", (0, 0, 64, 64)),
+    ("Bram (Tavern)", "assets/sprites/npcs/tavern_cashier.png", "Terkunci", (0, 0, 64, 64)),
+    ("Hana (Tavern)", "assets/sprites/npcs/tavern_server.png", "Terkunci", (0, 0, 64, 64)),
 ]
 
 
@@ -152,10 +154,10 @@ def build_contact_sheet(prefix: str, title: str, out_name: str, stats_map: dict,
 
 def analyze_npcs() -> list[dict]:
     results = []
-    # Reference Kuroha
-    k_im = Image.open(ROOT / NPCS[0][1]).convert("RGBA").crop(NPCS[0][3])
-    kb = k_im.getbbox()
-    k_w, k_h = kb[2] - kb[0], kb[3] - kb[1]
+    # Reference MC (mc_cewe_sheet.png)
+    ref_im = Image.open(ROOT / NPCS[0][1]).convert("RGBA").crop(NPCS[0][3])
+    rb = ref_im.getbbox()
+    k_w, k_h = rb[2] - rb[0], rb[3] - rb[1]
 
     for name, rel_path, origin, crop_box in NPCS:
         im = Image.open(ROOT / rel_path).convert("RGBA").crop(crop_box)
@@ -182,7 +184,7 @@ def analyze_npcs() -> list[dict]:
         h_ratio = round(bh / k_h, 2)
         w_ratio = round(bw / k_w, 2)
         notes = []
-        if name != "Kuroha (REF)":
+        if name != "Grace MC (REF)":
             if h_ratio > 1.07:
                 notes.append("Terlalu tinggi")
             elif h_ratio < 0.90:
@@ -203,16 +205,16 @@ def analyze_npcs() -> list[dict]:
             "foot_y": y1 - 1,
             "world_h_m": world_h,
             "world_w_m": world_w,
-            "h_ratio_vs_kuroha": h_ratio,
-            "w_ratio_vs_kuroha": w_ratio,
+            "h_ratio_vs_mc": h_ratio,
+            "w_ratio_vs_mc": w_ratio,
             "edge_mean_luma": round(edge_luma, 1),
             "black_edge_pct": round(pure_black_edge_pct, 1),
             "fill_pct": round(fill_density, 1),
             "flag": "; ".join(notes) if notes else "Selaras",
         })
 
-    # Build visual NPC comparison sheet (Kuroha + 12 NPCs in 2 rows of 7 at 3x zoom!)
-    cols, rows = 7, 2
+    # Build visual NPC comparison sheet (MC + 13 building NPCs in 3 rows of 5 at 3x zoom)
+    cols, rows = 5, 3
     cw, ch = 204, 248
     pad = 12
     top_h = 48
@@ -224,7 +226,7 @@ def analyze_npcs() -> list[dict]:
     f_h = load_font(12, True)
     f_sm = load_font(11)
     d.rectangle([0, 0, W, top_h], fill=(38, 36, 44))
-    d.text((pad, 12), "Tahap 13A Audit NPC - Perbandingan Skala 1:1 & Gaya Garis (Kuroha vs 12 NPC Bangunan, Zoom 3x)", fill=(240, 232, 214), font=f_t)
+    d.text((pad, 12), "Audit Karakter Aktif (Terkunci) - Perbandingan Skala 1:1 (MC vs 13 NPC Bangunan, Zoom 3x)", fill=(240, 232, 214), font=f_t)
 
     for i, rinfo in enumerate(results):
         c = i % cols

@@ -92,8 +92,8 @@
 ## Utang Polesan Tahap 8 — Night Market Hall (`market_hall`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
 
-- [ ] **(a) Sprite Pip dan 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali, samakan skala dengan Kuroha (`assets/sprites/npcs/merchant_pip.png`, `assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
-  - Ganti aset buatan skrip PIL dengan hasil Nano Banana dan sesuaikan skala visual Pip agar seproporsi dengan Kuroha.
+- [ ] **(a) 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali (`assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
+  - Ganti 10 prop buatan skrip PIL dengan hasil Nano Banana. *(Bagian sprite NPC Pip **DITUTUP** — diganti paket karakter terkunci `assets/sprites/npcs/market_merchant.png`).*
 - [x] **(b) Lantai interior terlalu besar dan bergaris hitam (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/textures/floor_market_cobble_worn.png`)**:
   - Perkecil skala ubin batu lantai dan perhalus celah/garis mortar hitam agar tidak tampak terlalu kontras dan kasar. *(Selesai Tahap 13D-2: skala ubin ~0,5 m & mortar gelap diperhalus tanpa grid hitam).*
 - [x] **(c) Pulau rempah tengah kecil dan rendah (`scenes/buildings/market_hall/market_hall_interior.gd`)**:
@@ -110,13 +110,13 @@
   - [x] `(c)` Kubah kecil — perbesar radius agar siluet lebih megah. *(Selesai Tahap 13D-2: radius drum 1,38→1,62 m & kubah 1,40→1,66 m, puncak tetap 5,60 m ≤ 5,62 m).*
   - [x] `(d)` Fasad gading perlu tanda aus (*weathering*, noda air, lumut halus di plinth). *(Selesai Tahap 15A: noda jelaga/hujan transparan di entablature, 1 anak tangga depan retak halus, sulur ivy malam di sisi barat).*
 - **Utang Interior & Sprite (Tahap 9B — dikerjakan saat fase polesan akhir)**:
-  - [ ] `(e)` Proporsi sprite Aurelia (sedikit lebih lebar dari Kuroha — rapikan proporsi).
+  - [x] `(e)` ~~Proporsi sprite Aurelia (sedikit lebih lebar dari Kuroha — rapikan proporsi).~~ **DITUTUP** *(folder karakter dikunci; memakai paket karakter baru `assets/sprites/npcs/librarian_boy.png`).*
   - [x] `(f)` Cornice atas dinding utara interior sedikit terpotong di tepi atas layar. *(Selesai Tahap 13D-2: WALL_H 3,12→2,94 m & look_offset.y 2,38→2,00).*
   - [x] `(g)` Bola dunia (*globe*) dipoles ulang agar lebih menyatu dengan pencahayaan ruang. *(Selesai Tahap 13D-2: diberi alas kayu 3D & bayangan kontak agar tidak melayang).*
 
 ### Tahap 10 — Rumah Bangsawan (`noble_manor`, selesai; utang dicatat, belum dikerjakan)
 - **Utang Polesan Ringan (dikerjakan saat fase polesan akhir)**:
-  - [ ] `(a)` Skala sprite Lord Valerian — cek dan selaraskan tinggi/lebar terhadap Kuroha.
+  - [x] `(a)` ~~Skala sprite Lord Valerian — cek dan selaraskan tinggi/lebar terhadap Kuroha.~~ **DITUTUP** *(folder karakter dikunci; memakai paket karakter baru `assets/sprites/npcs/noble_elder.png`).*
   - [x] `(b)` Potret Lord di dinding barat-utara sedikit tertutup panel HUD kiri atas. *(Selesai Tahap 13D-2: dipindah ke dinding tengah-utara yang bersih).*
   - [x] `(c)` Lampu gantung berada di jalur pandang atas bufet perak. *(Selesai Tahap 13D-2: lampu gantung digeser maju ke atas meja makan, bufet perak bersih terbaca).*
   - [x] `(d)` Cek keterbacaan permadani dinding dan detail bufet perak. *(Selesai Tahap 13D-2: permadani diturunkan & digeser bebas HUD; bufet perak diperjelas).*
@@ -135,8 +135,16 @@
   - [x] `(b)` Label pintu menumpuk di balok *jetty* — rapikan ketinggian/posisi agar bersih di bidang plester/atap. *(Selesai Tahap 13B).*
   - [x] `(c)` Pojok kiri-bawah interior masih terasa kosong. *(Selesai Tahap 13D-2: diisi tong bir, koper, & pot herba tavern yang sudah ada).*
 
+## Utang Audit 13A Sprite NPC — DITUTUP
+*(Seluruh utang audit 13A yang menyangkut sprite NPC resmi **DITUTUP** dan tidak dikerjakan lagi karena paket karakter baru sudah di-commit & dikunci berdasarkan folder `assets/sprites/characters/` dan `assets/sprites/npcs/`)*
+
+- [x] **Rasio tinggi/lebar sprite NPC terhadap karakter pemain** — **DITUTUP** (seluruh 20 NPC dewasa aktif seragam `56–57 px = 1.47–1.50 m` terhadap MC `56 px = 1.47 m`; 3 NPC anak `50 px = 0.92 m`).
+- [x] **Luma tepi sprite NPC** — **DITUTUP** (aturan validasi luma/tinggi/lebar NPC dihapus dari `tools/validate_asset_pr.py`).
+- [x] **Gaya garis luar sprite NPC** — **DITUTUP** (seluruh NPC aktif kini satu paket gaya seragam dari commit karakter terbaru).
+- [x] **5 sprite NPC buatan skrip PIL** (`merchant_pip.png`, `librarian_aurelia.png`, `lord_valerian.png`, `borin_blacksmith.png`, `innkeeper_bram.png`) — **DITUTUP** & dihapus dari `docs/asset_manifest.md` (total manifest turun dari 135 ke **130 aset bangunan non-karakter**).
+
 ## TAHAP GANTI ASET NANO BANANA
-*(Daftar terpusat seluruh aset sementara buatan skrip Python PIL yang wajib diganti ulang dengan Nano Banana saat kuota kembali)*
+*(Daftar terpusat seluruh 130 aset bangunan non-karakter sementara buatan skrip Python PIL yang diganti ulang dengan Nano Banana; 5 sprite NPC lama berstatus DITUTUP karena folder karakter terkunci)*
 
 ### Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
 *(Skrip: `tools/process_otto_and_bakery_props.py`, `tools/generate_bakery_textures.py`)*
@@ -161,8 +169,8 @@
 
 ### Tahap 8 — Night Market Hall (`market_hall`)
 *(Skrip: `tools/process_pip_and_market_props.py`, `tools/generate_market_textures.py`)*
-- 1 Sprite NPC PIL:
-  - [ ] `assets/sprites/npcs/merchant_pip.png` *(samakan skala dengan Kuroha)*
+- 1 Sprite NPC PIL (**DITUTUP**):
+  - [x] ~~`assets/sprites/npcs/merchant_pip.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/market_merchant.png`)*
 - 10 Prop PIL:
   - [ ] `assets/buildings/props/sign_market_scale_lantern.png`
   - [ ] `assets/buildings/props/prop_market_spice_baskets.png`
@@ -182,8 +190,8 @@
 
 ### Tahap 9 — Arsip Kerajaan (`library`, Tahap 9A & 9B)
 *(Skrip: `tools/generate_library_textures.py`, `tools/process_aurelia_and_library_props.py`)*
-- 1 Sprite NPC PIL:
-  - [ ] `assets/sprites/npcs/librarian_aurelia.png` *(kacamata bulat, syal aksen hijau lampu, gulungan & pena bulu)*
+- 1 Sprite NPC PIL (**DITUTUP**):
+  - [x] ~~`assets/sprites/npcs/librarian_aurelia.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/librarian_boy.png`)*
 - 14 Prop PIL:
   - [ ] `assets/buildings/props/sign_library_open_book.png`
   - [ ] `assets/buildings/props/prop_library_bookshelf_var1.png`
@@ -209,8 +217,8 @@
 
 ### Tahap 10 — Rumah Bangsawan (`noble_manor`, Tahap 10A & 10B)
 *(Skrip: `tools/generate_manor_textures.py`, `tools/process_valerian_and_manor_props.py`)*
-- 1 Sprite NPC PIL (Tahap 10B):
-  - [ ] `assets/sprites/npcs/lord_valerian.png` *(rambut rapi beruban tipis, kumis tipis, mantel gelap berkerah tinggi, rantai emas, tongkat berujung perak)*
+- 1 Sprite NPC PIL (**DITUTUP**):
+  - [x] ~~`assets/sprites/npcs/lord_valerian.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/noble_elder.png`)*
 - 14 Prop PIL unik (Tahap 10B, 0% pakai ulang prop `library`):
   - [ ] `assets/buildings/props/sign_manor_valerian_crest.png`
   - [ ] `assets/buildings/props/sign_manor_stone_shield.png`
@@ -236,8 +244,8 @@
 
 ### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, Tahap 11A & 11B)
 *(Skrip: `tools/generate_blacksmith_textures.py`, `tools/process_borin_and_blacksmith_props.py`)*
-- 1 Sprite NPC PIL (Tahap 11B):
-  - [ ] `assets/sprites/npcs/borin_blacksmith.png` *(proporsi & garis luar 1 px seragam dengan Kuroha; ikat kepala kain, janggut pendek, noda jelaga, celemek kulit, sarung tangan, palu)*
+- 1 Sprite NPC PIL (**DITUTUP**):
+  - [x] ~~`assets/sprites/npcs/borin_blacksmith.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/blacksmith.png`)*
 - 7 Tekstur PIL (Tahap 11A & 11B):
   - [ ] `assets/buildings/textures/stone_forge_soot.png`
   - [ ] `assets/buildings/textures/brick_forge_scorched.png`
@@ -266,8 +274,8 @@
 
 ### Tahap 12 — The Moonlit Tankard (`tavern`, Tahap 12A & 12B)
 *(Skrip: `tools/generate_tavern_textures.py`, `tools/process_bram_and_tavern_props.py`)*
-- 1 Sprite NPC PIL (Tahap 12B):
-  - [ ] `assets/sprites/npcs/innkeeper_bram.png` *(proporsi & garis luar 1 px seragam dengan Kuroha; celemek krem, rompi teal, lengan digulung, kumis tebal, kain bahu, tankard berbusa)*
+- 1 Sprite NPC PIL (**DITUTUP**):
+  - [x] ~~`assets/sprites/npcs/innkeeper_bram.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/tavern_cashier.png` + `tavern_server.png`)*
 - 7 Tekstur PIL (Tahap 12A & 12B):
   - [ ] `assets/buildings/textures/plaster_tavern_warm_muted.png`
   - [ ] `assets/buildings/textures/stone_tavern_hearth_cobble.png`
@@ -310,7 +318,7 @@
 
 ## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
-- **Sprite NPC khusus**: Karakter tiap bangunan (mulai dari Mira di `house_sw`) dibuatkan sprite `64×64` sendiri yang konsisten dengan lembar gaya, bukan pinjaman dari sprite generik kota.
+- **KARAKTER TERKUNCI (`assets/sprites/characters/` & `assets/sprites/npcs/`)**: Seluruh folder karakter pemain dan NPC dikunci berdasarkan folder dan tidak boleh diubah, ditambah, atau dihapus oleh PR aset bangunan (otomatis ditolak `tools/validate_asset_pr.py`).
 - **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan terasa hidup dan tidak simetris/duplikatif kaku.
 - **Pintu wajib terstandar & lolos audit visual**: Bangunan `tavern`, `blacksmith`, `market_hall`, `noble_manor`, dan `library` (serta `cottage_se`) **wajib** memakai `BuildingStandards.build_standard_door_assembly` dan lolos cek pintu terbaca dari kamera game sebelum dinyatakan selesai.
 

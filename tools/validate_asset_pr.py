@@ -2,17 +2,22 @@
 """Validate Nano Banana replacement asset PRs against docs/asset_manifest.md.
 
 Checks performed:
-  1. Git scope guard: forbids any modified/added .gd or .tscn files (and anything outside assets/ & docs/).
-  2. Manifest match: every validated PNG must exist in docs/asset_manifest.md with exact WxH dimensions.
-  3. Sprite edge luminance: mean Rec.709 luminance of transparent-boundary edge pixels must be in [60, 100].
+  1. Git scope guard & KARAKTER TERKUNCI lock:
+     - Forbids ANY modified, added, renamed, or deleted file inside locked character folders:
+       `assets/sprites/characters/` and `assets/sprites/npcs/` (locked by folder prefix).
+     - Forbids any modified/added/deleted .gd, .tscn, .tres, or project.godot files.
+     - Forbids changes outside `assets/` and `docs/`.
+  2. Manifest match: every validated PNG must exist in `docs/asset_manifest.md` with exact WxH dimensions.
+  3. Prop/decal edge luminance: for transparent non-character assets (props/signs/decals),
+     mean Rec.709 luminance of transparent-boundary edge pixels must be in [60, 100].
      (Opaque textures without alpha cutout are reported as N/A - opaque texture.)
-  4. Height proportion vs Kuroha: for NPC sprites (assets/sprites/npcs/*.png), compares frame-0 visible
-     bounding-box height against Kuroha reference frame-0 height (57 px in 64x64 cell), requiring ratio in [0.90, 1.08]
-     and single-frame width ratio <= 1.45x Kuroha (34 px).
+
+Note: NPC sprite proportion/luma/size checks have been removed because all character
+folders (`assets/sprites/characters/` and `assets/sprites/npcs/`) are locked.
 
 Usage:
   python tools/validate_asset_pr.py --base feat/rombak-12-bangunan
-  python tools/validate_asset_pr.py --files assets/sprites/npcs/merchant_pip.png assets/buildings/props/prop_tavern_bar_kegs.png
+  python tools/validate_asset_pr.py --files assets/buildings/props/prop_market_spice_baskets.png assets/buildings/textures/roof_tavern_cedar_shingle.png
 """
 from __future__ import annotations
 
@@ -28,13 +33,31 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "docs" / "asset_manifest.md"
-KUROHA_PATH = ROOT / "assets" / "sprites" / "characters" / "kuroha_sheet.png"
+
+# KARAKTER TERKUNCI — locked by folder prefix (resistant to future filename changes)
+LOCKED_CHARACTER_FOLDERS: tuple[str, ...] = (
+    "assets/sprites/characters/",
+    "assets/sprites/npcs/",
+)
 
 EDGE_LUMA_MIN = 60.0
 EDGE_LUMA_MAX = 100.0
-KUROHA_HEIGHT_RATIO_MIN = 0.90
-KUROHA_HEIGHT_RATIO_MAX = 1.08
-KUROHA_WIDTH_RATIO_MAX = 1.45
+
+
+def normalize_rel_path(rel_path: str) -> str:
+    rel = rel_path.replace("\\", "/").strip()
+    while rel.startswith("./"):
+        rel = rel[2:]
+    return rel
+
+
+def is_locked_character_path(rel_path: str) -> bool:
+    """Return True if path resides inside any locked character folder."""
+    fl = normalize_rel_path(rel_path).lower()
+    for folder in LOCKED_CHARACTER_FOLDERS:
+        if fl.startswith(folder) or fl == folder.rstrip("/"):
+            return True
+    return False
 
 
 def parse_manifest(manifest_path: Path) -> dict[str, dict[str, Any]]:
@@ -47,7 +70,7 @@ def parse_manifest(manifest_path: Path) -> dict[str, dict[str, Any]]:
     )
     entries: dict[str, dict[str, Any]] = {}
     for m in row_re.finditer(text):
-        rel = m.group(2).replace("\\", "/")
+        rel = normalize_rel_path(m.group(2))
         entries[rel] = {
             "no": int(m.group(1)),
             "path": rel,
@@ -63,38 +86,21 @@ def parse_manifest(manifest_path: Path) -> dict[str, dict[str, Any]]:
     return entries
 
 
-def get_kuroha_reference() -> tuple[int, int]:
-    """Return Kuroha frame-0 visible (width, height) in pixels from 64x64 cell."""
-    with Image.open(KUROHA_PATH) as im:
-        frame = im.convert("RGBA").crop((0, 0, 64, 64))
-        bbox = frame.getbbox()
-        if not bbox:
-            raise ValueError("Kuroha reference frame 0 is empty")
-        return (bbox[2] - bbox[0], bbox[3] - bbox[1])
-
-
-def compute_sprite_metrics(img_path: Path, is_npc: bool) -> dict[str, Any]:
+def compute_sprite_metrics(img_path: Path) -> dict[str, Any]:
     with Image.open(img_path) as im:
         fmt = im.format or ""
         rgba = im.convert("RGBA")
         w, h = rgba.size
 
-        # For 2-frame horizontal NPC sheets (128x64 -> two 64x64 cells), analyze frame 0 for single-character proportion
-        if is_npc and w == 128 and h == 64:
-            frame = rgba.crop((0, 0, 64, 64))
-        else:
-            frame = rgba
-
-        fw, fh = frame.size
-        bbox = frame.getbbox()
+        bbox = rgba.getbbox()
         bw = (bbox[2] - bbox[0]) if bbox else 0
         bh = (bbox[3] - bbox[1]) if bbox else 0
 
-        px = frame.load()
+        px = rgba.load()
         transparent_count = 0
         edge_lumas: list[float] = []
-        for y in range(fh):
-            for x in range(fw):
+        for y in range(h):
+            for x in range(w):
                 r, g, b, a = px[x, y]
                 if a <= 128:
                     transparent_count += 1
@@ -102,7 +108,7 @@ def compute_sprite_metrics(img_path: Path, is_npc: bool) -> dict[str, Any]:
                 is_edge = False
                 for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     nx, ny = x + dx, y + dy
-                    if nx < 0 or ny < 0 or nx >= fw or ny >= fh or px[nx, ny][3] <= 128:
+                    if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] <= 128:
                         is_edge = True
                         break
                 if is_edge:
@@ -114,8 +120,6 @@ def compute_sprite_metrics(img_path: Path, is_npc: bool) -> dict[str, Any]:
             "format": fmt,
             "width": w,
             "height": h,
-            "frame_w": fw,
-            "frame_h": fh,
             "bbox_w": bw,
             "bbox_h": bh,
             "has_transparency": has_transparency,
@@ -126,19 +130,22 @@ def compute_sprite_metrics(img_path: Path, is_npc: bool) -> dict[str, Any]:
 
 def get_git_changed_files(base_ref: str) -> list[str]:
     changed: set[str] = set()
-    # Committed diff vs base_ref (if base_ref resolves)
+    # Committed diff vs base_ref (include added, modified, deleted, renamed — both src & dst)
     res = subprocess.run(
-        ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+        ["git", "diff", "--name-status", f"{base_ref}...HEAD"],
         cwd=ROOT,
         capture_output=True,
         text=True,
     )
     if res.returncode == 0:
         for ln in res.stdout.splitlines():
-            ln = ln.strip().replace("\\", "/")
-            if ln:
-                changed.add(ln)
-    # Unstaged + staged working tree changes
+            parts = ln.strip().split("\t")
+            if len(parts) >= 2:
+                for p in parts[1:]:
+                    norm = normalize_rel_path(p)
+                    if norm:
+                        changed.add(norm)
+    # Unstaged + staged + untracked working tree changes
     res_wt = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=ROOT,
@@ -148,26 +155,35 @@ def get_git_changed_files(base_ref: str) -> list[str]:
     if res_wt.returncode == 0:
         for ln in res_wt.stdout.splitlines():
             if len(ln) >= 4:
-                path_part = ln[3:].strip().replace("\\", "/")
+                path_part = ln[3:].strip()
                 if " -> " in path_part:
-                    path_part = path_part.split(" -> ", 1)[1].strip()
-                if path_part:
-                    changed.add(path_part)
+                    src, dst = path_part.split(" -> ", 1)
+                    changed.add(normalize_rel_path(src.strip('"')))
+                    changed.add(normalize_rel_path(dst.strip('"')))
+                else:
+                    norm = normalize_rel_path(path_part.strip('"'))
+                    if norm:
+                        changed.add(norm)
     return sorted(changed)
 
 
 def check_git_scope(changed_files: list[str]) -> dict[str, Any]:
+    locked_character_files: list[str] = []
     forbidden_code: list[str] = []
     outside_allowed: list[str] = []
     for f in changed_files:
-        fl = f.lower()
+        norm = normalize_rel_path(f)
+        fl = norm.lower()
+        if is_locked_character_path(norm):
+            locked_character_files.append(norm)
         if fl.endswith(".gd") or fl.endswith(".tscn") or fl.endswith(".tres") or fl == "project.godot":
-            forbidden_code.append(f)
+            forbidden_code.append(norm)
         if not (fl.startswith("assets/") or fl.startswith("docs/")):
-            outside_allowed.append(f)
+            outside_allowed.append(norm)
     return {
-        "ok": len(forbidden_code) == 0 and len(outside_allowed) == 0,
+        "ok": len(locked_character_files) == 0 and len(forbidden_code) == 0 and len(outside_allowed) == 0,
         "changed_count": len(changed_files),
+        "locked_character_files": locked_character_files,
         "forbidden_code_files": forbidden_code,
         "outside_allowed_folders": outside_allowed,
     }
@@ -176,14 +192,34 @@ def check_git_scope(changed_files: list[str]) -> dict[str, Any]:
 def validate_file(
     rel_path: str,
     manifest: dict[str, dict[str, Any]],
-    kuroha_ref: tuple[int, int],
 ) -> dict[str, Any]:
-    rel = rel_path.replace("\\", "/")
-    if rel.startswith("./"):
-        rel = rel[2:]
+    rel = normalize_rel_path(rel_path)
     full = ROOT / rel
     issues: list[str] = []
     checks: dict[str, Any] = {}
+
+    # 0. Folder-based character lock (KARAKTER TERKUNCI)
+    if is_locked_character_path(rel):
+        checks["locked_character_folder"] = True
+        checks["manifest_match"] = False
+        checks["size_ok"] = False
+        checks["edge_luma_ok"] = False
+        checks["edge_luma_status"] = "REJECTED (KARAKTER TERKUNCI)"
+        issues.append(
+            "KARAKTER TERKUNCI: dilarang mengubah, menambah, atau menghapus berkas di folder "
+            "assets/sprites/characters/ atau assets/sprites/npcs/"
+        )
+        return {
+            "path": rel,
+            "building": "locked_characters",
+            "branch": "LOCKED",
+            "category": "KARAKTER TERKUNCI",
+            "ok": False,
+            "checks": checks,
+            "issues": issues,
+        }
+
+    checks["locked_character_folder"] = False
 
     # 1. Existence & manifest membership
     in_manifest = rel in manifest
@@ -194,15 +230,17 @@ def validate_file(
         issues.append("Berkas tidak ditemukan di disk")
         return {
             "path": rel,
+            "building": "unknown",
+            "branch": "unknown",
+            "category": "Prop/Tekstur",
             "ok": False,
             "checks": checks,
             "issues": issues,
         }
 
     entry = manifest.get(rel)
-    is_npc = rel.startswith("assets/sprites/npcs/")
     is_texture = rel.startswith("assets/buildings/textures/")
-    metrics = compute_sprite_metrics(full, is_npc=is_npc)
+    metrics = compute_sprite_metrics(full)
     checks["format_png"] = metrics["format"] == "PNG"
     if metrics["format"] != "PNG":
         issues.append(f"Format bukan PNG ({metrics['format']})")
@@ -221,7 +259,7 @@ def validate_file(
         checks["size_expected"] = "N/A"
         checks["size_ok"] = False
 
-    # 3. Sprite edge luminance [60, 100] (applies to sprites/props with transparency; opaque textures marked N/A)
+    # 3. Edge luminance [60, 100] (applies to non-character props/signs/decals with transparency; opaque textures marked N/A)
     if is_texture and not metrics["has_transparency"]:
         checks["edge_luma"] = metrics["edge_luma"]
         checks["edge_luma_status"] = "N/A (tekstur opak)"
@@ -233,37 +271,13 @@ def validate_file(
         checks["edge_luma_status"] = f"{el:.1f} ({'PASS' if el_ok else 'FAIL; target 60-100'})"
         checks["edge_luma_ok"] = el_ok
         if not el_ok:
-            issues.append(f"Luma tepi sprite {el:.1f} di luar rentang 60.0-100.0")
-
-    # 4. Proportion vs Kuroha (NPC sprites)
-    kw, kh = kuroha_ref
-    if is_npc:
-        h_ratio = metrics["bbox_h"] / float(kh)
-        w_ratio = metrics["bbox_w"] / float(kw)
-        h_ok = KUROHA_HEIGHT_RATIO_MIN <= h_ratio <= KUROHA_HEIGHT_RATIO_MAX
-        w_ok = w_ratio <= KUROHA_WIDTH_RATIO_MAX
-        prop_ok = h_ok and w_ok
-        checks["kuroha_height_ratio"] = round(h_ratio, 3)
-        checks["kuroha_width_ratio"] = round(w_ratio, 3)
-        checks["kuroha_bbox"] = f"{metrics['bbox_w']}x{metrics['bbox_h']} vs Kuroha {kw}x{kh}"
-        checks["kuroha_prop_ok"] = prop_ok
-        if not h_ok:
-            issues.append(
-                f"Rasio tinggi NPC {h_ratio:.2f}x ({metrics['bbox_h']}/{kh} px) di luar 0.90x-1.08x Kuroha"
-            )
-        if not w_ok:
-            issues.append(
-                f"Rasio lebar NPC {w_ratio:.2f}x ({metrics['bbox_w']}/{kw} px) melebihi batas 1.45x Kuroha"
-            )
-    else:
-        checks["kuroha_prop_ok"] = True
-        checks["kuroha_bbox"] = "N/A (non-NPC)"
+            issues.append(f"Luma tepi aset {el:.1f} di luar rentang 60.0-100.0")
 
     return {
         "path": rel,
         "building": entry["building"] if entry else "unknown",
         "branch": entry["branch"] if entry else "unknown",
-        "category": entry["category"] if entry else ("Sprite NPC" if is_npc else "Prop/Tekstur"),
+        "category": entry["category"] if entry else "Prop/Tekstur",
         "ok": len(issues) == 0,
         "checks": checks,
         "issues": issues,
@@ -279,21 +293,30 @@ def main() -> int:
     args = ap.parse_args()
 
     manifest = parse_manifest(MANIFEST_PATH)
-    kuroha_ref = get_kuroha_reference()
 
     git_changed = get_git_changed_files(args.base) if not args.skip_git_scope else []
     scope_res = (
-        {"ok": True, "changed_count": 0, "forbidden_code_files": [], "outside_allowed_folders": []}
+        {
+            "ok": True,
+            "changed_count": 0,
+            "locked_character_files": [],
+            "forbidden_code_files": [],
+            "outside_allowed_folders": [],
+        }
         if args.skip_git_scope
         else check_git_scope(git_changed)
     )
 
     if args.files is not None and len(args.files) > 0:
-        target_pngs = [f.replace("\\", "/") for f in args.files]
+        target_pngs = [normalize_rel_path(f) for f in args.files]
     else:
-        target_pngs = [f for f in git_changed if f.lower().startswith("assets/") and f.lower().endswith(".png")]
+        target_pngs = [
+            f
+            for f in git_changed
+            if f.lower().startswith("assets/") and (f.lower().endswith(".png") or is_locked_character_path(f))
+        ]
 
-    results = [validate_file(p, manifest, kuroha_ref) for p in target_pngs]
+    results = [validate_file(p, manifest) for p in target_pngs]
 
     all_assets_ok = all(r["ok"] for r in results) if results else True
     overall_ok = scope_res["ok"] and all_assets_ok
@@ -302,13 +325,16 @@ def main() -> int:
     print("NOCTURNE SEAL — ASSET PR VALIDATOR (docs/asset_manifest.md)")
     print("=" * 78)
     print(f"Manifest entries loaded : {len(manifest)}")
-    print(f"Kuroha frame-0 ref      : {kuroha_ref[0]}x{kuroha_ref[1]} px (in 64x64 cell)")
+    print(f"Locked char folders     : {', '.join(LOCKED_CHARACTER_FOLDERS)}")
     if not args.skip_git_scope:
         print(
             f"Git scope check ({args.base}) : {'PASS' if scope_res['ok'] else 'FAIL'} "
-            f"(changed={scope_res['changed_count']}, forbidden .gd/.tscn={len(scope_res['forbidden_code_files'])}, "
+            f"(changed={scope_res['changed_count']}, locked_chars={len(scope_res['locked_character_files'])}, "
+            f"forbidden .gd/.tscn={len(scope_res['forbidden_code_files'])}, "
             f"outside assets/docs={len(scope_res['outside_allowed_folders'])})"
         )
+        if scope_res["locked_character_files"]:
+            print("  [FAIL] KARAKTER TERKUNCI touched:", ", ".join(scope_res["locked_character_files"]))
         if scope_res["forbidden_code_files"]:
             print("  [FAIL] Forbidden code/scene files modified:", ", ".join(scope_res["forbidden_code_files"]))
         if scope_res["outside_allowed_folders"]:
@@ -321,9 +347,11 @@ def main() -> int:
         c = r["checks"]
         status = "PASS" if r["ok"] else "FAIL"
         print(f"[{status}] {r['path']}  ({r['building']} | {r['category']} | {r['branch']})")
-        print(f"       Manifest & Size : {c.get('size_actual')} vs {c.get('size_expected')} -> {'OK' if c.get('size_ok') and c.get('manifest_match') else 'FAIL'}")
-        print(f"       Edge Luma       : {c.get('edge_luma_status')}")
-        print(f"       Kuroha Prop     : {c.get('kuroha_bbox')} -> {'OK' if c.get('kuroha_prop_ok') else 'FAIL'}")
+        if c.get("locked_character_folder"):
+            print("       Folder Lock     : REJECTED (KARAKTER TERKUNCI)")
+        else:
+            print(f"       Manifest & Size : {c.get('size_actual')} vs {c.get('size_expected')} -> {'OK' if c.get('size_ok') and c.get('manifest_match') else 'FAIL'}")
+            print(f"       Edge Luma       : {c.get('edge_luma_status')}")
         for iss in r["issues"]:
             print(f"       -> ISSUE: {iss}")
     print("=" * 78)
@@ -331,7 +359,7 @@ def main() -> int:
 
     payload = {
         "manifest_count": len(manifest),
-        "kuroha_ref_bbox": list(kuroha_ref),
+        "locked_character_folders": list(LOCKED_CHARACTER_FOLDERS),
         "git_scope": scope_res,
         "results": results,
         "overall_ok": overall_ok,

@@ -106,6 +106,9 @@ func _build_interior() -> void:
 	var wood_wainscot_side := _mat_surf("wood_dark_beams.png", ROOM_D, 0.96, Color(0.70, 0.66, 0.62, 1.0), 0.92)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 1.4, Color(0.84, 0.80, 0.76, 1.0), 0.90)
 	var wood_stall := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.82, 0.78, 0.74, 1.0), 0.90)
+	var wood_stall_front := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(1.12, 1.04, 0.92, 1.0), 0.88)
+	var linen_trim := _mat_solid(Color(0.80, 0.72, 0.58, 1.0), 0.94)
+	var vendor_mat := _mat_surf("mat_rush_woven.png", 1.90, 0.95, Color(0.92, 0.88, 0.78, 1.0), 0.98)
 	var canopy_mat := _mat_tex_1x1_cull_off("canopy_market_stripes.png", Color(0.88, 0.84, 0.80, 1.0))
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.80, 0.72, Color(0.76, 0.72, 0.68, 1.0), 0.98)
 	var wall_low := _mat_surf("wood_dark_beams.png", 4.2, 0.44, Color(0.70, 0.66, 0.62, 1.0), 0.94)
@@ -189,10 +192,15 @@ func _build_interior() -> void:
 	# 4. ENLARGED & ELEVATED CENTRAL SPICE-BASKET ISLAND STALL (x = 0.0, z = +0.10, aisles >= 1.60m!)
 	# ---------------------------------------------------------
 	var isl_pos := Vector3(0.0, 0.0, 0.10)
-	_build_wood_table(isl_pos, Vector3(3.64, 0.82, 1.66), wood_stall, wood_dark)
+	_build_wood_table(isl_pos, Vector3(3.64, 0.82, 1.66), wood_stall_front, wood_dark)
+	# Warm lightened linen counter apron & top runner + vendor mat behind counter for high contrast against dark cloak (0 new OmniLight3D)
+	_add_box(Vector3(3.52, 0.44, 0.05), isl_pos + Vector3(0.0, 0.48, 0.82), wood_stall_front, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(3.68, 0.04, 0.24), isl_pos + Vector3(0.0, 0.83, 0.74), linen_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(3.48, 0.14, 0.03), isl_pos + Vector3(0.0, 0.74, 0.85), linen_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(1.90, 0.025, 0.92), Vector3(0.0, 0.015, -1.12), vendor_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Taller stepped upper spice display shelf + central timber market gantry beam & hanging lampions
-	_add_box(Vector3(2.86, 0.44, 0.74), isl_pos + Vector3(0.0, 1.04, -0.06), wood_dark)
-	_add_box(Vector3(2.94, 0.06, 0.80), isl_pos + Vector3(0.0, 1.28, -0.06), wood_stall)
+	_add_box(Vector3(2.86, 0.44, 0.74), isl_pos + Vector3(0.0, 1.04, -0.06), wood_stall_front)
+	_add_box(Vector3(2.94, 0.06, 0.80), isl_pos + Vector3(0.0, 1.28, -0.06), linen_trim)
 	for gx in [-1.58, 1.58]:
 		_add_box(Vector3(0.11, 1.48, 0.11), isl_pos + Vector3(gx, 1.52, -0.10), wood_dark)
 	_add_box(Vector3(3.44, 0.12, 0.14), isl_pos + Vector3(0.0, 2.24, -0.10), wood_dark)

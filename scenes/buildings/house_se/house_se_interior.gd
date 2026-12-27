@@ -164,11 +164,22 @@ func _build_interior() -> void:
 		fl_chest.rotation_degrees = Vector3(0.0, 8.0, 0.0)  # slight lived-in asymmetry
 	_add_collider(Vector3(0.80, 0.75, 0.60), Vector3(-1.55, 0.38, 1.48))
 
-	_add_prop_sprite("prop_knight_armor_full.png", Vector3(2.25, 0.024, 2.02), 1.52, "bottom", false, Color(0.96, 0.96, 0.98, 1.0))
-	_add_collider(Vector3(0.75, 1.5, 0.65), Vector3(2.25, 0.75, 2.02))
+	# Replaced front-right full-plate mannequin (too similar to Sir Rowan's silhouette) with wall-mounted royal shield, spear rack, footlocker & bronze-tinted shield stand
+	var wall_sh := _add_prop_sprite("prop_armory_shield_royal.png", Vector3(HALF_W - 0.12, 1.72, 1.85), 0.86, "center", false, Color(0.96, 0.94, 0.90, 1.0))
+	if wall_sh != null:
+		wall_sh.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	var east_spears := _add_prop_sprite("prop_armory_spear_rack.png", Vector3(HALF_W - 0.32, 0.024, 2.55), 1.50, "bottom", false, Color(0.94, 0.92, 0.88, 1.0))
+	if east_spears != null:
+		east_spears.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	_add_collider(Vector3(0.55, 1.2, 0.95), Vector3(HALF_W - 0.32, 0.60, 2.55))
 
-	_add_prop_sprite("prop_knight_armor_shield.png", Vector3(3.65, 0.024, 2.15), 1.48, "bottom", false, Color(0.96, 0.96, 0.98, 1.0))
-	_add_collider(Vector3(0.75, 1.5, 0.65), Vector3(3.65, 0.75, 2.15))
+	var fr_chest := _add_prop_sprite("prop_knight_chest.png", Vector3(2.35, 0.024, 2.25), 0.72, "bottom", false, Color(0.94, 0.90, 0.86, 1.0))
+	if fr_chest != null:
+		fr_chest.rotation_degrees = Vector3(0.0, -6.0, 0.0)
+	_add_collider(Vector3(0.80, 0.72, 0.60), Vector3(2.35, 0.36, 2.25))
+
+	_add_prop_sprite("prop_knight_armor_shield.png", Vector3(3.75, 0.024, 1.90), 1.34, "bottom", false, Color(0.94, 0.84, 0.68, 1.0))
+	_add_collider(Vector3(0.75, 1.35, 0.65), Vector3(3.75, 0.68, 1.90))
 
 	# ---------------------------------------------------------
 	# 4. ZONE 2 (REAR-LEFT): BARAK TIDUR — Two-Tier Bunk Beds, Footlockers & Banner

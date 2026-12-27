@@ -109,11 +109,11 @@ func _build_interior() -> void:
 	var wood_stall_front := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.76, 0.68, 0.56, 1.0), 0.92)
 	var runner_woven := _mat_surf("mat_rush_woven.png", 3.5, 0.6, Color(0.68, 0.58, 0.44, 1.0), 0.96)
 	var vendor_mat := _mat_surf("mat_rush_woven.png", 1.80, 0.90, Color(0.72, 0.64, 0.50, 1.0), 0.98)
-	var backdrop_cloth := _mat_surf("mat_rush_woven.png", 2.2, 1.6, Color(0.88, 0.76, 0.58, 1.0), 0.96)
+	var backdrop_cloth := _mat_surf("mat_rush_woven.png", 2.4, 1.8, Color(0.94, 0.80, 0.64, 1.0), 0.96)
 	backdrop_cloth.emission_enabled = true
-	backdrop_cloth.emission = Color(0.54, 0.42, 0.26, 1.0)
-	backdrop_cloth.emission_energy_multiplier = 0.52
-	var backdrop_frame := _mat_surf("wood_floor_warm.png", 2.0, 0.2, Color(0.72, 0.58, 0.42, 1.0), 0.92)
+	backdrop_cloth.emission = Color(0.64, 0.48, 0.34, 1.0)
+	backdrop_cloth.emission_energy_multiplier = 0.62
+	var backdrop_frame := _mat_surf("wood_floor_warm.png", 2.4, 0.2, Color(0.76, 0.62, 0.46, 1.0), 0.92)
 	var canopy_mat := _mat_tex_1x1_cull_off("canopy_market_stripes.png", Color(0.88, 0.84, 0.80, 1.0))
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.80, 0.72, Color(0.76, 0.72, 0.68, 1.0), 0.98)
 	var wall_low := _mat_surf("wood_dark_beams.png", 4.2, 0.44, Color(0.70, 0.66, 0.62, 1.0), 0.94)
@@ -205,9 +205,9 @@ func _build_interior() -> void:
 	# Raised vendor duckboard platform (+0.14 m) behind center opening so Pip's upper torso & hood stand clearly above the 0.82 m counter
 	_add_box(Vector3(1.60, 0.12, 0.82), Vector3(0.0, 0.06, -1.08), wood_stall_front, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_box(Vector3(1.52, 0.025, 0.74), Vector3(0.0, 0.132, -1.08), vendor_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	# Warm backlit woven cloth niche + subtle additive lantern wash behind Pip (luma ~55-70, 0 new OmniLight3D) so Pip's dark cloak pops clearly
-	_add_box(Vector3(2.04, 1.56, 0.05), Vector3(0.0, 1.06, -HALF_D + 0.11), backdrop_frame, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(1.88, 1.40, 0.04), Vector3(0.0, 1.06, -HALF_D + 0.14), backdrop_cloth, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Warm cream-terracotta woven backdrop extending down to floor behind Pip's hood (0 new OmniLight3D, eliminates dark wainscot strip behind hood!)
+	_add_box(Vector3(2.44, 1.84, 0.05), Vector3(0.0, 0.94, -HALF_D + 0.11), backdrop_frame, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(2.28, 1.72, 0.04), Vector3(0.0, 0.92, -HALF_D + 0.14), backdrop_cloth, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var pip_glow_tex := _load_tex("res://assets/textures/hd2d/soft_glow.png")
 	if pip_glow_tex != null:
 		var glow_mat := StandardMaterial3D.new()

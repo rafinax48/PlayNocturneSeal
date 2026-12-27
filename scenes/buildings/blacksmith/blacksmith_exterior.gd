@@ -87,8 +87,8 @@ func _build_exterior() -> void:
 	roof_lean.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var wood_charred := _mat_tex("wood_forge_charred.png", 1.6, 2.4, Color(0.92, 0.86, 0.80, 1.0), 0.92)
-	# Tahap 13B-C: Rich warm medium-brown oak tint (replaces pale grayish cast, zero neon orange)
-	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.84, 0.56, 0.34, 1.0), 0.86, true)
+	# Neutral warm tint so Nano Banana oak Dutch door reads as medium-brown oak (zero saturated red-orange cast)
+	var door_dutch := _mat_tex("door_forge_dutch_oak.png", 1.16, 1.78, Color(0.86, 0.84, 0.80, 1.0), 0.88, true)
 	var iron_mat := _mat_solid(Color(0.15, 0.14, 0.14, 1.0), 0.50, 0.65)
 	var bronze_mat := _mat_solid(Color(0.55, 0.38, 0.22, 1.0), 0.44, 0.56)
 	var soot_dark := _mat_solid(Color(0.10, 0.09, 0.09, 1.0), 0.98, 0.0)

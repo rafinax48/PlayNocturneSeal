@@ -497,10 +497,12 @@ func _add_floor_decal(fname: String, pos: Vector3, sz: Vector2, alpha: float) ->
 	mi.mesh = q
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = tex
-	# Deep matte soot-charcoal tint so dust smudges visibly darken the flagstones!
-	m.albedo_color = Color(0.06, 0.05, 0.05, alpha)
+	# Natural lit charcoal-dust & ember decal (avoids black-hole look on flagstones!)
+	m.albedo_color = Color(0.84, 0.80, 0.76, clampf(alpha * 0.78, 0.48, 0.72))
+	m.roughness = 0.98
+	m.metallic_specular = 0.0
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED

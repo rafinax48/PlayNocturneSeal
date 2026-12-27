@@ -20,7 +20,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Borin", "role": "Toko Enhance", "sprite": &"borin_blacksmith", "mode": &"enhance", "accent": Color(1.0, 0.65, 0.34, 1.0)},
+		"npc": {"name": "Borin", "role": "Toko Enhance", "sprite": &"blacksmith", "mode": &"enhance", "accent": Color(1.0, 0.65, 0.34, 1.0)},
 	},
 	&"guild_hall": {
 		"title": "ADVENTURER'S GUILD HALL · MISI KERAJAAN",
@@ -34,21 +34,21 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Seraphina", "role": "Toko Senjata", "sprite": &"armorer_seraphina", "mode": &"weapons", "accent": Color(0.98, 0.82, 0.38, 1.0)},
+		"npc": {"name": "Seraphina", "role": "Toko Senjata", "sprite": &"weapon_merchant", "mode": &"weapons", "accent": Color(0.98, 0.82, 0.38, 1.0)},
 	},
 	&"apothecary": {
 		"title": "ALCHEMIST APOTHECARY · TOKO RAMUAN",
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Vespera", "role": "Toko Ramuan", "sprite": &"alchemist_vespera", "mode": &"potions", "accent": Color(0.42, 0.94, 0.78, 1.0)},
+		"npc": {"name": "Vespera", "role": "Toko Ramuan", "sprite": &"alchemist", "mode": &"potions", "accent": Color(0.42, 0.94, 0.78, 1.0)},
 	},
 	&"tavern": {
 		"title": "THE MOONLIT TANKARD · TAVERN",
 		"w": 18,
 		"h": 12,
 		"counter": true,
-		"npc": {"name": "Bram", "role": "Innkeeper", "sprite": &"innkeeper_bram", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"npc": {"name": "Bram", "role": "Innkeeper · Kasir", "sprite": &"tavern_cashier", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
 		"extra_npcs": [
 			{"name": "Hana", "role": "Pelayan Bir", "sprite": &"tavern_server", "mode": &"dialogue", "dialogue_id": "tavern_server", "accent": Color(0.98, 0.80, 0.48, 1.0), "pos": Vector3(1.85, 0.0, 3.25)},
 		],
@@ -58,21 +58,21 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": false,
-		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"librarian_aurelia", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.56, 0.88, 0.72, 1.0)},
+		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"librarian_boy", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.56, 0.88, 0.72, 1.0)},
 	},
 	&"noble_manor": {
 		"title": "NOBLE MANOR HOUSE",
 		"w": 16,
 		"h": 11,
 		"counter": false,
-		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"lord_valerian", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.92, 0.78, 0.44, 1.0)},
+		"npc": {"name": "Lord Valerian", "role": "Royal Nobleman", "sprite": &"noble_elder", "mode": &"dialogue", "dialogue_id": "noble_lord", "accent": Color(0.92, 0.78, 0.44, 1.0)},
 	},
 	&"market_hall": {
 		"title": "NIGHT MARKET HALL",
 		"w": 16,
 		"h": 11,
 		"counter": true,
-		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"merchant_pip", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
+		"npc": {"name": "Pip", "role": "Market Merchant", "sprite": &"market_merchant", "mode": &"dialogue", "dialogue_id": "market_vendor", "accent": Color(0.68, 0.92, 0.56, 1.0)},
 	},
 	&"house_sw": {
 		"title": "RUMAH PENGRAJIN MIRA",
@@ -86,7 +86,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": false,
-		"npc": {"name": "Sir Rowan", "role": "Retired Knight", "sprite": &"knight_rowan", "mode": &"dialogue", "dialogue_id": "retired_knight", "accent": Color(0.76, 0.86, 0.98, 1.0)},
+		"npc": {"name": "Sir Rowan", "role": "Retired Knight", "sprite": &"royal_guard", "mode": &"dialogue", "dialogue_id": "retired_knight", "accent": Color(0.76, 0.86, 0.98, 1.0)},
 	},
 	&"cottage_sw": {
 		"title": "PONDOK BOTANI NONA",
@@ -100,7 +100,7 @@ const BUILDING_DEFS := {
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"baker_otto", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
+		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"baker_girl", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
 	},
 }
 

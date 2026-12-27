@@ -328,4 +328,11 @@
 - [ ] Minor 13B: Eksterior `armory` (`z_vs_13a = -1.06`, luma tengah `39.1`) masih sedikit lebih gelap dibanding rata-rata baru (`43.5`) — tinjau saat polesan material Tahap 13D.
 - [ ] Optimasi performa dari hasil profiling D.1–D.5 -> dikerjakan pada **Tahap 13C**.
 
+## Catatan Polesan Kode Akhir (Dari Review Tahap 14A — Dikerjakan Setelah Semua Cabang Aset Selesai)
+- [ ] **`tavern` eksterior (`sign_tavern_moonlit_tankard`):** papan nama tampak sedikit lebih gelap dan kecil dari kamera game dibanding versi PIL; opsional naikkan `modulate` atau skala papan di `tavern_exterior.gd`.
+- [ ] **`tavern` interior (`prop_tavern_bottle_shelf` & `decal_tavern_ale_spill`):** lebarkan `prop_tavern_bottle_shelf` sekitar `1,25×` agar mengisi penuh relung rak belakang bar, dan turunkan opasitas `decal_tavern_ale_spill` agar serat papan ek tetap terbaca di bawah tumpahan.
+- [ ] **`blacksmith` interior (`prop_forge_tool_rack`):** rak perkakas dinding barat masih tampak miring/tipis di sudut kamera; rapikan rotasi/posisi x pada sesi polesan kode akhir.
+- [x] **Verifikasi langsung nyala api `cottage_se` (oven) & `house_se` (obor/lentera):** diverifikasi langsung di dalam game pada sesi cabang `aset/market-bakery` (dengan tangkapan close-up langsung pada mulut oven & 6 titik api `house_se`).
+- [ ] **Standar pelaporan metrik visual:** hindari frasa "identik 100%" apabila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
+
 

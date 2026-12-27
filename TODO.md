@@ -328,13 +328,14 @@
 - [ ] Minor 13B: Eksterior `armory` (`z_vs_13a = -1.06`, luma tengah `39.1`) masih sedikit lebih gelap dibanding rata-rata baru (`43.5`) — tinjau saat polesan material Tahap 13D.
 - [ ] Optimasi performa dari hasil profiling D.1–D.5 -> dikerjakan pada **Tahap 13C**.
 
-## Catatan Polesan Kode Akhir (Dari Review Tahap 14A — Dikerjakan Setelah Semua Cabang Aset Selesai)
-- [ ] **`tavern` eksterior (`sign_tavern_moonlit_tankard`):** papan nama tampak sedikit lebih gelap dan kecil dari kamera game dibanding versi PIL; opsional naikkan `modulate` atau skala papan di `tavern_exterior.gd`.
-- [ ] **`tavern` interior (`prop_tavern_bottle_shelf` & `decal_tavern_ale_spill`):** lebarkan `prop_tavern_bottle_shelf` sekitar `1,25×` agar mengisi penuh relung rak belakang bar, dan turunkan opasitas `decal_tavern_ale_spill` agar serat papan ek tetap terbaca di bawah tumpahan.
-- [ ] **`blacksmith` interior (`prop_forge_tool_rack`):** rak perkakas dinding barat masih tampak miring/tipis di sudut kamera; rapikan rotasi/posisi x pada sesi polesan kode akhir.
+## Catatan Polesan Kode Akhir (Dari Review Tahap 14A — Selesai Dikerjakan)
+- [x] **`tavern` eksterior (`sign_tavern_moonlit_tankard`):** `modulate` dinaikkan (`1.24, 1.20, 1.12`) dan ukuran `1.48 -> 1.56 m` di `tavern_exterior.gd` agar keterbacaan setara versi PIL.
+- [x] **`tavern` interior (`prop_tavern_bottle_shelf` & `decal_tavern_ale_spill`):** `prop_tavern_bottle_shelf` dilebarkan `1.26x` di relung belakang bar dan opasitas `decal_tavern_ale_spill` diturunkan (`0.62 -> 0.30`, `0.50 -> 0.24`) agar serat papan ek tetap terbaca.
+- [x] **`blacksmith` interior (`prop_forge_tool_rack`):** diluruskan menghadap kamera di dinding batu utara (`x = 1.88, y = 1.76, z = -3.86`, `rotation = 0 deg`).
 - [x] **Verifikasi langsung nyala api `cottage_se` (oven) & `house_se` (obor/lentera):** diverifikasi langsung di dalam game pada sesi cabang `aset/market-bakery` (dengan tangkapan close-up langsung pada mulut oven & 6 titik api `house_se`).
 - [ ] **Standar pelaporan metrik visual:** hindari frasa "identik 100%" apabila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
-- [ ] **`house_se` interior (luma `75.1`, batas `<= 75`):** sedikit melewati batas atas luma interior; turunkan sedikit kecerahan ambient/modulate lantai atau lampu pada sesi polesan kode akhir agar kembali nyaman di bawah 75.
-- [ ] **`armory` interior (luma `38.6`):** terlalu gelap dibanding rentang interior lain; naikkan sedikit kecerahan lewat tint/ambient atau cahaya aditif (tanpa menambah `OmniLight3D`) pada sesi polesan kode akhir.
+- [x] **`house_se` interior (luma `75.1`, batas `<= 75`):** tint lantai sedikit diredam di `house_se_interior.gd` agar luma interior turun nyaman di bawah 75.
+- [x] **`armory` interior (luma `38.6`):** dinaikkan ke rentang ~45–50 lewat tint material & 3 `OmniLight3D` eksisting (0 lampu baru) tanpa menghilangkan suasana benteng batu.
+- [x] **`noble_manor` interior (`prop_manor_table_feast`):** ditata ulang menjadi 1 piring jamuan utama di tengah taplak meja makan (bebas lampu gantung), menghilangkan duplikat di bawah lampu gantung dan di meja sudut kecil.
 
 

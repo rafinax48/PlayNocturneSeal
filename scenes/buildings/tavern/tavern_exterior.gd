@@ -176,8 +176,8 @@ func _build_exterior() -> void:
 	_add_box(Vector3(1.08, 0.08, 0.08), Vector3(-3.24, 3.20, -0.58), iron_mat)
 	_add_box(Vector3(0.72, 0.06, 0.06), Vector3(-3.08, 2.92, -0.58), iron_mat, Vector3(0.0, 0.0, 42.0))
 	_add_box(Vector3(0.10, 0.10, 0.10), Vector3(-3.76, 3.20, -0.58), brass_moon)
-	# (Prop 1/4) Bold 1.5x Tankard + Crescent Moon Signboard (0.98m -> 1.48m) hanging cleanly off west jetty!
-	var sign_sp := _add_ext_sprite("sign_tavern_moonlit_tankard.png", Vector3(-3.34, 2.38, -0.56), 1.48, "center", Color(0.86, 0.82, 0.78, 1.0))
+	# (Prop 1/4) Bold Tankard + Crescent Moon Signboard (brightened modulate & slight scale for street readability!)
+	var sign_sp := _add_ext_sprite("sign_tavern_moonlit_tankard.png", Vector3(-3.34, 2.38, -0.56), 1.56, "center", Color(1.24, 1.20, 1.12, 1.0))
 	sign_sp.shaded = false
 
 	# (Props 2-4/4) East timber terrace bench, stacked ale kegs & brass terrace lantern w/ potted herbs!

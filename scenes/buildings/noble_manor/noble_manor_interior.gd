@@ -260,9 +260,14 @@ func _build_dining_area(ebony_solid: Material, ebony_tread: Material, cream_line
 	_add_box(Vector3(0.56, 0.14, 0.02), table_pos + Vector3(0.0, 0.72, 1.38), cream_linen, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_collider(Vector3(1.38, 0.90, 3.28), table_pos + Vector3(0.0, 0.45, 0.0))
 
-	# 2 Feast settings (silver platter, goblets, gold candleholder w/ melted wax drips)
-	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.25, 0.80, -0.25), 0.56, "bottom", Color(0.92, 0.88, 0.82, 1.0))
-	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.22, 0.80, 1.15), 0.52, "bottom", Color(0.90, 0.86, 0.80, 1.0))
+	# Single hero Feast centerpiece (roast platter, silver goblets, candle) cleanly centered on linen runner & clear of chandelier!
+	_add_prop_sprite("prop_manor_table_feast.png", Vector3(-3.25, 0.80, 0.68), 0.68, "bottom", Color(0.96, 0.92, 0.86, 1.0))
+	# Complementary brass-and-silver table place accents at north/south ends of linen runner (no duplicate roast platters!)
+	var brass_tbl := _mat_solid(Color(0.72, 0.58, 0.30, 1.0), 0.44, 0.62)
+	var silver_tbl := _mat_solid(Color(0.72, 0.74, 0.78, 1.0), 0.38, 0.72)
+	_add_box(Vector3(0.16, 0.025, 0.16), table_pos + Vector3(0.0, 0.80, -0.82), silver_tbl, Vector3(0.0, 12.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.07, 0.14, 0.07), table_pos + Vector3(0.16, 0.86, -0.78), brass_tbl, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.16, 0.025, 0.16), table_pos + Vector3(-0.04, 0.80, 1.08), silver_tbl, Vector3(0.0, -8.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# Tahap 15A anti-slop wear: slightly skewed wax-dripped candle & spilled goblet accent on table south corner + hearth soot scuff
 	var wax_drip := _mat_solid(Color(0.80, 0.75, 0.64, 1.0), 0.86)
 	var soot_scuff := _mat_solid(Color(0.11, 0.10, 0.11, 1.0), 0.98)
@@ -318,13 +323,18 @@ func _build_front_left_lounge(ebony_solid: Material, ebony_tread: Material, carp
 	# Tahap 13D-2: fills previously bare front-left hall quadrant using ONLY existing manor props!
 	# Small dark-burgundy lounge rug grounding the front-left corner
 	_add_box(Vector3(1.96, 0.016, 1.56), Vector3(-3.98, 0.008, 2.86), carpet_burg, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	# Ebony occasional side table + existing silver goblet/candle feast prop
+	# Ebony occasional side table + dark ledger, brass tray & wax taper (replaces awkward 3rd roast platter on small lounge table!)
 	var st_pos := Vector3(-4.52, 0.0, 2.92)
 	_add_box(Vector3(0.84, 0.06, 0.68), st_pos + Vector3(0.0, 0.62, 0.0), ebony_tread)
 	for lx in [-0.32, 0.32]:
 		for lz in [-0.24, 0.24]:
 			_add_box(Vector3(0.08, 0.60, 0.08), st_pos + Vector3(lx, 0.30, lz), ebony_solid)
-	_add_prop_sprite("prop_manor_table_feast.png", st_pos + Vector3(0.0, 0.66, 0.02), 0.44, "bottom", Color(0.96, 0.92, 0.86, 1.0))
+	var st_book := _mat_solid(Color(0.36, 0.14, 0.18, 1.0), 0.88)
+	var st_wax := _mat_solid(Color(0.84, 0.78, 0.66, 1.0), 0.84)
+	var st_brass := _mat_solid(Color(0.72, 0.58, 0.30, 1.0), 0.44, 0.62)
+	_add_box(Vector3(0.28, 0.036, 0.21), st_pos + Vector3(-0.14, 0.67, 0.04), st_book, Vector3(0.0, 14.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.11, 0.024, 0.11), st_pos + Vector3(0.18, 0.662, -0.06), st_brass, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(0.048, 0.15, 0.048), st_pos + Vector3(0.18, 0.745, -0.06), st_wax, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_add_collider(Vector3(0.92, 0.80, 0.76), st_pos + Vector3(0.0, 0.40, 0.0))
 	# Angled existing burgundy leather wingback armchair facing inward
 	var l_arm := _add_prop_sprite("prop_manor_leather_armchair.png", Vector3(-3.36, 0.0, 3.08), 0.98, "bottom", Color(1.06, 1.00, 0.98, 1.0))

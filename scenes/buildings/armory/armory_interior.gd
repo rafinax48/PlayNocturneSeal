@@ -99,14 +99,14 @@ func _build_interior() -> void:
 	var room_d: float = ROOM_Z_MAX - ROOM_Z_MIN
 	var room_cz: float = (ROOM_Z_MIN + ROOM_Z_MAX) * 0.5
 
-	# Tahap 13D-1: neutralize blue stone walls/floor, neutralize overly orange oak decks, shrink carpet runner
-	var floor_stone := _mat_surf("floor_armory_flagstone.png", room_w, room_d, Color(1.16, 1.02, 0.84, 1.0), 0.93)
+	# Final code polish: lift armory luma from 38.6 -> ~46-50 via balanced albedo tint + existing 3 OmniLights (0 new OmniLight3D!)
+	var floor_stone := _mat_surf("floor_armory_flagstone.png", room_w, room_d, Color(1.30, 1.15, 0.96, 1.0), 0.93)
 	floor_stone.metallic_specular = 0.0
-	var deck_oak := _mat_surf("wood_floor_workshop.png", 3.6, 2.4, Color(0.58, 0.66, 0.74, 1.0), 0.92)
+	var deck_oak := _mat_surf("wood_floor_workshop.png", 3.6, 2.4, Color(0.72, 0.80, 0.88, 1.0), 0.92)
 	deck_oak.metallic_specular = 0.0
-	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.84, 0.78, 0.70, 1.0), 0.92)
-	var wall_ashlar := _mat_surf("stone_armory_ashlar.png", room_w, 2.74, Color(1.18, 1.02, 0.84, 1.0), 0.90)
-	var wall_ashlar_side := _mat_surf("stone_armory_ashlar.png", room_d, 2.74, Color(1.14, 0.98, 0.82, 1.0), 0.90)
+	var plinth_mat := _mat_surf("stone_foundation_dark.png", room_w + 1.2, 0.9, Color(0.86, 0.80, 0.72, 1.0), 0.92)
+	var wall_ashlar := _mat_surf("stone_armory_ashlar.png", room_w, 2.74, Color(1.26, 1.10, 0.91, 1.0), 0.90)
+	var wall_ashlar_side := _mat_surf("stone_armory_ashlar.png", room_d, 2.74, Color(1.22, 1.06, 0.88, 1.0), 0.90)
 	var wall_stone_trim := _mat_surf("stone_foundation_dark.png", 4.0, 1.0, Color(0.96, 0.88, 0.78, 1.0), 0.90)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 2.0, Color(0.80, 0.78, 0.76, 1.0), 0.86)
 	var wood_warm := _mat_surf("wood_floor_warm.png", 2.6, 1.0, Color(0.76, 0.72, 0.66, 1.0), 0.84)
@@ -152,10 +152,10 @@ func _build_interior() -> void:
 	# 6. Wrought-Iron Wall Sconces & Standing Iron Corner Lanterns (`lentera besi`)
 	_build_lanterns(iron_mat, fire_mat)
 
-	# 7. Strictly 3 Room OmniLight3D Shadowless (+ 1 player = 4 max <= 8)
-	_add_room_omni(Vector3(-4.15, 2.20, -0.55), Color(1.0, 0.78, 0.46, 1.0), 1.65, 9.2)
-	_add_room_omni(Vector3(0.0, 2.25, -1.65), Color(1.0, 0.80, 0.52, 1.0), 1.72, 9.5)
-	_add_room_omni(Vector3(4.15, 2.20, -0.45), Color(1.0, 0.78, 0.46, 1.0), 1.65, 9.2)
+	# 7. Strictly 3 Room OmniLight3D Shadowless (0 new lights; gently lifted energy/range for ~46-50 luma)
+	_add_room_omni(Vector3(-4.15, 2.20, -0.55), Color(1.0, 0.80, 0.50, 1.0), 1.85, 9.8)
+	_add_room_omni(Vector3(0.0, 2.25, -1.65), Color(1.0, 0.82, 0.55, 1.0), 1.92, 10.0)
+	_add_room_omni(Vector3(4.15, 2.20, -0.45), Color(1.0, 0.80, 0.50, 1.0), 1.85, 9.8)
 
 	_spawn_dust_sparks()
 

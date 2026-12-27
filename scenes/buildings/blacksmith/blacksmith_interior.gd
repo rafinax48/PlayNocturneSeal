@@ -221,8 +221,8 @@ func _build_interior() -> void:
 	_add_prop_sprite("prop_forge_grindstone.png", Vector3(-3.92, 0.0, 1.72), 1.26, "bottom", Color(0.96, 0.94, 0.92, 1.0))
 	_add_collider(Vector3(0.96, 0.95, 0.78), Vector3(-3.92, 0.475, 1.72))
 
-	var rack := _add_prop_sprite("prop_forge_tool_rack.png", Vector3(-5.24, 1.56, 0.08), 0.98, "center", Color(0.96, 0.94, 0.90, 1.0))
-	rack.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	# Straightened front-facing wall tool rack on north stone bay right of hearth (clear of HUD & no 90-deg west-wall skew!)
+	_add_prop_sprite("prop_forge_tool_rack.png", Vector3(1.88, 1.76, -3.86), 1.04, "center", Color(0.98, 0.95, 0.90, 1.0))
 
 	var crate_sw := _add_prop_sprite("prop_forge_scrap_crate.png", Vector3(-4.26, 0.0, 3.04), 1.10, "bottom", Color(0.90, 0.87, 0.84, 1.0))
 	crate_sw.flip_h = true

@@ -216,8 +216,9 @@ func _populate_tavern_props() -> void:
 	# --- ZONA 1: L-Bar & Back-Bar Cellar (6 props + ale spill wear decal) ---
 	# 1. Stacked ale casks behind bar
 	_add_prop_sprite("prop_tavern_bar_kegs.png", Vector3(-3.65, 0.02, -3.52), 1.12, "bottom", Color(0.94, 0.90, 0.86, 1.0))
-	# 2. Colorful bottle shelf on upper back-bar ledge
-	_add_prop_sprite("prop_tavern_bottle_shelf.png", Vector3(-3.30, 1.60, -3.68), 0.92, "bottom", Color(0.98, 0.96, 0.94, 1.0))
+	# 2. Colorful bottle shelf widened ~1.25x to cleanly fill visible upper back-bar shelf alcove
+	var bottle_shelf_sp := _add_prop_sprite("prop_tavern_bottle_shelf.png", Vector3(-3.16, 1.60, -3.68), 0.96, "bottom", Color(1.02, 1.00, 0.96, 1.0))
+	bottle_shelf_sp.scale = Vector3(1.26, 1.0, 1.0)
 	# 3-5. 3 high bar stools along L-bar front (middle stool slightly crooked/asymmetric!)
 	_add_prop_sprite("prop_tavern_bar_stool.png", Vector3(-4.15, 0.0, -1.04), 0.86, "bottom", Color(0.95, 0.92, 0.90, 1.0))
 	var stool_mid := _add_prop_sprite("prop_tavern_bar_stool.png", Vector3(-3.00, 0.0, -0.96), 0.86, "bottom", Color(0.95, 0.92, 0.90, 1.0))
@@ -226,8 +227,8 @@ func _populate_tavern_props() -> void:
 	# 6. Foaming tankard tray on bar top + menu chalkboard on NW wall + damp ale spill decals (Tahap 15A wear!)
 	_add_prop_sprite("prop_tavern_tankard_tray.png", Vector3(-1.95, 1.03, -1.55), 0.56, "bottom", Color(1.0, 0.98, 0.94, 1.0))
 	_add_prop_sprite("prop_tavern_chalkboard.png", Vector3(-1.45, 2.02, -3.86), 0.82, "center", Color(0.95, 0.93, 0.90, 1.0))
-	_add_floor_decal("decal_tavern_ale_spill.png", Vector3(-3.05, 0.015, -0.74), Vector2(1.15, 0.86), 0.62)
-	_add_floor_decal("decal_tavern_ale_spill.png", Vector3(-1.32, 0.015, 1.62), Vector2(0.92, 0.72), 0.50)
+	_add_floor_decal("decal_tavern_ale_spill.png", Vector3(-3.05, 0.015, -0.74), Vector2(1.15, 0.86), 0.30)
+	_add_floor_decal("decal_tavern_ale_spill.png", Vector3(-1.32, 0.015, 1.62), Vector2(0.92, 0.72), 0.24)
 	var mug_wood := _mat_solid(Color(0.36, 0.24, 0.15, 1.0), 0.88)
 	var mug_foam := _mat_solid(Color(0.84, 0.78, 0.66, 1.0), 0.90)
 	_add_box(Vector3(0.11, 0.14, 0.11), Vector3(-3.68, 1.11, -1.54), mug_wood, Vector3(0.0, 22.0, 0.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

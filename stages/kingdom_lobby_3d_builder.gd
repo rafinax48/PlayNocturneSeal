@@ -91,7 +91,7 @@ const BUILDINGS := [
 		"tint": Color(0.93, 0.96, 1.0),
 	},
 	{
-		"id": &"cottage_se", "name": "Toko Roti Malam Otto", "role": "Bakery",
+		"id": &"cottage_se", "name": "Toko Roti Malam Ottilie", "role": "Bakery",
 		"x": 20.6, "y": LOWER_Y, "z_front": 7.4, "door_z": 8.2, "return_z": 9.4,
 		"w": 5.4, "h": 4.4, "d": 3.6, "facade": "facade_timber", "roof": "crimson",
 		"awning": "gold", "balcony": false, "accent": Color(0.98, 0.82, 0.52), "sign": "Bakery",

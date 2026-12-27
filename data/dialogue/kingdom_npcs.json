@@ -31,7 +31,7 @@
     "start": "bard_hello",
     "nodes": {
       "bard_hello": {
-        "speaker": "Lyra",
+        "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "♪ Petikan kecapi di bawah sinar bulan... Ibu kota selalu terasa damai saat malam tiba, meski di luar tembok para yokai berkeliaran.",
         "choices": [
@@ -41,13 +41,13 @@
         ]
       },
       "bard_lore": {
-        "speaker": "Lyra",
+        "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "Konon ada sepuluh segel kuno—dari Midnight Shrine hingga Throne of the Crimson Moon. Setiap alam menyimpan melodi dan penguasanya sendiri.",
         "next": "end"
       },
       "bard_thanks": {
-        "speaker": "Lyra",
+        "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "Terima kasih! Semoga nadaku menemanimu sebelum melangkah ke kegelapan. Tekan [C] kapan saja untuk memeriksa Kartu Guild milikmu.",
         "next": "end"
@@ -101,7 +101,7 @@
     "start": "tavern_hello",
     "nodes": {
       "tavern_hello": {
-        "speaker": "Bram",
+        "speaker": "Brenna",
         "role": "Moonlit Tankard Innkeeper",
         "line": "Selamat datang di penginapan Moonlit Tankard! Malam ini para petualang berkumpul hangat sebelum menembus gerbang utara.",
         "choices": [
@@ -110,9 +110,9 @@
         ]
       },
       "tavern_mood": {
-        "speaker": "Bram",
+        "speaker": "Brenna",
         "role": "Moonlit Tankard Innkeeper",
-        "line": "Tenang dan syahdu. Lentera menyala, Lyra memainkan kecapinya di alun-alun, dan para pedagang masih melayani hingga fajar.",
+        "line": "Tenang dan syahdu. Lentera menyala, Lyon memainkan kecapinya di alun-alun, dan para pedagang masih melayani hingga fajar.",
         "next": "end"
       },
       "end": { "end": true }
@@ -143,7 +143,7 @@
     "start": "lib_hello",
     "nodes": {
       "lib_hello": {
-        "speaker": "Aurelia",
+        "speaker": "Aurel",
         "role": "Royal Librarian",
         "line": "Ssst... selamat datang di Perpustakaan Kerajaan. Arsip kuno kami mencatat sejarah sepuluh segel terkutuk di balik gerbang utara.",
         "choices": [
@@ -152,7 +152,7 @@
         ]
       },
       "lib_secret": {
-        "speaker": "Aurelia",
+        "speaker": "Aurel",
         "role": "Royal Librarian",
         "line": "Di Level 10, Throne of the Crimson Moon, sang Oni Shogun menjaga segel terakhir. Pastikan senjata ofuda dan armor milikmu sudah ditempa tinggi!",
         "next": "end"
@@ -248,16 +248,16 @@
     "start": "otto_hello",
     "nodes": {
       "otto_hello": {
-        "speaker": "Otto",
+        "speaker": "Ottilie",
         "role": "Midnight Baker",
         "line": "Roti gandum hangat baru keluar dari tungku! Pengawal malam dan pedagang pasar selalu mampir ke sini sebelum tengah malam.",
         "choices": [
           { "text": "Aromanya menggugah selera!", "to": "otto_happy" },
-          { "text": "Semangat bekerja, Otto.", "to": "end" }
+          { "text": "Semangat bekerja, Ottilie.", "to": "end" }
         ]
       },
       "otto_happy": {
-        "speaker": "Otto",
+        "speaker": "Ottilie",
         "role": "Midnight Baker",
         "line": "Haha, terima kasih! Kalau habis berburu di dungeon dan pulang selamat, pintu tokoku selalu terbuka hangat untukmu.",
         "next": "end"
@@ -306,7 +306,7 @@
       "cf_hello": {
         "speaker": "Warga Kota",
         "role": "Penduduk Ibu Kota",
-        "line": "Nyanyian Lyra di dekat air mancur tengah malam ini merdu sekali ya! Suasana kota jadi hangat sekali.",
+        "line": "Nyanyian Lyon di dekat air mancur tengah malam ini merdu sekali ya! Suasana kota jadi hangat sekali.",
         "choices": [
           { "text": "Benar sekali, selamat malam!", "to": "end" }
         ]
@@ -338,6 +338,48 @@
         "choices": [
           { "text": "Jangan jalan terlalu jauh ya!", "to": "end" }
         ]
+      },
+      "end": { "end": true }
+    }
+  },
+  "sidewalk_patron_a": {
+    "start": "pa_hello",
+    "nodes": {
+      "pa_hello": {
+        "speaker": "Warga Malam",
+        "role": "Pedagang Keliling",
+        "line": "Selamat malam, Exorcist! Jalanan teras atas cukup ramai malam ini—lampu lentera baru dinyalakan dari kedai Brenna hingga pasar malam.",
+        "choices": [
+          { "text": "Di mana letak toko-toko di kota?", "to": "pa_shops" },
+          { "text": "Selamat berdagang malam ini.", "to": "end" }
+        ]
+      },
+      "pa_shops": {
+        "speaker": "Warga Malam",
+        "role": "Pedagang Keliling",
+        "line": "Pandai Besi Borin dan Tavern ada di sisi barat atas, Aula Guild dan Perpustakaan di timur atas, sedangkan Toko Senjata dan Ramuan ada di teras bawah.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "sidewalk_patron_b": {
+    "start": "pb_hello",
+    "nodes": {
+      "pb_hello": {
+        "speaker": "Penjelajah",
+        "role": "Petualang Kota",
+        "line": "Salam, sesama pemburu! Saya baru saja menukar hasil rampasan di pasar malam dan mendengarkan permainan kecapi Lyon di alun-alun.",
+        "choices": [
+          { "text": "Ada saran sebelum masuk Shrine Dungeon?", "to": "pb_tip" },
+          { "text": "Hati-hati di perjalananmu.", "to": "end" }
+        ]
+      },
+      "pb_tip": {
+        "speaker": "Penjelajah",
+        "role": "Petualang Kota",
+        "line": "Selalu cek misi di Guildmaster Aldric dan tempa senjata di Borin sebelum menantang lantai lebih dalam!",
+        "next": "end"
       },
       "end": { "end": true }
     }

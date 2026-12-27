@@ -345,29 +345,30 @@ func _build_showcase_counter(wood_mat: Material, trim_mat: Material) -> void:
 	glass_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	glass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-	# Main front glass & wood display counter (x = -0.55..+3.85, z = +0.58..+1.22)
-	var c_w: float = 4.40
-	var c_cx: float = 1.65
+	# Lowered waist-high glass & wood display counter (x = +0.05..+3.85, z = +0.58..+1.22, top = 0.82 m)
+	# Leaves an open serving gap at x = -0.48 so Ottilie's full body is clearly visible beside the showcase!
+	var c_w: float = 3.80
+	var c_cx: float = 1.95
 	var c_cz: float = 0.90
-	_add_box(Vector3(c_w, 0.52, 0.68), Vector3(c_cx, 0.26, c_cz), wood_mat)
-	_add_box(Vector3(c_w + 0.06, 0.07, 0.74), Vector3(c_cx, 0.54, c_cz), trim_mat)
-	# Glass upper display box & wooden corner uprights
-	_add_box(Vector3(c_w - 0.14, 0.54, 0.60), Vector3(c_cx, 0.84, c_cz), glass_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(c_w + 0.06, 0.06, 0.72), Vector3(c_cx, 1.12, c_cz), trim_mat)
-	for px in [-2.16, -0.72, 0.72, 2.16]:
-		_add_box(Vector3(0.08, 0.56, 0.08), Vector3(c_cx + px, 0.84, c_cz + 0.30), trim_mat)
-		_add_box(Vector3(0.08, 0.56, 0.08), Vector3(c_cx + px, 0.84, c_cz - 0.30), trim_mat)
-	# Interior display shelves + 4 trays of fresh golden rolls & croissants clearly visible through front glass
-	_add_box(Vector3(c_w - 0.16, 0.05, 0.50), Vector3(c_cx, 0.60, c_cz), wood_mat)
-	for tx in [-0.10, 1.00, 2.12, 3.22]:
-		var tr := _add_prop_sprite("prop_bakery_tray_rolls.png", Vector3(tx, 0.72, c_cz + 0.08), 0.60, "center", false, Color(1.08, 1.02, 0.94, 1.0))
+	_add_box(Vector3(c_w, 0.36, 0.68), Vector3(c_cx, 0.18, c_cz), wood_mat)
+	_add_box(Vector3(c_w + 0.06, 0.05, 0.74), Vector3(c_cx, 0.38, c_cz), trim_mat)
+	# Lowered glass upper display box & wooden corner uprights
+	_add_box(Vector3(c_w - 0.14, 0.38, 0.60), Vector3(c_cx, 0.60, c_cz), glass_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(c_w + 0.06, 0.05, 0.72), Vector3(c_cx, 0.81, c_cz), trim_mat)
+	for px in [-1.86, -0.62, 0.62, 1.86]:
+		_add_box(Vector3(0.08, 0.40, 0.08), Vector3(c_cx + px, 0.60, c_cz + 0.30), trim_mat)
+		_add_box(Vector3(0.08, 0.40, 0.08), Vector3(c_cx + px, 0.60, c_cz - 0.30), trim_mat)
+	# Interior display shelves + 3 trays of fresh golden rolls & croissants clearly visible through front glass
+	_add_box(Vector3(c_w - 0.16, 0.04, 0.50), Vector3(c_cx, 0.43, c_cz), wood_mat)
+	for tx in [0.72, 1.95, 3.18]:
+		var tr := _add_prop_sprite("prop_bakery_tray_rolls.png", Vector3(tx, 0.55, c_cz + 0.08), 0.56, "center", false, Color(1.06, 1.00, 0.92, 1.0))
 		if tr != null:
 			tr.shaded = false
 			tr.rotation_degrees = Vector3(-40.0, 0.0, 0.0)
 	# Small woven bread basket perched on right corner of showcase top
-	_add_prop_sprite("prop_bakery_bread_basket.png", Vector3(3.48, 1.15, c_cz), 0.64, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
+	_add_prop_sprite("prop_bakery_bread_basket.png", Vector3(3.48, 0.84, c_cz), 0.60, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
 
-	_add_collider(Vector3(c_w + 0.20, 1.2, 0.88), Vector3(c_cx, 0.60, c_cz))
+	_add_collider(Vector3(c_w + 0.16, 1.0, 0.86), Vector3(c_cx, 0.50, c_cz))
 
 
 func _build_wood_table(pos: Vector3, size: Vector3, top_mat: Material, leg_mat: Material) -> void:

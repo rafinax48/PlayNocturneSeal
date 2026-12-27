@@ -3,7 +3,7 @@ extends Node3D
 const TEX_DIR := "res://assets/buildings/textures/"
 const PROP_DIR := "res://assets/buildings/props/"
 
-# Royal Library (library) Tahap 9B — 6 Shell Fixes + Full Furnishings, Props & Aurelia
+# Royal Library (library) Tahap 9B — 6 Shell Fixes + Full Furnishings, Props & Aurel
 const ROOM_W := 11.20
 const ROOM_D := 8.40
 const HALF_W := ROOM_W * 0.5   # 5.60

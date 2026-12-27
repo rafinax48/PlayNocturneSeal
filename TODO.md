@@ -77,7 +77,7 @@
 - [x] **(c) Pintu `house_se` diperbesar sedikit (`scenes/buildings/house_se/house_se_exterior.gd`)**:
   - Perbesar sedikit lebar dan tinggi daun pintu Rumah Ksatria Sir Rowan agar proporsinya lebih megah dan sebanding dengan fasad dua lantai.
 
-## Utang Polesan Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
+## Utang Polesan Tahap 7 — Toko Roti Malam Ottilie (`cottage_se`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
 
 - [ ] **(a) Lantai dan dinding samping interior `cottage_se` terlalu gelap (`scenes/buildings/cottage_se/cottage_se_interior.gd`)**:
@@ -87,7 +87,7 @@
 - [x] **(c) Pintu eksterior terlalu ramai (`scenes/buildings/cottage_se/cottage_se_exterior.gd`)**:
   - Sederhanakan ornamen di sekitar/atas pintu eksterior (pita, paku, dan susunan batu lengkung) agar pintu lebih rapi dan tidak penuh sesak. *(Selesai Tahap 13D-2: hapus 13 paku perak & ringkas lengkung batu ke 3 batu ambang rapi).*
 - [ ] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
-  - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan sprite Otto dan konsep.
+  - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan konsep dan karakter aktif.
 
 ## Utang Polesan Tahap 8 — Night Market Hall (`market_hall`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
@@ -146,7 +146,7 @@
 ## TAHAP GANTI ASET NANO BANANA
 *(Daftar terpusat seluruh 130 aset bangunan non-karakter sementara buatan skrip Python PIL yang diganti ulang dengan Nano Banana; 5 sprite NPC lama berstatus DITUTUP karena folder karakter terkunci)*
 
-### Tahap 7 — Toko Roti Malam Otto (`cottage_se`)
+### Tahap 7 — Toko Roti Malam Ottilie (`cottage_se`)
 *(Skrip: `tools/process_otto_and_bakery_props.py`, `tools/generate_bakery_textures.py`)*
 - 9 Prop PIL:
   - [ ] `assets/buildings/props/sign_bakery_wheat_bread.png`

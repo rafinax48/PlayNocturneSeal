@@ -327,7 +327,7 @@ func _paint_all_buildings() -> void:
 	_register_entrance(&"cottage_sw", "Pondok Botani", "Tanaman Malam", Color(0.56, 0.95, 0.74, 1.0), -23, 19, -23, 20)
 
 	_build_medieval_house(19, 15, 7, 5, Vector2i(0, 1), Vector2i(4, 2), 3, false)
-	_register_entrance(&"cottage_se", "Toko Roti Otto", "Roti Malam", Color(0.98, 0.82, 0.52, 1.0), 22, 19, 22, 20)
+	_register_entrance(&"cottage_se", "Toko Roti Ottilie", "Roti Malam", Color(0.98, 0.82, 0.52, 1.0), 22, 19, 22, 20)
 
 
 func _register_entrance(

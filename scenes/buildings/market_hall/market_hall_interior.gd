@@ -106,9 +106,10 @@ func _build_interior() -> void:
 	var wood_wainscot_side := _mat_surf("wood_dark_beams.png", ROOM_D, 0.96, Color(0.70, 0.66, 0.62, 1.0), 0.92)
 	var wood_dark := _mat_surf("wood_dark_beams.png", 2.0, 1.4, Color(0.84, 0.80, 0.76, 1.0), 0.90)
 	var wood_stall := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.82, 0.78, 0.74, 1.0), 0.90)
-	var wood_stall_front := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(1.12, 1.04, 0.92, 1.0), 0.88)
-	var linen_trim := _mat_solid(Color(0.80, 0.72, 0.58, 1.0), 0.94)
-	var vendor_mat := _mat_surf("mat_rush_woven.png", 1.90, 0.95, Color(0.92, 0.88, 0.78, 1.0), 0.98)
+	var wood_stall_front := _mat_surf("wood_floor_warm.png", 2.2, 1.0, Color(0.76, 0.68, 0.56, 1.0), 0.92)
+	var runner_woven := _mat_surf("mat_rush_woven.png", 3.5, 0.6, Color(0.68, 0.58, 0.44, 1.0), 0.96)
+	var vendor_mat := _mat_surf("mat_rush_woven.png", 1.80, 0.90, Color(0.72, 0.64, 0.50, 1.0), 0.98)
+	var backdrop_cloth := _mat_surf("mat_rush_woven.png", 2.2, 1.6, Color(0.66, 0.58, 0.46, 1.0), 0.98)
 	var canopy_mat := _mat_tex_1x1_cull_off("canopy_market_stripes.png", Color(0.88, 0.84, 0.80, 1.0))
 	var rush_mat := _mat_surf("mat_rush_woven.png", 1.80, 0.72, Color(0.76, 0.72, 0.68, 1.0), 0.98)
 	var wall_low := _mat_surf("wood_dark_beams.png", 4.2, 0.44, Color(0.70, 0.66, 0.62, 1.0), 0.94)
@@ -193,25 +194,30 @@ func _build_interior() -> void:
 	# ---------------------------------------------------------
 	var isl_pos := Vector3(0.0, 0.0, 0.10)
 	_build_wood_table(isl_pos, Vector3(3.64, 0.82, 1.66), wood_stall_front, wood_dark)
-	# Warm lightened linen counter apron & top runner + vendor mat behind counter for high contrast against dark cloak (0 new OmniLight3D)
+	# Warm patterned tan woven runner along counter front (NO bright white glare!) + raised vendor duckboard (+0.14 m) & warm cloth backdrop so Pip reads crisply (0 new OmniLight3D)
 	_add_box(Vector3(3.52, 0.44, 0.05), isl_pos + Vector3(0.0, 0.48, 0.82), wood_stall_front, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(3.68, 0.04, 0.24), isl_pos + Vector3(0.0, 0.83, 0.74), linen_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(3.48, 0.14, 0.03), isl_pos + Vector3(0.0, 0.74, 0.85), linen_trim, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box(Vector3(1.90, 0.025, 0.92), Vector3(0.0, 0.015, -1.12), vendor_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	# Taller stepped upper spice display shelf + central timber market gantry beam & hanging lampions
-	_add_box(Vector3(2.86, 0.44, 0.74), isl_pos + Vector3(0.0, 1.04, -0.06), wood_stall_front)
-	_add_box(Vector3(2.94, 0.06, 0.80), isl_pos + Vector3(0.0, 1.28, -0.06), linen_trim)
+	_add_box(Vector3(3.62, 0.035, 0.22), isl_pos + Vector3(0.0, 0.83, 0.74), runner_woven, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(3.48, 0.16, 0.03), isl_pos + Vector3(0.0, 0.72, 0.85), runner_woven, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Raised vendor duckboard platform (+0.14 m) behind center opening so Pip's upper torso & hood stand clearly above the 0.82 m counter
+	_add_box(Vector3(1.60, 0.12, 0.82), Vector3(0.0, 0.06, -1.08), wood_stall_front, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_box(Vector3(1.52, 0.025, 0.74), Vector3(0.0, 0.132, -1.08), vendor_mat, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Subtle warm woven tapestry panel on back wall directly behind Pip for strong dark-cloak silhouette separation
+	_add_box(Vector3(1.86, 1.48, 0.04), Vector3(0.0, 0.96, -HALF_D + 0.12), backdrop_cloth, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Split stepped side spice shelves (leaving open 1.24 m center serving window at y = 0.82 m so Pip is never hidden!)
+	for sx in [-1.06, 1.06]:
+		_add_box(Vector3(0.86, 0.36, 0.68), isl_pos + Vector3(sx, 1.00, -0.06), wood_stall_front)
+		_add_box(Vector3(0.92, 0.05, 0.74), isl_pos + Vector3(sx, 1.20, -0.06), runner_woven)
 	for gx in [-1.58, 1.58]:
 		_add_box(Vector3(0.11, 1.48, 0.11), isl_pos + Vector3(gx, 1.52, -0.10), wood_dark)
 	_add_box(Vector3(3.44, 0.12, 0.14), isl_pos + Vector3(0.0, 2.24, -0.10), wood_dark)
 	_add_emissive_lampion(isl_pos + Vector3(-1.26, 2.00, -0.10), lampion_mat, iron_mat)
 	_add_emissive_lampion(isl_pos + Vector3(1.26, 2.00, -0.10), lampion_mat, iron_mat)
-	# Larger, fuller spice baskets, glass jars & brass balance scale atop elevated island
-	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(-1.14, 0.84, 0.28), 0.84, "bottom", false, Color(1.04, 1.00, 0.94, 1.0))
-	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(0.0, 0.84, 0.34), 0.78, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
-	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(1.14, 0.84, 0.28), 0.84, "bottom", false, Color(1.04, 1.00, 0.94, 1.0))
-	_add_prop_sprite("prop_market_spice_jars.png", isl_pos + Vector3(-0.56, 1.32, -0.04), 0.68, "bottom", false, Color(1.02, 0.98, 0.92, 1.0))
-	_add_prop_sprite("prop_market_jewelry_scale.png", isl_pos + Vector3(0.56, 1.32, -0.04), 0.68, "bottom", false, Color(1.04, 1.00, 0.94, 1.0))
+	# Spice baskets, glass jars & brass balance scale flanking the open center serving gap
+	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(-1.14, 0.84, 0.34), 0.78, "bottom", false, Color(0.96, 0.92, 0.88, 1.0))
+	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(0.0, 0.84, 0.42), 0.56, "bottom", false, Color(0.95, 0.91, 0.86, 1.0))
+	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(1.14, 0.84, 0.34), 0.78, "bottom", false, Color(0.96, 0.92, 0.88, 1.0))
+	_add_prop_sprite("prop_market_spice_jars.png", isl_pos + Vector3(-1.06, 1.24, -0.04), 0.64, "bottom", false, Color(0.96, 0.92, 0.88, 1.0))
+	_add_prop_sprite("prop_market_jewelry_scale.png", isl_pos + Vector3(1.06, 1.24, -0.04), 0.64, "bottom", false, Color(0.98, 0.94, 0.88, 1.0))
 	# Asymmetric floor spice baskets hugging island front corners + Tahap 15A spilled spice dust & post rope wear
 	_add_prop_sprite("prop_market_spice_baskets.png", isl_pos + Vector3(1.38, 0.02, 1.12), 0.62, "bottom", false, Color(1.00, 0.96, 0.92, 1.0))
 	var spice_ochre := _mat_solid(Color(0.56, 0.38, 0.14, 1.0), 0.98)

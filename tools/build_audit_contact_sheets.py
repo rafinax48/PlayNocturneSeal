@@ -30,7 +30,7 @@ BUILDINGS = [
     ("armory", "Royal Armory"),
     ("apothecary", "Alchemist Apothecary"),
     ("house_se", "Rumah Ksatria Sir Rowan"),
-    ("cottage_se", "Toko Roti Malam Otto"),
+    ("cottage_se", "Toko Roti Malam Ottilie"),
 ]
 
 # Active locked character sprites (MC + 13 building NPCs from current pack)
@@ -43,12 +43,12 @@ NPCS = [
     ("Seraphina (Armory)", "assets/sprites/npcs/weapon_merchant.png", "Terkunci", (0, 0, 64, 64)),
     ("Vespera (Apoth.)", "assets/sprites/npcs/alchemist.png", "Terkunci", (0, 0, 64, 64)),
     ("Sir Rowan (Knight)", "assets/sprites/npcs/royal_guard.png", "Terkunci", (0, 0, 64, 64)),
-    ("Otto (Bakery)", "assets/sprites/npcs/baker_girl.png", "Terkunci", (0, 0, 64, 64)),
+    ("Ottilie (Bakery)", "assets/sprites/npcs/baker_girl.png", "Terkunci", (0, 0, 64, 64)),
     ("Pip (Market)", "assets/sprites/npcs/market_merchant.png", "Terkunci", (0, 0, 64, 64)),
-    ("Aurelia (Library)", "assets/sprites/npcs/librarian_boy.png", "Terkunci", (0, 0, 64, 64)),
+    ("Aurel (Library)", "assets/sprites/npcs/librarian_boy.png", "Terkunci", (0, 0, 64, 64)),
     ("Valerian (Manor)", "assets/sprites/npcs/noble_elder.png", "Terkunci", (0, 0, 64, 64)),
     ("Borin (Blacksmith)", "assets/sprites/npcs/blacksmith.png", "Terkunci", (0, 0, 64, 64)),
-    ("Bram (Tavern)", "assets/sprites/npcs/tavern_cashier.png", "Terkunci", (0, 0, 64, 64)),
+    ("Brenna (Tavern)", "assets/sprites/npcs/tavern_cashier.png", "Terkunci", (0, 0, 64, 64)),
     ("Hana (Tavern)", "assets/sprites/npcs/tavern_server.png", "Terkunci", (0, 0, 64, 64)),
 ]
 

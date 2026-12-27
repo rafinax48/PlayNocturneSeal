@@ -48,7 +48,7 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": true,
-		"npc": {"name": "Bram", "role": "Innkeeper · Kasir", "sprite": &"tavern_cashier", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
+		"npc": {"name": "Brenna", "role": "Innkeeper · Kasir", "sprite": &"tavern_cashier", "mode": &"dialogue", "dialogue_id": "tavern_keeper", "accent": Color(0.98, 0.74, 0.44, 1.0)},
 		"extra_npcs": [
 			{"name": "Hana", "role": "Pelayan Bir", "sprite": &"tavern_server", "mode": &"dialogue", "dialogue_id": "tavern_server", "accent": Color(0.98, 0.80, 0.48, 1.0), "pos": Vector3(1.85, 0.0, 3.25)},
 		],
@@ -58,7 +58,7 @@ const BUILDING_DEFS := {
 		"w": 18,
 		"h": 12,
 		"counter": false,
-		"npc": {"name": "Aurelia", "role": "Royal Librarian", "sprite": &"librarian_boy", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.56, 0.88, 0.72, 1.0)},
+		"npc": {"name": "Aurel", "role": "Royal Librarian", "sprite": &"librarian_boy", "mode": &"dialogue", "dialogue_id": "librarian", "accent": Color(0.56, 0.88, 0.72, 1.0)},
 	},
 	&"noble_manor": {
 		"title": "NOBLE MANOR HOUSE",
@@ -96,11 +96,11 @@ const BUILDING_DEFS := {
 		"npc": {"name": "Nona", "role": "Night Botanist", "sprite": &"botanist_nona", "mode": &"dialogue", "dialogue_id": "herbalist_nona", "accent": Color(0.56, 0.95, 0.74, 1.0)},
 	},
 	&"cottage_se": {
-		"title": "TOKO ROTI MALAM OTTO",
+		"title": "TOKO ROTI MALAM OTTILIE",
 		"w": 14,
 		"h": 10,
 		"counter": true,
-		"npc": {"name": "Otto", "role": "Midnight Baker", "sprite": &"baker_girl", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
+		"npc": {"name": "Ottilie", "role": "Midnight Baker", "sprite": &"baker_girl", "mode": &"dialogue", "dialogue_id": "baker_otto", "accent": Color(0.98, 0.82, 0.52, 1.0)},
 	},
 }
 

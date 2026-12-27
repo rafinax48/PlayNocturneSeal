@@ -15,14 +15,14 @@ Explore a nocturnal medieval town where every building features a distinct archi
 | `blacksmith` | Blacksmith Forge | **Borin** — Equipment enhancement forge |
 | `armory` | Royal Armory | **Seraphina** — Weapon shop & armory |
 | `apothecary` | Alchemist Apothecary | **Vespera** — Potion & elixir shop |
-| `tavern` | The Moonlit Tankard | **Bram** — Innkeeper & tavern hall |
-| `library` | Royal Library & Archive | **Aurelia** — Royal librarian & archive lore |
+| `tavern` | The Moonlit Tankard | **Brenna** — Innkeeper & tavern hall (+ Hana) |
+| `library` | Royal Library & Archive | **Aurel** — Royal librarian & archive lore |
 | `noble_manor` | Noble Manor House | **Lord Valerian** — Noble estate & lore |
 | `market_hall` | Night Market Hall | **Pip** — Traveling night-market merchant |
 | `cottage_sw` | Pondok Botani | **Nona** — Herbalist cottage & glasshouse conservatory |
 | `house_sw` | Rumah Kerajinan | **Mira** — Woodcraft, weaving & pottery atelier |
 | `house_se` | Rumah Ksatria | **Sir Rowan** — Retired knight's training hall & barracks |
-| `cottage_se` | Toko Roti Malam | **Otto** — Night bakery with domed brick oven |
+| `cottage_se` | Toko Roti Malam Ottilie | **Ottilie** — Night bakery with domed brick oven |
 
 ### Manual-Aim Dark Occult Dungeon (10 Stages)
 - Enter the **Shrine Dungeon Gate** from the capital plaza to challenge **10 progressive stages** with distinct enemy waves, stage visuals, and audio.

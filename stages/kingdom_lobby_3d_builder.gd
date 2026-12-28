@@ -671,23 +671,16 @@ func _build_distant_citadel_backdrop() -> void:
 		Vector3(15.5, 0.0, -25.4),
 		Vector3(22.0, 0.0, -25.0),
 	]
-	var bg_var_a: Dictionary = StreetMeshes.build_tree_variant_parts(0)
-	var bg_var_b: Dictionary = StreetMeshes.build_tree_variant_parts(1)
-	var bg_xfs_a: Array[Transform3D] = []
-	var bg_xfs_b: Array[Transform3D] = []
+	var bg_instances: Array[Dictionary] = []
 	var bg_rng := RandomNumberGenerator.new()
 	bg_rng.seed = StreetMeshes.TREE_SEED + 77
 	for idx_bg in bg_trees.size():
 		var tp: Vector3 = bg_trees[idx_bg]
 		var sc: float = 1.32 + bg_rng.randf_range(-0.06, 0.10)
-		var yaw: float = bg_rng.randf_range(-0.45, 0.45) + (PI if (idx_bg % 2 == 1) else 0.0)
+		var yaw: float = bg_rng.randf_range(-0.28, 0.28)
 		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), tp)
-		if (idx_bg % 2) == 0:
-			bg_xfs_a.append(xf)
-		else:
-			bg_xfs_b.append(xf)
-	StreetMeshes.spawn_zone_multimeshes(bg, "BGTree3D_A", bg_var_a, _street_mats, bg_xfs_a, ["bark", "foliage_b", "foliage_a", "foliage_crown"])
-	StreetMeshes.spawn_zone_multimeshes(bg, "BGTree3D_B", bg_var_b, _street_mats, bg_xfs_b, ["bark", "foliage_b", "foliage_a", "foliage_crown"])
+		bg_instances.append({"xf": xf, "variant": idx_bg % 2, "seed_off": idx_bg + 50})
+	StreetMeshes.spawn_zone_merged_trees(bg, "BGTree3D", bg_instances, _street_mats, false)
 
 	# Soft Harvest Moon high in the background night sky
 	var moon_mat := StandardMaterial3D.new()
@@ -1130,8 +1123,8 @@ func _build_night_trees() -> void:
 	tr.name = "NightOakTrees"
 	add_child(tr)
 
-	# Pilot 3 (Tahap 16B): 12 3D Multi-Tier Night Oaks (2 trunk variants x 3 foliage tiers, seed=16042026)
-	# M5 fixes: rear trees pulled to z=-18.8 (clear of roofs), SE trees separated >= 4.2 m, all >= 2.2 m clear of doors & NPCs
+	# Pilot 3 (Tahap 16B-FIX): 12 Organic 3D Night Oaks (11-12 cards/tree, 2 trunk variants, 3 foliage textures in 1 atlas, seed=16042026)
+	# Merged per compact zone (A+B combined) so only 12 shadow-casting tree meshes exist (bark + 2 core canopy cards), outer foliage shadow OFF
 	var spots: Array[Vector3] = [
 		Vector3(-25.8, UPPER_Y, -13.6),
 		Vector3(25.8, UPPER_Y, -13.6),
@@ -1146,28 +1139,21 @@ func _build_night_trees() -> void:
 		Vector3(25.4, LOWER_Y, 12.8),
 		Vector3(25.4, LOWER_Y, 5.8),
 	]
-	var tree_parts_a: Dictionary = StreetMeshes.build_tree_variant_parts(0)
-	var tree_parts_b: Dictionary = StreetMeshes.build_tree_variant_parts(1)
-	var xfs_a: Array[Transform3D] = []
-	var xfs_b: Array[Transform3D] = []
-
 	var variant_order: Array[int] = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0]
+	var tree_instances: Array[Dictionary] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = StreetMeshes.TREE_SEED
 	for i in spots.size():
 		var pos: Vector3 = spots[i]
-		var sc: float = rng.randf_range(0.95, 1.09)
-		var yaw: float = rng.randf_range(-0.55, 0.55) + (PI * 0.5 if (i % 3 == 1) else 0.0)
+		var sc: float = rng.randf_range(0.94, 1.08)
+		# Keep organic yaw within +-28 deg of camera hemisphere so zero cards turn edge-on while preserving natural variety
+		var yaw: float = rng.randf_range(-0.46, 0.46)
 		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pos)
-		if variant_order[i] == 0:
-			xfs_a.append(xf)
-		else:
-			xfs_b.append(xf)
-		_add_contact_shadow(tr, pos, 2.5 * sc, 2.0 * sc, 0.52)
+		tree_instances.append({"xf": xf, "variant": variant_order[i], "seed_off": i})
+		_add_contact_shadow(tr, pos, 2.4 * sc, 1.9 * sc, 0.50)
 		_add_cylinder_collider(0.42, 2.8, pos + Vector3(0.0, 1.4, 0.0))
 
-	StreetMeshes.spawn_zone_multimeshes(tr, "Tree3D_A", tree_parts_a, _street_mats, xfs_a)
-	StreetMeshes.spawn_zone_multimeshes(tr, "Tree3D_B", tree_parts_b, _street_mats, xfs_b)
+	StreetMeshes.spawn_zone_merged_trees(tr, "Tree3D", tree_instances, _street_mats, true)
 
 
 func _build_foreground_eaves() -> void:

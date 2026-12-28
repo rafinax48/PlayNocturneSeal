@@ -671,8 +671,23 @@ func _build_distant_citadel_backdrop() -> void:
 		Vector3(15.5, 0.0, -25.4),
 		Vector3(22.0, 0.0, -25.0),
 	]
-	for tp in bg_trees:
-		_add_diorama_prop(bg, "prop_night_tree.png", tp, 6.2, tp.x > 0.0, 1.8)
+	var bg_var_a: Dictionary = StreetMeshes.build_tree_variant_parts(0)
+	var bg_var_b: Dictionary = StreetMeshes.build_tree_variant_parts(1)
+	var bg_xfs_a: Array[Transform3D] = []
+	var bg_xfs_b: Array[Transform3D] = []
+	var bg_rng := RandomNumberGenerator.new()
+	bg_rng.seed = StreetMeshes.TREE_SEED + 77
+	for idx_bg in bg_trees.size():
+		var tp: Vector3 = bg_trees[idx_bg]
+		var sc: float = 1.32 + bg_rng.randf_range(-0.06, 0.10)
+		var yaw: float = bg_rng.randf_range(-0.45, 0.45) + (PI if (idx_bg % 2 == 1) else 0.0)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), tp)
+		if (idx_bg % 2) == 0:
+			bg_xfs_a.append(xf)
+		else:
+			bg_xfs_b.append(xf)
+	StreetMeshes.spawn_zone_multimeshes(bg, "BGTree3D_A", bg_var_a, _street_mats, bg_xfs_a, ["bark", "foliage_b", "foliage_a", "foliage_crown"])
+	StreetMeshes.spawn_zone_multimeshes(bg, "BGTree3D_B", bg_var_b, _street_mats, bg_xfs_b, ["bark", "foliage_b", "foliage_a", "foliage_crown"])
 
 	# Soft Harvest Moon high in the background night sky
 	var moon_mat := StandardMaterial3D.new()
@@ -1115,23 +1130,44 @@ func _build_night_trees() -> void:
 	tr.name = "NightOakTrees"
 	add_child(tr)
 
+	# Pilot 3 (Tahap 16B): 12 3D Multi-Tier Night Oaks (2 trunk variants x 3 foliage tiers, seed=16042026)
+	# M5 fixes: rear trees pulled to z=-18.8 (clear of roofs), SE trees separated >= 4.2 m, all >= 2.2 m clear of doors & NPCs
 	var spots: Array[Vector3] = [
-		Vector3(-25.8, UPPER_Y, -13.5),
-		Vector3(25.8, UPPER_Y, -13.5),
-		Vector3(-25.4, UPPER_Y, -3.4),
-		Vector3(25.4, UPPER_Y, -3.4),
-		Vector3(-17.0, UPPER_Y, -17.6),
-		Vector3(17.0, UPPER_Y, -17.6),
-		Vector3(-9.6, UPPER_Y, -17.4),
-		Vector3(9.6, UPPER_Y, -17.4),
-		Vector3(-26.4, LOWER_Y, 9.8),
-		Vector3(25.6, LOWER_Y, 12.6),
+		Vector3(-25.8, UPPER_Y, -13.6),
+		Vector3(25.8, UPPER_Y, -13.6),
+		Vector3(-25.4, UPPER_Y, -4.0),
+		Vector3(25.4, UPPER_Y, -4.0),
+		Vector3(-17.0, UPPER_Y, -18.8),
+		Vector3(17.0, UPPER_Y, -18.8),
+		Vector3(-9.8, UPPER_Y, -18.8),
+		Vector3(9.8, UPPER_Y, -18.8),
+		Vector3(-26.2, LOWER_Y, 10.6),
 		Vector3(-26.2, LOWER_Y, 5.2),
-		Vector3(25.2, LOWER_Y, 13.8),
+		Vector3(25.4, LOWER_Y, 12.8),
+		Vector3(25.4, LOWER_Y, 5.8),
 	]
+	var tree_parts_a: Dictionary = StreetMeshes.build_tree_variant_parts(0)
+	var tree_parts_b: Dictionary = StreetMeshes.build_tree_variant_parts(1)
+	var xfs_a: Array[Transform3D] = []
+	var xfs_b: Array[Transform3D] = []
+
+	var variant_order: Array[int] = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = StreetMeshes.TREE_SEED
 	for i in spots.size():
-		var h: float = 4.2 + float(i % 3) * 0.32
-		_add_diorama_prop(tr, "prop_night_tree.png", spots[i], h, (i % 2) == 1, 2.2)
+		var pos: Vector3 = spots[i]
+		var sc: float = rng.randf_range(0.95, 1.09)
+		var yaw: float = rng.randf_range(-0.55, 0.55) + (PI * 0.5 if (i % 3 == 1) else 0.0)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pos)
+		if variant_order[i] == 0:
+			xfs_a.append(xf)
+		else:
+			xfs_b.append(xf)
+		_add_contact_shadow(tr, pos, 2.5 * sc, 2.0 * sc, 0.52)
+		_add_cylinder_collider(0.42, 2.8, pos + Vector3(0.0, 1.4, 0.0))
+
+	StreetMeshes.spawn_zone_multimeshes(tr, "Tree3D_A", tree_parts_a, _street_mats, xfs_a)
+	StreetMeshes.spawn_zone_multimeshes(tr, "Tree3D_B", tree_parts_b, _street_mats, xfs_b)
 
 
 func _build_foreground_eaves() -> void:

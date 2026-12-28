@@ -87,7 +87,8 @@ static func build_materials() -> Dictionary:
 		fm.albedo_color = fs["col"] as Color
 		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		fm.alpha_scissor_threshold = 0.45
-		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.cull_mode = BaseMaterial3D.CULL_BACK
+		fm.disable_receive_shadows = true
 		fm.roughness = 0.88
 		fm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		mats[str(fs["key"])] = fm
@@ -96,7 +97,13 @@ static func build_materials() -> Dictionary:
 
 
 static func zone_key_for_pos(pos: Vector3) -> String:
+	if pos.z < -22.0:
+		return "BG_W" if pos.x < 0.0 else "BG_E"
 	var row: String = "N" if pos.z < 1.0 else "S"
+	if row == "N" and pos.z < -16.2:
+		return "NW_REAR" if pos.x < 0.0 else "NE_REAR"
+	if row == "N" and absf(pos.x) > 21.0:
+		return "NW_EDGE" if pos.x < 0.0 else "NE_EDGE"
 	if row == "S" and pos.x < 0.0:
 		return "SW_OUT" if pos.x < -12.0 else "SW_IN"
 	return "%s%s" % [row, "W" if pos.x < 0.0 else "E"]
@@ -389,4 +396,266 @@ static func build_bench_parts() -> Dictionary:
 		"iron": st_iron.commit(),
 		"oak": st_oak.commit(),
 		"brass": st_brass.commit(),
+	}
+
+
+# ==============================================================================
+# PILOT 3: 3D MULTI-TIER NIGHT OAK TREES (2 Trunk Variants x 3 Vertical Foliage Tiers)
+# - Uses transferred canopy-dome normals so overlapping foliage cards shade as ONE lush 3D volume (zero flat card-fan seams!)
+# - 24-26 multi-pitch foliage cards across 3 vertical tiers using 3 Nano Banana foliage clusters (b / a / crown)
+# - Deterministic RNG anchored to TREE_SEED (16042026)
+# ==============================================================================
+static func _add_limb_st(st: SurfaceTool, p_start: Vector3, p_end: Vector3, r_start: float, r_end: float, sides: int = 6) -> void:
+	var dir: Vector3 = p_end - p_start
+	var length: float = dir.length()
+	if length < 0.01:
+		return
+	var axis_y: Vector3 = dir / length
+	var ref_up := Vector3.FORWARD if absf(axis_y.dot(Vector3.UP)) > 0.92 else Vector3.UP
+	var axis_x: Vector3 = ref_up.cross(axis_y).normalized()
+	var axis_z: Vector3 = axis_y.cross(axis_x).normalized()
+	var avg_circ: float = TAU * (r_start + r_end) * 0.5
+	var u_total: float = maxf(0.18, avg_circ / TILE_METERS)
+	var v_total: float = length / TILE_METERS
+
+	for i in sides:
+		var a0: float = float(i) / float(sides) * TAU
+		var a1: float = float(i + 1) / float(sides) * TAU
+		var d0: Vector3 = axis_x * cos(a0) + axis_z * sin(a0)
+		var d1: Vector3 = axis_x * cos(a1) + axis_z * sin(a1)
+		var q0: Vector3 = p_start + d0 * r_start
+		var q1: Vector3 = p_start + d1 * r_start
+		var q2: Vector3 = p_end + d1 * r_end
+		var q3: Vector3 = p_end + d0 * r_end
+		var n: Vector3 = (d0 + d1).normalized()
+		var u0: float = float(i) / float(sides) * u_total
+		var u1: float = float(i + 1) / float(sides) * u_total
+		_add_quad(st, q0, q1, q2, q3, Vector2(u0, v_total), Vector2(u1, v_total), Vector2(u1, 0.0), Vector2(u0, 0.0), n)
+
+
+static func _add_trunk_loft_st(st: SurfaceTool, rings: Array[Array], sides: int = 8) -> void:
+	# Continuous multi-ring loft: rings[k] = [center: Vector3, radius: float] — zero seam cracks at bends!
+	var v_accum: float = 0.0
+	for r_i in range(rings.size() - 1):
+		var c0: Vector3 = rings[r_i][0] as Vector3
+		var rad0: float = float(rings[r_i][1])
+		var c1: Vector3 = rings[r_i + 1][0] as Vector3
+		var rad1: float = float(rings[r_i + 1][1])
+		var seg_len: float = maxf(0.01, c1.distance_to(c0))
+		var v0: float = v_accum / TILE_METERS
+		var v1: float = (v_accum + seg_len) / TILE_METERS
+		v_accum += seg_len
+		var u_total: float = maxf(0.35, TAU * (rad0 + rad1) * 0.5 / TILE_METERS)
+		for i in sides:
+			var a0: float = float(i) / float(sides) * TAU
+			var a1: float = float(i + 1) / float(sides) * TAU
+			var p0: Vector3 = c0 + Vector3(cos(a0) * rad0, 0.0, sin(a0) * rad0)
+			var p1: Vector3 = c0 + Vector3(cos(a1) * rad0, 0.0, sin(a1) * rad0)
+			var p2: Vector3 = c1 + Vector3(cos(a1) * rad1, 0.0, sin(a1) * rad1)
+			var p3: Vector3 = c1 + Vector3(cos(a0) * rad1, 0.0, sin(a0) * rad1)
+			var mid_a: float = (a0 + a1) * 0.5
+			var n := Vector3(cos(mid_a), 0.08, sin(mid_a)).normalized()
+			var u0: float = float(i) / float(sides) * u_total
+			var u1: float = float(i + 1) / float(sides) * u_total
+			_add_quad(st, p0, p1, p2, p3, Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1), n)
+
+
+static func _add_foliage_card(
+	st: SurfaceTool,
+	center: Vector3,
+	width: float,
+	height: float,
+	yaw_rad: float,
+	pitch_rad: float,
+	roll_rad: float,
+	canopy_center: Vector3,
+	flip_u: bool = false
+) -> void:
+	var basis := Basis.from_euler(Vector3(pitch_rad, yaw_rad, roll_rad))
+	var hw: float = width * 0.5
+	var hh: float = height * 0.5
+	var p0: Vector3 = center + basis * Vector3(-hw, -hh, 0.0)
+	var p1: Vector3 = center + basis * Vector3(hw, -hh, 0.0)
+	var p2: Vector3 = center + basis * Vector3(hw, hh, 0.0)
+	var p3: Vector3 = center + basis * Vector3(-hw, hh, 0.0)
+
+	# Spherical dome-transferred normals with upward moonlit bias
+	# Emitting explicit front & back faces (with CULL_BACK) preserves the SAME dome normal on BOTH sides -> ZERO black backface slashes!
+	var n0: Vector3 = ((p0 - canopy_center).normalized() + Vector3(0.0, 0.45, 0.0)).normalized()
+	var n1: Vector3 = ((p1 - canopy_center).normalized() + Vector3(0.0, 0.45, 0.0)).normalized()
+	var n2: Vector3 = ((p2 - canopy_center).normalized() + Vector3(0.0, 0.45, 0.0)).normalized()
+	var n3: Vector3 = ((p3 - canopy_center).normalized() + Vector3(0.0, 0.45, 0.0)).normalized()
+
+	var u_left: float = 1.0 if flip_u else 0.0
+	var u_right: float = 0.0 if flip_u else 1.0
+	var uv0 := Vector2(u_left, 1.0)
+	var uv1 := Vector2(u_right, 1.0)
+	var uv2 := Vector2(u_right, 0.0)
+	var uv3 := Vector2(u_left, 0.0)
+
+	# Front face (CW)
+	st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_normal(n3); st.set_uv(uv3); st.add_vertex(p3)
+	st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
+
+	st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_normal(n1); st.set_uv(uv1); st.add_vertex(p1)
+
+	# Back face (opposite winding, SAME upward canopy dome normal -> zero dark backface inversion!)
+	st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_normal(n3); st.set_uv(uv3); st.add_vertex(p3)
+
+	st.set_normal(n0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_normal(n1); st.set_uv(uv1); st.add_vertex(p1)
+	st.set_normal(n2); st.set_uv(uv2); st.add_vertex(p2)
+
+
+static func build_tree_variant_parts(variant_idx: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TREE_SEED + variant_idx * 997
+
+	var st_bark := SurfaceTool.new()
+	st_bark.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_fol_b := SurfaceTool.new()
+	st_fol_b.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_fol_a := SurfaceTool.new()
+	st_fol_a.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_fol_crown := SurfaceTool.new()
+	st_fol_crown.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var canopy_center := Vector3(0.0, 2.75, 0.0)
+	var bough_tips: Array[Vector3] = []
+
+	if variant_idx == 0:
+		# VARIANT A: Sturdy ancient forked night-oak (continuous seamless loft + organic flared roots + 4 spreading limbs)
+		var p_fork := Vector3(0.02, 2.28, 0.02)
+		_add_trunk_loft_st(st_bark, [
+			[Vector3(0.0, 0.0, 0.0), 0.44],
+			[Vector3(-0.02, 0.36, 0.02), 0.33],
+			[Vector3(-0.06, 0.92, 0.04), 0.27],
+			[Vector3(0.04, 1.65, -0.02), 0.22],
+			[p_fork, 0.17],
+		], 8)
+
+		# 4 grounded gnarled root knuckles hugging the trunk base
+		for ri in 4:
+			var ra: float = float(ri) * (TAU * 0.25) + 0.42
+			var r_end := Vector3(cos(ra) * 0.56, -0.02, sin(ra) * 0.56)
+			var r_mid := Vector3(cos(ra) * 0.34, 0.16, sin(ra) * 0.34)
+			var r_top := Vector3(cos(ra) * 0.16, 0.46, sin(ra) * 0.16)
+			_add_limb_st(st_bark, r_end, r_mid, 0.095, 0.12, 5)
+			_add_limb_st(st_bark, r_mid, r_top, 0.12, 0.15, 5)
+
+		# 4 thick primary limbs reaching outward into canopy tiers
+		var limbs: Array[Array] = [
+			[Vector3(-0.02, 1.78, 0.04), Vector3(-1.18, 2.52, 0.42), 0.15, 0.075],
+			[Vector3(0.04, 1.88, -0.02), Vector3(1.16, 2.66, 0.34), 0.15, 0.075],
+			[Vector3(0.02, 2.02, -0.04), Vector3(-0.48, 2.94, -0.96), 0.14, 0.07],
+			[Vector3(0.03, 2.12, 0.04), Vector3(0.62, 3.06, -0.82), 0.13, 0.065],
+			[p_fork, Vector3(-0.14, 3.42, 0.18), 0.13, 0.06],
+			[Vector3(-0.62, 2.18, 0.22), Vector3(-0.98, 2.26, -0.46), 0.09, 0.045],
+			[Vector3(0.60, 2.28, 0.18), Vector3(1.06, 2.38, -0.38), 0.09, 0.045],
+		]
+		for lm in limbs:
+			_add_limb_st(st_bark, lm[0] as Vector3, lm[1] as Vector3, float(lm[2]), float(lm[3]), 5)
+			bough_tips.append(lm[1] as Vector3)
+	else:
+		# VARIANT B: Wind-swept asymmetric leaning night-oak (continuous seamless S-curve loft + wide reaching side bough)
+		canopy_center = Vector3(0.18, 2.68, 0.02)
+		var p_fork := Vector3(0.14, 2.22, 0.04)
+		_add_trunk_loft_st(st_bark, [
+			[Vector3(0.0, 0.0, 0.0), 0.45],
+			[Vector3(0.08, 0.34, 0.02), 0.34],
+			[Vector3(0.18, 0.86, 0.05), 0.27],
+			[Vector3(0.26, 1.56, -0.03), 0.21],
+			[p_fork, 0.16],
+		], 8)
+
+		# 3 asymmetric grounded root knuckles
+		for ra in [0.18, 2.25, 4.35]:
+			var r_end := Vector3(cos(ra) * 0.58, -0.02, sin(ra) * 0.52)
+			var r_mid := Vector3(cos(ra) * 0.35 + 0.04, 0.18, sin(ra) * 0.33)
+			var r_top := Vector3(cos(ra) * 0.17 + 0.06, 0.48, sin(ra) * 0.15)
+			_add_limb_st(st_bark, r_end, r_mid, 0.10, 0.13, 5)
+			_add_limb_st(st_bark, r_mid, r_top, 0.13, 0.15, 5)
+
+		var limbs_b: Array[Array] = [
+			[Vector3(0.22, 1.58, 0.02), Vector3(1.04, 2.34, 0.34), 0.15, 0.07],
+			[Vector3(0.16, 1.82, 0.04), Vector3(-0.92, 2.58, 0.38), 0.14, 0.068],
+			[Vector3(0.18, 1.98, -0.04), Vector3(0.62, 2.86, -0.80), 0.13, 0.065],
+			[Vector3(0.10, 2.08, -0.03), Vector3(-0.62, 2.94, -0.72), 0.13, 0.062],
+			[p_fork, Vector3(0.20, 3.28, 0.10), 0.12, 0.058],
+			[Vector3(0.72, 1.98, 0.20), Vector3(0.96, 2.18, -0.36), 0.085, 0.042],
+		]
+		for lm in limbs_b:
+			_add_limb_st(st_bark, lm[0] as Vector3, lm[1] as Vector3, float(lm[2]), float(lm[3]), 5)
+			bough_tips.append(lm[1] as Vector3)
+
+	# --- 3 VERTICAL TIERS OF ORGANIC CLUSTERED FOLIAGE VOLUMES (25 cards total, NO flat radial star!) ---
+	# Tier 1: Lower outer boughs (y = 2.08..2.64 m, r = 0.92..1.38 m) -> street_foliage_b (branching boughs)
+	# 9 dome-pitched cards arranged in staggered asymmetric lobes around the lower skirt
+	var t1_count: int = 9
+	for i in t1_count:
+		var ang: float = float(i) / float(t1_count) * TAU + rng.randf_range(-0.18, 0.18)
+		var rad: float = rng.randf_range(0.88, 1.32)
+		var cy: float = 2.24 + rng.randf_range(-0.14, 0.30) + (0.14 if (i % 2 == 0) else -0.06)
+		var pos := Vector3(canopy_center.x * 0.6 + cos(ang) * rad, cy, canopy_center.z + sin(ang) * rad)
+		# Face outward with gentle upward dome tilt (22..36 deg) + organic roll so it reads as solid lush boughs
+		var out_yaw: float = atan2(pos.x - canopy_center.x, pos.z - canopy_center.z) + rng.randf_range(-0.38, 0.38)
+		var pitch: float = deg_to_rad(rng.randf_range(-34.0, -18.0))
+		var roll: float = deg_to_rad(rng.randf_range(-14.0, 14.0))
+		var cw: float = rng.randf_range(1.48, 1.82)
+		var ch: float = rng.randf_range(1.18, 1.46)
+		_add_foliage_card(st_fol_b, pos, cw, ch, out_yaw, pitch, roll, canopy_center, (i % 2) == 1)
+
+	# Tier 2: Mid rounded dome lobes (y = 2.68..3.36 m, r = 0.52..1.02 m) -> street_foliage_a (lush rounded puffs)
+	# 10 overlapping paired dome cards (outer face + cross-angle volume partner so zero edge-on gaps from ANY camera angle!)
+	var t2_count: int = 10
+	for i in t2_count:
+		var ang: float = float(i) / float(t2_count) * TAU + 0.28 + rng.randf_range(-0.16, 0.16)
+		var rad: float = rng.randf_range(0.50, 0.98)
+		var cy: float = 2.94 + rng.randf_range(-0.22, 0.34)
+		var pos := Vector3(canopy_center.x + cos(ang) * rad, cy, canopy_center.z + sin(ang) * rad)
+		# Mix outward-facing and camera-friendly tangential angles so silhouette stays dense & spherical
+		var base_yaw: float = atan2(pos.x - canopy_center.x, pos.z - canopy_center.z)
+		var yaw_off: float = rng.randf_range(-0.45, 0.45) if (i % 2 == 0) else rng.randf_range(0.55, 0.95) * (1.0 if (i % 4 == 1) else -1.0)
+		var pitch: float = deg_to_rad(rng.randf_range(-40.0, -16.0))
+		var roll: float = deg_to_rad(rng.randf_range(-16.0, 16.0))
+		var cw: float = rng.randf_range(1.52, 1.88)
+		var ch: float = rng.randf_range(1.32, 1.62)
+		_add_foliage_card(st_fol_a, pos, cw, ch, base_yaw + yaw_off, pitch, roll, canopy_center, (i % 2) == 0)
+
+	# Tier 3: Upper moonlit crown tuft (y = 3.42..4.05 m, r = 0.14..0.58 m) -> street_foliage_crown
+	# 6 rounded crown puffs pitched softly toward the sky dome (no edge-on knife slices!)
+	var t3_specs: Array[Array] = [
+		[Vector3(0.00, 3.84, 0.12), 1.66, 1.38, 0.05, -26.0, 4.0],
+		[Vector3(-0.46, 3.56, 0.34), 1.48, 1.26, -0.45, -30.0, -8.0],
+		[Vector3(0.48, 3.60, 0.28), 1.50, 1.28, 0.48, -28.0, 10.0],
+		[Vector3(-0.34, 3.64, -0.42), 1.46, 1.26, -2.55, -32.0, 6.0],
+		[Vector3(0.38, 3.58, -0.38), 1.44, 1.24, 2.58, -30.0, -6.0],
+		[Vector3(0.04, 3.92, -0.04), 1.52, 1.30, 0.12, -52.0, -4.0],
+	]
+	for idx_c in t3_specs.size():
+		var sp: Array = t3_specs[idx_c]
+		var off: Vector3 = sp[0] as Vector3
+		var cpos := Vector3(canopy_center.x + off.x + rng.randf_range(-0.08, 0.08), off.y + rng.randf_range(-0.06, 0.08), canopy_center.z + off.z)
+		_add_foliage_card(
+			st_fol_crown,
+			cpos,
+			float(sp[1]),
+			float(sp[2]),
+			float(sp[3]) + rng.randf_range(-0.15, 0.15),
+			deg_to_rad(float(sp[4])),
+			deg_to_rad(float(sp[5])),
+			canopy_center,
+			(idx_c % 2) == 1
+		)
+
+	return {
+		"bark": st_bark.commit(),
+		"foliage_b": st_fol_b.commit(),
+		"foliage_a": st_fol_a.commit(),
+		"foliage_crown": st_fol_crown.commit(),
 	}

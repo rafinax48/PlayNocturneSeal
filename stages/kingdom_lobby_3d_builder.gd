@@ -2,6 +2,7 @@ extends Node3D
 
 const TEX_DIR := "res://assets/textures/hd2d/"
 const PerfOpt := preload("res://scenes/buildings/_shared/building_perf_optimizer.gd")
+const StreetMeshes := preload("res://stages/kingdom_street_3d_meshes.gd")
 
 const UPPER_Y := 0.0
 const LOWER_Y := -1.2
@@ -100,6 +101,7 @@ const BUILDINGS := [
 ]
 
 var _mats: Dictionary = {}
+var _street_mats: Dictionary = {}
 var _motes: Array[Dictionary] = []
 var _mist_wisps: Array[Dictionary] = []
 var _flame_nodes: Array[Dictionary] = []
@@ -111,6 +113,7 @@ var _collider_body: StaticBody3D
 
 func _ready() -> void:
 	_init_materials()
+	_street_mats = StreetMeshes.build_materials()
 	_collider_body = StaticBody3D.new()
 	_collider_body.name = "CityColliders"
 	_collider_body.collision_layer = 1
@@ -908,43 +911,61 @@ func _build_fountain() -> void:
 	_collider_body.add_child(cs)
 
 
+func _add_cylinder_collider(radius: float, height: float, pos: Vector3) -> void:
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = pos
+	_collider_body.add_child(cs)
+
+
 func _build_streetlamps_and_braziers() -> void:
 	var lamps_root := Node3D.new()
 	lamps_root.name = "StreetlampsAndBraziers"
 	add_child(lamps_root)
 
-	# City light budget: 4 Upper + 3 Lower active OmniLight3Ds (<= 8 OmniLight3D per mesh even with Fountain/Gate/NightMarket)
+	# Pilot 1 (Tahap 16B): 9 3D wrought-iron streetlamps batched per compact zone (AABB <= 14 m)
+	# Relocations: M1 (clear center lower promenade -> flanking pair at +-3.35), M4 (upper curb z=-11.12 clear of NPCs & doors)
+	# Light budget: EXACTLY 7 OmniLight3Ds (4 upper + 3 lower; central pair shares 1 centered OmniLight) -> 24 total town lights (+0)
 	var placements: Array[Dictionary] = [
-		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-9.8, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(9.9, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+		{"pos": Vector3(-17.0, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(-10.35, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(10.45, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(17.0, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(-17.0, LOWER_Y, 8.85), "light": true, "energy": 1.65, "light_off": Vector3(0.0, 2.55, 0.45)},
+		{"pos": Vector3(-3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
+		{"pos": Vector3(3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
+		{"pos": Vector3(17.0, LOWER_Y, 8.85), "light": true, "energy": 1.65, "light_off": Vector3(0.0, 2.55, 0.45)},
+		{"pos": Vector3(-24.2, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
 	]
 
+	var lamp_parts: Dictionary = StreetMeshes.build_streetlamp_parts()
+	var lamp_xfs: Array[Transform3D] = []
 	var halo_tex := _load_tex("soft_glow.png")
+
 	for p in placements:
-		var pos: Vector3 = p["pos"]
-		_add_diorama_prop(lamps_root, "prop_streetlamp.png", pos, 2.45, false, 0.95)
-		# Warm lantern halo around streetlamp head + two-layer ground light pool
+		var pos: Vector3 = p["pos"] as Vector3
+		lamp_xfs.append(Transform3D(Basis.IDENTITY, pos))
+		_add_cylinder_collider(0.22, 2.8, pos + Vector3(0.0, 1.4, 0.0))
+		_add_contact_shadow(lamps_root, pos, 0.95, 0.85, 0.52)
+
 		if halo_tex != null:
 			var halo := Sprite3D.new()
 			halo.texture = halo_tex
 			halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			halo.pixel_size = 0.016
-			halo.modulate = Color(1.0, 0.72, 0.28, 0.42)
-			halo.position = pos + Vector3(0.0, 2.28, 0.06)
+			halo.pixel_size = 0.015
+			halo.modulate = Color(1.0, 0.72, 0.28, 0.40)
+			halo.position = pos + Vector3(0.0, 2.40, 0.06)
 			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			lamps_root.add_child(halo)
-		_add_ground_glow_pool(lamps_root, pos, 6.2, Color(1.0, 0.68, 0.24, 0.42))
-		_add_ground_glow_pool(lamps_root, pos, 3.2, Color(1.0, 0.78, 0.34, 0.34))
+		_add_ground_glow_pool(lamps_root, pos, 5.8, Color(1.0, 0.68, 0.24, 0.38))
+		_add_ground_glow_pool(lamps_root, pos, 3.0, Color(1.0, 0.78, 0.34, 0.30))
 
 		if bool(p["light"]):
 			var om := OmniLight3D.new()
-			om.position = pos + Vector3(0.0, 2.35, 0.45)
+			om.position = pos + (p["light_off"] as Vector3)
 			om.light_color = Color(1.0, 0.74, 0.38, 1.0)
 			om.light_energy = float(p["energy"])
 			om.omni_range = 6.8
@@ -952,14 +973,27 @@ func _build_streetlamps_and_braziers() -> void:
 			om.shadow_enabled = false
 			lamps_root.add_child(om)
 
-	# Crafted stone-and-iron standing lanterns flanking stairs, gate, and courtyard (replaces round yellow blobs)
+	# Shared 7th OmniLight centered between the flanking lower-promenade lamps (M1 clear center, preserves 24 total)
+	var center_lower_om := OmniLight3D.new()
+	center_lower_om.position = Vector3(0.0, LOWER_Y + 2.55, 9.35)
+	center_lower_om.light_color = Color(1.0, 0.74, 0.38, 1.0)
+	center_lower_om.light_energy = 1.75
+	center_lower_om.omni_range = 7.0
+	center_lower_om.omni_attenuation = 1.20
+	center_lower_om.shadow_enabled = false
+	lamps_root.add_child(center_lower_om)
+
+	StreetMeshes.spawn_zone_multimeshes(lamps_root, "Lamp3D", lamp_parts, _street_mats, lamp_xfs, ["glass"])
+
+	# Crafted stone-and-iron standing lanterns (M2: paired lower promenade; M8: nudged upper stairs & gate clear of Sir Gareth)
 	var lanterns: Array[Vector3] = [
-		Vector3(-3.5, UPPER_Y, -1.3),
-		Vector3(3.5, UPPER_Y, -1.3),
-		Vector3(-3.7, UPPER_Y, -16.6),
-		Vector3(3.7, UPPER_Y, -16.6),
+		Vector3(-3.5, UPPER_Y, -1.65),
+		Vector3(3.5, UPPER_Y, -1.65),
+		Vector3(-2.95, UPPER_Y, -17.85),
+		Vector3(2.95, UPPER_Y, -17.85),
 		Vector3(16.5, UPPER_Y, -5.0),
-		Vector3(3.1, LOWER_Y, 10.8),
+		Vector3(-3.1, LOWER_Y, 11.65),
+		Vector3(3.1, LOWER_Y, 11.65),
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)

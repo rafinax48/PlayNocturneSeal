@@ -1038,12 +1038,26 @@ func _build_plaza_life() -> void:
 	life.name = "PlazaVillageProps"
 	add_child(life)
 
-	# Stone benches flanking central fountain promenade
-	var bench_xs: Array[float] = [-3.8, 3.8]
-	for bx in bench_xs:
-		_add_box_mesh(life, Vector3(0.65, 0.38, 1.85), Vector3(bx, UPPER_Y + 0.19, -5.8), _mats["trim_stone"])
-		_add_box_mesh(life, Vector3(0.55, 0.08, 1.95), Vector3(bx, UPPER_Y + 0.42, -5.8), _mats["wood"])
-		_add_box_collider(Vector3(0.70, 0.8, 1.95), Vector3(bx, UPPER_Y + 0.4, -5.8))
+	# Pilot 2 (Tahap 16B): 4 3D wrought-iron & oak plaza benches batched per compact zone (AABB <= 15 m)
+	# 2 flanking central fountain + 1 upper-west plaza (fills M8 void) + 1 lower-west plaza (balances lower terrace)
+	var bench_specs: Array[Dictionary] = [
+		{"pos": Vector3(-3.8, UPPER_Y, -5.8), "yaw": 90.0},
+		{"pos": Vector3(3.8, UPPER_Y, -5.8), "yaw": -90.0},
+		{"pos": Vector3(-14.8, UPPER_Y, -5.8), "yaw": 0.0},
+		{"pos": Vector3(-14.2, LOWER_Y, 12.4), "yaw": 180.0},
+	]
+	var bench_parts: Dictionary = StreetMeshes.build_bench_parts()
+	var bench_xfs: Array[Transform3D] = []
+	for bs in bench_specs:
+		var bpos: Vector3 = bs["pos"] as Vector3
+		var byaw: float = deg_to_rad(float(bs["yaw"]))
+		bench_xfs.append(Transform3D(Basis(Vector3.UP, byaw), bpos))
+		var is_ns: bool = absf(sin(byaw)) > 0.7
+		var sh_w: float = 0.95 if is_ns else 2.15
+		var sh_d: float = 2.15 if is_ns else 0.95
+		_add_contact_shadow(life, bpos, sh_w, sh_d, 0.50)
+		_add_box_collider(Vector3(1.94, 0.86, 0.72), bpos + Vector3(0.0, 0.43, 0.0), Vector3(0.0, byaw, 0.0))
+	StreetMeshes.spawn_zone_multimeshes(life, "Bench3D", bench_parts, _street_mats, bench_xfs)
 
 	# Outdoor plaza wooden tables & stools (kept clear of Guild Hall foreground sightline)
 	var table_spots: Array[Vector3] = [

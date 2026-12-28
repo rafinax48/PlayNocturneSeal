@@ -321,3 +321,72 @@ static func build_streetlamp_parts() -> Dictionary:
 		"brass": st_brass.commit(),
 		"glass": st_glass.commit(),
 	}
+
+
+# ==============================================================================
+# PILOT 2: 3D WROUGHT-IRON & OAK PLAZA BENCH (~124 tris, 1.90 x 0.86 x 0.68 m)
+# Local front faces +Z (backrest on -Z side)
+# ==============================================================================
+static func build_bench_parts() -> Dictionary:
+	var st_stone := SurfaceTool.new()
+	st_stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_iron := SurfaceTool.new()
+	st_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_oak := SurfaceTool.new()
+	st_oak.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_brass := SurfaceTool.new()
+	st_brass.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	# 1. Carved stone foot pads anchoring the 4 iron feet
+	for sx in [-0.76, 0.76]:
+		for sz in [-0.24, 0.22]:
+			add_box_st(st_stone, Vector3(0.14, 0.06, 0.14), Vector3(sx, 0.03, sz))
+
+	# 2. Wrought-iron end frames (left & right) + central under-seat spine
+	for sx in [-0.76, 0.76]:
+		# Front & rear legs
+		add_box_st(st_iron, Vector3(0.065, 0.42, 0.065), Vector3(sx, 0.25, 0.21))
+		add_box_st(st_iron, Vector3(0.065, 0.42, 0.065), Vector3(sx, 0.25, -0.22))
+		# Lower stretcher & seat frame rail
+		add_box_st(st_iron, Vector3(0.055, 0.055, 0.46), Vector3(sx, 0.17, -0.005))
+		add_box_st(st_iron, Vector3(0.065, 0.06, 0.54), Vector3(sx, 0.43, -0.005))
+		# Diagonal cast-iron brace inside leg frame
+		add_box_st(st_iron, Vector3(0.04, 0.32, 0.04), Vector3(sx, 0.30, 0.0), Vector3(44.0, 0.0, 0.0))
+		# Angled backrest stile (-12 deg backward)
+		add_box_st(st_iron, Vector3(0.06, 0.48, 0.055), Vector3(sx, 0.65, -0.265), Vector3(-12.0, 0.0, 0.0))
+		# Raised scrolled armrest + front vertical support
+		add_box_st(st_iron, Vector3(0.06, 0.19, 0.055), Vector3(sx, 0.53, 0.21))
+		add_box_st(st_iron, Vector3(0.075, 0.055, 0.50), Vector3(sx, 0.635, -0.02))
+
+	# Central iron under-seat & backrest strap + longitudinal lower tie rod
+	add_box_st(st_iron, Vector3(0.055, 0.055, 0.48), Vector3(0.0, 0.42, -0.01))
+	add_box_st(st_iron, Vector3(0.05, 0.44, 0.045), Vector3(0.0, 0.64, -0.26), Vector3(-12.0, 0.0, 0.0))
+	add_box_st(st_iron, Vector3(1.54, 0.045, 0.045), Vector3(0.0, 0.20, -0.14))
+
+	# 3. Three bevel-spaced medieval oak seat planks (y ~ 0.47 m)
+	var seat_zs: Array[float] = [0.18, 0.015, -0.15]
+	for i in seat_zs.size():
+		add_box_st(
+			st_oak,
+			Vector3(1.90, 0.052, 0.145),
+			Vector3(0.0, 0.475 - float(i) * 0.006, seat_zs[i]),
+			Vector3(-3.0, 0.0, 0.0),
+			Vector2(0.0, float(i) * 0.25)
+		)
+
+	# 4. Two angled medieval oak backrest planks (y = 0.65 & 0.81 m, tilted -12 deg)
+	add_box_st(st_oak, Vector3(1.90, 0.13, 0.048), Vector3(0.0, 0.65, -0.245), Vector3(-12.0, 0.0, 0.0), Vector2(0.12, 0.0))
+	add_box_st(st_oak, Vector3(1.90, 0.135, 0.048), Vector3(0.0, 0.81, -0.28), Vector3(-12.0, 0.0, 0.0), Vector2(0.36, 0.25))
+
+	# 5. Aged brass rivet studs & armrest front finials
+	for sx in [-0.76, 0.76]:
+		add_box_st(st_brass, Vector3(0.085, 0.07, 0.07), Vector3(sx, 0.638, 0.235))
+		add_box_st(st_brass, Vector3(0.05, 0.04, 0.055), Vector3(sx, 0.81, -0.255))
+		add_box_st(st_brass, Vector3(0.05, 0.04, 0.055), Vector3(sx, 0.65, -0.22))
+
+	return {
+		"stone": st_stone.commit(),
+		"iron": st_iron.commit(),
+		"oak": st_oak.commit(),
+		"brass": st_brass.commit(),
+	}

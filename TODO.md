@@ -338,4 +338,7 @@
 - [x] **`armory` interior (luma `38.6`):** dinaikkan ke rentang ~45–50 lewat tint material & 3 `OmniLight3D` eksisting (0 lampu baru) tanpa menghilangkan suasana benteng batu.
 - [x] **`noble_manor` interior (`prop_manor_table_feast`):** ditata ulang menjadi 1 piring jamuan utama di tengah taplak meja makan (bebas lampu gantung), menghilangkan duplikat di bawah lampu gantung dan di meja sudut kecil.
 
+## UTANG TERBUKA — Performa Kota
+- [ ] **FPS Kota `52,6 FPS` (audit 03:54 WIB, aplikasi latar aktif):** Tercatat rata-rata 4 titik kota `52,6 FPS` (min `39,3 FPS`, `392` draw calls) pada audit 03:54 WIB saat `brave`, `RobloxPlayerBeta`, dan `MsMpEng` aktif di latar. Jangan bereksperimen optimasi baru untuk sementara (referensi kondisi bersih 06:09 WIB: `60,13 FPS` rata-rata / `59,9` min; pasca-polesan: `58,9 FPS` rata-rata / `55,4` min pada `392` draw calls).
+
 

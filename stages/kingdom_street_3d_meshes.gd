@@ -89,6 +89,24 @@ static func build_materials() -> Dictionary:
 	fol_atlas.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mats["foliage_atlas"] = fol_atlas
 
+	# Shared batched contact-shadow material (merges all 37 street prop shadows per lot cell -> saves ~27 DC!)
+	var sh_mat := StandardMaterial3D.new()
+	sh_mat.albedo_color = Color(0.01, 0.01, 0.03, 0.50)
+	var glow_tex := load("res://assets/textures/hd2d/soft_glow.png") as Texture2D
+	if glow_tex == null:
+		var gabs := ProjectSettings.globalize_path("res://assets/textures/hd2d/soft_glow.png")
+		if FileAccess.file_exists(gabs):
+			var gimg := Image.load_from_file(gabs)
+			if gimg != null and not gimg.is_empty():
+				glow_tex = ImageTexture.create_from_image(gimg)
+	if glow_tex != null:
+		sh_mat.albedo_texture = glow_tex
+	sh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sh_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sh_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mats["contact_shadow"] = sh_mat
+
 	return mats
 
 
@@ -114,7 +132,7 @@ static func lot_cell_key(pos: Vector3) -> String:
 	if pos.x < -15.5:
 		col = "C0"
 	elif pos.x < -5.0:
-		col = "C1"
+		col = "C1_N" if (row == "N" and pos.z < -7.5) else "C1"
 	elif pos.x <= 5.0:
 		col = "C2"
 	elif pos.x <= 15.5:
@@ -129,10 +147,37 @@ static func _get_cell_bucket(cells: Dictionary, pos: Vector3) -> Dictionary:
 	if not cells.has(ck):
 		var st_op := SurfaceTool.new()
 		st_op.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st_mi := SurfaceTool.new()
+		st_mi.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var st_gl := SurfaceTool.new()
 		st_gl.begin(Mesh.PRIMITIVE_TRIANGLES)
-		cells[ck] = {"opaque": st_op, "glass": st_gl, "has_opaque": false, "has_glass": false}
+		var st_sh := SurfaceTool.new()
+		st_sh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		cells[ck] = {
+			"opaque": st_op,
+			"micro": st_mi,
+			"glass": st_gl,
+			"shadow": st_sh,
+			"has_opaque": false,
+			"has_micro": false,
+			"has_glass": false,
+			"has_shadow": false,
+		}
 	return cells[ck] as Dictionary
+
+
+static func append_contact_shadow_to_cell(cells: Dictionary, world_pos: Vector3, width: float, depth: float) -> void:
+	var b: Dictionary = _get_cell_bucket(cells, world_pos)
+	var st: SurfaceTool = b["shadow"] as SurfaceTool
+	var hx: float = width * 0.5
+	var hz: float = depth * 0.5
+	var y: float = world_pos.y + 0.026
+	var p0 := Vector3(world_pos.x - hx, y, world_pos.z + hz)
+	var p1 := Vector3(world_pos.x + hx, y, world_pos.z + hz)
+	var p2 := Vector3(world_pos.x + hx, y, world_pos.z - hz)
+	var p3 := Vector3(world_pos.x - hx, y, world_pos.z - hz)
+	_add_quad(st, p0, p1, p2, p3, Vector2(0.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, 0.0), Vector2(0.0, 0.0), Vector3.UP)
+	b["has_shadow"] = true
 
 
 static func commit_lot_cells(parent: Node3D, cells: Dictionary, mats: Dictionary) -> void:
@@ -148,6 +193,13 @@ static func commit_lot_cells(parent: Node3D, cells: Dictionary, mats: Dictionary
 			mi.material_override = mats["super_atlas"] as Material
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			parent.add_child(mi)
+		if bool(b["has_micro"]):
+			var mmi := MeshInstance3D.new()
+			mmi.name = "StreetCell_%s_micro" % ck
+			mmi.mesh = (b["micro"] as SurfaceTool).commit()
+			mmi.material_override = mats["super_atlas"] as Material
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parent.add_child(mmi)
 		if bool(b["has_glass"]):
 			var gi := MeshInstance3D.new()
 			gi.name = "StreetCell_%s_glass" % ck
@@ -155,6 +207,13 @@ static func commit_lot_cells(parent: Node3D, cells: Dictionary, mats: Dictionary
 			gi.material_override = mats["glass"] as Material
 			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parent.add_child(gi)
+		if bool(b["has_shadow"]):
+			var si := MeshInstance3D.new()
+			si.name = "StreetCell_%s_shadow" % ck
+			si.mesh = (b["shadow"] as SurfaceTool).commit()
+			si.material_override = mats["contact_shadow"] as Material
+			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parent.add_child(si)
 
 
 # --- SurfaceTool Geometry Primitives (Self-Verifying Godot 4 CW Winding + Super-Atlas UV) ---
@@ -315,55 +374,54 @@ static func _add_glass_frustum_xf(st: SurfaceTool, xf: Transform3D, r_bot: float
 static func append_streetlamp_to_cell(cells: Dictionary, pos: Vector3) -> void:
 	var b: Dictionary = _get_cell_bucket(cells, pos)
 	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
 	var st_g: SurfaceTool = b["glass"] as SurfaceTool
 	var xf := Transform3D(Basis.IDENTITY, pos)
 
-	# Stone plinth (0.00 -> 0.44 m)
-	add_atlas_frustum_xf(st, xf, 0.24, 0.21, 0.00, 0.14, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.20, 0.16, 0.14, 0.38, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.17, 0.12, 0.38, 0.44, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-
-	# Wrought-iron base flange + tapered shaft + crossbar + inward-braced scroll brackets
-	add_atlas_frustum_xf(st, xf, 0.125, 0.088, 0.44, 0.62, 8, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.072, 0.052, 0.62, 2.12, 8, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_box_xf(st, xf, Vector3(0.48, 0.045, 0.045), Vector3(0.0, 1.98, 0.0), SLOT_IRON)
-	add_atlas_box_xf(st, xf, Vector3(0.038, 0.22, 0.038), Vector3(-0.11, 1.89, 0.0), SLOT_IRON, Vector3(0.0, 0.0, 36.0))
-	add_atlas_box_xf(st, xf, Vector3(0.038, 0.22, 0.038), Vector3(0.11, 1.89, 0.0), SLOT_IRON, Vector3(0.0, 0.0, -36.0))
-
-	# Lantern cradle, 4 flared cage ribs, stepped pyramidal hood + finial
+	# Primary shadow-casting mass (plinth + shaft + hood)
+	add_atlas_frustum_xf(st, xf, 0.24, 0.20, 0.00, 0.16, 6, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.166)
+	add_atlas_frustum_xf(st, xf, 0.19, 0.14, 0.16, 0.44, 6, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.166)
+	add_atlas_frustum_xf(st, xf, 0.12, 0.082, 0.44, 0.62, 6, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.166)
+	add_atlas_frustum_xf(st, xf, 0.072, 0.052, 0.62, 2.12, 6, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.166)
 	add_atlas_frustum_xf(st, xf, 0.075, 0.17, 2.10, 2.20, 4, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.25)
-	for ang in [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]:
-		add_atlas_frustum_xf(st, xf, 0.022, 0.020, 2.20, 2.60, 4, SLOT_IRON, Vector3(cos(ang) * 0.145, 0.0, sin(ang) * 0.145), Vector3(cos(ang) * 0.195, 0.0, sin(ang) * 0.195), false, false, 0.0)
 	add_atlas_frustum_xf(st, xf, 0.27, 0.23, 2.58, 2.64, 4, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.25)
 	add_atlas_frustum_xf(st, xf, 0.22, 0.045, 2.64, 2.82, 4, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.25)
-	add_atlas_frustum_xf(st, xf, 0.032, 0.008, 2.82, 2.96, 4, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.25)
 
-	# Aged brass accents
-	add_atlas_frustum_xf(st, xf, 0.092, 0.088, 1.12, 1.18, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.082, 0.086, 2.04, 2.11, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
-	add_atlas_box_xf(st, xf, Vector3(0.06, 0.06, 0.06), Vector3(-0.24, 1.98, 0.0), SLOT_BRASS)
-	add_atlas_box_xf(st, xf, Vector3(0.06, 0.06, 0.06), Vector3(0.24, 1.98, 0.0), SLOT_BRASS)
-	add_atlas_frustum_xf(st, xf, 0.052, 0.032, 2.80, 2.86, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, 0.0)
+	# Fine non-shadowed micro details (crossbar, scroll brackets, 4 thin cage ribs, brass collars & finial)
+	add_atlas_box_xf(st_m, xf, Vector3(0.48, 0.045, 0.045), Vector3(0.0, 1.98, 0.0), SLOT_IRON)
+	add_atlas_box_xf(st_m, xf, Vector3(0.038, 0.22, 0.038), Vector3(-0.11, 1.89, 0.0), SLOT_IRON, Vector3(0.0, 0.0, 36.0))
+	add_atlas_box_xf(st_m, xf, Vector3(0.038, 0.22, 0.038), Vector3(0.11, 1.89, 0.0), SLOT_IRON, Vector3(0.0, 0.0, -36.0))
+	for ang in [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]:
+		add_atlas_frustum_xf(st_m, xf, 0.022, 0.020, 2.20, 2.60, 4, SLOT_IRON, Vector3(cos(ang) * 0.145, 0.0, sin(ang) * 0.145), Vector3(cos(ang) * 0.195, 0.0, sin(ang) * 0.195), false, false, 0.0)
+	add_atlas_frustum_xf(st_m, xf, 0.032, 0.008, 2.82, 2.96, 4, SLOT_IRON, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.25)
+	add_atlas_frustum_xf(st_m, xf, 0.092, 0.088, 1.12, 1.18, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.166)
+	add_atlas_frustum_xf(st_m, xf, 0.082, 0.086, 2.04, 2.11, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.166)
+	add_atlas_box_xf(st_m, xf, Vector3(0.06, 0.06, 0.06), Vector3(-0.24, 1.98, 0.0), SLOT_BRASS)
+	add_atlas_box_xf(st_m, xf, Vector3(0.06, 0.06, 0.06), Vector3(0.24, 1.98, 0.0), SLOT_BRASS)
+	add_atlas_frustum_xf(st_m, xf, 0.052, 0.032, 2.80, 2.86, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, 0.0)
 
-	# Emissive lantern glass
 	_add_glass_frustum_xf(st_g, xf, 0.115, 0.155, 2.21, 2.58, 4, PI * 0.25)
 	b["has_opaque"] = true
+	b["has_micro"] = true
 	b["has_glass"] = true
 
 
 static func append_standing_lantern_to_cell(cells: Dictionary, pos: Vector3) -> void:
 	var b: Dictionary = _get_cell_bucket(cells, pos)
 	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
 	var xf := Transform3D(Basis.IDENTITY, pos)
 
 	add_atlas_box_xf(st, xf, Vector3(0.56, 0.24, 0.56), Vector3(0.0, 0.12, 0.0), SLOT_STONE)
 	add_atlas_box_xf(st, xf, Vector3(0.40, 0.42, 0.40), Vector3(0.0, 0.45, 0.0), SLOT_WET_STONE)
-	add_atlas_box_xf(st, xf, Vector3(0.46, 0.08, 0.46), Vector3(0.0, 0.70, 0.0), SLOT_IRON)
-	for r in [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]:
-		add_atlas_box_xf(st, xf, Vector3(0.05, 0.36, 0.05), Vector3(r.x, 0.91, r.y), SLOT_IRON_DARK)
 	add_atlas_box_xf(st, xf, Vector3(0.52, 0.10, 0.52), Vector3(0.0, 1.12, 0.0), SLOT_IRON)
-	add_atlas_box_xf(st, xf, Vector3(0.26, 0.12, 0.26), Vector3(0.0, 1.22, 0.0), SLOT_BRASS)
+	# Fine cage ribs & cap finial non-shadowed (micro)
+	add_atlas_box_xf(st_m, xf, Vector3(0.46, 0.08, 0.46), Vector3(0.0, 0.70, 0.0), SLOT_IRON)
+	for r in [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]:
+		add_atlas_box_xf(st_m, xf, Vector3(0.05, 0.36, 0.05), Vector3(r.x, 0.91, r.y), SLOT_IRON_DARK)
+	add_atlas_box_xf(st_m, xf, Vector3(0.26, 0.12, 0.26), Vector3(0.0, 1.22, 0.0), SLOT_BRASS)
 	b["has_opaque"] = true
+	b["has_micro"] = true
 
 
 # ==============================================================================
@@ -413,58 +471,224 @@ static func append_bench_to_cell(cells: Dictionary, pos: Vector3, yaw_rad: float
 static func append_plaza_table_to_cell(cells: Dictionary, pos: Vector3) -> void:
 	var b: Dictionary = _get_cell_bucket(cells, pos)
 	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
 	var xf := Transform3D(Basis.IDENTITY, pos)
 
-	# Heavy chamfered oak plank tabletop (1.56 x 0.08 x 0.90 m at y=0.66 m) + indigo-gold woven table runner!
+	# Heavy chamfered oak tabletop + trestle legs (shadow ON)
 	add_atlas_box_xf(st, xf, Vector3(1.56, 0.08, 0.90), Vector3(0.0, 0.66, 0.0), SLOT_OAK)
 	add_atlas_box_xf(st, xf, Vector3(1.44, 0.05, 0.78), Vector3(0.0, 0.595, 0.0), SLOT_DARK_OAK)
-	add_atlas_box_xf(st, xf, Vector3(0.46, 0.014, 0.92), Vector3(0.0, 0.706, 0.0), SLOT_CLOTH_RUNNER, Vector3.ZERO, true)
-	# Corner iron binding brackets & brass rivets on tabletop
-	for sx in [-0.74, 0.74]:
-		for sz in [-0.41, 0.41]:
-			add_atlas_box_xf(st, xf, Vector3(0.11, 0.088, 0.11), Vector3(sx, 0.66, sz), SLOT_IRON_DARK)
-
-	# Heavy dark-oak A-frame trestle legs + lower foot beams + central stretcher beam
 	for sx in [-0.56, 0.56]:
 		add_atlas_box_xf(st, xf, Vector3(0.11, 0.08, 0.76), Vector3(sx, 0.04, 0.0), SLOT_DARK_OAK)
 		add_atlas_box_xf(st, xf, Vector3(0.10, 0.56, 0.11), Vector3(sx, 0.34, -0.22), SLOT_DARK_OAK, Vector3(14.0, 0.0, 0.0))
 		add_atlas_box_xf(st, xf, Vector3(0.10, 0.56, 0.11), Vector3(sx, 0.34, 0.22), SLOT_DARK_OAK, Vector3(-14.0, 0.0, 0.0))
-		add_atlas_box_xf(st, xf, Vector3(0.12, 0.06, 0.14), Vector3(sx, 0.24, 0.0), SLOT_IRON_DARK)
 	add_atlas_box_xf(st, xf, Vector3(1.24, 0.08, 0.09), Vector3(0.0, 0.24, 0.0), SLOT_DARK_OAK)
 
-	# 4 Turned medieval oak stools (2 south + 2 north) with iron ring braces & brass center studs
+	# Runner cloth, corner iron bindings, lantern micro-ribs & stool iron rings (micro: shadow OFF!)
+	add_atlas_box_xf(st_m, xf, Vector3(0.46, 0.014, 0.92), Vector3(0.0, 0.706, 0.0), SLOT_CLOTH_RUNNER, Vector3.ZERO, true)
+	for sx in [-0.74, 0.74]:
+		for sz in [-0.41, 0.41]:
+			add_atlas_box_xf(st_m, xf, Vector3(0.11, 0.088, 0.11), Vector3(sx, 0.66, sz), SLOT_IRON_DARK)
+
+	# 4 Turned medieval oak stools (6-sided lean top in shadow-ON, slender legs & iron rings in micro!)
 	for sx in [-0.46, 0.46]:
 		for sz in [-0.66, 0.66]:
 			var s_off := Vector3(sx, 0.0, sz)
-			add_atlas_frustum_xf(st, xf, 0.22, 0.23, 0.37, 0.43, 8, SLOT_OAK, s_off, s_off, true, true, PI * 0.125)
-			add_atlas_frustum_xf(st, xf, 0.19, 0.18, 0.15, 0.19, 8, SLOT_IRON_DARK, s_off, s_off, false, false, PI * 0.125)
-			# 3 splayed turned stool legs
+			add_atlas_frustum_xf(st, xf, 0.22, 0.23, 0.37, 0.43, 6, SLOT_OAK, s_off, s_off, true, true, PI * 0.166)
+			add_atlas_frustum_xf(st_m, xf, 0.19, 0.18, 0.15, 0.19, 6, SLOT_IRON_DARK, s_off, s_off, false, false, PI * 0.166)
 			for li in 3:
 				var la: float = float(li) * (TAU / 3.0) + (0.5 if sz > 0.0 else -0.5)
 				var b_leg := s_off + Vector3(cos(la) * 0.18, 0.0, sin(la) * 0.18)
 				var t_leg := s_off + Vector3(cos(la) * 0.12, 0.0, sin(la) * 0.12)
-				add_atlas_frustum_xf(st, xf, 0.036, 0.032, 0.00, 0.38, 4, SLOT_DARK_OAK, b_leg, t_leg, false, false, 0.0)
+				add_atlas_frustum_xf(st_m, xf, 0.036, 0.032, 0.00, 0.38, 4, SLOT_DARK_OAK, b_leg, t_leg, false, false, 0.0)
 
-	# Crafted wrought-iron mini tabletop lantern cage (candle glass added separately to _flame_nodes)
-	add_atlas_box_xf(st, xf, Vector3(0.20, 0.04, 0.20), Vector3(0.0, 0.725, 0.0), SLOT_IRON)
+	# Tabletop lantern cage (micro: shadow OFF!)
+	add_atlas_box_xf(st_m, xf, Vector3(0.20, 0.04, 0.20), Vector3(0.0, 0.725, 0.0), SLOT_IRON)
 	for rx in [-0.07, 0.07]:
 		for rz in [-0.07, 0.07]:
-			add_atlas_box_xf(st, xf, Vector3(0.022, 0.16, 0.022), Vector3(rx, 0.82, rz), SLOT_IRON_DARK)
-	add_atlas_box_xf(st, xf, Vector3(0.22, 0.045, 0.22), Vector3(0.0, 0.91, 0.0), SLOT_IRON)
-	add_atlas_box_xf(st, xf, Vector3(0.11, 0.05, 0.11), Vector3(0.0, 0.955, 0.0), SLOT_BRASS)
+			add_atlas_box_xf(st_m, xf, Vector3(0.022, 0.16, 0.022), Vector3(rx, 0.82, rz), SLOT_IRON_DARK)
+	add_atlas_box_xf(st_m, xf, Vector3(0.22, 0.045, 0.22), Vector3(0.0, 0.91, 0.0), SLOT_IRON)
+	add_atlas_box_xf(st_m, xf, Vector3(0.11, 0.05, 0.11), Vector3(0.0, 0.955, 0.0), SLOT_BRASS)
 
 	b["has_opaque"] = true
+	b["has_micro"] = true
+
+
+# ==============================================================================
+# TAHAP 16C-2: MARKET STALLS (x4), THEMATIC BARRELS & CRATES (x13), CARTS (x2), TERRACE RAILINGS
+# All merged into Super-Atlas per-lot cells (opaque shadow ON + micro shadow OFF) -> 0 DC bloat!
+# ==============================================================================
+static func append_market_stall_to_cell(cells: Dictionary, pos: Vector3, yaw_rad: float, variant_idx: int) -> void:
+	var b: Dictionary = _get_cell_bucket(cells, pos)
+	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
+	var xf := Transform3D(Basis(Vector3.UP, yaw_rad), pos)
+
+	# 4 corner dark-oak posts (front 2.02m, rear 1.76m for pitched canopy)
+	for sx in [-0.74, 0.74]:
+		add_atlas_box_xf(st, xf, Vector3(0.095, 2.02, 0.095), Vector3(sx, 1.01, 0.36), SLOT_DARK_OAK)
+		add_atlas_box_xf(st, xf, Vector3(0.095, 1.76, 0.095), Vector3(sx, 0.88, -0.36), SLOT_DARK_OAK)
+		# Side roof rafters
+		add_atlas_box_xf(st_m, xf, Vector3(0.07, 0.08, 1.02), Vector3(sx, 1.90, 0.0), SLOT_DARK_OAK, Vector3(-16.0, 0.0, 0.0))
+
+	# Front/rear horizontal header beams + planked vendor counter
+	add_atlas_box_xf(st, xf, Vector3(1.56, 0.80, 0.64), Vector3(0.0, 0.40, 0.06), SLOT_DARK_OAK)
+	add_atlas_box_xf(st, xf, Vector3(1.66, 0.08, 0.74), Vector3(0.0, 0.84, 0.08), SLOT_OAK)
+	add_atlas_box_xf(st_m, xf, Vector3(1.56, 0.08, 0.08), Vector3(0.0, 1.98, 0.36), SLOT_DARK_OAK)
+
+	# Pitched overhanging striped canopy roof (Nano Banana SLOT_STALL_CANOPY!)
+	add_atlas_box_xf(st, xf, Vector3(1.84, 0.07, 1.24), Vector3(0.0, 1.95, 0.02), SLOT_STALL_CANOPY, Vector3(-16.0, 0.0, 0.0), true)
+	# Front draped canopy valance & counter cloth runner (micro: shadow OFF)
+	add_atlas_box_xf(st_m, xf, Vector3(1.82, 0.24, 0.03), Vector3(0.0, 1.99, 0.58), SLOT_STALL_CANOPY, Vector3(0.0, 0.0, 0.0), true)
+	add_atlas_box_xf(st_m, xf, Vector3(0.62, 0.56, 0.03), Vector3(0.0, 0.56, 0.41), SLOT_CLOTH_RUNNER, Vector3.ZERO, true)
+
+	# Small varied vendor wares on counter (micro: shadow OFF so 0 shadow-pass prims!)
+	var flip_s: float = -1.0 if (variant_idx % 2 == 1) else 1.0
+	add_atlas_box_xf(st_m, xf, Vector3(0.36, 0.28, 0.32), Vector3(-0.46 * flip_s, 1.02, 0.08), SLOT_CRATE_STENCIL, Vector3(0.0, 12.0 * flip_s, 0.0), true)
+	add_atlas_box_xf(st_m, xf, Vector3(0.28, 0.22, 0.26), Vector3(0.44 * flip_s, 0.99, 0.12), SLOT_OAK, Vector3(0.0, -16.0 * flip_s, 0.0))
+	add_atlas_frustum_xf(st_m, xf, 0.11, 0.09, 0.88, 1.12, 6, SLOT_BRASS, Vector3(0.12 * flip_s, 0.0, 0.04), Vector3(0.12 * flip_s, 0.0, 0.04), true, false, 0.0)
+	add_atlas_frustum_xf(st_m, xf, 0.09, 0.07, 0.88, 1.06, 6, SLOT_WET_STONE, Vector3(-0.14 * flip_s, 0.0, 0.14), Vector3(-0.14 * flip_s, 0.0, 0.14), true, false, 0.0)
+
+	b["has_opaque"] = true
+	b["has_micro"] = true
+
+
+static func _append_barrel(st_op: SurfaceTool, st_mi: SurfaceTool, xf: Transform3D, off: Vector3, r_mid: float, h: float, wood_slot: int) -> void:
+	var r_end: float = r_mid * 0.86
+	add_atlas_frustum_xf(st_op, xf, r_end, r_mid, 0.0, h * 0.5, 6, wood_slot, off, off, false, true, 0.0)
+	add_atlas_frustum_xf(st_op, xf, r_mid, r_end, h * 0.5, h, 6, wood_slot, off, off, true, false, 0.0)
+	# Twin forged-iron barrel hoops (micro: shadow OFF)
+	add_atlas_frustum_xf(st_mi, xf, r_mid * 0.98, r_mid * 0.98, h * 0.22, h * 0.29, 6, SLOT_IRON_DARK, off, off, false, false, 0.0)
+	add_atlas_frustum_xf(st_mi, xf, r_mid * 0.98, r_mid * 0.98, h * 0.71, h * 0.78, 6, SLOT_IRON_DARK, off, off, false, false, 0.0)
+
+
+static func append_barrel_crate_cluster_to_cell(cells: Dictionary, pos: Vector3, cluster_idx: int, theme_group: int) -> void:
+	# Thematic clusters (rule 16A no. 6): 0=Tavern/Forge, 1=Manor/Guild, 2=Library/Market, 3=Lower Row
+	# Deterministic slight yaw/tilt from TREE_SEED (16042026)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TREE_SEED + cluster_idx * 73 + theme_group * 19
+	var base_yaw: float = rng.randf_range(-0.32, 0.32)
+
+	var b: Dictionary = _get_cell_bucket(cells, pos)
+	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
+	var xf := Transform3D(Basis(Vector3.UP, base_yaw), pos)
+
+	var c_yaw: float = rng.randf_range(-14.0, 14.0)
+	var c_tilt: float = rng.randf_range(-2.5, 2.5)
+
+	match theme_group:
+		0: # Tavern / Blacksmith: 2 oak barrels + 1 Guild iron-banded crate
+			_append_barrel(st, st_m, xf, Vector3(-0.30, 0.0, 0.08), 0.25, 0.74, SLOT_OAK)
+			_append_barrel(st, st_m, xf, Vector3(0.28, 0.0, -0.14), 0.23, 0.66, SLOT_DARK_OAK)
+			add_atlas_box_xf(st, xf, Vector3(0.52, 0.48, 0.52), Vector3(0.18, 0.24, 0.22), SLOT_CRATE_STENCIL, Vector3(c_tilt, c_yaw, 0.0), true)
+		1: # Noble Manor / Guild: 2 stacked Royal Guild crates + 1 dark-oak barrel
+			add_atlas_box_xf(st, xf, Vector3(0.58, 0.52, 0.56), Vector3(-0.22, 0.26, 0.02), SLOT_CRATE_STENCIL, Vector3(0.0, c_yaw * 0.6, 0.0), true)
+			add_atlas_box_xf(st, xf, Vector3(0.40, 0.38, 0.40), Vector3(-0.20, 0.71, 0.00), SLOT_CRATE_STENCIL, Vector3(0.0, -c_yaw * 1.4, 0.0), true)
+			_append_barrel(st, st_m, xf, Vector3(0.32, 0.0, 0.06), 0.24, 0.72, SLOT_DARK_OAK)
+		2: # Library / Market: wide supply crate with cloth runner + 2 varied barrels
+			add_atlas_box_xf(st, xf, Vector3(0.60, 0.50, 0.54), Vector3(-0.22, 0.25, 0.04), SLOT_CRATE_STENCIL, Vector3(0.0, c_yaw, 0.0), true)
+			add_atlas_box_xf(st_m, xf, Vector3(0.46, 0.02, 0.58), Vector3(-0.22, 0.51, 0.04), SLOT_CLOTH_RUNNER, Vector3(0.0, c_yaw, 0.0), true)
+			_append_barrel(st, st_m, xf, Vector3(0.32, 0.0, -0.06), 0.25, 0.70, SLOT_OAK)
+			_append_barrel(st, st_m, xf, Vector3(0.24, 0.0, 0.28), 0.20, 0.54, SLOT_DARK_OAK)
+		_: # Lower Row Cottages/Shops: asymmetric oak barrel + stenciled crate + small keg
+			_append_barrel(st, st_m, xf, Vector3(-0.28, 0.0, -0.04), 0.24, 0.68, SLOT_OAK)
+			add_atlas_box_xf(st, xf, Vector3(0.54, 0.46, 0.52), Vector3(0.24, 0.23, 0.06), SLOT_CRATE_STENCIL, Vector3(c_tilt, c_yaw, 0.0), true)
+			_append_barrel(st, st_m, xf, Vector3(0.04, 0.46, 0.08), 0.16, 0.38, SLOT_DARK_OAK)
+
+	b["has_opaque"] = true
+	b["has_micro"] = true
+
+
+static func append_merchant_cart_to_cell(cells: Dictionary, pos: Vector3, yaw_rad: float, variant_idx: int) -> void:
+	var b: Dictionary = _get_cell_bucket(cells, pos)
+	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
+	var xf := Transform3D(Basis(Vector3.UP, yaw_rad), pos)
+
+	# Timber bed + 4 slatted wooden sideboards + pulling shafts (shadow ON)
+	add_atlas_box_xf(st, xf, Vector3(1.38, 0.09, 0.86), Vector3(-0.08, 0.48, 0.0), SLOT_OAK)
+	add_atlas_box_xf(st, xf, Vector3(1.40, 0.36, 0.07), Vector3(-0.08, 0.70, 0.41), SLOT_DARK_OAK)
+	add_atlas_box_xf(st, xf, Vector3(1.40, 0.36, 0.07), Vector3(-0.08, 0.70, -0.41), SLOT_DARK_OAK)
+	add_atlas_box_xf(st, xf, Vector3(0.07, 0.36, 0.84), Vector3(-0.75, 0.70, 0.0), SLOT_DARK_OAK)
+	add_atlas_box_xf(st, xf, Vector3(0.07, 0.30, 0.84), Vector3(0.59, 0.67, 0.0), SLOT_DARK_OAK)
+	# Twin pulling handles angling gently forward + rest prop leg
+	for sz in [-0.30, 0.30]:
+		add_atlas_box_xf(st, xf, Vector3(0.84, 0.06, 0.06), Vector3(0.96, 0.42, sz), SLOT_DARK_OAK, Vector3(0.0, 0.0, -10.0))
+	add_atlas_box_xf(st_m, xf, Vector3(0.06, 0.38, 0.06), Vector3(0.72, 0.22, -0.30), SLOT_DARK_OAK)
+	add_atlas_box_xf(st_m, xf, Vector3(0.06, 0.38, 0.06), Vector3(0.72, 0.22, 0.30), SLOT_DARK_OAK)
+
+	# Cargo load inside cart bed (2 crates + 1 barrel + cloth cover)
+	add_atlas_box_xf(st, xf, Vector3(0.52, 0.48, 0.52), Vector3(-0.36, 0.76, -0.06), SLOT_CRATE_STENCIL, Vector3(0.0, 6.0, 0.0), true)
+	add_atlas_box_xf(st, xf, Vector3(0.44, 0.40, 0.44), Vector3(0.20, 0.72, 0.08), SLOT_CRATE_STENCIL, Vector3(0.0, -10.0, 0.0), true)
+	var cloth_slot: int = SLOT_STALL_CANOPY if (variant_idx % 2 == 1) else SLOT_CLOTH_RUNNER
+	add_atlas_box_xf(st_m, xf, Vector3(0.58, 0.04, 0.62), Vector3(-0.34, 1.02, -0.04), cloth_slot, Vector3(4.0, 8.0, -6.0), true)
+
+	# 2 True 10-sided hollow spoked wooden wheels with forged-iron tire rim & brass hub (micro: 0 shadow-pass prims!)
+	add_atlas_box_xf(st_m, xf, Vector3(0.08, 0.08, 1.14), Vector3(-0.14, 0.40, 0.0), SLOT_IRON_DARK)
+	var wheel_r: float = 0.36
+	var rim_segs: int = 10
+	var seg_len: float = TAU * wheel_r / float(rim_segs) * 1.12
+	for sz in [-0.52, 0.52]:
+		var w_c := Vector3(-0.14, 0.40, sz)
+		for k in rim_segs:
+			var ang: float = (float(k) + 0.5) / float(rim_segs) * TAU
+			var rc := w_c + Vector3(cos(ang) * wheel_r, sin(ang) * wheel_r, 0.0)
+			var deg_z: float = rad_to_deg(ang) + 90.0
+			add_atlas_box_xf(st_m, xf, Vector3(seg_len, 0.068, 0.072), rc, SLOT_DARK_OAK, Vector3(0.0, 0.0, deg_z))
+			add_atlas_box_xf(st_m, xf, Vector3(seg_len * 1.02, 0.022, 0.078), w_c + Vector3(cos(ang) * (wheel_r + 0.036), sin(ang) * (wheel_r + 0.036), 0.0), SLOT_IRON_DARK, Vector3(0.0, 0.0, deg_z))
+		# 4 diametric spokes (8 radial spokes total) + central brass hub
+		for sp_deg in [0.0, 45.0, 90.0, 135.0]:
+			add_atlas_box_xf(st_m, xf, Vector3(wheel_r * 1.92, 0.044, 0.044), w_c, SLOT_OAK, Vector3(0.0, 0.0, sp_deg))
+		add_atlas_box_xf(st_m, xf, Vector3(0.14, 0.14, 0.11), w_c, SLOT_BRASS)
+
+	b["has_opaque"] = true
+	b["has_micro"] = true
+
+
+static func append_terrace_fence_span_to_cell(cells: Dictionary, x0: float, x1: float, y_base: float, z_pos: float) -> void:
+	# Low ornamental terrace / garden balustrade: stone piers shadow ON, thin iron rails & pickets strictly micro (cast_shadow = OFF!)
+	var mid := Vector3((x0 + x1) * 0.5, y_base, z_pos)
+	var b: Dictionary = _get_cell_bucket(cells, mid)
+	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
+	var span_len: float = absf(x1 - x0)
+	if span_len < 0.6:
+		return
+	var xf_mid := Transform3D(Basis.IDENTITY, mid)
+
+	# End stone piers (+ intermediate pier if span > 4.2m)
+	var pier_xs: Array[float] = [x0, x1]
+	if span_len > 4.4:
+		pier_xs.append((x0 + x1) * 0.5)
+	for px in pier_xs:
+		var pxf := Transform3D(Basis.IDENTITY, Vector3(px, y_base, z_pos))
+		add_atlas_box_xf(st, pxf, Vector3(0.24, 0.70, 0.24), Vector3(0.0, 0.35, 0.0), SLOT_STONE)
+		add_atlas_box_xf(st_m, pxf, Vector3(0.30, 0.09, 0.30), Vector3(0.0, 0.73, 0.0), SLOT_WET_STONE)
+
+	# Top & bottom forged-iron horizontal rails + slender pickets (micro: cast_shadow = OFF!)
+	add_atlas_box_xf(st_m, xf_mid, Vector3(span_len, 0.055, 0.055), Vector3(0.0, 0.62, 0.0), SLOT_IRON)
+	add_atlas_box_xf(st_m, xf_mid, Vector3(span_len, 0.045, 0.045), Vector3(0.0, 0.16, 0.0), SLOT_IRON)
+	var pickets: int = maxi(2, int(floor(span_len / 0.52)))
+	for i in range(1, pickets):
+		var px: float = lerpf(x0, x1, float(i) / float(pickets))
+		var pxf := Transform3D(Basis.IDENTITY, Vector3(px, y_base, z_pos))
+		add_atlas_box_xf(st_m, pxf, Vector3(0.032, 0.50, 0.032), Vector3(0.0, 0.39, 0.0), SLOT_IRON_DARK)
+
+	b["has_opaque"] = true
+	b["has_micro"] = true
 
 
 # ==============================================================================
 # TAHAP 16C-1 (BAGIAN B): 3D MOONLIT FOUNTAIN — STONEWORK (SUPER-ATLAS) + FLOWING WATER (+3 DC MAX)
 # ==============================================================================
-static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3) -> void:
+static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3, wide_upper: bool = false) -> void:
 	var b: Dictionary = _get_cell_bucket(cells, pos)
 	var st: SurfaceTool = b["opaque"] as SurfaceTool
+	var st_m: SurfaceTool = b["micro"] as SurfaceTool
 	var xf := Transform3D(Basis.IDENTITY, pos)
+	var up_r: float = 0.78 if wide_upper else 0.62
 
-	# 1. Outer stepped octagonal stone base plinth (y=0.00..0.14 m, r=1.24 -> 1.20 m)
+	# 1. Outer stepped octagonal stone base plinth (y=0.00..0.14 m, r=1.24 -> 1.21 m)
 	add_atlas_frustum_xf(st, xf, 1.24, 1.21, 0.00, 0.14, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 
 	# 2. Octagonal exterior basin wall decorated with Nano Banana crescent-moon & wave carved relief (y=0.14..0.54 m)
@@ -477,35 +701,35 @@ static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3) -> vo
 		var rim_c := Vector3(cos(ang) * rim_r, 0.565, sin(ang) * rim_r)
 		var rot_y: float = -rad_to_deg(ang) + 90.0
 		add_atlas_box_xf(st, xf, Vector3(0.92, 0.10, 0.22), rim_c, SLOT_STONE, Vector3(0.0, rot_y, 0.0))
-		# Decorative corner stone pilasters between relief panels
 		var c_ang: float = float(i) / 8.0 * TAU + PI * 0.125
 		var pc := Vector3(cos(c_ang) * 1.17, 0.34, sin(c_ang) * 1.17)
-		add_atlas_box_xf(st, xf, Vector3(0.12, 0.42, 0.12), pc, SLOT_STONE, Vector3(0.0, -rad_to_deg(c_ang), 0.0))
+		add_atlas_box_xf(st_m, xf, Vector3(0.12, 0.42, 0.12), pc, SLOT_STONE, Vector3(0.0, -rad_to_deg(c_ang), 0.0))
 
 	# 4. Inner dark damp pool floor (y=0.22 m)
-	add_atlas_frustum_xf(st, xf, 1.04, 1.04, 0.16, 0.24, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
+	add_atlas_frustum_xf(st_m, xf, 1.04, 1.04, 0.16, 0.24, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 
 	# 5. Sculpted central wet-stone pedestal + brass collar (y=0.24..1.26 m)
 	add_atlas_frustum_xf(st, xf, 0.42, 0.34, 0.24, 0.52, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 	add_atlas_frustum_xf(st, xf, 0.28, 0.21, 0.52, 0.90, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.26, 0.26, 0.88, 0.97, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
+	add_atlas_frustum_xf(st_m, xf, 0.26, 0.26, 0.88, 0.97, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
 	add_atlas_frustum_xf(st, xf, 0.21, 0.29, 0.97, 1.26, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 
-	# 6. Upper tiered catch basin (y=1.24..1.52 m, r=0.26 -> 0.62 m) + 8 brass spillway spouts!
-	add_atlas_frustum_xf(st, xf, 0.26, 0.62, 1.24, 1.44, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.64, 0.62, 1.44, 1.52, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
+	# 6. Upper tiered catch basin (y=1.24..1.52 m, r=0.26 -> up_r) + 8 brass spillway spouts!
+	add_atlas_frustum_xf(st, xf, 0.26, up_r, 1.24, 1.44, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
+	add_atlas_frustum_xf(st, xf, up_r + 0.02, up_r, 1.44, 1.52, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
 	for i in 8:
 		var sang: float = float(i) / 8.0 * TAU
-		var sp_c := Vector3(cos(sang) * 0.61, 1.485, sin(sang) * 0.61)
-		add_atlas_box_xf(st, xf, Vector3(0.11, 0.055, 0.14), sp_c, SLOT_BRASS, Vector3(0.0, -rad_to_deg(sang) + 90.0, 0.0))
+		var sp_c := Vector3(cos(sang) * (up_r - 0.01), 1.485, sin(sang) * (up_r - 0.01))
+		add_atlas_box_xf(st_m, xf, Vector3(0.11, 0.055, 0.14), sp_c, SLOT_BRASS, Vector3(0.0, -rad_to_deg(sang) + 90.0, 0.0))
 
 	# 7. Upper spire stem & carved brass nocturnal moon finial nozzle (y=1.46..2.38 m)
 	add_atlas_frustum_xf(st, xf, 0.18, 0.11, 1.44, 1.88, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 	add_atlas_frustum_xf(st, xf, 0.13, 0.08, 1.88, 2.16, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.12, 0.055, 2.16, 2.28, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, 0.045, 0.015, 2.28, 2.40, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, false, 0.0)
+	add_atlas_frustum_xf(st_m, xf, 0.12, 0.055, 2.16, 2.28, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
+	add_atlas_frustum_xf(st_m, xf, 0.045, 0.015, 2.28, 2.40, 6, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, false, 0.0)
 
 	b["has_opaque"] = true
+	b["has_micro"] = true
 
 
 static func _add_water_disc(st: SurfaceTool, y: float, radius: float, sides: int = 16) -> void:
@@ -554,17 +778,20 @@ static func _add_curved_water_ribbon(
 		_add_quad(st, p0, p1, p2, p3, Vector2(0.0, t0), Vector2(1.0, t0), Vector2(1.0, t1), Vector2(0.0, t1), dir_r)
 
 
-static func build_fountain_water_nodes(parent: Node3D) -> void:
+static func build_fountain_water_nodes(parent: Node3D, wide_upper: bool = false) -> void:
 	# Builds EXACTLY 3 lightweight water render objects (+3 Draw Calls MAX, cast_shadow = OFF, 0 new OmniLights):
 	# 1) FountainWaterPool (lower + upper basin surfaces w/ quantized animated ripple rings)
 	# 2) FountainWaterCurtains (4 upper arcing finial jets + 8 lower pouring curtains w/ pixel vertical UV scroll)
 	# 3) FountainDropletsMM (1 MultiMeshInstance3D of 38 vertex-shader animated droplets, splashes & base mist)
+	var up_pool_r: float = 0.70 if wide_upper else 0.55
+	var up_spout_r: float = 0.77 if wide_upper else 0.62
+	var low_hit_r: float = 0.85 if wide_upper else 0.72
 
 	# --- +1 DC: Animated Pixel Pool & Upper Basin Water Surface ---
 	var st_pool := SurfaceTool.new()
 	st_pool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_add_water_disc(st_pool, 0.50, 1.03, 16) # Lower main pool
-	_add_water_disc(st_pool, 1.47, 0.55, 12) # Upper catch basin
+	_add_water_disc(st_pool, 1.47, up_pool_r, 12) # Upper catch basin
 	var pool_mat := ShaderMaterial.new()
 	pool_mat.shader = load(SHADER_DIR + "fountain_water_pool.gdshader") as Shader
 	var mi_pool := MeshInstance3D.new()
@@ -580,11 +807,11 @@ static func build_fountain_water_nodes(parent: Node3D) -> void:
 	# 4 upper arcing water jets spouting out of top finial into upper basin
 	for i in 4:
 		var ang_u: float = float(i) * (TAU * 0.25) + PI * 0.25
-		_add_curved_water_ribbon(st_curt, ang_u, 0.04, 2.24, 0.40, 1.46, 0.20, 0.07, 0.15, 6)
+		_add_curved_water_ribbon(st_curt, ang_u, 0.04, 2.24, 0.50 if wide_upper else 0.40, 1.46, 0.20, 0.07, 0.15, 6)
 	# 8 lower tiered water curtains spilling out of the 8 brass spouts into lower pool impact ring
 	for i in 8:
 		var ang_l: float = float(i) / 8.0 * TAU
-		_add_curved_water_ribbon(st_curt, ang_l, 0.62, 1.48, 0.72, 0.48, 0.05, 0.20, 0.30, 6)
+		_add_curved_water_ribbon(st_curt, ang_l, up_spout_r, 1.48, low_hit_r, 0.48, 0.05, 0.20, 0.30, 6)
 	var curt_mat := ShaderMaterial.new()
 	curt_mat.shader = load(SHADER_DIR + "fountain_water_curtain.gdshader") as Shader
 	var mi_curt := MeshInstance3D.new()

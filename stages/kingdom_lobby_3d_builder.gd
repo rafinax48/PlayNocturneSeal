@@ -902,11 +902,12 @@ func _build_fountain() -> void:
 	f.position = Vector3(0.0, UPPER_Y, -5.8)
 	add_child(f)
 
-	# Tahap 16C-1 (Bagian B): 3D Moonlit Fountain stonework merged into Super-Atlas cell N_C2 (+0 DC)
-	# + 3 animated pixel-water render layers (+3 DC max, cast_shadow = OFF, 0 new OmniLights!)
-	StreetMeshes.append_fountain_stone_to_cell(_street_cells, f.position)
-	StreetMeshes.build_fountain_water_nodes(f)
-	_add_contact_shadow(f, Vector3.ZERO, 2.75, 2.45, 0.50)
+	# Tahap 16C-1/16C-2: 3D Moonlit Fountain stonework merged into Super-Atlas cell N_C2 (+0 DC)
+	# Supports env FOUNTAIN_WIDE_PREVIEW=1 solely for non-destructive before/after screenshot comparison (req 6)
+	var wide_opt: bool = (OS.get_environment("FOUNTAIN_WIDE_PREVIEW") == "1")
+	StreetMeshes.append_fountain_stone_to_cell(_street_cells, f.position, wide_opt)
+	StreetMeshes.build_fountain_water_nodes(f, wide_opt)
+	StreetMeshes.append_contact_shadow_to_cell(_street_cells, f.position, 2.75, 2.45)
 
 	var water_glow := OmniLight3D.new()
 	water_glow.position = Vector3(0.0, 1.45, 0.85)
@@ -972,7 +973,7 @@ func _build_streetlamps_and_braziers() -> void:
 		var pos: Vector3 = p["pos"] as Vector3
 		StreetMeshes.append_streetlamp_to_cell(_street_cells, pos)
 		_add_cylinder_collider(0.22, 2.8, pos + Vector3(0.0, 1.4, 0.0))
-		_add_contact_shadow(lamps_root, pos, 0.95, 0.85, 0.52)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, pos, 0.95, 0.85)
 
 		if halo_tex != null:
 			var halo := Sprite3D.new()
@@ -1006,13 +1007,14 @@ func _build_streetlamps_and_braziers() -> void:
 	center_lower_om.shadow_enabled = false
 	lamps_root.add_child(center_lower_om)
 
-	# Crafted stone-and-iron standing lanterns (M2: paired lower promenade; M8: nudged upper stairs & gate clear of Sir Gareth)
+	# Crafted stone-and-iron standing lanterns
+	# M8: upper stair lanterns nudged to z=-2.45 (clear above bottom HUD bar); M3: eastern lantern at (17.1, -3.4) >= 2.79m clear of table & stall!
 	var lanterns: Array[Vector3] = [
-		Vector3(-3.5, UPPER_Y, -1.65),
-		Vector3(3.5, UPPER_Y, -1.65),
+		Vector3(-3.5, UPPER_Y, -2.45),
+		Vector3(3.5, UPPER_Y, -2.45),
 		Vector3(-2.95, UPPER_Y, -17.85),
 		Vector3(2.95, UPPER_Y, -17.85),
-		Vector3(16.5, UPPER_Y, -5.0),
+		Vector3(17.1, UPPER_Y, -3.4),
 		Vector3(-3.1, LOWER_Y, 11.65),
 		Vector3(3.1, LOWER_Y, 11.65),
 	]
@@ -1059,7 +1061,7 @@ func _build_plaza_life() -> void:
 		var is_ns: bool = absf(sin(byaw)) > 0.7
 		var sh_w: float = 0.95 if is_ns else 2.15
 		var sh_d: float = 2.15 if is_ns else 0.95
-		_add_contact_shadow(life, bpos, sh_w, sh_d, 0.50)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, bpos, sh_w, sh_d)
 		_add_box_collider(Vector3(1.94, 0.86, 0.72), bpos + Vector3(0.0, 0.43, 0.0), Vector3(0.0, byaw, 0.0))
 
 	# Tahap 16C-1: 4 upgraded 3D medieval oak tables & turned stools (Super-Atlas per-lot cell)
@@ -1073,16 +1075,77 @@ func _build_plaza_life() -> void:
 	for tpos in table_spots:
 		_build_plaza_table_set(life, tpos)
 
-	# Market booth & cargo crates on eastern plaza (planned for 16C-2)
-	_add_diorama_prop(life, "prop_stall.png", Vector3(18.2, UPPER_Y, -5.8), 1.45, true, 1.6)
-	_add_diorama_prop(life, "prop_barrels.png", Vector3(17.8, LOWER_Y, 11.2), 1.05, true, 1.2)
-	_add_box_collider(Vector3(1.5, 1.4, 1.1), Vector3(18.2, UPPER_Y + 0.7, -5.8))
+	# Tahap 16C-2: 4 3D Market Stalls (replaces prop_stall billboards, Super-Atlas striped canopy, >= 2.2m clear of doors, M3 & M8!)
+	var stall_specs: Array[Dictionary] = [
+		{"pos": Vector3(19.6, UPPER_Y, -5.6), "yaw": -16.0},
+		{"pos": Vector3(-19.2, UPPER_Y, -5.6), "yaw": 14.0},
+		{"pos": Vector3(18.4, LOWER_Y, 12.2), "yaw": 168.0},
+		{"pos": Vector3(-19.2, LOWER_Y, 12.2), "yaw": -168.0},
+	]
+	for si in stall_specs.size():
+		var ss: Dictionary = stall_specs[si]
+		var spos: Vector3 = ss["pos"] as Vector3
+		var syaw: float = deg_to_rad(float(ss["yaw"]))
+		StreetMeshes.append_market_stall_to_cell(_street_cells, spos, syaw, si)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, spos, 1.95, 1.25)
+		_add_box_collider(Vector3(1.72, 1.80, 1.08), spos + Vector3(0.0, 0.90, 0.0), Vector3(0.0, syaw, 0.0))
+
+	# Tahap 16C-2: 13 Thematic 3D Barrel & Crate Clusters with colliders (M7, seed=16042026, rule 16A no. 6)
+	# theme: 0=Tavern/Blacksmith West, 1=Manor/Guild Center, 2=Library/Market East, 3=Lower Row
+	var barrel_specs: Array[Dictionary] = [
+		{"pos": Vector3(-24.5, UPPER_Y, -10.5), "theme": 0},
+		{"pos": Vector3(-22.2, UPPER_Y, -5.8), "theme": 0},
+		{"pos": Vector3(-9.6, UPPER_Y, -5.4), "theme": 0},
+		{"pos": Vector3(-6.8, UPPER_Y, -3.4), "theme": 1},
+		{"pos": Vector3(7.2, UPPER_Y, -2.8), "theme": 1},
+		{"pos": Vector3(23.9, UPPER_Y, -11.6), "theme": 2},
+		{"pos": Vector3(22.3, UPPER_Y, -5.8), "theme": 2},
+		{"pos": Vector3(11.4, UPPER_Y, -2.6), "theme": 2},
+		{"pos": Vector3(-22.8, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(-16.6, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(-6.4, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(6.4, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(22.0, LOWER_Y, 12.0), "theme": 3},
+	]
+	for bi in barrel_specs.size():
+		var bs_c: Dictionary = barrel_specs[bi]
+		var bc_pos: Vector3 = bs_c["pos"] as Vector3
+		StreetMeshes.append_barrel_crate_cluster_to_cell(_street_cells, bc_pos, bi, int(bs_c["theme"]))
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, bc_pos, 1.32, 1.05)
+		_add_box_collider(Vector3(1.16, 0.96, 0.86), bc_pos + Vector3(0.0, 0.48, 0.0))
+
+	# Tahap 16C-2: 2 3D Merchant Handcarts in non-patrol zones near Blacksmith (M8) & Market Hall
+	var cart_specs: Array[Dictionary] = [
+		{"pos": Vector3(-11.4, UPPER_Y, -3.2), "yaw": 22.0},
+		{"pos": Vector3(22.2, UPPER_Y, -8.6), "yaw": -32.0},
+	]
+	for ci in cart_specs.size():
+		var cs_m: Dictionary = cart_specs[ci]
+		var cpos: Vector3 = cs_m["pos"] as Vector3
+		var cyaw: float = deg_to_rad(float(cs_m["yaw"]))
+		StreetMeshes.append_merchant_cart_to_cell(_street_cells, cpos, cyaw, ci)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, cpos, 1.90, 1.15)
+		_add_box_collider(Vector3(1.94, 1.15, 1.06), cpos + Vector3(0.0, 0.575, 0.0), Vector3(0.0, cyaw, 0.0))
+
+	# Tahap 16C-2: Ornamental Terrace & Garden Railings (split per lot cell, thin iron bars cast_shadow = OFF!)
+	var fence_spans: Array[Array] = [
+		[-22.8, -15.62, UPPER_Y, -0.84],
+		[-15.38, -5.12, UPPER_Y, -0.84],
+		[-4.88, -3.40, UPPER_Y, -0.84],
+		[3.40, 4.88, UPPER_Y, -0.84],
+		[5.12, 15.38, UPPER_Y, -0.84],
+		[15.62, 22.8, UPPER_Y, -0.84],
+		[-24.2, -20.6, LOWER_Y, 13.6],
+		[20.6, 24.2, LOWER_Y, 13.6],
+	]
+	for fs in fence_spans:
+		StreetMeshes.append_terrace_fence_span_to_cell(_street_cells, float(fs[0]), float(fs[1]), float(fs[2]), float(fs[3]))
 
 
 func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
 	var table_y: float = pos.y
 	StreetMeshes.append_plaza_table_to_cell(_street_cells, pos)
-	_add_contact_shadow(parent, pos, 1.85, 1.45, 0.44)
+	StreetMeshes.append_contact_shadow_to_cell(_street_cells, pos, 1.85, 1.45)
 	var candle := _add_cylinder_mesh(parent, 0.048, 0.13, Vector3(pos.x, table_y + 0.82, pos.z), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_flame_nodes.append({"node": candle, "phase": pos.x + pos.z * 0.7})
 	_add_ground_glow_pool(parent, pos, 3.0, Color(1.0, 0.72, 0.32, 0.18))

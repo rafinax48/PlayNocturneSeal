@@ -125,8 +125,10 @@ func _ready() -> void:
 	_build_terraces_and_stairs()
 	_build_plaza_ground_details()
 	_build_sidewalks()
+	_build_ground_decals()
 	_build_north_castle_rampart()
 	_build_distant_citadel_backdrop()
+	_build_outer_terrain_skirt()
 	_build_all_townhouses()
 	_build_fountain()
 	_build_streetlamps_and_braziers()
@@ -326,13 +328,37 @@ func _make_pbr_mat(albedo_file: String, normal_file: String = "", emissive_file:
 
 
 func _init_materials() -> void:
-	_mats["cobble_upper"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 2.3), 0.76, 1.15)
-	_mats["cobble_lower"] = _make_pbr_mat("cobblestone_albedo.png", "cobblestone_normal.png", "", Vector2(2.0, 1.5), 0.76, 1.15)
-	_mats["sidewalk"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(18.0, 1.0), 0.74, 1.1)
-	_mats["sidewalk_lot"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(2.4, 1.0), 0.74, 1.1)
-	_mats["sidewalk_mid"] = _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(2.0, 1.0), 0.74, 1.1)
-	_mats["castle_stone"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(3.0, 2.0), 0.82, 1.25)
-	_mats["castle_step"] = _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 0.5), 0.78, 1.1)
+	# Tahap 17B: 4 procedural seamless paving tiles (3x3 QA verified, 32 px/m, Nearest, luma calibrated to 04dfd62 baseline)
+	var c_up := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 2.875), 0.82, 0.55)
+	c_up.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	_mats["cobble_upper"] = c_up
+
+	var c_lo := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 1.8625), 0.82, 0.55)
+	c_lo.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	_mats["cobble_lower"] = c_lo
+
+	var a_up := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 2.875), 0.84)
+	a_up.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	_mats["alley_upper"] = a_up
+
+	var a_lo := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 1.8625), 0.84)
+	a_lo.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	_mats["alley_lower"] = a_lo
+
+	var sw_mat := _make_pbr_mat("town_env/paving_curb_gutter.png", "", "", Vector2.ONE, 0.80)
+	sw_mat.albedo_color = Color(0.82, 0.81, 0.85, 1.0)
+	_mats["sidewalk"] = sw_mat
+	_mats["sidewalk_lot"] = sw_mat
+	_mats["sidewalk_mid"] = sw_mat
+
+	var wall_m := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.85)
+	wall_m.albedo_color = Color(0.82, 0.82, 0.87, 1.0)
+	_mats["castle_stone"] = wall_m
+
+	var step_m := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(3.0, 0.25), 0.80)
+	step_m.albedo_color = Color(0.80, 0.79, 0.84, 1.0)
+	_mats["castle_step"] = step_m
+
 	_mats["roof_slate"] = _make_pbr_mat("roof_slate_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.2)
 	_mats["roof_crimson"] = _make_pbr_mat("roof_crimson_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.1)
 	_mats["wood"] = _make_pbr_mat("wood_planks_albedo.png", "", "", Vector2(1.0, 1.0), 0.84)
@@ -341,9 +367,31 @@ func _init_materials() -> void:
 	door_wood.albedo_color = Color(0.28, 0.18, 0.12, 1.0)
 	_mats["door_wood"] = door_wood
 
-	var prom := _make_pbr_mat("sidewalk_albedo.png", "sidewalk_normal.png", "", Vector2(3.0, 9.0), 0.72, 1.05)
-	prom.albedo_color = Color(0.92, 0.88, 0.82, 1.0)
+	var prom := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2.ONE, 0.80)
+	prom.albedo_color = Color(0.81, 0.80, 0.83, 1.0)
 	_mats["promenade"] = prom
+
+	var decals_mat := StandardMaterial3D.new()
+	decals_mat.albedo_texture = _load_tex("town_env/town_ground_decals_atlas.png")
+	decals_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	decals_mat.albedo_color = Color(0.80, 0.81, 0.86, 0.82)
+	decals_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	decals_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	decals_mat.roughness = 0.50
+	decals_mat.metallic = 0.06
+	_mats["ground_decals"] = decals_mat
+
+	var outer_skirt := _make_pbr_mat("town_env/terrain_outer_skirt.png", "", "", Vector2.ONE, 0.94)
+	outer_skirt.albedo_color = Color(0.72, 0.74, 0.80, 1.0)
+	_mats["outer_skirt"] = outer_skirt
+
+	var citadel_wall := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.90)
+	citadel_wall.albedo_color = Color(0.26, 0.26, 0.36, 1.0)
+	_mats["citadel_wall"] = citadel_wall
+
+	var citadel_roof := _make_pbr_mat("roof_slate_albedo.png", "", "", Vector2(2.0, 1.5), 0.88)
+	citadel_roof.albedo_color = Color(0.20, 0.22, 0.34, 1.0)
+	_mats["citadel_roof"] = citadel_roof
 
 	var facade_kinds: Array[String] = ["facade_grand", "facade_timber", "facade_forge", "facade_apothecary"]
 	for kind in facade_kinds:
@@ -357,12 +405,12 @@ func _init_materials() -> void:
 		am.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_mats[awn] = am
 
-	var trim := _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.5, 0.8), 0.82, 1.05)
-	trim.albedo_color = Color(0.76, 0.72, 0.76, 1.0)
+	var trim := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.84)
+	trim.albedo_color = Color(0.84, 0.83, 0.88, 1.0)
 	_mats["trim_stone"] = trim
 
-	var dark_stone := _make_pbr_mat("castle_stone_albedo.png", "castle_stone_normal.png", "", Vector2(2.0, 2.0), 0.88, 1.1)
-	dark_stone.albedo_color = Color(0.22, 0.21, 0.28, 1.0)
+	var dark_stone := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.88)
+	dark_stone.albedo_color = Color(0.28, 0.27, 0.36, 1.0)
 	_mats["dark_stone"] = dark_stone
 
 	var door_glass := StandardMaterial3D.new()
@@ -393,11 +441,64 @@ func _init_materials() -> void:
 	iron.roughness = 0.48
 	_mats["iron"] = iron
 
-	var banner := StandardMaterial3D.new()
-	banner.albedo_color = Color(0.38, 0.10, 0.14, 1.0)
-	banner.roughness = 0.95
+	var banner := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(0.5, 1.0), 0.92)
+	banner.albedo_color = Color(0.58, 0.16, 0.22, 1.0)
 	banner.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mats["banner"] = banner
+
+
+# --- Tahap 17B: True World-Scale 32 px/m SurfaceTool Helpers (Zero UV Stretching!) ---
+func _st_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2, n: Vector3) -> void:
+	var tri := func(a: Vector3, b: Vector3, c: Vector3, ua: Vector2, ub: Vector2, uc: Vector2) -> void:
+		if (c - a).cross(b - a).dot(n) >= 0.0:
+			st.set_normal(n); st.set_uv(ua); st.add_vertex(a)
+			st.set_normal(n); st.set_uv(ub); st.add_vertex(b)
+			st.set_normal(n); st.set_uv(uc); st.add_vertex(c)
+		else:
+			st.set_normal(n); st.set_uv(ua); st.add_vertex(a)
+			st.set_normal(n); st.set_uv(uc); st.add_vertex(c)
+			st.set_normal(n); st.set_uv(ub); st.add_vertex(b)
+	tri.call(p0, p1, p2, uv0, uv1, uv2)
+	tri.call(p0, p2, p3, uv0, uv2, uv3)
+
+
+func _st_tiled_box(st: SurfaceTool, size: Vector3, center: Vector3, tile_m: float = 2.0, top_full_v: bool = false, flip_top_v: bool = false) -> void:
+	var hx: float = size.x * 0.5
+	var hy: float = size.y * 0.5
+	var hz: float = size.z * 0.5
+	var faces: Array[Array] = [
+		[Vector3(-hx, -hy, hz), Vector3(hx, -hy, hz), Vector3(hx, hy, hz), Vector3(-hx, hy, hz), Vector3(0, 0, 1), size.x / tile_m, size.y / tile_m, false],
+		[Vector3(hx, -hy, -hz), Vector3(-hx, -hy, -hz), Vector3(-hx, hy, -hz), Vector3(hx, hy, -hz), Vector3(0, 0, -1), size.x / tile_m, size.y / tile_m, false],
+		[Vector3(hx, -hy, hz), Vector3(hx, -hy, -hz), Vector3(hx, hy, -hz), Vector3(hx, hy, hz), Vector3(1, 0, 0), size.z / tile_m, size.y / tile_m, false],
+		[Vector3(-hx, -hy, -hz), Vector3(-hx, -hy, hz), Vector3(-hx, hy, hz), Vector3(-hx, hy, -hz), Vector3(-1, 0, 0), size.z / tile_m, size.y / tile_m, false],
+		[Vector3(-hx, hy, hz), Vector3(hx, hy, hz), Vector3(hx, hy, -hz), Vector3(-hx, hy, -hz), Vector3(0, 1, 0), size.x / tile_m, 1.0 if top_full_v else size.z / tile_m, true],
+	]
+	for f in faces:
+		var p0: Vector3 = center + (f[0] as Vector3)
+		var p1: Vector3 = center + (f[1] as Vector3)
+		var p2: Vector3 = center + (f[2] as Vector3)
+		var p3: Vector3 = center + (f[3] as Vector3)
+		var n: Vector3 = f[4] as Vector3
+		var u: float = float(f[5])
+		var v: float = float(f[6])
+		var is_top: bool = bool(f[7])
+		if is_top and top_full_v:
+			# V=1 at front edge (+Z, street-facing curb & gutter), V=0 at back edge (-Z, building side)
+			var va: float = 0.0 if flip_top_v else 1.0
+			var vb: float = 1.0 if flip_top_v else 0.0
+			_st_quad(st, p0, p1, p2, p3, Vector2(0.0, va), Vector2(u, va), Vector2(u, vb), Vector2(0.0, vb), n)
+		else:
+			_st_quad(st, p0, p1, p2, p3, Vector2(0.0, v), Vector2(u, v), Vector2(u, 0.0), Vector2(0.0, 0.0), n)
+
+
+func _commit_st(parent: Node3D, node_name: String, st: SurfaceTool, mat: Material, cast_shadow_mode: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = cast_shadow_mode
+	parent.add_child(mi)
+	return mi
 
 
 func _add_box_mesh(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, cast_shadow_mode: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:
@@ -443,7 +544,7 @@ func _build_terraces_and_stairs() -> void:
 	ground_root.name = "Terraces"
 	add_child(ground_root)
 
-	# Subdivided 10m x 5.75m upper ground tiles (6x4 grid) so each mesh has a compact AABB for <= 8 OmniLight3D budget
+	# Subdivided 10m x 5.75m upper ground tiles (6x4 grid) with zone paving variety (plaza cobble vs outer/rear alley flagstone)
 	var upper_x: Array[float] = [-25.0, -15.0, -5.0, 5.0, 15.0, 25.0]
 	var upper_z: Array[float] = [-21.125, -15.375, -9.625, -3.875]
 	for cx in upper_x:
@@ -452,13 +553,14 @@ func _build_terraces_and_stairs() -> void:
 			plane.size = Vector2(10.0, 5.75)
 			var mi := MeshInstance3D.new()
 			mi.mesh = plane
-			mi.material_override = _mats["cobble_upper"]
+			var is_alley: bool = (absf(cx) >= 24.5 or cz < -18.0)
+			mi.material_override = _mats["alley_upper"] if is_alley else _mats["cobble_upper"]
 			mi.position = Vector3(cx, UPPER_Y, cz)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 23.0), Vector3(0.0, UPPER_Y - 0.5, -12.5))
 
-	# Subdivided 10m x 3.725m lower ground tiles (6x4 grid)
+	# Subdivided 10m x 3.725m lower ground tiles (6x4 grid) with zone paving variety
 	var lower_z: Array[float] = [4.4625, 8.1875, 11.9125, 15.6375]
 	for cx in upper_x:
 		for cz in lower_z:
@@ -466,26 +568,50 @@ func _build_terraces_and_stairs() -> void:
 			plane.size = Vector2(10.0, 3.725)
 			var mi := MeshInstance3D.new()
 			mi.mesh = plane
-			mi.material_override = _mats["cobble_lower"]
+			var is_alley_l: bool = (absf(cx) >= 24.5)
+			mi.material_override = _mats["alley_lower"] if is_alley_l else _mats["cobble_lower"]
 			mi.position = Vector3(cx, LOWER_Y, cz)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 15.0), Vector3(0.0, LOWER_Y - 0.5, 10.1))
 
-	var wall_segments: Array[Vector2] = [
+	# Tahap 17B: Retaining wall at z=0.8 rebuilt with compact <= 7.2m SurfaceTool 32 px/m masonry (fixes stretched dark-box grid!)
+	var wall_chunks: Array[Vector2] = [
+		Vector2(-30.0, -26.5),
+		Vector2(-23.5, -16.5),
+		Vector2(-16.5, -9.8),
+		Vector2(-9.8, -3.0),
+		Vector2(3.0, 9.8),
+		Vector2(9.8, 16.5),
+		Vector2(16.5, 23.5),
+		Vector2(26.5, 30.0),
+	]
+	for wi in wall_chunks.size():
+		var seg: Vector2 = wall_chunks[wi]
+		var x0: float = seg.x
+		var x1: float = seg.y
+		var seg_w: float = x1 - x0
+		var mid_x: float = (x0 + x1) * 0.5
+		var st_w := SurfaceTool.new()
+		st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# Main ashlar masonry body (exact 32 px/m on front, top, sides)
+		_st_tiled_box(st_w, Vector3(seg_w, 1.35, 3.6), Vector3(mid_x, -0.675, 0.8), 2.0)
+		# Chiseled coping cap along top edge + recessed base plinth + pilasters every ~4.5m
+		_st_tiled_box(st_w, Vector3(seg_w, 0.16, 0.42), Vector3(mid_x, 0.04, -0.88), 2.0)
+		_st_tiled_box(st_w, Vector3(seg_w, 0.22, 0.22), Vector3(mid_x, LOWER_Y + 0.11, 2.66), 2.0)
+		if seg_w >= 5.0:
+			_st_tiled_box(st_w, Vector3(0.46, 1.38, 0.26), Vector3(mid_x, -0.66, 2.64), 2.0)
+		_commit_st(ground_root, "RetainingWall_%d" % wi, st_w, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+	# Keep exact 4 continuous BoxColliders matching stairs at -25, 0, +25
+	var col_segments: Array[Vector2] = [
 		Vector2(-30.0, -26.5),
 		Vector2(-23.5, -3.0),
 		Vector2(3.0, 23.5),
 		Vector2(26.5, 30.0),
 	]
-	for seg in wall_segments:
-		var x0: float = seg.x
-		var x1: float = seg.y
-		var seg_w: float = x1 - x0
-		var mid_x: float = (x0 + x1) * 0.5
-		_add_box_mesh(ground_root, Vector3(seg_w, 1.35, 3.6), Vector3(mid_x, -0.675, 0.8), _mats["castle_stone"])
-		_add_box_mesh(ground_root, Vector3(seg_w, 0.16, 0.36), Vector3(mid_x, 0.04, -0.88), _mats["trim_stone"])
-		_add_box_collider(Vector3(seg_w, 2.4, 3.6), Vector3(mid_x, 0.0, 0.8))
+	for cseg in col_segments:
+		_add_box_collider(Vector3(cseg.y - cseg.x, 2.4, 3.6), Vector3((cseg.x + cseg.y) * 0.5, 0.0, 0.8))
 
 	_build_staircase(ground_root, 0.0, 6.0)
 	_build_staircase(ground_root, -25.0, 3.0)
@@ -497,19 +623,46 @@ func _build_plaza_ground_details() -> void:
 	pg.name = "PlazaFloorDetails"
 	add_child(pg)
 
-	# Central Ceremonial Stone Promenade leading from stairs past Fountain straight to Dungeon Portal
-	_add_box_mesh(pg, Vector3(4.8, 0.036, 18.2), Vector3(0.0, UPPER_Y + 0.018, -10.1), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(pg, Vector3(0.24, 0.07, 18.2), Vector3(-2.48, UPPER_Y + 0.035, -10.1), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(pg, Vector3(0.24, 0.07, 18.2), Vector3(2.48, UPPER_Y + 0.035, -10.1), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Tahap 17B: Split ceremonial promenade into <= 9.2m chunks with true 32 px/m SurfaceTool slabs (-4 DC vs old 8 boxes!)
+	var st_n := SurfaceTool.new()
+	st_n.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_tiled_box(st_n, Vector3(4.8, 0.036, 9.2), Vector3(0.0, UPPER_Y + 0.018, -14.6), 2.0)
+	_st_tiled_box(st_n, Vector3(0.24, 0.07, 9.2), Vector3(-2.48, UPPER_Y + 0.035, -14.6), 2.0)
+	_st_tiled_box(st_n, Vector3(0.24, 0.07, 9.2), Vector3(2.48, UPPER_Y + 0.035, -14.6), 2.0)
+	_commit_st(pg, "Promenade_UpperN", st_n, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Central Fountain Plaza Stone Medallion
-	_add_box_mesh(pg, Vector3(6.2, 0.04, 6.2), Vector3(0.0, UPPER_Y + 0.020, -5.8), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(pg, Vector3(5.6, 0.05, 5.6), Vector3(0.0, UPPER_Y + 0.026, -5.8), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var st_s := SurfaceTool.new()
+	st_s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_tiled_box(st_s, Vector3(4.8, 0.036, 9.0), Vector3(0.0, UPPER_Y + 0.018, -5.5), 2.0)
+	_st_tiled_box(st_s, Vector3(0.24, 0.07, 9.0), Vector3(-2.48, UPPER_Y + 0.035, -5.5), 2.0)
+	_st_tiled_box(st_s, Vector3(0.24, 0.07, 9.0), Vector3(2.48, UPPER_Y + 0.035, -5.5), 2.0)
+	_st_tiled_box(st_s, Vector3(6.2, 0.04, 6.2), Vector3(0.0, UPPER_Y + 0.020, -5.8), 2.0)
+	_st_tiled_box(st_s, Vector3(5.6, 0.052, 5.6), Vector3(0.0, UPPER_Y + 0.026, -5.8), 2.0)
+	_commit_st(pg, "Promenade_UpperS_Medallion", st_s, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Lower terrace center stone walkway extending south of stairs
-	_add_box_mesh(pg, Vector3(5.2, 0.036, 11.4), Vector3(0.0, LOWER_Y + 0.018, 8.3), _mats["promenade"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(pg, Vector3(0.24, 0.07, 11.4), Vector3(-2.68, LOWER_Y + 0.035, 8.3), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(pg, Vector3(0.24, 0.07, 11.4), Vector3(2.68, LOWER_Y + 0.035, 8.3), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Lower terrace center stone walkway split into 2 compact <= 6.2m chunks (<= 5 OmniLights!)
+	for li in range(2):
+		var cz_l: float = 5.6 if li == 0 else 11.4
+		var len_l: float = 5.8
+		var st_l := SurfaceTool.new()
+		st_l.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_l, Vector3(5.2, 0.036, len_l), Vector3(0.0, LOWER_Y + 0.018, cz_l), 2.0)
+		_st_tiled_box(st_l, Vector3(0.24, 0.07, len_l), Vector3(-2.68, LOWER_Y + 0.035, cz_l), 2.0)
+		_st_tiled_box(st_l, Vector3(0.24, 0.07, len_l), Vector3(2.68, LOWER_Y + 0.035, cz_l), 2.0)
+		_commit_st(pg, "Promenade_Lower_%d" % li, st_l, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Clean chiseled stone lane dividers along x=+-20.0 (architectural border between plaza cobbles & outer alley flagstones)
+	for sx_div in [-20.0, 20.0]:
+		var tag_d: String = "W" if sx_div < 0.0 else "E"
+		var st_du := SurfaceTool.new()
+		st_du.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_du, Vector3(0.30, 0.028, 10.0), Vector3(sx_div, UPPER_Y + 0.014, -6.1), 2.0)
+		_commit_st(pg, "LaneDivider_U_%s" % tag_d, st_du, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+		var st_dl := SurfaceTool.new()
+		st_dl.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_dl, Vector3(0.30, 0.028, 7.6), Vector3(sx_div, LOWER_Y + 0.014, 12.6), 2.0)
+		_commit_st(pg, "LaneDivider_L_%s" % tag_d, st_dl, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
@@ -552,88 +705,208 @@ func _build_sidewalks() -> void:
 	sw_root.name = "Sidewalks"
 	add_child(sw_root)
 
-	# Split 54m sidewalks into 7 per-lot segments aligned to lot boundaries so NO segment exceeds 8 OmniLight3D even while player walks
+	# Tahap 17B: 7 per-lot sidewalk segments using paving_curb_gutter.png (slabs + chiseled curb + street-edge drainage gutter!)
 	var segs: Array[Dictionary] = [
-		{"x": -22.0, "w": 10.0, "mat": "sidewalk_lot"},
-		{"x": -13.5, "w": 7.0, "mat": "sidewalk_lot"},
-		{"x": -6.5, "w": 7.0, "mat": "sidewalk_lot"},
-		{"x": 0.0, "w": 6.0, "mat": "sidewalk_mid"},
-		{"x": 6.5, "w": 7.0, "mat": "sidewalk_lot"},
-		{"x": 13.5, "w": 7.0, "mat": "sidewalk_lot"},
-		{"x": 22.0, "w": 10.0, "mat": "sidewalk_lot"},
+		{"x": -22.0, "w": 10.0},
+		{"x": -13.5, "w": 7.0},
+		{"x": -6.5, "w": 7.0},
+		{"x": 0.0, "w": 6.0},
+		{"x": 6.5, "w": 7.0},
+		{"x": 13.5, "w": 7.0},
+		{"x": 22.0, "w": 10.0},
 	]
-	for seg in segs:
+	for si in segs.size():
+		var seg: Dictionary = segs[si]
 		var sx: float = float(seg["x"])
 		var sw: float = float(seg["w"])
-		var smat: Material = _mats[str(seg["mat"])]
-		_add_box_mesh(sw_root, Vector3(sw, 0.14, 1.7), Vector3(sx, UPPER_Y + 0.05, -11.95), smat)
-		_add_box_mesh(sw_root, Vector3(sw, 0.14, 1.7), Vector3(sx, LOWER_Y + 0.05, 8.05), smat)
+		var st_u := SurfaceTool.new()
+		st_u.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_u, Vector3(sw, 0.14, 1.75), Vector3(sx, UPPER_Y + 0.05, -11.95), 2.0, true, false)
+		_commit_st(sw_root, "Sidewalk_U_%d" % si, st_u, _mats["sidewalk_lot"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+		var st_l := SurfaceTool.new()
+		st_l.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_l, Vector3(sw, 0.14, 1.75), Vector3(sx, LOWER_Y + 0.05, 8.05), 2.0, true, false)
+		_commit_st(sw_root, "Sidewalk_L_%d" % si, st_l, _mats["sidewalk_lot"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
+func _build_ground_decals() -> void:
+	# Tahap 17B: 36 non-repeating Nano Banana ground decals (cracks=0, moss=1, puddle=2, wheel_wear=3)
+	# Batched per compact lot cell (AABB <= 10.5m, cast_shadow=OFF, 0 new OmniLights!)
+	var d_root := Node3D.new()
+	d_root.name = "GroundDecals"
+	add_child(d_root)
+
+	# [x, y, z, size_m, yaw_deg, slot (0=crack, 1=moss, 2=puddle, 3=wear)]
+	var specs: Array[Array] = [
+		# Upper West (Tavern / Blacksmith / Plaza W)
+		[-22.8, UPPER_Y, -9.2, 1.85, 14.0, 1],
+		[-18.4, UPPER_Y, -9.8, 1.70, -8.0, 0],
+		[-14.2, UPPER_Y, -9.4, 2.20, 88.0, 3],
+		[-11.8, UPPER_Y, -7.2, 2.15, 72.0, 3],
+		[-16.4, UPPER_Y, -3.4, 1.65, 22.0, 2],
+		[-20.8, UPPER_Y, -2.0, 1.90, -18.0, 1],
+		[-8.6, UPPER_Y, -2.1, 1.75, 11.0, 1],
+		[-7.4, UPPER_Y, -8.8, 1.55, 34.0, 0],
+		# Upper Center (Fountain / Promenade / Portal approach)
+		[-2.4, UPPER_Y, -4.4, 1.55, 18.0, 2],
+		[2.3, UPPER_Y, -7.0, 1.60, -24.0, 2],
+		[-1.6, UPPER_Y, -13.6, 1.50, 9.0, 0],
+		[1.8, UPPER_Y, -15.8, 1.65, -14.0, 1],
+		# Upper East (Guild / Library / Market)
+		[8.2, UPPER_Y, -9.5, 1.60, -20.0, 0],
+		[12.4, UPPER_Y, -8.6, 1.80, 12.0, 2],
+		[16.2, UPPER_Y, -9.6, 2.25, 92.0, 3],
+		[21.4, UPPER_Y, -9.8, 2.10, 66.0, 3],
+		[18.2, UPPER_Y, -2.2, 1.85, -16.0, 1],
+		[23.6, UPPER_Y, -3.0, 1.95, 28.0, 1],
+		[10.2, UPPER_Y, -2.0, 1.65, 42.0, 0],
+		# Lower Row (West -> Center -> East)
+		[-23.4, LOWER_Y, 10.4, 1.90, 15.0, 1],
+		[-18.8, LOWER_Y, 10.6, 1.70, -12.0, 2],
+		[-14.6, LOWER_Y, 10.8, 2.10, 86.0, 3],
+		[-10.4, LOWER_Y, 9.6, 1.60, 25.0, 0],
+		[-6.8, LOWER_Y, 11.0, 1.75, -18.0, 2],
+		[-2.8, LOWER_Y, 5.2, 1.65, 8.0, 1],
+		[2.6, LOWER_Y, 5.4, 1.60, -22.0, 0],
+		[-1.8, LOWER_Y, 12.8, 1.65, 31.0, 0],
+		[4.6, LOWER_Y, 11.2, 1.75, -10.0, 2],
+		[9.2, LOWER_Y, 10.4, 1.60, 18.0, 0],
+		[13.4, LOWER_Y, 10.2, 2.15, 94.0, 3],
+		[17.6, LOWER_Y, 10.8, 1.80, -26.0, 2],
+		[23.2, LOWER_Y, 10.6, 1.95, 14.0, 1],
+		# Base of retaining wall (damp moss & cracks along z=2.8)
+		[-18.0, LOWER_Y, 3.0, 1.90, 6.0, 1],
+		[-9.0, LOWER_Y, 3.0, 1.75, -14.0, 1],
+		[9.2, LOWER_Y, 3.0, 1.85, 12.0, 1],
+		[18.2, LOWER_Y, 3.0, 1.90, -8.0, 1],
+	]
+
+	var buckets: Dictionary = {}
+	for sp in specs:
+		var pos := Vector3(float(sp[0]), float(sp[1]) + 0.018, float(sp[2]))
+		var sz: float = float(sp[3])
+		var yaw: float = deg_to_rad(float(sp[4]))
+		var slot: int = int(sp[5])
+		var ck: String = StreetMeshes.lot_cell_key(pos)
+		if not buckets.has(ck):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			buckets[ck] = st
+		var st_b: SurfaceTool = buckets[ck] as SurfaceTool
+		var hs: float = sz * 0.5
+		var basis := Basis(Vector3.UP, yaw)
+		var p0: Vector3 = pos + basis * Vector3(-hs, 0.0, hs)
+		var p1: Vector3 = pos + basis * Vector3(hs, 0.0, hs)
+		var p2: Vector3 = pos + basis * Vector3(hs, 0.0, -hs)
+		var p3: Vector3 = pos + basis * Vector3(-hs, 0.0, -hs)
+		var u0: float = float(slot % 2) * 0.5 + 0.012
+		var v0: float = float(slot / 2) * 0.5 + 0.012
+		var u1: float = u0 + 0.476
+		var v1: float = v0 + 0.476
+		_st_quad(st_b, p0, p1, p2, p3, Vector2(u0, v1), Vector2(u1, v1), Vector2(u1, v0), Vector2(u0, v0), Vector3.UP)
+
+	var keys: Array = buckets.keys()
+	keys.sort()
+	for ck_v in keys:
+		var ck: String = str(ck_v)
+		_commit_st(d_root, "GroundDecalCell_%s" % ck, buckets[ck] as SurfaceTool, _mats["ground_decals"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_north_castle_rampart() -> void:
+	# Tahap 17B: Modular 32 px/m fortress rampart split into <= 9.5m segments (fixes stretched 24m dark grid!)
 	var cr := Node3D.new()
 	cr.name = "NorthCastleRampart"
 	add_child(cr)
 
-	var cr_w := Node3D.new()
-	cr_w.name = "RampartWest"
-	cr.add_child(cr_w)
-	var cr_e := Node3D.new()
-	cr_e.name = "RampartEast"
-	cr.add_child(cr_e)
+	var wall_spans: Array[Vector2] = [
+		Vector2(-28.0, -19.0),
+		Vector2(-19.0, -10.5),
+		Vector2(-10.5, -3.2),
+		Vector2(3.2, 10.5),
+		Vector2(10.5, 19.0),
+		Vector2(19.0, 28.0),
+	]
+	var st_mer_w := SurfaceTool.new()
+	st_mer_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_mer_e := SurfaceTool.new()
+	st_mer_e.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for wi in wall_spans.size():
+		var sp: Vector2 = wall_spans[wi]
+		var w_len: float = sp.y - sp.x
+		var mx: float = (sp.x + sp.y) * 0.5
+		var st_m := SurfaceTool.new()
+		st_m.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_m, Vector3(w_len, 6.2, 2.4), Vector3(mx, 3.1, -22.2), 2.0)
+		# Projecting stone cornice & lower string-course band
+		_st_tiled_box(st_m, Vector3(w_len, 0.28, 2.75), Vector3(mx, 6.12, -22.12), 2.0)
+		_st_tiled_box(st_m, Vector3(w_len, 0.24, 2.62), Vector3(mx, 3.20, -22.15), 2.0)
+		_commit_st(cr, "NorthRampart_Wall_%d" % wi, st_m, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
-	_add_box_mesh(cr_w, Vector3(24.0, 6.2, 2.4), Vector3(-16.0, 3.1, -22.2), _mats["castle_stone"])
-	_add_box_mesh(cr_e, Vector3(24.0, 6.2, 2.4), Vector3(16.0, 3.1, -22.2), _mats["castle_stone"])
-	_add_box_mesh(cr_e, Vector3(8.5, 2.6, 2.6), Vector3(0.0, 5.4, -22.1), _mats["castle_stone"])
+		# Micro battlements merged West/East (0..1 light at z=-21.1, saves 4 DC, cast_shadow = OFF)
+		var st_mer: SurfaceTool = st_mer_w if mx < 0.0 else st_mer_e
+		var cx: float = sp.x + 1.0
+		while cx <= sp.y - 0.8:
+			if absf(cx) > 3.6:
+				_st_tiled_box(st_mer, Vector3(1.05, 0.88, 0.56), Vector3(cx, 6.65, -21.12), 2.0)
+				_st_tiled_box(st_mer, Vector3(1.18, 0.14, 0.66), Vector3(cx, 7.12, -21.12), 2.0)
+			cx += 2.0
+	_commit_st(cr, "NorthRampart_Merlons_W", st_mer_w, _mats["trim_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_commit_st(cr, "NorthRampart_Merlons_E", st_mer_e, _mats["trim_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	for cx in range(-26, 28, 2):
-		if absi(cx) > 2:
-			var target_half := cr_w if cx < 0 else cr_e
-			_add_box_mesh(target_half, Vector3(1.1, 0.85, 0.55), Vector3(float(cx), 6.6, -21.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Portal bridge lintel + flanking portal towers (split West & East)
+	var st_arch := SurfaceTool.new()
+	st_arch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_tiled_box(st_arch, Vector3(8.5, 2.6, 2.6), Vector3(0.0, 5.4, -22.1), 2.0)
+	_st_tiled_box(st_arch, Vector3(8.8, 0.30, 2.85), Vector3(0.0, 6.72, -22.05), 2.0)
+	_commit_st(cr, "NorthRampart_GateBridge", st_arch, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
-	var tower_xs: Array[float] = [-4.6, 4.6]
-	for sx in tower_xs:
-		var target_half := cr_w if sx < 0.0 else cr_e
-		_add_box_mesh(target_half, Vector3(2.8, 8.2, 2.8), Vector3(sx, 4.1, -21.2), _mats["castle_stone"])
-		_add_box_mesh(target_half, Vector3(3.1, 0.35, 3.1), Vector3(sx, 8.3, -21.2), _mats["trim_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_add_box_mesh(target_half, Vector3(0.65, 2.2, 0.08), Vector3(sx, 4.8, -19.75), _mats["banner"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_add_box_mesh(target_half, Vector3(0.28, 0.42, 0.24), Vector3(sx, 2.2, -19.7), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for sx in [-4.6, 4.6]:
+		var side_tag: String = "W" if sx < 0.0 else "E"
+		var st_t := SurfaceTool.new()
+		st_t.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_t, Vector3(2.8, 8.2, 2.8), Vector3(sx, 4.1, -21.2), 2.0)
+		_st_tiled_box(st_t, Vector3(3.15, 0.36, 3.15), Vector3(sx, 8.32, -21.2), 2.0)
+		_st_tiled_box(st_t, Vector3(3.0, 0.24, 3.0), Vector3(sx, 4.2, -21.2), 2.0)
+		_commit_st(cr, "NorthRampart_Tower_%s" % side_tag, st_t, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		# Textured nocturnal crimson heraldic banner (replaces untextured flat red box!)
+		_add_box_mesh(cr, Vector3(0.68, 2.2, 0.06), Vector3(sx, 5.1, -19.74), _mats["banner"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add_box_mesh(cr, Vector3(0.28, 0.42, 0.24), Vector3(sx, 2.2, -19.7), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		_add_box_collider(Vector3(2.8, 6.0, 2.8), Vector3(sx, 3.0, -21.2))
-
-	PerfOpt.merge_static_meshes(cr_w, "Town_NorthRampart_W")
-	PerfOpt.merge_static_meshes(cr_e, "Town_NorthRampart_E")
 
 
 func _build_distant_citadel_backdrop() -> void:
+	# Tahap 17B: Textured dark-slate gothic citadel + jagged 2-layer nocturnal mountain ridges + pixel Harvest Moon!
 	var bg := Node3D.new()
 	bg.name = "DistantCitadelBackdrop"
 	add_child(bg)
 
 	# Dark inner archway corridor & wrought-iron portcullis behind the Dungeon Gate
-	_add_box_mesh(bg, Vector3(9.0, 0.25, 6.0), Vector3(0.0, 0.02, -23.5), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(bg, Vector3(1.2, 6.0, 6.5), Vector3(-4.0, 3.0, -24.2), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(bg, Vector3(1.2, 6.0, 6.5), Vector3(4.0, 3.0, -24.2), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var st_cor := SurfaceTool.new()
+	st_cor.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_tiled_box(st_cor, Vector3(9.0, 0.25, 6.0), Vector3(0.0, 0.02, -23.5), 2.0)
+	_st_tiled_box(st_cor, Vector3(1.2, 6.0, 6.5), Vector3(-4.0, 3.0, -24.2), 2.0)
+	_st_tiled_box(st_cor, Vector3(1.2, 6.0, 6.5), Vector3(4.0, 3.0, -24.2), 2.0)
+	_commit_st(bg, "Citadel_GateCorridor", st_cor, _mats["dark_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	for bar_i in range(-3, 4):
 		_add_box_mesh(bg, Vector3(0.10, 2.1, 0.10), Vector3(float(bar_i) * 0.78, 3.55, -22.2), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Towering distant gothic cathedral keep & pointed spires behind the rampart (replaces empty blue void)
+	# Towering distant gothic cathedral keep & textured slate spires (NO untextured solid spire cones!)
 	var citadel_specs: Array[Dictionary] = [
-		{"x": -11.5, "z": -28.0, "w": 6.5, "h": 11.5, "d": 4.2, "spire_h": 4.2},
+		{"x": -11.5, "z": -28.0, "w": 6.5, "h": 11.5, "d": 4.2, "spire_h": 4.4},
 		{"x": -4.2, "z": -29.5, "w": 5.4, "h": 13.5, "d": 4.6, "spire_h": 5.4},
 		{"x": 0.0, "z": -30.5, "w": 8.4, "h": 15.0, "d": 5.2, "spire_h": 6.2},
 		{"x": 4.6, "z": -29.0, "w": 5.2, "h": 12.8, "d": 4.4, "spire_h": 4.8},
-		{"x": 12.0, "z": -27.8, "w": 6.8, "h": 11.0, "d": 4.2, "spire_h": 3.8},
+		{"x": 12.0, "z": -27.8, "w": 6.8, "h": 11.0, "d": 4.2, "spire_h": 4.0},
 	]
-	var spire_mat := StandardMaterial3D.new()
-	spire_mat.albedo_color = Color(0.08, 0.08, 0.14, 1.0)
-	spire_mat.roughness = 0.9
-
 	var win_glow := StandardMaterial3D.new()
 	win_glow.albedo_color = Color(0.95, 0.62, 0.24, 1.0)
 	win_glow.emission_enabled = true
 	win_glow.emission = Color(1.0, 0.56, 0.18, 1.0)
-	win_glow.emission_energy_multiplier = 0.95
+	win_glow.emission_energy_multiplier = 0.90
 
+	var st_keeps := SurfaceTool.new()
+	st_keeps.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cs in citadel_specs:
 		var cx: float = float(cs["x"])
 		var cz: float = float(cs["z"])
@@ -642,16 +915,16 @@ func _build_distant_citadel_backdrop() -> void:
 		var cd: float = float(cs["d"])
 		var sh: float = float(cs["spire_h"])
 
-		_add_box_mesh(bg, Vector3(cw, ch, cd), Vector3(cx, ch * 0.5, cz), _mats["dark_stone"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_st_tiled_box(st_keeps, Vector3(cw, ch, cd), Vector3(cx, ch * 0.5, cz), 2.5)
 
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.08
-		cone.bottom_radius = cw * 0.48
+		cone.bottom_radius = cw * 0.50
 		cone.height = sh
 		cone.radial_segments = 6
 		var spire_mi := MeshInstance3D.new()
 		spire_mi.mesh = cone
-		spire_mi.material_override = spire_mat
+		spire_mi.material_override = _mats["citadel_roof"]
 		spire_mi.position = Vector3(cx, ch + sh * 0.5, cz)
 		spire_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bg.add_child(spire_mi)
@@ -660,14 +933,41 @@ func _build_distant_citadel_backdrop() -> void:
 		var wxs: Array[float] = [-cw * 0.22, cw * 0.22]
 		for wx in wxs:
 			_add_box_mesh(bg, Vector3(0.42, 1.65, 0.12), Vector3(cx + wx, ch * 0.66, cz + cd * 0.51), win_glow, Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_commit_st(bg, "Citadel_Keeps", st_keeps, _mats["citadel_wall"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Distant mountain ridge silhouettes + forest trees behind the walls
+	# True jagged polygonal 2-layer nocturnal mountain ridge silhouette (replaces tilted solid boxes!)
 	var ridge_mat := StandardMaterial3D.new()
-	ridge_mat.albedo_color = Color(0.045, 0.05, 0.09, 1.0)
-	ridge_mat.roughness = 0.95
-	var ridge_xs: Array[float] = [-24.0, -10.0, 8.0, 24.0]
-	for rx in ridge_xs:
-		_add_box_mesh(bg, Vector3(22.0, 9.5, 4.0), Vector3(rx, 4.2, -34.0), ridge_mat, Vector3(0.0, 0.0, 8.0), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	ridge_mat.vertex_color_use_as_albedo = true
+	ridge_mat.roughness = 0.96
+	ridge_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var st_r := SurfaceTool.new()
+	st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var layers: Array[Dictionary] = [
+		{"z": -34.2, "col_top": Color(0.055, 0.060, 0.115), "col_bot": Color(0.025, 0.028, 0.055),
+		 "pts": [[-46.0, 5.2], [-37.0, 10.6], [-29.0, 7.2], [-21.0, 11.8], [-12.5, 6.8], [-4.0, 9.8], [5.5, 8.2], [15.0, 11.4], [24.0, 7.0], [34.0, 10.8], [46.0, 5.5]]},
+		{"z": -38.5, "col_top": Color(0.036, 0.040, 0.082), "col_bot": Color(0.018, 0.020, 0.042),
+		 "pts": [[-50.0, 7.0], [-40.0, 14.2], [-28.0, 10.4], [-17.0, 15.8], [-6.0, 11.5], [7.0, 15.2], [19.0, 10.8], [30.0, 14.6], [42.0, 9.6], [50.0, 6.5]]},
+	]
+	for lay in layers:
+		var lz: float = float(lay["z"])
+		var c_top: Color = lay["col_top"] as Color
+		var c_bot: Color = lay["col_bot"] as Color
+		var pts: Array = lay["pts"] as Array
+		for i in range(pts.size() - 1):
+			var a: Array = pts[i] as Array
+			var b: Array = pts[i + 1] as Array
+			var p0 := Vector3(float(a[0]), -2.0, lz)
+			var p1 := Vector3(float(b[0]), -2.0, lz)
+			var p2 := Vector3(float(b[0]), float(b[1]), lz)
+			var p3 := Vector3(float(a[0]), float(a[1]), lz)
+			st_r.set_normal(Vector3(0, 0, 1))
+			st_r.set_color(c_bot); st_r.add_vertex(p0)
+			st_r.set_color(c_top); st_r.add_vertex(p3)
+			st_r.set_color(c_top); st_r.add_vertex(p2)
+			st_r.set_color(c_bot); st_r.add_vertex(p0)
+			st_r.set_color(c_top); st_r.add_vertex(p2)
+			st_r.set_color(c_bot); st_r.add_vertex(p1)
+	_commit_st(bg, "Citadel_MountainRidges", st_r, ridge_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 	var bg_trees: Array[Vector3] = [
 		Vector3(-22.0, 0.0, -25.0),
@@ -688,25 +988,68 @@ func _build_distant_citadel_backdrop() -> void:
 		bg_instances.append({"xf": xf, "variant": idx_bg % 2, "seed_off": idx_bg + 50})
 	StreetMeshes.spawn_zone_merged_trees(bg, "BGTree3D", bg_instances, _street_mats, false)
 
-	# Soft Harvest Moon high in the background night sky
+	# Crisp 16-bit Pixel-Art Harvest Moon (replaces untextured SphereMesh!)
 	var moon_mat := StandardMaterial3D.new()
-	moon_mat.albedo_color = Color(0.98, 0.92, 0.78, 1.0)
-	moon_mat.emission_enabled = true
-	moon_mat.emission = Color(0.96, 0.88, 0.68, 1.0)
-	moon_mat.emission_energy_multiplier = 1.45
+	moon_mat.albedo_texture = _load_tex("town_env/moon_pixel_harvest.png")
+	moon_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	moon_mat.albedo_color = Color(1.0, 0.96, 0.88, 1.0)
+	moon_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	moon_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var moon_sph := SphereMesh.new()
-	moon_sph.radius = 1.65
-	moon_sph.height = 3.3
-	moon_sph.radial_segments = 18
-	moon_sph.rings = 10
+	moon_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var moon_q := QuadMesh.new()
+	moon_q.size = Vector2(4.8, 4.8)
 	var moon_mi := MeshInstance3D.new()
-	moon_mi.mesh = moon_sph
+	moon_mi.name = "PixelHarvestMoon"
+	moon_mi.mesh = moon_q
 	moon_mi.material_override = moon_mat
 	moon_mi.position = Vector3(11.5, 13.8, -33.5)
 	moon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bg.add_child(moon_mi)
 	PerfOpt.merge_static_meshes(bg, "Town_DistantCitadel")
+
+
+func _build_outer_terrain_skirt() -> void:
+	# Tahap 17B: Sloping dark nocturnal grass & cliff-rock skirt outside West/East/South edges (100% eliminates blue void!)
+	# Split into compact <= 12m chunks outside streetlamp ranges -> 0..1 OmniLight3D per mesh, cast_shadow = OFF!
+	var sk := Node3D.new()
+	sk.name = "OuterTerrainSkirt"
+	add_child(sk)
+
+	var add_slope_chunk := func(chunk_name: String, x0: float, x1: float, z0: float, z1: float, y_in: float, y_out: float, slope_dir: String) -> void:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var u_len: float = absf(x1 - x0) / 2.0
+		var v_len: float = absf(z1 - z0) / 2.0
+		var p0 := Vector3(x0, y_in, z1)
+		var p1 := Vector3(x1, y_in, z1)
+		var p2 := Vector3(x1, y_in, z0)
+		var p3 := Vector3(x0, y_in, z0)
+		if slope_dir == "west":
+			p0.y = y_out; p3.y = y_out
+		elif slope_dir == "east":
+			p1.y = y_out; p2.y = y_out
+		elif slope_dir == "south":
+			p0.y = y_out; p1.y = y_out
+		var n: Vector3 = (p2 - p0).cross(p1 - p0).normalized()
+		if n.y < 0.0:
+			n = -n
+		_st_quad(st, p0, p1, p2, p3, Vector2(0.0, v_len), Vector2(u_len, v_len), Vector2(u_len, 0.0), Vector2(0.0, 0.0), n)
+		_commit_st(sk, chunk_name, st, _mats["outer_skirt"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# West embankment (x = -44..-29.8, extended north to -30 so upper corners never show void)
+	add_slope_chunk.call("Skirt_W_UpperN", -44.0, -29.8, -30.0, -11.0, UPPER_Y - 0.04, UPPER_Y - 1.6, "west")
+	add_slope_chunk.call("Skirt_W_UpperS", -44.0, -29.8, -11.0, 2.6, UPPER_Y - 0.04, UPPER_Y - 1.6, "west")
+	add_slope_chunk.call("Skirt_W_Lower", -44.0, -29.8, 2.6, 17.6, LOWER_Y - 0.04, LOWER_Y - 1.6, "west")
+
+	# East embankment (x = +29.8..+44)
+	add_slope_chunk.call("Skirt_E_UpperN", 29.8, 44.0, -30.0, -11.0, UPPER_Y - 0.04, UPPER_Y - 1.6, "east")
+	add_slope_chunk.call("Skirt_E_UpperS", 29.8, 44.0, -11.0, 2.6, UPPER_Y - 0.04, UPPER_Y - 1.6, "east")
+	add_slope_chunk.call("Skirt_E_Lower", 29.8, 44.0, 2.6, 17.6, LOWER_Y - 0.04, LOWER_Y - 1.6, "east")
+
+	# South embankment (z = 17.4..30.0 across full width, split in 3 clean strips, 0 OmniLights!)
+	add_slope_chunk.call("Skirt_S_West", -44.0, -14.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
+	add_slope_chunk.call("Skirt_S_Mid", -14.0, 14.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
+	add_slope_chunk.call("Skirt_S_East", 14.0, 44.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
 
 
 func _build_all_townhouses() -> void:

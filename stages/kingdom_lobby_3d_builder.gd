@@ -1732,13 +1732,13 @@ func _build_dust_motes() -> void:
 	spark_mat.billboard_keep_scale = true
 	spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
-	var spark_quad := QuadMesh.new()
-	spark_quad.size = Vector2(0.065, 0.065)
+	var q_ff := QuadMesh.new()
+	q_ff.size = Vector2(0.065, 0.065)
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = spark_quad
-	mm.instance_count = 36
+	mm.mesh = q_ff
+	mm.instance_count = 52
 	_motes_mm = mm
 
 	var mmi := MultiMeshInstance3D.new()
@@ -1746,16 +1746,33 @@ func _build_dust_motes() -> void:
 	mmi.multimesh = mm
 	mmi.material_override = spark_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-30.0, -2.5, -21.0), Vector3(60.0, 9.0, 41.0))
 	motes_root.add_child(mmi)
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 918273
 
-	for i in 36:
-		var bx: float = rng.randf_range(-24.0, 24.0)
-		var bz: float = rng.randf_range(-17.0, 11.5)
-		var by: float = get_ground_y_for_z(bz) + rng.randf_range(0.6, 2.9)
-		var base := Vector3(bx, by, bz)
+	# 32 town plaza fireflies + 12 canal-side fireflies + 8 night-oak tree fireflies (reuses 1 MultiMesh -> +0 DC!)
+	var tree_anchors: Array[Vector3] = [
+		Vector3(-25.4, UPPER_Y, -4.0), Vector3(25.4, UPPER_Y, -4.0),
+		Vector3(-25.8, UPPER_Y, -13.6), Vector3(25.8, UPPER_Y, -13.6),
+		Vector3(-26.2, LOWER_Y, 10.6), Vector3(25.4, LOWER_Y, 12.8),
+		Vector3(25.4, LOWER_Y, 5.8), Vector3(0.0, UPPER_Y, -5.8),
+	]
+	for i in 52:
+		var base: Vector3
+		if i < 32:
+			var bx: float = rng.randf_range(-24.0, 24.0)
+			var bz: float = rng.randf_range(-17.0, 15.5)
+			base = Vector3(bx, get_ground_y_for_z(bz) + rng.randf_range(0.55, 2.7), bz)
+		elif i < 44:
+			# Hovering softly along the flowing river canal banks & fountain sluices (z = -0.8..+2.8)
+			var cx: float = rng.randf_range(-24.5, 24.5)
+			var cz: float = rng.randf_range(-0.6, 2.7)
+			base = Vector3(cx, CANAL_WATER_Y + rng.randf_range(0.35, 1.45), cz)
+		else:
+			var anc: Vector3 = tree_anchors[i - 44]
+			base = anc + Vector3(rng.randf_range(-1.8, 1.8), rng.randf_range(0.8, 2.6), rng.randf_range(-1.8, 1.8))
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, base))
 		_motes.append({
 			"base": base,

@@ -21,20 +21,20 @@ void vertex() {
 	float sz = 0.06;
 
 	if (kind < 0.25) {
-		// Upper arcing jet droplets falling from finial (y=2.24) into upper catch basin (r=0.44, y=1.46)
-		float r = 0.06 + t * 0.44;
+		// Upper arcing jet droplets falling from finial (y=2.24) into wide upper catch basin (r=0.52, y=1.46)
+		float r = 0.06 + t * 0.46;
 		float y = 2.24 + 0.44 * t - 1.22 * t * t;
 		offset = vec3(cos(ang) * r, y, sin(ang) * r);
 		sz = 0.068 * (1.0 - 0.20 * t);
 	} else if (kind < 0.75) {
-		// Bouncing splash droplets leaping upward & outward from the 8 lower pool impact points (r=0.72, y=0.52)
-		float r = 0.72 + t * 0.34;
-		float y = 0.52 + 0.82 * t - 1.48 * t * t;
+		// Bouncing splash droplets leaping upward & outward from the 8 lower pool impact points (r=0.84, y=0.52)
+		float r = 0.84 + t * 0.22;
+		float y = 0.52 + 0.80 * t - 1.48 * t * t;
 		offset = vec3(cos(ang) * r, max(0.49, y), sin(ang) * r);
 		sz = 0.066 * (1.0 - 0.30 * smoothstep(0.65, 1.0, t));
 	} else {
 		// Subtle quantized mist puffs rising gently around cascade impact ring
-		float r = 0.70 + sin(t * 3.14159 + ang) * 0.10;
+		float r = 0.80 + sin(t * 3.14159 + ang) * 0.08;
 		float y = 0.56 + t * 0.38;
 		offset = vec3(cos(ang) * r, y, sin(ang) * r);
 		sz = 0.24 + 0.14 * t;

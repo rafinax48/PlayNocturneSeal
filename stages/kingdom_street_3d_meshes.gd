@@ -681,12 +681,12 @@ static func append_terrace_fence_span_to_cell(cells: Dictionary, x0: float, x1: 
 # ==============================================================================
 # TAHAP 16C-1 (BAGIAN B): 3D MOONLIT FOUNTAIN — STONEWORK (SUPER-ATLAS) + FLOWING WATER (+3 DC MAX)
 # ==============================================================================
-static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3, wide_upper: bool = false) -> void:
+static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3) -> void:
 	var b: Dictionary = _get_cell_bucket(cells, pos)
 	var st: SurfaceTool = b["opaque"] as SurfaceTool
 	var st_m: SurfaceTool = b["micro"] as SurfaceTool
 	var xf := Transform3D(Basis.IDENTITY, pos)
-	var up_r: float = 0.78 if wide_upper else 0.62
+	const UP_R: float = 0.78 # Locked wide upper catch basin (approved post-16C-2)
 
 	# 1. Outer stepped octagonal stone base plinth (y=0.00..0.14 m, r=1.24 -> 1.21 m)
 	add_atlas_frustum_xf(st, xf, 1.24, 1.21, 0.00, 0.14, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
@@ -714,12 +714,12 @@ static func append_fountain_stone_to_cell(cells: Dictionary, pos: Vector3, wide_
 	add_atlas_frustum_xf(st_m, xf, 0.26, 0.26, 0.88, 0.97, 8, SLOT_BRASS, Vector3.ZERO, Vector3.ZERO, true, true, PI * 0.125)
 	add_atlas_frustum_xf(st, xf, 0.21, 0.29, 0.97, 1.26, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, true, false, PI * 0.125)
 
-	# 6. Upper tiered catch basin (y=1.24..1.52 m, r=0.26 -> up_r) + 8 brass spillway spouts!
-	add_atlas_frustum_xf(st, xf, 0.26, up_r, 1.24, 1.44, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
-	add_atlas_frustum_xf(st, xf, up_r + 0.02, up_r, 1.44, 1.52, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
+	# 6. Upper tiered catch basin (y=1.24..1.52 m, r=0.26 -> UP_R=0.78 m) + 8 brass spillway spouts!
+	add_atlas_frustum_xf(st, xf, 0.26, UP_R, 1.24, 1.44, 8, SLOT_WET_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
+	add_atlas_frustum_xf(st, xf, UP_R + 0.02, UP_R, 1.44, 1.52, 8, SLOT_STONE, Vector3.ZERO, Vector3.ZERO, false, true, PI * 0.125)
 	for i in 8:
 		var sang: float = float(i) / 8.0 * TAU
-		var sp_c := Vector3(cos(sang) * (up_r - 0.01), 1.485, sin(sang) * (up_r - 0.01))
+		var sp_c := Vector3(cos(sang) * (UP_R - 0.01), 1.485, sin(sang) * (UP_R - 0.01))
 		add_atlas_box_xf(st_m, xf, Vector3(0.11, 0.055, 0.14), sp_c, SLOT_BRASS, Vector3(0.0, -rad_to_deg(sang) + 90.0, 0.0))
 
 	# 7. Upper spire stem & carved brass nocturnal moon finial nozzle (y=1.46..2.38 m)
@@ -778,20 +778,20 @@ static func _add_curved_water_ribbon(
 		_add_quad(st, p0, p1, p2, p3, Vector2(0.0, t0), Vector2(1.0, t0), Vector2(1.0, t1), Vector2(0.0, t1), dir_r)
 
 
-static func build_fountain_water_nodes(parent: Node3D, wide_upper: bool = false) -> void:
+static func build_fountain_water_nodes(parent: Node3D) -> void:
 	# Builds EXACTLY 3 lightweight water render objects (+3 Draw Calls MAX, cast_shadow = OFF, 0 new OmniLights):
 	# 1) FountainWaterPool (lower + upper basin surfaces w/ quantized animated ripple rings)
 	# 2) FountainWaterCurtains (4 upper arcing finial jets + 8 lower pouring curtains w/ pixel vertical UV scroll)
 	# 3) FountainDropletsMM (1 MultiMeshInstance3D of 38 vertex-shader animated droplets, splashes & base mist)
-	var up_pool_r: float = 0.70 if wide_upper else 0.55
-	var up_spout_r: float = 0.77 if wide_upper else 0.62
-	var low_hit_r: float = 0.85 if wide_upper else 0.72
+	const UP_POOL_R: float = 0.70
+	const UP_SPOUT_R: float = 0.77
+	const LOW_HIT_R: float = 0.85
 
 	# --- +1 DC: Animated Pixel Pool & Upper Basin Water Surface ---
 	var st_pool := SurfaceTool.new()
 	st_pool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_add_water_disc(st_pool, 0.50, 1.03, 16) # Lower main pool
-	_add_water_disc(st_pool, 1.47, up_pool_r, 12) # Upper catch basin
+	_add_water_disc(st_pool, 1.47, UP_POOL_R, 12) # Upper wide catch basin
 	var pool_mat := ShaderMaterial.new()
 	pool_mat.shader = load(SHADER_DIR + "fountain_water_pool.gdshader") as Shader
 	var mi_pool := MeshInstance3D.new()
@@ -804,14 +804,14 @@ static func build_fountain_water_nodes(parent: Node3D, wide_upper: bool = false)
 	# --- +2 DC: Animated Falling Water Curtains & Upper Finial Arcing Jets ---
 	var st_curt := SurfaceTool.new()
 	st_curt.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# 4 upper arcing water jets spouting out of top finial into upper basin
+	# 4 upper arcing water jets spouting out of top finial into wide upper basin
 	for i in 4:
 		var ang_u: float = float(i) * (TAU * 0.25) + PI * 0.25
-		_add_curved_water_ribbon(st_curt, ang_u, 0.04, 2.24, 0.50 if wide_upper else 0.40, 1.46, 0.20, 0.07, 0.15, 6)
+		_add_curved_water_ribbon(st_curt, ang_u, 0.04, 2.24, 0.50, 1.46, 0.20, 0.07, 0.15, 6)
 	# 8 lower tiered water curtains spilling out of the 8 brass spouts into lower pool impact ring
 	for i in 8:
 		var ang_l: float = float(i) / 8.0 * TAU
-		_add_curved_water_ribbon(st_curt, ang_l, up_spout_r, 1.48, low_hit_r, 0.48, 0.05, 0.20, 0.30, 6)
+		_add_curved_water_ribbon(st_curt, ang_l, UP_SPOUT_R, 1.48, LOW_HIT_R, 0.48, 0.05, 0.20, 0.30, 6)
 	var curt_mat := ShaderMaterial.new()
 	curt_mat.shader = load(SHADER_DIR + "fountain_water_curtain.gdshader") as Shader
 	var mi_curt := MeshInstance3D.new()

@@ -902,11 +902,9 @@ func _build_fountain() -> void:
 	f.position = Vector3(0.0, UPPER_Y, -5.8)
 	add_child(f)
 
-	# Tahap 16C-1/16C-2: 3D Moonlit Fountain stonework merged into Super-Atlas cell N_C2 (+0 DC)
-	# Supports env FOUNTAIN_WIDE_PREVIEW=1 solely for non-destructive before/after screenshot comparison (req 6)
-	var wide_opt: bool = (OS.get_environment("FOUNTAIN_WIDE_PREVIEW") == "1")
-	StreetMeshes.append_fountain_stone_to_cell(_street_cells, f.position, wide_opt)
-	StreetMeshes.build_fountain_water_nodes(f, wide_opt)
+	# Tahap 16C-1/16C-2: 3D Moonlit Fountain stonework merged into Super-Atlas cell N_C2 (+0 DC), wide upper basin r=0.78m locked
+	StreetMeshes.append_fountain_stone_to_cell(_street_cells, f.position)
+	StreetMeshes.build_fountain_water_nodes(f)
 	StreetMeshes.append_contact_shadow_to_cell(_street_cells, f.position, 2.75, 2.45)
 
 	var water_glow := OmniLight3D.new()

@@ -1332,7 +1332,6 @@ func _build_streetlamps_and_braziers() -> void:
 		{"pos": Vector3(-3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
 		{"pos": Vector3(3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
 		{"pos": Vector3(17.0, LOWER_Y, 8.85), "light": true, "energy": 1.65, "light_off": Vector3(0.0, 2.55, 0.45)},
-		{"pos": Vector3(-24.2, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
 	]
 
 	var halo_tex := _load_tex("soft_glow.png")
@@ -1495,7 +1494,7 @@ func _build_plaza_life() -> void:
 		StreetMeshes.append_contact_shadow_to_cell(_street_cells, cpos, 1.90, 1.15)
 		_add_box_collider(Vector3(1.94, 1.15, 1.06), cpos + Vector3(0.0, 0.575, 0.0), Vector3(0.0, cyaw, 0.0))
 
-	# Tahap 17B-Fix (A4): Upper terrace fence spans aligned cleanly outside stair newel posts (x=+-3.58 & +-22.92 -> 0 overlap!)
+	# Tahap 17C-1: Lower terrace thin iron fences (-24.2..-20.6 & 20.6..24.2 at z=13.6) removed cleanly (replaced by South Fortress Wall in 17C-4)
 	var fence_spans: Array[Array] = [
 		[-22.92, -15.62, UPPER_Y, -0.84],
 		[-15.38, -5.12, UPPER_Y, -0.84],
@@ -1503,8 +1502,6 @@ func _build_plaza_life() -> void:
 		[3.58, 4.88, UPPER_Y, -0.84],
 		[5.12, 15.38, UPPER_Y, -0.84],
 		[15.62, 22.92, UPPER_Y, -0.84],
-		[-24.2, -20.6, LOWER_Y, 13.6],
-		[20.6, 24.2, LOWER_Y, 13.6],
 	]
 	for fs in fence_spans:
 		StreetMeshes.append_terrace_fence_span_to_cell(_street_cells, float(fs[0]), float(fs[1]), float(fs[2]), float(fs[3]))
@@ -1527,6 +1524,7 @@ func _build_night_trees() -> void:
 
 	# Pilot 3 (Tahap 16B-FIX): 12 Organic 3D Night Oaks (11-12 cards/tree, 2 trunk variants, 3 foliage textures in 1 atlas, seed=16042026)
 	# Merged per compact zone (A+B combined) so only 12 shadow-casting tree meshes exist (bark + 2 core canopy cards), outer foliage shadow OFF
+	# Tahap 17C-1: Removed west-edge lower tree (-26.2, -1.2, 5.2) per Rafi crop 3; remaining 11 trees untouched
 	var spots: Array[Vector3] = [
 		Vector3(-25.8, UPPER_Y, -13.6),
 		Vector3(25.8, UPPER_Y, -13.6),
@@ -1537,11 +1535,10 @@ func _build_night_trees() -> void:
 		Vector3(-9.8, UPPER_Y, -18.8),
 		Vector3(9.8, UPPER_Y, -18.8),
 		Vector3(-26.2, LOWER_Y, 10.6),
-		Vector3(-26.2, LOWER_Y, 5.2),
 		Vector3(25.4, LOWER_Y, 12.8),
 		Vector3(25.4, LOWER_Y, 5.8),
 	]
-	var variant_order: Array[int] = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0]
+	var variant_order: Array[int] = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0]
 	var tree_instances: Array[Dictionary] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = StreetMeshes.TREE_SEED

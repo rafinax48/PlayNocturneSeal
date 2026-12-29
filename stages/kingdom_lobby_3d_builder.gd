@@ -8,7 +8,9 @@ const UPPER_Y := 0.0
 const LOWER_Y := -1.2
 
 const STAIR_Z_TOP := -1.0
-const STAIR_Z_BOT := 2.6
+const STAIR_Z_BOT := 1.0
+const BRIDGE_Z_END := 2.90
+const CANAL_WATER_Y := -1.32
 
 const BUILDINGS := [
 	# Upper Row (fronts at Z = -12.6, sidewalk Z = -12.8..-11.2, doors at Z = -11.8)
@@ -109,6 +111,7 @@ var _mist_wisps: Array[Dictionary] = []
 var _flame_nodes: Array[Dictionary] = []
 var _custom_exteriors: Dictionary = {}
 var _motes_mm: MultiMesh = null
+var _mist_mm: MultiMesh = null
 var _time_accum: float = 0.0
 var _collider_body: StaticBody3D
 
@@ -158,13 +161,16 @@ func _process(delta: float) -> void:
 			var xform := Transform3D(Basis.from_scale(Vector3.ONE * pulse), pos)
 			_motes_mm.set_instance_transform(i, xform)
 
-	for w in _mist_wisps:
-		var wsp := w["sprite"] as Sprite3D
-		var wbase := w["base"] as Vector3
-		var wph := float(w["phase"])
-		var wspd := float(w["speed"])
-		wsp.position.x = wbase.x + sin(_time_accum * wspd * 0.3 + wph) * 2.0
-		wsp.modulate.a = 0.025 + 0.015 * sin(_time_accum * 0.65 + wph)
+	if _mist_mm != null:
+		for wi in _mist_wisps.size():
+			var w: Dictionary = _mist_wisps[wi]
+			var wbase := w["base"] as Vector3
+			var wph := float(w["phase"])
+			var wspd := float(w["speed"])
+			var wsc := float(w["scale"])
+			var wpos := Vector3(wbase.x + sin(_time_accum * wspd * 0.3 + wph) * 2.0, wbase.y, wbase.z)
+			var wxf := Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3(wsc, wsc, wsc)), wpos)
+			_mist_mm.set_instance_transform(wi, wxf)
 
 	for fl in _flame_nodes:
 		var fn := fl["node"] as Node3D
@@ -575,45 +581,89 @@ func _build_terraces_and_stairs() -> void:
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 15.0), Vector3(0.0, LOWER_Y - 0.5, 10.1))
 
-	# Tahap 17B-Fix (A4): Retaining wall segments pulled cleanly outside stair cheek-walls (0 intersection, 0 Z-fighting!)
-	# Center stair steps [-3.00..+3.00], cheek-walls [-3.38..-3.02] & [+3.02..+3.38] -> walls start at +-3.40
-	# Side stairs steps [+-23.50..+-26.50], cheek-walls [+-23.12..+-23.48] & [+-26.52..+-26.88] -> walls end at +-23.10 / start +-26.90
-	var wall_chunks: Array[Vector2] = [
-		Vector2(-30.0, -26.90),
-		Vector2(-23.10, -16.5),
+	# Tahap 17C-2: City River Canal replacing RetainingWall (x=-27.8..+27.8, open water z=-0.34..+2.48, y=-1.32)
+	# Banks, wet-stone bed, low city-canal kerbs & 2 Fountain sluice spouts at x=+-4.2 (8 compact <=10m chunks, <=6 OmniLights!)
+	var canal_chunks: Array[Vector2] = [
+		Vector2(-27.8, -26.88),
+		Vector2(-23.12, -16.5),
 		Vector2(-16.5, -9.8),
-		Vector2(-9.8, -3.40),
-		Vector2(3.40, 9.8),
+		Vector2(-9.8, -3.38),
+		Vector2(3.38, 9.8),
 		Vector2(9.8, 16.5),
-		Vector2(16.5, 23.10),
-		Vector2(26.90, 30.0),
+		Vector2(16.5, 23.12),
+		Vector2(26.88, 27.8),
 	]
-	for wi in wall_chunks.size():
-		var seg: Vector2 = wall_chunks[wi]
+	for wi in canal_chunks.size():
+		var seg: Vector2 = canal_chunks[wi]
 		var x0: float = seg.x
 		var x1: float = seg.y
 		var seg_w: float = x1 - x0
 		var mid_x: float = (x0 + x1) * 0.5
-		var st_w := SurfaceTool.new()
-		st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
-		# Main ashlar masonry body (exact 32 px/m on front, top, sides)
-		_st_tiled_box(st_w, Vector3(seg_w, 1.35, 3.6), Vector3(mid_x, -0.675, 0.8), 2.0)
-		# Chiseled coping cap along top edge + recessed base plinth + pilasters every ~4.5m
-		_st_tiled_box(st_w, Vector3(seg_w, 0.16, 0.42), Vector3(mid_x, 0.04, -0.88), 2.0)
-		_st_tiled_box(st_w, Vector3(seg_w, 0.22, 0.22), Vector3(mid_x, LOWER_Y + 0.11, 2.66), 2.0)
-		if seg_w >= 5.0:
-			_st_tiled_box(st_w, Vector3(0.46, 1.38, 0.26), Vector3(mid_x, -0.66, 2.64), 2.0)
-		_commit_st(ground_root, "RetainingWall_%d" % wi, st_w, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		var st_c := SurfaceTool.new()
+		st_c.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# Upper bank retaining drop (z=-1.00..-0.34, y=-1.68..0.00) + low chiseled canal kerb (h=0.24m, y=0.00..+0.24)
+		_st_tiled_box(st_c, Vector3(seg_w, 1.68, 0.66), Vector3(mid_x, -0.84, -0.67), 2.0)
+		_st_tiled_box(st_c, Vector3(seg_w, 0.24, 0.42), Vector3(mid_x, 0.12, -0.78), 2.0)
+		# Submerged dark wet-stone canal bed (z=-0.34..+2.48, y=-1.78..-1.66)
+		_st_tiled_box(st_c, Vector3(seg_w, 0.14, 2.86), Vector3(mid_x, -1.73, 1.07), 2.0)
+		# Lower bank stone lip (z=+2.48..+2.86, y=-1.68..-1.04 -> 0.16m low curb above LOWER_Y=-1.20)
+		_st_tiled_box(st_c, Vector3(seg_w, 0.64, 0.38), Vector3(mid_x, -1.36, 2.67), 2.0)
+		# Carved stone Fountain sluice spouts at x=+-4.2 (feeding the canal from the central Moonlit Fountain!)
+		for sl_x in [-4.2, 4.2]:
+			if sl_x > x0 + 0.3 and sl_x < x1 - 0.3:
+				_st_tiled_box(st_c, Vector3(0.72, 0.34, 0.56), Vector3(sl_x, -0.44, -0.20), 2.0)
+				_st_tiled_box(st_c, Vector3(0.56, 0.12, 0.68), Vector3(sl_x, -0.60, -0.14), 2.0)
+				# Shallow upper stone feeder channel leading north toward Fountain plaza
+				_st_tiled_box(st_c, Vector3(0.68, 0.05, 1.60), Vector3(sl_x, 0.025, -1.80), 2.0)
+		_commit_st(ground_root, "CanalBank_%d" % wi, st_c, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
-	# Continuous BoxColliders matching exact clean retaining wall bounds
+	# 3 AABB-safe seamless chunks of Pixel-Art Flowing Canal Water (0 OmniLights, cast_shadow=OFF, 100% continuous world UV!)
+	var water_shader := load("res://assets/shaders/town_canal_water.gdshader") as Shader
+	var water_spans: Array[Vector2] = [Vector2(-27.8, -9.2), Vector2(-9.2, 9.2), Vector2(9.2, 27.8)]
+	for wj in water_spans.size():
+		var wsp: Vector2 = water_spans[wj]
+		var wlen: float = wsp.y - wsp.x
+		var wx_mid: float = (wsp.x + wsp.y) * 0.5
+		var wmat := ShaderMaterial.new()
+		wmat.shader = water_shader
+		wmat.set_shader_parameter("chunk_len", wlen)
+		wmat.set_shader_parameter("x_origin", wx_mid)
+		wmat.set_shader_parameter("canal_width", 2.84)
+		var wp := PlaneMesh.new()
+		wp.size = Vector2(wlen, 2.84)
+		var wmi := MeshInstance3D.new()
+		wmi.name = "CanalWater_%d" % wj
+		wmi.mesh = wp
+		wmi.material_override = wmat
+		wmi.position = Vector3(wx_mid, CANAL_WATER_Y, 1.07)
+		wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ground_root.add_child(wmi)
+
+	# 2 Animated Fountain Sluice Waterfall Curtains (1 merged mesh reusing fountain_water_curtain.gdshader, cast_shadow=OFF!)
+	var sl_shader := load("res://assets/shaders/fountain_water_curtain.gdshader") as Shader
+	if sl_shader != null:
+		var sl_mat := ShaderMaterial.new()
+		sl_mat.shader = sl_shader
+		var st_sl := SurfaceTool.new()
+		st_sl.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for sl_x in [-4.2, 4.2]:
+			# Curved-step falling water sheet from spout (y=-0.56, z=+0.12) into canal (y=-1.33, z=+0.34)
+			var p0 := Vector3(sl_x - 0.22, -0.56, 0.08)
+			var p1 := Vector3(sl_x + 0.22, -0.56, 0.08)
+			var p2 := Vector3(sl_x + 0.26, CANAL_WATER_Y - 0.02, 0.34)
+			var p3 := Vector3(sl_x - 0.26, CANAL_WATER_Y - 0.02, 0.34)
+			_st_quad(st_sl, p0, p1, p2, p3, Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0), Vector3(0.0, 0.3, 0.95).normalized())
+		_commit_st(ground_root, "CanalSluiceStreams", st_sl, sl_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Full-height water-zone barrier colliders between stairs (100% prevents player & NPCs from falling into the river!)
 	var col_segments: Array[Vector2] = [
-		Vector2(-30.0, -26.90),
-		Vector2(-23.10, -3.40),
-		Vector2(3.40, 23.10),
-		Vector2(26.90, 30.0),
+		Vector2(-28.4, -26.86),
+		Vector2(-23.14, -3.38),
+		Vector2(3.38, 23.14),
+		Vector2(26.86, 28.4),
 	]
 	for cseg in col_segments:
-		_add_box_collider(Vector3(cseg.y - cseg.x, 2.4, 3.6), Vector3((cseg.x + cseg.y) * 0.5, 0.0, 0.8))
+		_add_box_collider(Vector3(cseg.y - cseg.x, 3.0, 3.82), Vector3((cseg.x + cseg.y) * 0.5, -0.2, 0.95))
 
 	_build_staircase(ground_root, 0.0, 6.0)
 	_build_staircase(ground_root, -25.0, 3.0)
@@ -674,11 +724,12 @@ func _build_plaza_ground_details() -> void:
 
 
 func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
-	# Tahap 17B-Fix (A4): Clean SurfaceTool steps + stepped stone cheek-walls & newel posts (0 intersection with RetainingWall!)
+	# Tahap 17C-2: Stairs descending (-1.0..+1.0) seamlessly into a Stone Arch Canal Bridge (+1.0..+2.90) over the river!
+	# Zero intersection & zero z-fighting with CanalBank segments (banks end at +-3.38 / +-23.12 / +-26.88)!
 	var stair_grp := Node3D.new()
-	stair_grp.name = "Stair_%d" % roundi(center_x)
+	stair_grp.name = "StairBridge_%d" % roundi(center_x)
 	parent.add_child(stair_grp)
-	var steps: int = 8
+	var steps: int = 7
 	var z_span: float = STAIR_Z_BOT - STAIR_Z_TOP
 	var dz: float = z_span / float(steps)
 	var dy: float = (UPPER_Y - LOWER_Y) / float(steps)
@@ -689,35 +740,46 @@ func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
 		var step_y_top: float = UPPER_Y - float(i) * dy
 		var step_h: float = step_y_top - LOWER_Y
 		var sz: float = STAIR_Z_TOP + (float(i) + 0.5) * dz
-		if step_h > 0.05:
-			_st_tiled_box(st_steps, Vector3(width, step_h, dz + 0.03), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), 2.0)
-	_commit_st(stair_grp, "StairSteps_%d" % roundi(center_x), st_steps, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		if step_h > 0.04:
+			_st_tiled_box(st_steps, Vector3(width, step_h + 0.45, dz + 0.02), Vector3(center_x, LOWER_Y - 0.225 + step_h * 0.5, sz), 2.0)
+	# Flat stone bridge deck crossing the flowing canal (z = +1.00 .. +2.90, deck top = LOWER_Y = -1.20, clearing water at -1.32!)
+	var br_len: float = BRIDGE_Z_END - STAIR_Z_BOT
+	var br_mid_z: float = (STAIR_Z_BOT + BRIDGE_Z_END) * 0.5
+	_st_tiled_box(st_steps, Vector3(width, 0.14, br_len + 0.04), Vector3(center_x, LOWER_Y - 0.07, br_mid_z), 2.0)
+	_commit_st(stair_grp, "StairBridgeDeck_%d" % roundi(center_x), st_steps, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
-	# Stepped stone cheek-walls & top/bottom newel posts cleanly flanking steps inside [width*0.5+0.02 .. width*0.5+0.36]
+	# Stepped stone cheek-walls + arched bridge parapets + canal piers + newels strictly inside [width*0.5+0.02 .. width*0.5+0.36]
 	var st_cheeks := SurfaceTool.new()
 	st_cheeks.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rail_angle: float = atan2(UPPER_Y - LOWER_Y, z_span)
 	var rail_dy: float = UPPER_Y - LOWER_Y
-	var rail_len: float = sqrt(z_span * z_span + rail_dy * rail_dy) + 0.20
+	var rail_len: float = sqrt(z_span * z_span + rail_dy * rail_dy) + 0.16
 	for side in [-1.0, 1.0]:
-		var rx: float = center_x + side * (width * 0.5 + 0.19)
-		# 4 stepped masonry tiers following stair pitch (sits cleanly from LOWER_Y up to +0.52m above steps — ZERO clipping into RetainingWall!)
-		for ti in 4:
-			var z0_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti) / 4.0)
-			var z1_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti + 1) / 4.0)
-			var top_y: float = lerpf(UPPER_Y + 0.48, LOWER_Y + 0.52, (float(ti) + 0.5) / 4.0)
-			var h_t: float = top_y - LOWER_Y
-			_st_tiled_box(st_cheeks, Vector3(0.34, h_t, (z1_t - z0_t) + 0.02), Vector3(rx, LOWER_Y + h_t * 0.5, (z0_t + z1_t) * 0.5), 2.0)
-			# Subtle chiseled cap on each tier
-			_st_tiled_box(st_cheeks, Vector3(0.40, 0.08, (z1_t - z0_t) + 0.04), Vector3(rx, top_y + 0.04, (z0_t + z1_t) * 0.5), 2.0)
-		# Top stone newel post (flush with upper terrace coping at z=-1.04) & bottom stone newel post (z=+2.68)
-		_st_tiled_box(st_cheeks, Vector3(0.38, 1.88, 0.38), Vector3(rx, LOWER_Y + 0.94, STAIR_Z_TOP - 0.06), 2.0)
-		_st_tiled_box(st_cheeks, Vector3(0.44, 0.10, 0.44), Vector3(rx, LOWER_Y + 1.92, STAIR_Z_TOP - 0.06), 2.0)
-		_st_tiled_box(st_cheeks, Vector3(0.38, 0.72, 0.38), Vector3(rx, LOWER_Y + 0.36, STAIR_Z_BOT + 0.08), 2.0)
-		_st_tiled_box(st_cheeks, Vector3(0.44, 0.10, 0.44), Vector3(rx, LOWER_Y + 0.76, STAIR_Z_BOT + 0.08), 2.0)
-		_add_box_collider(Vector3(0.36, 1.5, rail_len), Vector3(rx, 0.0, 0.8))
-	_commit_st(stair_grp, "StairCheeks_%d" % roundi(center_x), st_cheeks, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		var rx: float = center_x + side * (width * 0.5 + 0.18)
+		# 3 stepped stair cheek-wall tiers (z=-1.0..+1.0)
+		for ti in 3:
+			var z0_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti) / 3.0)
+			var z1_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti + 1) / 3.0)
+			var top_y: float = lerpf(UPPER_Y + 0.42, LOWER_Y + 0.46, (float(ti) + 0.5) / 3.0)
+			var h_t: float = top_y - (LOWER_Y - 0.46)
+			_st_tiled_box(st_cheeks, Vector3(0.32, h_t, (z1_t - z0_t) + 0.02), Vector3(rx, (LOWER_Y - 0.46) + h_t * 0.5, (z0_t + z1_t) * 0.5), 2.0)
+			_st_tiled_box(st_cheeks, Vector3(0.38, 0.08, (z1_t - z0_t) + 0.04), Vector3(rx, top_y + 0.04, (z0_t + z1_t) * 0.5), 2.0)
+		# Bridge low stone parapet (z=+1.00..+2.90, h=0.40m above deck) + stone bridge piers dipping cleanly into canal bed
+		_st_tiled_box(st_cheeks, Vector3(0.32, 0.52, br_len), Vector3(rx, LOWER_Y + 0.14, br_mid_z), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.38, 0.08, br_len + 0.04), Vector3(rx, LOWER_Y + 0.42, br_mid_z), 2.0)
+		# Submerged masonry bridge abutment piers at north (z=1.02) & south (z=2.76) edges of water span
+		_st_tiled_box(st_cheeks, Vector3(0.36, 0.62, 0.36), Vector3(rx, LOWER_Y - 0.34, STAIR_Z_BOT + 0.06), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.36, 0.62, 0.36), Vector3(rx, LOWER_Y - 0.34, BRIDGE_Z_END - 0.14), 2.0)
+		# Top & south-landing chiseled newel posts
+		_st_tiled_box(st_cheeks, Vector3(0.36, 1.80, 0.36), Vector3(rx, LOWER_Y + 0.90, STAIR_Z_TOP - 0.04), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.42, 0.10, 0.42), Vector3(rx, LOWER_Y + 1.84, STAIR_Z_TOP - 0.04), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.36, 0.62, 0.36), Vector3(rx, LOWER_Y + 0.31, BRIDGE_Z_END + 0.02), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.42, 0.10, 0.42), Vector3(rx, LOWER_Y + 0.66, BRIDGE_Z_END + 0.02), 2.0)
+		# Continuous side parapet collider along full stair + bridge length (prevents stepping off bridge into canal!)
+		_add_box_collider(Vector3(0.36, 1.8, (BRIDGE_Z_END - STAIR_Z_TOP) + 0.2), Vector3(rx, 0.0, (STAIR_Z_TOP + BRIDGE_Z_END) * 0.5))
+	_commit_st(stair_grp, "StairBridgeCheeks_%d" % roundi(center_x), st_cheeks, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
+	# Walkable sloped stair ramp collider + flat bridge deck collider
 	var thick: float = 0.30
 	var ramp_center := Vector3(
 		center_x,
@@ -725,6 +787,7 @@ func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
 		(STAIR_Z_TOP + STAIR_Z_BOT) * 0.5 - thick * 0.5 * sin(rail_angle)
 	)
 	_add_box_collider(Vector3(width, thick, rail_len), ramp_center, Vector3(rail_angle, 0.0, 0.0))
+	_add_box_collider(Vector3(width, 0.30, br_len + 0.16), Vector3(center_x, LOWER_Y - 0.15, br_mid_z))
 
 
 func _build_sidewalks() -> void:
@@ -802,11 +865,11 @@ func _build_ground_decals() -> void:
 		[13.4, LOWER_Y, 10.2, 2.15, 94.0, 3],
 		[17.6, LOWER_Y, 10.8, 1.80, -26.0, 2],
 		[23.2, LOWER_Y, 10.6, 1.95, 14.0, 1],
-		# Base of retaining wall (damp moss & cracks along z=2.8)
-		[-18.0, LOWER_Y, 3.0, 1.90, 6.0, 1],
-		[-9.0, LOWER_Y, 3.0, 1.75, -14.0, 1],
-		[9.2, LOWER_Y, 3.0, 1.85, 12.0, 1],
-		[18.2, LOWER_Y, 3.0, 1.90, -8.0, 1],
+		# Damp moss along south bank of canal (z=3.18, clear of lower kerb z=2.86!)
+		[-18.0, LOWER_Y, 3.18, 1.75, 6.0, 1],
+		[-9.0, LOWER_Y, 3.18, 1.65, -14.0, 1],
+		[9.2, LOWER_Y, 3.18, 1.75, 12.0, 1],
+		[18.2, LOWER_Y, 3.18, 1.75, -8.0, 1],
 	]
 
 	var buckets: Dictionary = {}
@@ -1494,17 +1557,7 @@ func _build_plaza_life() -> void:
 		StreetMeshes.append_contact_shadow_to_cell(_street_cells, cpos, 1.90, 1.15)
 		_add_box_collider(Vector3(1.94, 1.15, 1.06), cpos + Vector3(0.0, 0.575, 0.0), Vector3(0.0, cyaw, 0.0))
 
-	# Tahap 17C-1: Lower terrace thin iron fences (-24.2..-20.6 & 20.6..24.2 at z=13.6) removed cleanly (replaced by South Fortress Wall in 17C-4)
-	var fence_spans: Array[Array] = [
-		[-22.92, -15.62, UPPER_Y, -0.84],
-		[-15.38, -5.12, UPPER_Y, -0.84],
-		[-4.88, -3.58, UPPER_Y, -0.84],
-		[3.58, 4.88, UPPER_Y, -0.84],
-		[5.12, 15.38, UPPER_Y, -0.84],
-		[15.62, 22.92, UPPER_Y, -0.84],
-	]
-	for fs in fence_spans:
-		StreetMeshes.append_terrace_fence_span_to_cell(_street_cells, float(fs[0]), float(fs[1]), float(fs[2]), float(fs[3]))
+	# Tahap 17C-2: Upper thin iron fences removed cleanly (replaced by low stone city-canal kerb along z=-0.78!)
 
 
 func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
@@ -1608,29 +1661,48 @@ func _build_dust_motes() -> void:
 
 
 func _build_night_mist() -> void:
+	# Tahap 17A Decision #2 + 17C-2: Batched GroundMistRibbons (12 Sprite3D -> 1 MultiMeshInstance3D, saves -11 DC!)
 	var mist_root := Node3D.new()
 	mist_root.name = "GroundMistRibbons"
 	add_child(mist_root)
 	var glow_tex := _load_tex("soft_glow.png")
+	if glow_tex == null:
+		return
+	var mist_mat := StandardMaterial3D.new()
+	mist_mat.albedo_texture = glow_tex
+	mist_mat.albedo_color = Color(0.46, 0.54, 0.72, 0.032)
+	mist_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mist_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mist_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mist_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q
+	mm.instance_count = 12
+	_mist_mm = mm
+
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "GroundMistMultiMesh"
+	mmi.multimesh = mm
+	mmi.material_override = mist_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mist_root.add_child(mmi)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 30491
-
 	for i in 12:
-		var sp := Sprite3D.new()
-		sp.texture = glow_tex
-		sp.pixel_size = rng.randf_range(0.07, 0.11)
-		sp.modulate = Color(0.46, 0.54, 0.72, 0.035)
-		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var bx: float = rng.randf_range(-22.0, 22.0)
 		var bz: float = rng.randf_range(-18.0, 12.0)
 		var by: float = get_ground_y_for_z(bz) + 0.14
+		var sc: float = rng.randf_range(4.5, 7.0)
 		var base := Vector3(bx, by, bz)
-		sp.position = base
-		sp.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-		mist_root.add_child(sp)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3(sc, sc, sc)), base))
 		_mist_wisps.append({
-			"sprite": sp,
 			"base": base,
+			"scale": sc,
 			"phase": rng.randf_range(0.0, TAU),
 			"speed": rng.randf_range(0.35, 0.75),
 		})

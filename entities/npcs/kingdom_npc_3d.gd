@@ -31,6 +31,7 @@ const NPC_SPRITES := {
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
 const PORTAL_GROUND_RUNE_SHADER := "res://assets/shaders/portal_ground_rune.gdshader"
 const PORTAL_SPARKS_SHADER := "res://assets/shaders/portal_sparks_mm.gdshader"
+const GUARD_RIM_SHADER := "res://assets/shaders/npc_guard_rim.gdshader"
 const PORTAL_STONE_ALBEDO := "res://assets/textures/hd2d/town_env/wall_fortress_ashlar.png"
 const CASTLE_STONE_ALBEDO := "res://assets/textures/hd2d/castle_stone_albedo.png"
 const CASTLE_STONE_NORMAL := "res://assets/textures/hd2d/castle_stone_normal.png"
@@ -211,6 +212,17 @@ func _setup_visuals() -> void:
 	sprite.pixel_size = sprite_height_m / float(fh)
 	sprite.position.y = sprite_height_m * 0.5
 	sprite.modulate = Color(0.84, 0.83, 0.86, 1.0)
+	if sprite_key == &"royal_guard":
+		var rim_sh := load(GUARD_RIM_SHADER) as Shader
+		if rim_sh != null:
+			var rmat := ShaderMaterial.new()
+			rmat.shader = rim_sh
+			rmat.set_shader_parameter("sprite_tex", tex)
+			rmat.set_shader_parameter("tint_color", Color(0.96, 0.94, 0.92, 1.0))
+			rmat.set_shader_parameter("ambient_floor", Vector3(0.36, 0.34, 0.38))
+			rmat.set_shader_parameter("rim_color", Vector3(0.95, 0.78, 0.52))
+			rmat.set_shader_parameter("rim_strength", 0.58)
+			sprite.material_override = rmat
 	sprite.play(&"idle")
 	_setup_contact_shadow()
 	if is_singing:

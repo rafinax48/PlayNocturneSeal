@@ -98,7 +98,7 @@ dialogue_id = "guard_aldwin"
 accent_color = Color(0.76, 0.84, 0.98, 1)
 
 [node name="GuardSouthWest" parent="World" instance=ExtResource("4_npc3d")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, -1.2, 16.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, -1.2, 16.8)
 npc_name = "Warden Cedric"
 npc_role = "Penjaga Gerbang Selatan"
 sprite_key = &"royal_guard"
@@ -107,14 +107,14 @@ dialogue_id = "guard_cedric"
 accent_color = Color(0.76, 0.84, 0.98, 1)
 
 [node name="GuardSouthEast" parent="World" instance=ExtResource("4_npc3d")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, -1.2, 16.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, -1.2, 16.8)
 npc_name = "Warden Roland"
 npc_role = "Patroli Gerbang Selatan"
 sprite_key = &"royal_guard"
 interaction_mode = &"dialogue"
 dialogue_id = "guard_roland"
 accent_color = Color(0.76, 0.84, 0.98, 1)
-wander_points = Array[Vector3]([Vector3(3.0, -1.2, 16.6), Vector3(6.8, -1.2, 16.6)])
+wander_points = Array[Vector3]([Vector3(2.7, -1.2, 16.8), Vector3(5.8, -1.2, 16.8)])
 
 [node name="BardNPC" parent="World" instance=ExtResource("4_npc3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.15)

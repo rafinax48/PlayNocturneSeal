@@ -1,31 +1,28 @@
 #!/usr/bin/env python3
-"""Validate Nano Banana replacement asset PRs against docs/asset_manifest.md.
+"""Validate Nano Banana replacement asset PRs and battle_v2 MC pose sheets.
 
 Checks performed:
   1. Git scope guard & KARAKTER TERKUNCI lock:
-     - Forbids ANY modified, added, renamed, or deleted file inside locked character folders:
-       `assets/sprites/characters/` and `assets/sprites/npcs/` (locked by folder prefix).
-     - Forbids any modified/added/deleted .gd, .tscn, .tres, or project.godot files.
-     - Forbids changes outside `assets/` and `docs/`.
-  2. Manifest match: every validated PNG must exist in `docs/asset_manifest.md` with exact WxH dimensions.
-  3. Prop/decal edge luminance: for transparent non-character assets (props/signs/decals),
-     mean Rec.709 luminance of transparent-boundary edge pixels must be in [45, 100],
-     with HARD FAIL below 35 (pure black outlines).
-     (Opaque textures without alpha cutout are reported as N/A - opaque texture.)
-  4. Magenta residue check: ANY pixel with alpha > 0 and color near #FF00FF
-     (R > 180, B > 180, G < 110) is an automatic FAIL.
-
-Note: NPC sprite proportion/luma/size checks have been removed because all character
-folders (`assets/sprites/characters/` and `assets/sprites/npcs/`) are locked.
-
-Usage:
-  python tools/validate_asset_pr.py --base feat/rombak-12-bangunan
-  python tools/validate_asset_pr.py --files assets/buildings/props/prop_market_spice_baskets.png assets/buildings/textures/roof_tavern_cedar_shingle.png
+     - `assets/sprites/npcs/` is 100% LOCKED (no add, modify, rename, or delete).
+     - `assets/sprites/characters/` root & existing locked MC sheets are 100% LOCKED.
+     - Whitelist exception: ONLY NEW files under `assets/sprites/characters/battle_v2/`
+       (status Added / Untracked relative to base ref) are allowed.
+     - In standard asset-PR mode, forbids .gd/.tscn/.tres/project.godot outside assets/ & docs/.
+  2. Building manifest mode (`--mode manifest`, default):
+     - Exact WxH match vs `docs/asset_manifest.md`, edge luma [45, 100] (HARD FAIL < 35), 0 magenta.
+  3. Battle pose mode (`--mode battle_pose`, or auto-applied to `assets/sprites/characters/battle_v2/*.png`):
+     - Valid 64x64 grid dimensions: 256x256 (4x4=16f), 256x192 (4x3=12f), 256x128 (4x2=8f batch), 512x64 (1x8=8f).
+     - Palette consistency: >= 88.0% of opaque pixels within Euclidean RGB distance <= 28.0 of reference MC sheet.
+     - Character visible height per cell: 56-58 px (tolerance +/-2 px -> 54-60 px with `--allow-crouch-leap`).
+     - Foot anchor per cell: `foot_y` (bottom-most opaque row index) in 60-61.
+     - Magenta residue: 0 pixels (alpha > 0, R > 180, B > 180, G < 110).
+     - Edge luminance: Rec.709 boundary-pixel mean in [45.0, 100.0] (HARD FAIL < 35.0).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -37,11 +34,22 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "docs" / "asset_manifest.md"
 
-# KARAKTER TERKUNCI — locked by folder prefix (resistant to future filename changes)
+# KARAKTER TERKUNCI — locked by folder prefix, with strict NEW-ONLY whitelist for battle_v2/
 LOCKED_CHARACTER_FOLDERS: tuple[str, ...] = (
     "assets/sprites/characters/",
     "assets/sprites/npcs/",
 )
+BATTLE_V2_WHITELIST_PREFIX = "assets/sprites/characters/battle_v2/"
+
+DEFAULT_REF_MALE = ROOT / "assets" / "sprites" / "characters" / "mc_cowo_combat_sheet.png"
+DEFAULT_REF_FEMALE = ROOT / "assets" / "sprites" / "characters" / "mc_cewe_combat_sheet.png"
+
+VALID_BATTLE_POSE_SIZES: dict[tuple[int, int], tuple[int, int]] = {
+    (256, 256): (4, 4),  # 16-frame signature skill grid
+    (256, 192): (4, 3),  # 12-frame standard skill grid
+    (256, 128): (4, 2),  # 8-frame half-batch (Batch A / Batch B)
+    (512, 64): (8, 1),   # 8-frame horizontal strip
+}
 
 EDGE_LUMA_MIN = 45.0
 EDGE_LUMA_HARD_FAIL = 35.0
@@ -51,6 +59,14 @@ MAGENTA_R_MIN = 180
 MAGENTA_B_MIN = 180
 MAGENTA_G_MAX = 110
 
+PALETTE_MATCH_MIN_PCT = 88.0
+PALETTE_RGB_MAX_DIST = 28.0
+POSE_HEIGHT_MIN = 56
+POSE_HEIGHT_MAX = 58
+POSE_HEIGHT_CROUCH_TOL = 2
+POSE_FOOT_Y_MIN = 60
+POSE_FOOT_Y_MAX = 61
+
 
 def normalize_rel_path(rel_path: str) -> str:
     rel = rel_path.replace("\\", "/").strip()
@@ -59,9 +75,21 @@ def normalize_rel_path(rel_path: str) -> str:
     return rel
 
 
-def is_locked_character_path(rel_path: str) -> bool:
-    """Return True if path resides inside any locked character folder."""
+def is_battle_v2_path(rel_path: str) -> bool:
+    """Return True iff path is safely inside the whitelisted battle_v2/ subfolder."""
     fl = normalize_rel_path(rel_path).lower()
+    if ".." in fl.split("/"):
+        return False
+    if not fl.startswith(BATTLE_V2_WHITELIST_PREFIX):
+        return False
+    return fl.endswith(".png") or fl.endswith(".png.import")
+
+
+def is_locked_character_path(rel_path: str) -> bool:
+    """Return True if path resides inside a locked character folder (outside battle_v2 whitelist)."""
+    fl = normalize_rel_path(rel_path).lower()
+    if is_battle_v2_path(fl):
+        return False
     for folder in LOCKED_CHARACTER_FOLDERS:
         if fl.startswith(folder) or fl == folder.rstrip("/"):
             return True
@@ -140,62 +168,304 @@ def compute_sprite_metrics(img_path: Path) -> dict[str, Any]:
         }
 
 
-def get_git_changed_files(base_ref: str) -> list[str]:
-    changed: set[str] = set()
-    # Committed diff vs base_ref (include added, modified, deleted, renamed — both src & dst)
-    res = subprocess.run(
-        ["git", "diff", "--name-status", f"{base_ref}...HEAD"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if res.returncode == 0:
+def extract_reference_palette(ref_path: Path) -> list[tuple[int, int, int]]:
+    with Image.open(ref_path) as im:
+        rgba = im.convert("RGBA")
+        w, h = rgba.size
+        px = rgba.load()
+        uniq: set[tuple[int, int, int]] = set()
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a > 128:
+                    uniq.add((r, g, b))
+    return sorted(uniq)
+
+
+def infer_default_ref_path(img_path: Path) -> Path:
+    name_l = img_path.name.lower()
+    if "cewe" in name_l or "grace" in name_l or "female" in name_l:
+        return DEFAULT_REF_FEMALE
+    return DEFAULT_REF_MALE
+
+
+def validate_battle_pose_sheet(
+    img_path: Path,
+    ref_path: Path | None = None,
+    allow_crouch_leap: bool = False,
+) -> dict[str, Any]:
+    """Run strict Tahap 18B-0 battle_pose QA on a 64x64-cell MC pose sheet."""
+    issues: list[str] = []
+    if ref_path is None:
+        ref_path = infer_default_ref_path(img_path)
+    if not img_path.exists():
+        return {
+            "path": str(img_path),
+            "mode": "battle_pose",
+            "ok": False,
+            "checks": {},
+            "issues": [f"Berkas tidak ditemukan: {img_path}"],
+        }
+    if not ref_path.exists():
+        return {
+            "path": str(img_path),
+            "mode": "battle_pose",
+            "ok": False,
+            "checks": {},
+            "issues": [f"Referensi MC tidak ditemukan: {ref_path}"],
+        }
+
+    metrics = compute_sprite_metrics(img_path)
+    w, h = metrics["width"], metrics["height"]
+    dim_ok = (w, h) in VALID_BATTLE_POSE_SIZES
+    if dim_ok:
+        cols, rows = VALID_BATTLE_POSE_SIZES[(w, h)]
+    else:
+        cols = max(1, w // 64) if w >= 64 and w % 64 == 0 else 1
+        rows = max(1, h // 64) if h >= 64 and h % 64 == 0 else 1
+        issues.append(
+            f"Ukuran {w}x{h} bukan grid battle_pose baku "
+            f"(256x256=4x4, 256x192=4x3, 256x128=4x2, 512x64=1x8)"
+        )
+
+    if metrics["format"] != "PNG":
+        issues.append(f"Format bukan PNG ({metrics['format']})")
+
+    # Palette consistency check against reference MC sheet
+    ref_pal = extract_reference_palette(ref_path)
+    max_dist_sq = PALETTE_RGB_MAX_DIST * PALETTE_RGB_MAX_DIST
+    color_dist_cache: dict[tuple[int, int, int], float] = {}
+
+    with Image.open(img_path) as im:
+        rgba = im.convert("RGBA")
+        px = rgba.load()
+
+        total_opaque = 0
+        matched_opaque = 0
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a <= 128:
+                    continue
+                total_opaque += 1
+                key = (r, g, b)
+                d_sq = color_dist_cache.get(key)
+                if d_sq is None:
+                    best = 1e12
+                    for cr, cg, cb in ref_pal:
+                        dr = r - cr
+                        dg = g - cg
+                        db = b - cb
+                        cand = dr * dr + dg * dg + db * db
+                        if cand < best:
+                            best = cand
+                            if best <= max_dist_sq:
+                                break
+                    d_sq = best
+                    color_dist_cache[key] = d_sq
+                if d_sq <= max_dist_sq:
+                    matched_opaque += 1
+
+        palette_match_pct = round((100.0 * matched_opaque / total_opaque), 2) if total_opaque > 0 else 0.0
+        palette_ok = (total_opaque > 0) and (palette_match_pct >= PALETTE_MATCH_MIN_PCT)
+        if not palette_ok:
+            issues.append(
+                f"Konsistensi palet {palette_match_pct:.2f}% < {PALETTE_MATCH_MIN_PCT:.1f}% "
+                f"(dalam jarak RGB <= {PALETTE_RGB_MAX_DIST:.0f} dari {ref_path.name})"
+            )
+
+        # Per-cell height & foot_y checks
+        h_min_allowed = POSE_HEIGHT_MIN - (POSE_HEIGHT_CROUCH_TOL if allow_crouch_leap else 0)
+        h_max_allowed = POSE_HEIGHT_MAX + (POSE_HEIGHT_CROUCH_TOL if allow_crouch_leap else 0)
+        cw = w // cols
+        ch = h // rows
+        cell_heights: list[int] = []
+        cell_foot_ys: list[int] = []
+        bad_height_cells: list[str] = []
+        bad_foot_cells: list[str] = []
+        empty_cells: list[int] = []
+
+        for r_i in range(rows):
+            for c_i in range(cols):
+                idx = r_i * cols + c_i
+                cell = rgba.crop((c_i * cw, r_i * ch, (c_i + 1) * cw, (r_i + 1) * ch))
+                cpx = cell.load()
+                top_y = ch
+                bot_y = -1
+                for cy in range(ch):
+                    for cx in range(cw):
+                        if cpx[cx, cy][3] > 128:
+                            if cy < top_y:
+                                top_y = cy
+                            if cy > bot_y:
+                                bot_y = cy
+                if bot_y < 0:
+                    empty_cells.append(idx)
+                    cell_heights.append(0)
+                    cell_foot_ys.append(-1)
+                    continue
+                vis_h = bot_y - top_y + 1
+                foot_y = bot_y
+                cell_heights.append(vis_h)
+                cell_foot_ys.append(foot_y)
+                if vis_h < h_min_allowed or vis_h > h_max_allowed:
+                    bad_height_cells.append(f"f{idx}:{vis_h}px")
+                if foot_y < POSE_FOOT_Y_MIN or foot_y > POSE_FOOT_Y_MAX:
+                    bad_foot_cells.append(f"f{idx}:y={foot_y}")
+
+    if empty_cells:
+        issues.append(f"Sel kosong terdeteksi pada frame: {empty_cells}")
+
+    height_ok = (len(empty_cells) == 0) and (len(bad_height_cells) == 0)
+    if bad_height_cells:
+        issues.append(
+            f"Tinggi figur di luar {h_min_allowed}-{h_max_allowed} px: {', '.join(bad_height_cells)}"
+        )
+
+    foot_ok = (len(empty_cells) == 0) and (len(bad_foot_cells) == 0)
+    if bad_foot_cells:
+        issues.append(
+            f"Titik pijak foot_y di luar {POSE_FOOT_Y_MIN}-{POSE_FOOT_Y_MAX}: {', '.join(bad_foot_cells)}"
+        )
+
+    # Edge luminance check
+    el = float(metrics["edge_luma"])
+    if el < EDGE_LUMA_HARD_FAIL:
+        el_ok = False
+        el_status = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+        issues.append(f"GAGAL KERAS: luma tepi {el:.1f} < 35.0 (garis luar hitam pekat)")
+    elif el < EDGE_LUMA_MIN or el > EDGE_LUMA_MAX:
+        el_ok = False
+        el_status = f"{el:.1f} (FAIL; target 45-100)"
+        issues.append(f"Luma tepi {el:.1f} di luar rentang 45.0-100.0")
+    else:
+        el_ok = True
+        el_status = f"{el:.1f} (PASS; target 45-100)"
+
+    # Magenta residue check
+    mag_cnt = int(metrics["magenta_px_count"])
+    mag_ok = mag_cnt == 0
+    if not mag_ok:
+        issues.append(f"Sisa magenta terdeteksi: {mag_cnt} piksel (alpha>0, R>180, B>180, G<110)")
+
+    valid_heights = [v for v in cell_heights if v > 0]
+    valid_foots = [v for v in cell_foot_ys if v >= 0]
+    checks = {
+        "locked_character_folder": False,
+        "format_png": metrics["format"] == "PNG",
+        "grid": f"{cols}x{rows}",
+        "size_actual": f"{w}x{h}",
+        "size_ok": dim_ok,
+        "ref_file": ref_path.name,
+        "palette_match_pct": palette_match_pct,
+        "palette_ok": palette_ok,
+        "palette_status": f"{palette_match_pct:.2f}% ({'PASS' if palette_ok else 'FAIL'}; >=88% @ RGB<=28)",
+        "height_range_allowed": f"{h_min_allowed}-{h_max_allowed} px",
+        "height_min": min(valid_heights) if valid_heights else 0,
+        "height_max": max(valid_heights) if valid_heights else 0,
+        "cell_heights": cell_heights,
+        "height_ok": height_ok,
+        "foot_y_min": min(valid_foots) if valid_foots else -1,
+        "foot_y_max": max(valid_foots) if valid_foots else -1,
+        "cell_foot_ys": cell_foot_ys,
+        "foot_y_ok": foot_ok,
+        "magenta_px_count": mag_cnt,
+        "magenta_ok": mag_ok,
+        "magenta_status": "0 px (PASS)" if mag_ok else f"{mag_cnt} px (FAIL)",
+        "edge_luma": el,
+        "edge_luma_ok": el_ok,
+        "edge_luma_status": el_status,
+    }
+    return {
+        "path": str(img_path),
+        "building": "mc_battle_v2",
+        "branch": "feat/battle-gerakan-mc",
+        "category": "Battle Pose (battle_v2)",
+        "mode": "battle_pose",
+        "ok": len(issues) == 0,
+        "checks": checks,
+        "issues": issues,
+    }
+
+
+def get_git_changed_entries(base_ref: str) -> list[tuple[str, str]]:
+    """Return list of (status, rel_path) with actual content diffs (ignores 0-diff CRLF stat noise)."""
+    entries: dict[str, str] = {}
+
+    def _collect_diff(cmd: list[str]) -> None:
+        res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        if res.returncode != 0:
+            return
         for ln in res.stdout.splitlines():
             parts = ln.strip().split("\t")
-            if len(parts) >= 2:
-                for p in parts[1:]:
-                    norm = normalize_rel_path(p)
-                    if norm:
-                        changed.add(norm)
-    # Unstaged + staged + untracked working tree changes
-    res_wt = subprocess.run(
-        ["git", "status", "--porcelain"],
+            if len(parts) < 2:
+                continue
+            st = parts[0].strip()
+            for p in parts[1:]:
+                norm = normalize_rel_path(p)
+                if norm:
+                    entries[norm] = st
+
+    _collect_diff(["git", "diff", "--name-status", f"{base_ref}...HEAD"])
+    _collect_diff(["git", "diff", "--cached", "--name-status"])
+    _collect_diff(["git", "diff", "--name-status"])
+
+    res_u = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard"],
         cwd=ROOT,
         capture_output=True,
         text=True,
     )
-    if res_wt.returncode == 0:
-        for ln in res_wt.stdout.splitlines():
-            if len(ln) >= 4:
-                path_part = ln[3:].strip()
-                if " -> " in path_part:
-                    src, dst = path_part.split(" -> ", 1)
-                    changed.add(normalize_rel_path(src.strip('"')))
-                    changed.add(normalize_rel_path(dst.strip('"')))
-                else:
-                    norm = normalize_rel_path(path_part.strip('"'))
-                    if norm:
-                        changed.add(norm)
-    return sorted(changed)
+    if res_u.returncode == 0:
+        for ln in res_u.stdout.splitlines():
+            norm = normalize_rel_path(ln.strip())
+            if norm and norm not in entries:
+                entries[norm] = "??"
+
+    return sorted((st, p) for p, st in entries.items())
 
 
-def check_git_scope(changed_files: list[str]) -> dict[str, Any]:
+def get_git_changed_files(base_ref: str) -> list[str]:
+    return [p for _, p in get_git_changed_entries(base_ref)]
+
+
+def check_git_scope(changed_entries: list[tuple[str, str]], base_ref: str) -> dict[str, Any]:
     locked_character_files: list[str] = []
+    non_new_battle_v2: list[str] = []
     forbidden_code: list[str] = []
     outside_allowed: list[str] = []
-    for f in changed_files:
+
+    for st, f in changed_entries:
         norm = normalize_rel_path(f)
         fl = norm.lower()
         if is_locked_character_path(norm):
-            locked_character_files.append(norm)
+            locked_character_files.append(f"{st}:{norm}")
+        elif is_battle_v2_path(norm):
+            # Whitelist allows ONLY NEW files (Added or Untracked) relative to base_ref
+            if st not in ("A", "??"):
+                # Verify if file existed in base_ref; if so, reject overwrite/delete
+                chk = subprocess.run(
+                    ["git", "cat-file", "-e", f"{base_ref}:{norm}"],
+                    cwd=ROOT,
+                    capture_output=True,
+                )
+                if chk.returncode == 0:
+                    non_new_battle_v2.append(f"{st}:{norm}")
         if fl.endswith(".gd") or fl.endswith(".tscn") or fl.endswith(".tres") or fl == "project.godot":
             forbidden_code.append(norm)
         if not (fl.startswith("assets/") or fl.startswith("docs/")):
             outside_allowed.append(norm)
+
     return {
-        "ok": len(locked_character_files) == 0 and len(forbidden_code) == 0 and len(outside_allowed) == 0,
-        "changed_count": len(changed_files),
+        "ok": (
+            len(locked_character_files) == 0
+            and len(non_new_battle_v2) == 0
+            and len(forbidden_code) == 0
+            and len(outside_allowed) == 0
+        ),
+        "changed_count": len(changed_entries),
         "locked_character_files": locked_character_files,
+        "non_new_battle_v2_files": non_new_battle_v2,
         "forbidden_code_files": forbidden_code,
         "outside_allowed_folders": outside_allowed,
     }
@@ -204,14 +474,17 @@ def check_git_scope(changed_files: list[str]) -> dict[str, Any]:
 def validate_file(
     rel_path: str,
     manifest: dict[str, dict[str, Any]],
+    mode: str = "manifest",
+    ref_path: Path | None = None,
+    allow_crouch_leap: bool = False,
 ) -> dict[str, Any]:
     rel = normalize_rel_path(rel_path)
-    full = ROOT / rel
+    full = Path(rel_path) if Path(rel_path).is_absolute() else (ROOT / rel)
     issues: list[str] = []
     checks: dict[str, Any] = {}
 
-    # 0. Folder-based character lock (KARAKTER TERKUNCI)
-    if is_locked_character_path(rel):
+    # 0. Folder-based character lock (KARAKTER TERKUNCI, with battle_v2/ new-file whitelist)
+    if not Path(rel_path).is_absolute() and is_locked_character_path(rel):
         checks["locked_character_folder"] = True
         checks["manifest_match"] = False
         checks["size_ok"] = False
@@ -219,7 +492,7 @@ def validate_file(
         checks["edge_luma_status"] = "REJECTED (KARAKTER TERKUNCI)"
         issues.append(
             "KARAKTER TERKUNCI: dilarang mengubah, menambah, atau menghapus berkas di folder "
-            "assets/sprites/characters/ atau assets/sprites/npcs/"
+            "assets/sprites/characters/ (di luar battle_v2/) atau assets/sprites/npcs/"
         )
         return {
             "path": rel,
@@ -230,6 +503,10 @@ def validate_file(
             "checks": checks,
             "issues": issues,
         }
+
+    # Route battle_pose mode OR whitelisted battle_v2/ PNGs to battle_pose validator
+    if mode == "battle_pose" or is_battle_v2_path(rel):
+        return validate_battle_pose_sheet(full, ref_path=ref_path, allow_crouch_leap=allow_crouch_leap)
 
     checks["locked_character_folder"] = False
 
@@ -271,7 +548,7 @@ def validate_file(
         checks["size_expected"] = "N/A"
         checks["size_ok"] = False
 
-    # 3. Edge luminance [45, 100] with HARD FAIL < 35 (opaque textures marked N/A; emissive flame layers enforce >= 45 without upper dark-outline cap)
+    # 3. Edge luminance [45, 100] with HARD FAIL < 35
     is_emissive_flame = Path(rel).name.startswith("flame_")
     if is_texture and not metrics["has_transparency"]:
         checks["edge_luma"] = metrics["edge_luma"]
@@ -308,7 +585,7 @@ def validate_file(
         checks["edge_luma"] = el
         checks["edge_luma_ok"] = el_ok
 
-    # 4. Magenta residue check (alpha > 0 and R > 180, B > 180, G < 110 => FAIL)
+    # 4. Magenta residue check
     mag_cnt = int(metrics["magenta_px_count"])
     mag_ok = mag_cnt == 0
     checks["magenta_px_count"] = mag_cnt
@@ -329,56 +606,68 @@ def validate_file(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Validate Nocturne Seal Nano Banana asset PRs.")
+    ap = argparse.ArgumentParser(description="Validate Nocturne Seal Nano Banana asset PRs & battle_v2 poses.")
+    ap.add_argument("--mode", choices=["manifest", "battle_pose"], default="manifest", help="Validation mode.")
     ap.add_argument("--base", default="HEAD", help="Git base ref for diff check (default: HEAD).")
     ap.add_argument("--files", nargs="*", default=None, help="Explicit asset PNG paths to validate.")
+    ap.add_argument("--ref", default=None, help="Reference MC sheet PNG for --mode battle_pose.")
+    ap.add_argument("--allow-crouch-leap", action="store_true", help="Allow +/-2 px height tolerance (54-60 px).")
     ap.add_argument("--skip-git-scope", action="store_true", help="Skip git folder/.gd/.tscn scope check.")
     ap.add_argument("--json-out", default=None, help="Optional path to save JSON report.")
     args = ap.parse_args()
 
-    manifest = parse_manifest(MANIFEST_PATH)
+    manifest = parse_manifest(MANIFEST_PATH) if MANIFEST_PATH.exists() else {}
+    ref_path = Path(args.ref) if args.ref else None
 
-    git_changed = get_git_changed_files(args.base) if not args.skip_git_scope else []
+    git_entries = get_git_changed_entries(args.base) if not args.skip_git_scope else []
     scope_res = (
         {
             "ok": True,
             "changed_count": 0,
             "locked_character_files": [],
+            "non_new_battle_v2_files": [],
             "forbidden_code_files": [],
             "outside_allowed_folders": [],
         }
         if args.skip_git_scope
-        else check_git_scope(git_changed)
+        else check_git_scope(git_entries, args.base)
     )
 
     if args.files is not None and len(args.files) > 0:
-        target_pngs = [normalize_rel_path(f) for f in args.files]
+        target_pngs = [f if Path(f).is_absolute() else normalize_rel_path(f) for f in args.files]
     else:
         target_pngs = [
             f
-            for f in git_changed
+            for _, f in git_entries
             if f.lower().startswith("assets/") and (f.lower().endswith(".png") or is_locked_character_path(f))
         ]
 
-    results = [validate_file(p, manifest) for p in target_pngs]
+    results = [
+        validate_file(p, manifest, mode=args.mode, ref_path=ref_path, allow_crouch_leap=args.allow_crouch_leap)
+        for p in target_pngs
+    ]
 
     all_assets_ok = all(r["ok"] for r in results) if results else True
     overall_ok = scope_res["ok"] and all_assets_ok
 
     print("=" * 78)
-    print("NOCTURNE SEAL — ASSET PR VALIDATOR (docs/asset_manifest.md)")
+    print(f"NOCTURNE SEAL — ASSET PR VALIDATOR (mode={args.mode})")
     print("=" * 78)
     print(f"Manifest entries loaded : {len(manifest)}")
     print(f"Locked char folders     : {', '.join(LOCKED_CHARACTER_FOLDERS)}")
+    print(f"Battle v2 whitelist     : {BATTLE_V2_WHITELIST_PREFIX} (NEW files only)")
     if not args.skip_git_scope:
         print(
             f"Git scope check ({args.base}) : {'PASS' if scope_res['ok'] else 'FAIL'} "
             f"(changed={scope_res['changed_count']}, locked_chars={len(scope_res['locked_character_files'])}, "
+            f"non_new_v2={len(scope_res['non_new_battle_v2_files'])}, "
             f"forbidden .gd/.tscn={len(scope_res['forbidden_code_files'])}, "
             f"outside assets/docs={len(scope_res['outside_allowed_folders'])})"
         )
         if scope_res["locked_character_files"]:
             print("  [FAIL] KARAKTER TERKUNCI touched:", ", ".join(scope_res["locked_character_files"]))
+        if scope_res["non_new_battle_v2_files"]:
+            print("  [FAIL] battle_v2 existing file modified/deleted:", ", ".join(scope_res["non_new_battle_v2_files"]))
         if scope_res["forbidden_code_files"]:
             print("  [FAIL] Forbidden code/scene files modified:", ", ".join(scope_res["forbidden_code_files"]))
         if scope_res["outside_allowed_folders"]:
@@ -386,13 +675,20 @@ def main() -> int:
     print("-" * 78)
 
     if not results:
-        print("No target PNG files to validate (pass --files <path...> or stage/commit PNG changes under assets/).")
+        print("No target PNG files to validate.")
     for r in results:
         c = r["checks"]
         status = "PASS" if r["ok"] else "FAIL"
         print(f"[{status}] {r['path']}  ({r['building']} | {r['category']} | {r['branch']})")
         if c.get("locked_character_folder"):
             print("       Folder Lock     : REJECTED (KARAKTER TERKUNCI)")
+        elif r.get("mode") == "battle_pose":
+            print(f"       Grid & Size     : {c.get('size_actual')} ({c.get('grid')}) -> {'OK' if c.get('size_ok') else 'FAIL'}")
+            print(f"       Palette Match   : {c.get('palette_status')} [ref={c.get('ref_file')}]")
+            print(f"       Height (px)     : {c.get('height_min')}-{c.get('height_max')} px (allowed {c.get('height_range_allowed')}) -> {'OK' if c.get('height_ok') else 'FAIL'}")
+            print(f"       Foot Anchor     : y={c.get('foot_y_min')}-{c.get('foot_y_max')} (allowed 60-61) -> {'OK' if c.get('foot_y_ok') else 'FAIL'}")
+            print(f"       Edge Luma       : {c.get('edge_luma_status')}")
+            print(f"       Magenta Residue : {c.get('magenta_status')}")
         else:
             print(f"       Manifest & Size : {c.get('size_actual')} vs {c.get('size_expected')} -> {'OK' if c.get('size_ok') and c.get('manifest_match') else 'FAIL'}")
             print(f"       Edge Luma       : {c.get('edge_luma_status')}")
@@ -403,8 +699,10 @@ def main() -> int:
     print(f"OVERALL VERDICT: {'PASS' if overall_ok else 'FAIL'} ({sum(1 for r in results if r['ok'])}/{len(results)} assets passed)")
 
     payload = {
+        "mode": args.mode,
         "manifest_count": len(manifest),
         "locked_character_folders": list(LOCKED_CHARACTER_FOLDERS),
+        "battle_v2_whitelist": BATTLE_V2_WHITELIST_PREFIX,
         "git_scope": scope_res,
         "results": results,
         "overall_ok": overall_ok,

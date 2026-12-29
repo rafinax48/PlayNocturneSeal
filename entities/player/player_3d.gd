@@ -9,6 +9,7 @@ const SPEED_SCALE := 0.035
 @onready var reticle: Node3D = $AimReticle3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var basic_attack: Node = $BasicAttack3D
+@onready var skill_runner: Node = get_node_or_null("SkillRunner3D")
 
 var aim_direction: Vector3 = Vector3.RIGHT
 var is_aim_locked: bool = false
@@ -58,8 +59,16 @@ var _gun_arm_sprite: AnimatedSprite3D
 var _muzzle_light: OmniLight3D
 var _gun_arm_frame_w: float = 44.0
 var _gun_arm_frame_h: float = 36.0
+var _gun_arm_total_frames: int = 12
 var _is_male_mc: bool = true
 var _current_weapon_id: StringName = &"ofuda_barrage"
+var _loaded_poses: Dictionary = {}
+
+var _skill_override_active: bool = false
+var _skill_lunge_vel: Vector3 = Vector3.ZERO
+var _skill_wpn_rot_rad: float = 0.0
+var _skill_custom_anchor: Vector3 = Vector3.ZERO
+var _skill_has_custom_anchor: bool = false
 
 # Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels (8 frames/row):
 # Each entry is Vector3(px, py, z_depth) where:
@@ -115,12 +124,86 @@ func _ready() -> void:
 func _load_texture_safe(res_path: String) -> Texture2D:
 	if ResourceLoader.exists(res_path):
 		var tex := load(res_path) as Texture2D
-		if tex != null and tex.get_width() >= 128:
+		if tex != null and tex.get_width() >= 64:
 			return tex
-	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
+	var abs_path: String = ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(res_path) and not FileAccess.file_exists(abs_path):
+		return null
+	var img := Image.load_from_file(abs_path)
 	if img != null and not img.is_empty():
 		return ImageTexture.create_from_image(img)
 	return null
+
+
+func ensure_pose_loaded(pose_id: StringName, cols: int, rows: int, frame_count: int, durations: PackedFloat32Array, omni_sheet: bool = false) -> Dictionary:
+	var cache_key := StringName("%s_%s" % [String(pose_id), "m" if _is_male_mc else "f"])
+	if _loaded_poses.has(cache_key):
+		return _loaded_poses[cache_key] as Dictionary
+
+	var res := {"has_sheet": false, "anims": {}}
+	if sprite == null or sprite.sprite_frames == null or pose_id == &"":
+		_loaded_poses[cache_key] = res
+		return res
+
+	var sf := sprite.sprite_frames
+	var mc_prefix: String = "mc_cowo" if _is_male_mc else "mc_cewe"
+	var candidates: Array[Array] = []
+	if omni_sheet:
+		candidates.append([&"omni", "res://assets/sprites/characters/battle_v2/%s_%s.png" % [mc_prefix, String(pose_id)]])
+	else:
+		for d in ["right", "left", "down", "up"]:
+			candidates.append([StringName(d), "res://assets/sprites/characters/battle_v2/%s_%s_%s.png" % [mc_prefix, String(pose_id), d]])
+
+	var anims_map: Dictionary = {}
+	for item in candidates:
+		var dir_key: StringName = item[0] as StringName
+		var path_str: String = str(item[1])
+		var tex := _load_texture_safe(path_str)
+		if tex == null:
+			continue
+
+		var grid_c: int = maxi(1, cols)
+		var grid_r: int = maxi(1, rows)
+		# Auto-detect standard battle_v2 sheet layouts (4x4=256x256, 4x3=256x192, 4x2=256x128, 1x8=512x64)
+		if tex.get_width() == 256 and tex.get_height() == 256:
+			grid_c = 4
+			grid_r = 4
+		elif tex.get_width() == 256 and tex.get_height() == 192:
+			grid_c = 4
+			grid_r = 3
+		elif tex.get_width() == 256 and tex.get_height() == 128:
+			grid_c = 4
+			grid_r = 2
+		elif tex.get_width() == 512 and tex.get_height() == 64:
+			grid_c = 8
+			grid_r = 1
+
+		var fw: int = maxi(1, tex.get_width() / grid_c)
+		var fh: int = maxi(1, tex.get_height() / grid_r)
+		var total_cells: int = mini(maxi(1, frame_count), grid_c * grid_r)
+		var anim_name := StringName("skill_%s_%s" % [String(pose_id), String(dir_key)])
+		if sf.has_animation(anim_name):
+			sf.remove_animation(anim_name)
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, 20.0)
+		sf.set_animation_loop(anim_name, false)
+
+		for f_i in total_cells:
+			var col_i: int = f_i % grid_c
+			var row_i: int = f_i / grid_c
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(col_i * fw, row_i * fh, fw, fh)
+			var dur_sec: float = durations[f_i] if f_i < durations.size() else 0.05
+			var rel_dur: float = clampf(dur_sec / 0.05, 0.2, 8.0)
+			sf.add_frame(anim_name, at, rel_dur)
+
+		anims_map[dir_key] = anim_name
+
+	res["has_sheet"] = not anims_map.is_empty()
+	res["anims"] = anims_map
+	_loaded_poses[cache_key] = res
+	return res
 
 
 func _setup_sprite() -> void:
@@ -191,6 +274,8 @@ func _setup_sprite() -> void:
 func initialize_weapons(projectile_parent: Node3D, starting_weapon: WeaponData) -> void:
 	if basic_attack != null:
 		basic_attack.call(&"setup", self, projectile_parent, starting_weapon)
+	if skill_runner != null:
+		skill_runner.call(&"setup", self, starting_weapon)
 	if starting_weapon != null:
 		_apply_gun_weapon_tint(starting_weapon.id)
 	_emit_equipment_changed()
@@ -255,6 +340,10 @@ func _handle_potions(delta: float) -> void:
 
 
 func _update_aim() -> void:
+	if _skill_override_active:
+		if reticle != null:
+			reticle.rotation.y = atan2(aim_direction.x, aim_direction.z)
+		return
 	is_aim_locked = Input.is_action_pressed(&"aim_lock")
 	if not is_aim_locked:
 		var cam := get_viewport().get_camera_3d()
@@ -283,40 +372,68 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 	if arm_tex == null:
 		return null
 
-	var cols: int = 12 if arm_tex.get_width() >= 528 else 4
-	var fw: int = maxi(1, arm_tex.get_width() / cols)
-	var fh: int = maxi(1, arm_tex.get_height())
+	var w: int = arm_tex.get_width()
+	var h: int = arm_tex.get_height()
+	var grid_cols: int = 12
+	var grid_rows: int = 1
+	if h >= 120 and w >= 160 and (w % 4 == 0) and (h % 4 == 0):
+		# 4x4 16-frame weapon overlay sheet (e.g. 176x144 or 256x192)
+		grid_cols = 4
+		grid_rows = 4
+	elif w >= 704 and h <= 64:
+		# 1x16 horizontal strip
+		grid_cols = 16
+		grid_rows = 1
+	elif w >= 528:
+		grid_cols = 12
+		grid_rows = 1
+	else:
+		grid_cols = 4
+		grid_rows = 1
+
+	var total_frames: int = grid_cols * grid_rows
+	var fw: int = maxi(1, w / grid_cols)
+	var fh: int = maxi(1, h / grid_rows)
 	_gun_arm_frame_w = float(fw)
 	_gun_arm_frame_h = float(fh)
+	_gun_arm_total_frames = total_frames
 
-	var sf := SpriteFrames.new()
-	sf.add_animation(&"ready")
-	sf.set_animation_speed(&"ready", 6.5 if cols >= 12 else 4.0)
-	sf.set_animation_loop(&"ready", true)
-	if cols >= 12:
-		for r_i in 4:
-			var ready_at := AtlasTexture.new()
-			ready_at.atlas = arm_tex
-			ready_at.region = Rect2(r_i * fw, 0, fw, fh)
-			sf.add_frame(&"ready", ready_at)
-	else:
-		var ready_at := AtlasTexture.new()
-		ready_at.atlas = arm_tex
-		ready_at.region = Rect2(0, 0, fw, fh)
-		sf.add_frame(&"ready", ready_at)
-
-	sf.add_animation(&"shoot")
-	var shoot_fps: float = 22.0 if (weapon_id == &"royal_sword" and cols >= 12) else (20.0 if cols >= 12 else 11.5)
-	sf.set_animation_speed(&"shoot", shoot_fps)
-	sf.set_animation_loop(&"shoot", false)
-	var shoot_seq: Array[int] = [4, 5, 6, 7, 8, 9, 10, 11]
-	if cols < 12:
-		shoot_seq = [1, 2, 3, 0]
-	for frame_i in shoot_seq:
+	var cell_textures: Array[AtlasTexture] = []
+	for idx in total_frames:
+		var c_i: int = idx % grid_cols
+		var r_i: int = idx / grid_cols
 		var at := AtlasTexture.new()
 		at.atlas = arm_tex
-		at.region = Rect2(frame_i * fw, 0, fw, fh)
-		sf.add_frame(&"shoot", at)
+		at.region = Rect2(c_i * fw, r_i * fh, fw, fh)
+		cell_textures.append(at)
+
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"raw_frames")
+	sf.set_animation_speed(&"raw_frames", 20.0)
+	sf.set_animation_loop(&"raw_frames", false)
+	for at in cell_textures:
+		sf.add_frame(&"raw_frames", at)
+
+	sf.add_animation(&"ready")
+	sf.set_animation_speed(&"ready", 6.5 if total_frames >= 12 else 4.0)
+	sf.set_animation_loop(&"ready", true)
+	var ready_cnt: int = 4 if total_frames >= 12 else 1
+	for r_i in ready_cnt:
+		sf.add_frame(&"ready", cell_textures[r_i])
+
+	sf.add_animation(&"shoot")
+	var shoot_fps: float = 22.0 if (weapon_id == &"royal_sword" and total_frames >= 12) else (20.0 if total_frames >= 12 else 11.5)
+	sf.set_animation_speed(&"shoot", shoot_fps)
+	sf.set_animation_loop(&"shoot", false)
+	var shoot_seq: Array[int] = []
+	if total_frames >= 16:
+		shoot_seq = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+	elif total_frames >= 12:
+		shoot_seq = [4, 5, 6, 7, 8, 9, 10, 11]
+	else:
+		shoot_seq = [1, 2, 3, 0]
+	for frame_i in shoot_seq:
+		sf.add_frame(&"shoot", cell_textures[clampi(frame_i, 0, total_frames - 1)])
 	return sf
 
 
@@ -443,11 +560,15 @@ func _resolve_anchor_key() -> StringName:
 
 
 func _get_right_shoulder_local_pos() -> Vector3:
-	var table: Dictionary = GUN_ANCHOR_PX_MALE if _is_male_mc else GUN_ANCHOR_PX_FEMALE
-	var key: StringName = _resolve_anchor_key()
-	var frames: Array = table.get(key, table[&"idle_down"]) as Array
-	var f_idx: int = clampi(sprite.frame if sprite != null else 0, 0, frames.size() - 1)
-	var px_anchor: Vector3 = frames[f_idx] as Vector3
+	var px_anchor: Vector3
+	if _skill_override_active and _skill_has_custom_anchor:
+		px_anchor = _skill_custom_anchor
+	else:
+		var table: Dictionary = GUN_ANCHOR_PX_MALE if _is_male_mc else GUN_ANCHOR_PX_FEMALE
+		var key: StringName = _resolve_anchor_key()
+		var frames: Array = table.get(key, table[&"idle_down"]) as Array
+		var f_idx: int = clampi(sprite.frame if sprite != null else 0, 0, frames.size() - 1)
+		px_anchor = frames[f_idx] as Vector3
 
 	var px_size: float = sprite.pixel_size if sprite != null else (1.40 / 64.0)
 	var sx: float = sprite.scale.x if sprite != null else 1.0
@@ -507,7 +628,87 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 	var drop_rad: float = deg_to_rad(drop_deg)
 	var rest_ang: float = (PI + drop_rad) if _aiming_left else -drop_rad
 	var base_ang: float = lerp_angle(aim_ang, rest_ang, _rest_blend)
-	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + stride_pitch + recoil_ang)
+	var skill_rot: float = (_skill_wpn_rot_rad * (-1.0 if _aiming_left else 1.0)) if _skill_override_active else 0.0
+	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + stride_pitch + recoil_ang + skill_rot)
+
+
+func is_skill_active() -> bool:
+	return _skill_override_active
+
+
+func is_male_mc() -> bool:
+	return _is_male_mc
+
+
+func get_weapon_frame_count() -> int:
+	return _gun_arm_total_frames
+
+
+func grant_invulnerability(sec: float) -> void:
+	_invuln_timer = maxf(_invuln_timer, sec)
+
+
+func pulse_skill_muzzle_flash(dur: float = 0.11) -> void:
+	_muzzle_flash_timer = maxf(_muzzle_flash_timer, dur)
+
+
+func begin_skill_override(lock_aim_dir: Vector3) -> void:
+	_skill_override_active = true
+	_skill_lunge_vel = Vector3.ZERO
+	_skill_wpn_rot_rad = 0.0
+	_skill_has_custom_anchor = false
+	_rest_blend = 0.0
+	_combat_hold_timer = 0.65
+	if lock_aim_dir.length_squared() > 0.001:
+		aim_direction = Vector3(lock_aim_dir.x, 0.0, lock_aim_dir.z).normalized()
+		_aim_yaw = atan2(aim_direction.x, aim_direction.z)
+		_aiming_left = aim_direction.x < -0.05
+		_update_facing_from_aim()
+
+
+func apply_skill_frame(body_anim: StringName, body_frame: int, flip_body_h: bool, wpn_raw_frame: int, custom_anchor: Vector3, has_anchor: bool, wpn_rot_deg: float, facing_override: StringName) -> void:
+	if facing_override != &"":
+		_facing = facing_override
+		if facing_override == &"left":
+			_aiming_left = true
+		elif facing_override == &"right":
+			_aiming_left = false
+	_skill_has_custom_anchor = has_anchor
+	_skill_custom_anchor = custom_anchor
+	_skill_wpn_rot_rad = deg_to_rad(wpn_rot_deg)
+
+	if sprite != null and sprite.sprite_frames != null:
+		if sprite.sprite_frames.has_animation(body_anim):
+			sprite.animation = body_anim
+			sprite.pause()
+			var max_f: int = maxi(0, sprite.sprite_frames.get_frame_count(body_anim) - 1)
+			sprite.frame = clampi(body_frame, 0, max_f)
+		sprite.flip_h = flip_body_h
+
+	if _gun_arm_sprite != null and _gun_arm_sprite.sprite_frames != null and _gun_arm_sprite.sprite_frames.has_animation(&"raw_frames"):
+		_gun_arm_sprite.animation = &"raw_frames"
+		_gun_arm_sprite.pause()
+		var max_wf: int = maxi(0, _gun_arm_sprite.sprite_frames.get_frame_count(&"raw_frames") - 1)
+		_gun_arm_sprite.frame = clampi(wpn_raw_frame, 0, max_wf)
+
+	_update_gun_arm_transform(_recoil_amount)
+
+
+func set_skill_lunge_velocity(vel: Vector3) -> void:
+	_skill_lunge_vel = Vector3(vel.x, 0.0, vel.z)
+
+
+func end_skill_override() -> void:
+	_skill_override_active = false
+	_skill_lunge_vel = Vector3.ZERO
+	_skill_wpn_rot_rad = 0.0
+	_skill_has_custom_anchor = false
+	_combat_hold_timer = 0.45
+	if sprite != null:
+		sprite.flip_h = false
+		_apply_sprite_animation(false, 0.0, _stat_move_speed)
+	if _gun_arm_sprite != null and _gun_arm_sprite.sprite_frames != null and _gun_arm_sprite.sprite_frames.has_animation(&"ready"):
+		_gun_arm_sprite.play(&"ready")
 
 
 func _update_combat_visuals(delta: float) -> void:
@@ -520,7 +721,7 @@ func _update_combat_visuals(delta: float) -> void:
 
 	var is_walking_anim: bool = sprite != null and String(sprite.animation).begins_with("walk")
 	var is_shooting_anim: bool = _gun_arm_sprite != null and _gun_arm_sprite.animation == &"shoot"
-	var want_rest: bool = (not is_walking_anim) and _dash_timer <= 0.0 and _combat_hold_timer <= 0.0 and _recoil_amount <= 0.02 and (not is_shooting_anim)
+	var want_rest: bool = (not _skill_override_active) and (not is_walking_anim) and _dash_timer <= 0.0 and _combat_hold_timer <= 0.0 and _recoil_amount <= 0.02 and (not is_shooting_anim)
 	var rest_target: float = 1.0 if want_rest else 0.0
 	if delta <= 0.0:
 		_rest_blend = rest_target
@@ -564,6 +765,16 @@ func _handle_dash(delta: float) -> void:
 
 
 func _handle_movement(delta: float) -> void:
+	if _skill_override_active:
+		velocity.x = _skill_lunge_vel.x
+		velocity.z = _skill_lunge_vel.z
+		velocity.y = 0.0
+		move_and_slide()
+		global_position.y = 0.0
+		if global_position.z < north_wall_limit:
+			global_position.z = north_wall_limit
+		return
+
 	var spd: float = _stat_move_speed * (1.35 if _ward_timer > 0.0 else 1.0)
 	var input_dir := Vector2.ZERO if _stun_timer > 0.0 else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if _dash_timer > 0.0 and _stun_timer <= 0.0:

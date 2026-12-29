@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/skill_data.gd" id="1_skl"]
+
+[resource]
+script = ExtResource("1_skl")
+id = &"temp_poc_spin_blossom"
+display_name = "[TEMP-POC] Putaran 360"
+description = "Bukti konsep prosedural 16-frame 4x4 (Tempest Blossom): putaran 360 derajat dari 4 arah asli Gavin + afterimage + cincin putar."
+weapon_id = &"katana_iaido"
+slot_index = 2
+cooldown = 5.0
+accent_color = Color(0.86, 0.68, 1, 1)
+icon_kind = &"whirl_360"
+is_temporary = true
+pose_id = &"pose_spin_whirl"
+grid_cols = 4
+grid_rows = 4
+frame_count = 16
+omni_directional_sheet = true
+fallback_anim_prefix = &"walk_"
+fallback_frame_indices = PackedInt32Array(0, 1, 2, 0, 2, 4, 6, 0, 2, 4, 6, 5, 6, 7, 0, 0)
+frame_durations = PackedFloat32Array(0.06, 0.065, 0.055, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.075, 0.055, 0.05, 0.05, 0.045)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 4, 5, 6, 7, 4, 5, 6, 7, 8, 9, 10, 11, 0)
+weapon_anchors_male = Array[Vector3]([])
+weapon_anchors_female = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-35.0, -50.0, -20.0, 25.0, 95.0, 175.0, -100.0, 25.0, 95.0, 175.0, -100.0, 52.0, 32.0, 16.0, 6.0, 0.0)
+timeline_events = Array[Dictionary]([{
+"frame": 0,
+"sec": 0.45,
+"type": "invuln"
+}, {
+"dir": "down",
+"frame": 3,
+"type": "facing_dir"
+}, {
+"afterimages": 3,
+"distance": 1.2,
+"duration": 0.28,
+"frame": 3,
+"type": "lunge"
+}, {
+"frame": 3,
+"scale": 1.15,
+"style": "whirl_ring",
+"type": "vfx"
+}, {
+"dir": "left",
+"frame": 4,
+"type": "facing_dir"
+}, {
+"damage_mult": 1.8,
+"frame": 4,
+"knockback": 6.5,
+"radius": 2.9,
+"shape": "circle",
+"type": "hitbox"
+}, {
+"dir": "up",
+"frame": 5,
+"type": "facing_dir"
+}, {
+"dir": "right",
+"frame": 6,
+"type": "facing_dir"
+}, {
+"dir": "down",
+"frame": 7,
+"type": "facing_dir"
+}, {
+"dir": "left",
+"frame": 8,
+"type": "facing_dir"
+}, {
+"damage_mult": 2.4,
+"frame": 8,
+"knockback": 8.5,
+"radius": 3.1,
+"shape": "circle",
+"type": "hitbox"
+}, {
+"always": true,
+"frame": 8,
+"sec": 0.055,
+"type": "hit_stop"
+}, {
+"frame": 8,
+"trauma": 0.3,
+"type": "shake"
+}, {
+"dir": "up",
+"frame": 9,
+"type": "facing_dir"
+}, {
+"dir": "right",
+"frame": 10,
+"type": "facing_dir"
+}])

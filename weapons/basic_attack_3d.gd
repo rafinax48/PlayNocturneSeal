@@ -50,6 +50,8 @@ func get_equipped_summary() -> Array:
 func _physics_process(delta: float) -> void:
 	if player == null or projectile_parent == null or weapon_data == null:
 		return
+	if player.has_method(&"is_skill_active") and bool(player.call(&"is_skill_active")):
+		return
 
 	if _tap_lockout > 0.0:
 		_tap_lockout = maxf(0.0, _tap_lockout - delta)

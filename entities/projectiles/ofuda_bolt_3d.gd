@@ -70,8 +70,8 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 	_damage = dmg
 	_is_crit = is_crit
 	_pierce_left = maxi(1, pierce)
-	_lifetime = 0.85 if weapon_id == &"royal_sword" else 1.45
-	_hit_radius = 1.05 if weapon_id == &"royal_sword" else (0.72 if weapon_id == &"astral_grimoire" else 0.65)
+	_lifetime = 0.82 if (weapon_id == &"royal_sword" or weapon_id == &"katana_iaido") else 1.45
+	_hit_radius = 1.05 if weapon_id == &"royal_sword" else (1.02 if weapon_id == &"katana_iaido" else (0.72 if weapon_id == &"astral_grimoire" else 0.65))
 	_hit_ids.clear()
 	_released = false
 	_spin_time = 0.0
@@ -83,6 +83,8 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 		var sc: float = 1.24 if is_crit else 1.05
 		if weapon_id == &"royal_sword":
 			visual_pivot.scale = Vector3(sc * 2.15, sc * 0.72, sc * 1.35)
+		elif weapon_id == &"katana_iaido":
+			visual_pivot.scale = Vector3(sc * 2.25, sc * 0.56, sc * 1.45)
 		elif weapon_id == &"astral_grimoire":
 			visual_pivot.scale = Vector3(sc * 1.18, sc * 1.18, sc * 1.12)
 		else:
@@ -98,6 +100,13 @@ func _apply_weapon_style(weapon_id: StringName, is_crit: bool) -> void:
 	var halo_col := Color(0.58, 0.88, 1.0, 0.75)
 
 	match weapon_id:
+		&"katana_iaido":
+			tip_col = Color(0.94, 0.97, 1.0, 1.0)
+			tip_emit = Color(0.76, 0.90, 1.0, 1.0)
+			body_col = Color(0.74, 0.82, 0.94, 1.0)
+			casing_col = Color(0.86, 0.76, 0.44, 1.0)
+			trail_col = Color(0.78, 0.92, 1.0, 0.78)
+			halo_col = Color(0.92, 0.96, 1.0, 0.86)
 		&"royal_sword":
 			tip_col = Color(1.0, 0.96, 0.82, 1.0)
 			tip_emit = Color(1.0, 0.84, 0.36, 1.0)

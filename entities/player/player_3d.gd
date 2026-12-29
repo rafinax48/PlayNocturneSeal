@@ -69,6 +69,13 @@ var _skill_lunge_vel: Vector3 = Vector3.ZERO
 var _skill_wpn_rot_rad: float = 0.0
 var _skill_custom_anchor: Vector3 = Vector3.ZERO
 var _skill_has_custom_anchor: bool = false
+var _skill_using_dedicated_wpn: bool = false
+var _active_weapon_pivot_px: Vector2 = GUN_SHOULDER_PX
+var _saved_normal_wpn_frames: SpriteFrames = null
+var _saved_normal_wpn_w: float = 44.0
+var _saved_normal_wpn_h: float = 36.0
+var _saved_normal_wpn_total: int = 12
+var _skill_wpn_frames_cache: Dictionary = {}
 
 # Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels (8 frames/row):
 # Each entry is Vector3(px, py, z_depth) where:
@@ -151,12 +158,17 @@ func ensure_pose_loaded(pose_id: StringName, cols: int, rows: int, frame_count: 
 	if omni_sheet:
 		candidates.append([&"omni", "res://assets/sprites/characters/battle_v2/%s_%s.png" % [mc_prefix, String(pose_id)]])
 	else:
-		for d in ["right", "left", "down", "up"]:
+		# Support both canonical mc_{mc}_{pose_id}.png (Right default) and explicit _right/_left/_down/_up suffixes
+		candidates.append([&"right", "res://assets/sprites/characters/battle_v2/%s_%s_right.png" % [mc_prefix, String(pose_id)]])
+		candidates.append([&"right", "res://assets/sprites/characters/battle_v2/%s_%s.png" % [mc_prefix, String(pose_id)]])
+		for d in ["left", "down", "up"]:
 			candidates.append([StringName(d), "res://assets/sprites/characters/battle_v2/%s_%s_%s.png" % [mc_prefix, String(pose_id), d]])
 
 	var anims_map: Dictionary = {}
 	for item in candidates:
 		var dir_key: StringName = item[0] as StringName
+		if anims_map.has(dir_key):
+			continue
 		var path_str: String = str(item[1])
 		var tex := _load_texture_safe(path_str)
 		if tex == null:
@@ -364,24 +376,19 @@ func _update_aim() -> void:
 	_update_facing_from_aim()
 
 
-func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
-	var arm_path: String = PlayerProgress.get_selected_mc_weapon_arm_path(weapon_id)
+func _build_weapon_frames_from_path(arm_path: String, weapon_id: StringName) -> Dictionary:
 	var arm_tex := _load_texture_safe(arm_path)
 	if arm_tex == null:
-		arm_tex = _load_texture_safe(PlayerProgress.get_selected_mc_weapon_arm_path(&"ofuda_barrage"))
-	if arm_tex == null:
-		return null
+		return {}
 
 	var w: int = arm_tex.get_width()
 	var h: int = arm_tex.get_height()
 	var grid_cols: int = 12
 	var grid_rows: int = 1
 	if h >= 120 and w >= 160 and (w % 4 == 0) and (h % 4 == 0):
-		# 4x4 16-frame weapon overlay sheet (e.g. 176x144 or 256x192)
 		grid_cols = 4
 		grid_rows = 4
 	elif w >= 704 and h <= 64:
-		# 1x16 horizontal strip
 		grid_cols = 16
 		grid_rows = 1
 	elif w >= 528:
@@ -394,9 +401,6 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 	var total_frames: int = grid_cols * grid_rows
 	var fw: int = maxi(1, w / grid_cols)
 	var fh: int = maxi(1, h / grid_rows)
-	_gun_arm_frame_w = float(fw)
-	_gun_arm_frame_h = float(fh)
-	_gun_arm_total_frames = total_frames
 
 	var cell_textures: Array[AtlasTexture] = []
 	for idx in total_frames:
@@ -422,7 +426,7 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 		sf.add_frame(&"ready", cell_textures[r_i])
 
 	sf.add_animation(&"shoot")
-	var shoot_fps: float = 22.0 if (weapon_id == &"royal_sword" and total_frames >= 12) else (20.0 if total_frames >= 12 else 11.5)
+	var shoot_fps: float = 22.0 if ((weapon_id == &"royal_sword" or weapon_id == &"katana_iaido") and total_frames >= 12) else (20.0 if total_frames >= 12 else 11.5)
 	sf.set_animation_speed(&"shoot", shoot_fps)
 	sf.set_animation_loop(&"shoot", false)
 	var shoot_seq: Array[int] = []
@@ -434,7 +438,20 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 		shoot_seq = [1, 2, 3, 0]
 	for frame_i in shoot_seq:
 		sf.add_frame(&"shoot", cell_textures[clampi(frame_i, 0, total_frames - 1)])
-	return sf
+	return {"sf": sf, "fw": float(fw), "fh": float(fh), "total": total_frames}
+
+
+func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
+	var arm_path: String = PlayerProgress.get_selected_mc_weapon_arm_path(weapon_id)
+	var built: Dictionary = _build_weapon_frames_from_path(arm_path, weapon_id)
+	if built.is_empty():
+		built = _build_weapon_frames_from_path(PlayerProgress.get_selected_mc_weapon_arm_path(&"ofuda_barrage"), &"ofuda_barrage")
+	if built.is_empty():
+		return null
+	_gun_arm_frame_w = float(built["fw"])
+	_gun_arm_frame_h = float(built["fh"])
+	_gun_arm_total_frames = int(built["total"])
+	return built["sf"] as SpriteFrames
 
 
 func _setup_combat_weapon_rig() -> void:
@@ -484,6 +501,8 @@ func get_muzzle_world_position() -> Vector3:
 func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
 	var light_col := Color(0.45, 0.90, 1.0, 1.0)
 	match weapon_id:
+		&"katana_iaido":
+			light_col = Color(0.84, 0.93, 1.0, 1.0)
 		&"royal_sword":
 			light_col = Color(1.0, 0.86, 0.42, 1.0)
 		&"astral_grimoire":
@@ -612,12 +631,13 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 	_gun_arm_pivot.scale = Vector3.ONE
 
 	if _gun_arm_sprite != null:
-		var off_x: float = _gun_arm_frame_w * 0.5 - GUN_SHOULDER_PX.x
-		var off_y: float = GUN_SHOULDER_PX.y - _gun_arm_frame_h * 0.5
+		var piv: Vector2 = _active_weapon_pivot_px
+		var off_x: float = _gun_arm_frame_w * 0.5 - piv.x
+		var off_y: float = piv.y - _gun_arm_frame_h * 0.5
 		_gun_arm_sprite.flip_v = _aiming_left
 		_gun_arm_sprite.offset = Vector2(off_x, -off_y if _aiming_left else off_y)
 
-	var recoil_ang: float = recoil_kick * (0.06 if _current_weapon_id == &"royal_sword" else 0.16) * (-1.0 if _aiming_left else 1.0)
+	var recoil_ang: float = recoil_kick * (0.06 if (_current_weapon_id == &"royal_sword" or _current_weapon_id == &"katana_iaido") else 0.16) * (-1.0 if _aiming_left else 1.0)
 
 	# When standing idle (not moving & not attacking), lower weapon naturally downward!
 	var drop_deg: float = 36.0 if _current_weapon_id == &"astral_grimoire" else 54.0
@@ -627,9 +647,14 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 		drop_deg = 40.0 if _current_weapon_id == &"astral_grimoire" else 58.0
 	var drop_rad: float = deg_to_rad(drop_deg)
 	var rest_ang: float = (PI + drop_rad) if _aiming_left else -drop_rad
-	var base_ang: float = lerp_angle(aim_ang, rest_ang, _rest_blend)
+	var base_ang: float
+	if _skill_override_active and _skill_using_dedicated_wpn:
+		base_ang = PI if _aiming_left else 0.0
+	else:
+		base_ang = lerp_angle(aim_ang, rest_ang, _rest_blend)
 	var skill_rot: float = (_skill_wpn_rot_rad * (-1.0 if _aiming_left else 1.0)) if _skill_override_active else 0.0
-	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + stride_pitch + recoil_ang + skill_rot)
+	var pitch_term: float = 0.0 if (_skill_override_active and _skill_using_dedicated_wpn) else stride_pitch
+	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + pitch_term + recoil_ang + skill_rot)
 
 
 func is_skill_active() -> bool:
@@ -652,11 +677,13 @@ func pulse_skill_muzzle_flash(dur: float = 0.11) -> void:
 	_muzzle_flash_timer = maxf(_muzzle_flash_timer, dur)
 
 
-func begin_skill_override(lock_aim_dir: Vector3) -> void:
+func begin_skill_override(lock_aim_dir: Vector3, skill_wpn_path: String = "", grip_px: Vector2 = GUN_SHOULDER_PX) -> void:
 	_skill_override_active = true
 	_skill_lunge_vel = Vector3.ZERO
 	_skill_wpn_rot_rad = 0.0
 	_skill_has_custom_anchor = false
+	_skill_using_dedicated_wpn = false
+	_active_weapon_pivot_px = GUN_SHOULDER_PX
 	_rest_blend = 0.0
 	_combat_hold_timer = 0.65
 	if lock_aim_dir.length_squared() > 0.001:
@@ -664,6 +691,26 @@ func begin_skill_override(lock_aim_dir: Vector3) -> void:
 		_aim_yaw = atan2(aim_direction.x, aim_direction.z)
 		_aiming_left = aim_direction.x < -0.05
 		_update_facing_from_aim()
+
+	if skill_wpn_path != "" and _gun_arm_sprite != null:
+		var built: Dictionary
+		if _skill_wpn_frames_cache.has(skill_wpn_path):
+			built = _skill_wpn_frames_cache[skill_wpn_path] as Dictionary
+		else:
+			built = _build_weapon_frames_from_path(skill_wpn_path, _current_weapon_id)
+			if not built.is_empty():
+				_skill_wpn_frames_cache[skill_wpn_path] = built
+		if not built.is_empty():
+			_saved_normal_wpn_frames = _gun_arm_sprite.sprite_frames
+			_saved_normal_wpn_w = _gun_arm_frame_w
+			_saved_normal_wpn_h = _gun_arm_frame_h
+			_saved_normal_wpn_total = _gun_arm_total_frames
+			_gun_arm_sprite.sprite_frames = built["sf"] as SpriteFrames
+			_gun_arm_frame_w = float(built["fw"])
+			_gun_arm_frame_h = float(built["fh"])
+			_gun_arm_total_frames = int(built["total"])
+			_active_weapon_pivot_px = grip_px
+			_skill_using_dedicated_wpn = true
 
 
 func apply_skill_frame(body_anim: StringName, body_frame: int, flip_body_h: bool, wpn_raw_frame: int, custom_anchor: Vector3, has_anchor: bool, wpn_rot_deg: float, facing_override: StringName) -> void:
@@ -703,6 +750,14 @@ func end_skill_override() -> void:
 	_skill_lunge_vel = Vector3.ZERO
 	_skill_wpn_rot_rad = 0.0
 	_skill_has_custom_anchor = false
+	_active_weapon_pivot_px = GUN_SHOULDER_PX
+	if _skill_using_dedicated_wpn and _gun_arm_sprite != null and _saved_normal_wpn_frames != null:
+		_gun_arm_sprite.sprite_frames = _saved_normal_wpn_frames
+		_gun_arm_frame_w = _saved_normal_wpn_w
+		_gun_arm_frame_h = _saved_normal_wpn_h
+		_gun_arm_total_frames = _saved_normal_wpn_total
+	_skill_using_dedicated_wpn = false
+	_saved_normal_wpn_frames = null
 	_combat_hold_timer = 0.45
 	if sprite != null:
 		sprite.flip_h = false
@@ -918,10 +973,13 @@ func get_passive_level(passive_id: StringName) -> int:
 
 
 func equip_or_upgrade_weapon(data: WeaponData) -> void:
+	var prev_id: StringName = _current_weapon_id
 	if basic_attack != null:
 		basic_attack.call(&"equip_or_upgrade", data)
 	if data != null:
 		_apply_gun_weapon_tint(data.id)
+		if skill_runner != null and data.id != prev_id:
+			skill_runner.call(&"setup", self, data)
 	_emit_equipment_changed()
 	check_pending_level_up()
 

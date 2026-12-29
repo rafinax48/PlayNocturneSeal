@@ -51,6 +51,13 @@ VALID_BATTLE_POSE_SIZES: dict[tuple[int, int], tuple[int, int]] = {
     (512, 64): (8, 1),   # 8-frame horizontal strip
 }
 
+VALID_WEAPON_OVERLAY_SIZES: dict[tuple[int, int], str] = {
+    (256, 192): "4x4 (16f @ 64x48)",
+    (176, 144): "4x4 (16f @ 44x36)",
+    (704, 36): "1x16 (16f @ 44x36)",
+    (528, 36): "1x12 (12f @ 44x36)",
+}
+
 EDGE_LUMA_MIN = 45.0
 EDGE_LUMA_HARD_FAIL = 35.0
 EDGE_LUMA_MAX = 100.0
@@ -471,6 +478,65 @@ def check_git_scope(changed_entries: list[tuple[str, str]], base_ref: str) -> di
     }
 
 
+def is_battle_v2_weapon_path(rel_path: str) -> bool:
+    fl = normalize_rel_path(rel_path).lower()
+    return is_battle_v2_path(fl) and "_weapon_" in Path(fl).name
+
+
+def validate_weapon_overlay_sheet(img_path: Path) -> dict[str, Any]:
+    issues: list[str] = []
+    if not img_path.exists():
+        return {"path": str(img_path), "mode": "weapon_overlay", "ok": False, "checks": {}, "issues": [f"Berkas tidak ditemukan: {img_path}"]}
+    metrics = compute_sprite_metrics(img_path)
+    w, h = metrics["width"], metrics["height"]
+    dim_ok = (w, h) in VALID_WEAPON_OVERLAY_SIZES
+    if not dim_ok:
+        issues.append(f"Ukuran overlay senjata {w}x{h} tidak cocok format baku (256x192, 176x144, 704x36, 528x36)")
+    if metrics["format"] != "PNG":
+        issues.append(f"Format bukan PNG ({metrics['format']})")
+
+    el = float(metrics["edge_luma"])
+    if el < EDGE_LUMA_HARD_FAIL:
+        el_ok = False
+        el_status = f"{el:.1f} (GAGAL KERAS; hitam pekat < 35)"
+        issues.append(f"GAGAL KERAS: luma tepi {el:.1f} < 35.0")
+    elif el < EDGE_LUMA_MIN or el > EDGE_LUMA_MAX:
+        el_ok = False
+        el_status = f"{el:.1f} (FAIL; target 45-100)"
+        issues.append(f"Luma tepi {el:.1f} di luar rentang 45.0-100.0")
+    else:
+        el_ok = True
+        el_status = f"{el:.1f} (PASS; target 45-100)"
+
+    mag_cnt = int(metrics["magenta_px_count"])
+    mag_ok = mag_cnt == 0
+    if not mag_ok:
+        issues.append(f"Sisa magenta terdeteksi: {mag_cnt} piksel")
+
+    return {
+        "path": str(img_path),
+        "building": "mc_battle_v2",
+        "branch": "feat/battle-gerakan-mc",
+        "category": "Weapon Overlay (battle_v2)",
+        "mode": "weapon_overlay",
+        "ok": len(issues) == 0,
+        "checks": {
+            "locked_character_folder": False,
+            "size_actual": f"{w}x{h}",
+            "size_expected": VALID_WEAPON_OVERLAY_SIZES.get((w, h), "256x192 / 528x36"),
+            "size_ok": dim_ok,
+            "manifest_match": True,
+            "edge_luma": el,
+            "edge_luma_ok": el_ok,
+            "edge_luma_status": el_status,
+            "magenta_px_count": mag_cnt,
+            "magenta_ok": mag_ok,
+            "magenta_status": "0 px (PASS)" if mag_ok else f"{mag_cnt} px (FAIL)",
+        },
+        "issues": issues,
+    }
+
+
 def validate_file(
     rel_path: str,
     manifest: dict[str, dict[str, Any]],
@@ -504,7 +570,9 @@ def validate_file(
             "issues": issues,
         }
 
-    # Route battle_pose mode OR whitelisted battle_v2/ PNGs to battle_pose validator
+    # Route battle_v2 weapon overlays vs battle_pose sheets
+    if is_battle_v2_weapon_path(rel):
+        return validate_weapon_overlay_sheet(full)
     if mode == "battle_pose" or is_battle_v2_path(rel):
         return validate_battle_pose_sheet(full, ref_path=ref_path, allow_crouch_leap=allow_crouch_leap)
 

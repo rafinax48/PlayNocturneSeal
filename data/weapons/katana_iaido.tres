@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"katana_iaido"
+display_name = "Moonshadow Iaido"
+description = "Katana baja bulan perak ksatria malam — cepat, tajam, dan membuka skill aktif [1] Iai Flash Draw."
+accent_color = Color(0.78, 0.9, 1, 1)
+max_level = 5
+base_damage = 31.0
+base_cooldown = 0.56
+base_area = 1.3
+base_count = 1
+base_speed = 540.0
+base_pierce = 3
+level_descriptions = Array[String](["Tebasan bulan perak cepat menembus 3 musuh + Skill [1] Iai Flash Draw.", "+1 Gelombang Tebasan & +20% Damage", "+1 Pierce & cooldown tebasan lebih cepat", "Tebasan 3-arah bulan perak & +25% Damage", "Puncak Iaido bulan malam & +35% Damage"])
+weapon_script_path = "res://weapons/eclipse_slash_weapon.gd"

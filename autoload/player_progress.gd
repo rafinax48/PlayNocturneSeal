@@ -23,6 +23,8 @@ const MC_FEMALE_WEAPON_SWORD_PATH := "res://assets/sprites/characters/mc_cewe_we
 const MC_MALE_WEAPON_SWORD_PATH := "res://assets/sprites/characters/mc_cowo_weapon_sword.png"
 const MC_FEMALE_WEAPON_GRIMOIRE_PATH := "res://assets/sprites/characters/mc_cewe_weapon_grimoire.png"
 const MC_MALE_WEAPON_GRIMOIRE_PATH := "res://assets/sprites/characters/mc_cowo_weapon_grimoire.png"
+const MC_FEMALE_WEAPON_KATANA_ARM_PATH := "res://assets/sprites/characters/battle_v2/mc_cewe_weapon_katana_arm.png"
+const MC_MALE_WEAPON_KATANA_ARM_PATH := "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana_arm.png"
 
 const GUILD_RANKS := [
 	{"level": 1, "code": "F-Rank", "title": "Iron Initiate", "color": Color(0.62, 0.64, 0.72, 1.0)},
@@ -72,6 +74,13 @@ const WEAPON_SHOP_CATALOG := [
 		"name": "Astral Grimoire (Buku Sihir)",
 		"price": 180,
 		"description": "Buku sihir kuno berjilid emas — memanggil rentetan peluru bintang ungu-emas cepat.",
+	},
+	{
+		"id": &"katana_iaido",
+		"resource_path": "res://data/weapons/katana_iaido.tres",
+		"name": "Moonshadow Iaido (Katana)",
+		"price": 200,
+		"description": "Katana bulan perak berteknik hunus cepat — membuka skill [1] Iai Flash Draw.",
 	},
 ]
 
@@ -168,6 +177,8 @@ func get_selected_mc_weapon_arm_path(weapon_id: StringName = &"ofuda_barrage") -
 			return MC_MALE_WEAPON_ECLIPSE_PATH if is_male else MC_FEMALE_WEAPON_ECLIPSE_PATH
 		&"spirit_lanterns":
 			return MC_MALE_WEAPON_LANTERN_PATH if is_male else MC_FEMALE_WEAPON_LANTERN_PATH
+		&"katana_iaido":
+			return MC_MALE_WEAPON_KATANA_ARM_PATH if is_male else MC_FEMALE_WEAPON_KATANA_ARM_PATH
 		_:
 			return MC_MALE_GUN_ARM_PATH if is_male else MC_FEMALE_GUN_ARM_PATH
 

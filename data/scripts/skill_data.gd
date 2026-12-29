@@ -21,9 +21,15 @@ extends Resource
 
 @export var frame_durations: PackedFloat32Array = PackedFloat32Array()
 @export var weapon_frame_map: PackedInt32Array = PackedInt32Array()
+@export var skill_weapon_sheet_male: String = ""
+@export var skill_weapon_sheet_female: String = ""
+@export var skill_weapon_grip_px: Vector2 = Vector2(20.0, 26.0)
 @export var weapon_anchors_male: Array[Vector3] = []
 @export var weapon_anchors_female: Array[Vector3] = []
+@export var weapon_anchors_male_left: Array[Vector3] = []
+@export var weapon_anchors_female_left: Array[Vector3] = []
 @export var weapon_rot_deg_offsets: PackedFloat32Array = PackedFloat32Array()
+@export var weapon_rot_deg_offsets_left: PackedFloat32Array = PackedFloat32Array()
 @export var timeline_events: Array[Dictionary] = []
 
 
@@ -45,14 +51,28 @@ func get_mapped_weapon_frame(frame_idx: int, total_wpn_frames: int) -> int:
 	return clampi(raw_idx, 0, total_wpn_frames - 1)
 
 
-func get_weapon_rot_deg(frame_idx: int) -> float:
+func get_skill_weapon_sheet_path(is_male: bool) -> String:
+	if is_male:
+		return skill_weapon_sheet_male
+	return skill_weapon_sheet_female if skill_weapon_sheet_female != "" else skill_weapon_sheet_male
+
+
+func get_weapon_rot_deg(frame_idx: int, is_left: bool = false) -> float:
+	if is_left and frame_idx >= 0 and frame_idx < weapon_rot_deg_offsets_left.size():
+		return weapon_rot_deg_offsets_left[frame_idx]
 	if frame_idx >= 0 and frame_idx < weapon_rot_deg_offsets.size():
 		return weapon_rot_deg_offsets[frame_idx]
 	return 0.0
 
 
-func get_custom_anchor(is_male: bool, frame_idx: int) -> Dictionary:
-	var arr: Array[Vector3] = weapon_anchors_male if is_male else weapon_anchors_female
+func get_custom_anchor(is_male: bool, frame_idx: int, is_left: bool = false) -> Dictionary:
+	var arr: Array[Vector3] = []
+	if is_left:
+		arr = weapon_anchors_male_left if is_male else weapon_anchors_female_left
+		if arr.is_empty():
+			arr = weapon_anchors_male if is_male else weapon_anchors_female
+	else:
+		arr = weapon_anchors_male if is_male else weapon_anchors_female
 	if frame_idx >= 0 and frame_idx < arr.size():
 		return {"has": true, "pos": arr[frame_idx]}
 	return {"has": false, "pos": Vector3.ZERO}

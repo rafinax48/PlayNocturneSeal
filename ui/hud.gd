@@ -229,7 +229,7 @@ func _setup_skill_bar_slots() -> void:
 
 	for i in 3:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(158, 56)
+		card.custom_minimum_size = Vector2(166, 56)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.06, 0.14, 0.90)
@@ -352,7 +352,10 @@ func _on_skills_changed(skill_slots: Array) -> void:
 		else:
 			style.border_color = Color(0.98, 0.78, 0.32, 0.92) if is_temp else accent
 			fill.bg_color = accent
-			name_lbl.text = str(entry.get("name", "Skill"))
+			var sk_name: String = str(entry.get("name", "Skill"))
+			name_lbl.text = sk_name
+			var fsz: int = 11 if sk_name.length() <= 14 else (9 if sk_name.length() <= 18 else 8)
+			name_lbl.add_theme_font_size_override(&"font_size", fsz)
 			name_lbl.add_theme_color_override(&"font_color", Color(0.98, 0.95, 0.86, 1.0) if is_temp else Color(0.94, 0.94, 1.0, 1.0))
 			var rem: float = float(entry.get("remaining", 0.0))
 			var tot: float = maxf(0.1, float(entry.get("cooldown", 1.0)))

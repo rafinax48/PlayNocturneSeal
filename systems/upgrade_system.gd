@@ -16,6 +16,7 @@ func _ready() -> void:
 		load("res://data/weapons/eclipse_slash.tres") as WeaponData,
 		load("res://data/weapons/spirit_lanterns.tres") as WeaponData,
 		load("res://data/weapons/astral_grimoire.tres") as WeaponData,
+		load("res://data/weapons/katana_iaido.tres") as WeaponData,
 	]
 	_passive_catalog = [
 		load("res://data/passives/crimson_rosary.tres") as PassiveData,

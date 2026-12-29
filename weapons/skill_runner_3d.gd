@@ -2,7 +2,9 @@ class_name SkillRunner3D
 extends Node
 
 const MAX_SLOTS := 3
-const TEMP_TEST_SKILL_PATH := "res://data/skills/temp_phantom_dash_slash.tres"
+const WEAPON_SKILLS := {
+	&"katana_iaido": ["res://data/skills/iai_flash_draw.tres"],
+}
 const AFTERIMAGE_SHADER_PATH := "res://assets/shaders/skill_afterimage_mm.gdshader"
 const MAX_AFTERIMAGES := 4
 
@@ -62,12 +64,16 @@ func _load_default_slots_for_weapon(wpn: WeaponData) -> void:
 	_slots = [null, null, null]
 	_cooldowns = [0.0, 0.0, 0.0]
 
-	# Tahap 18B-0: 1 TEMPORARY test skill in Slot [1] across existing weapons
-	if ResourceLoader.exists(TEMP_TEST_SKILL_PATH):
-		var temp_skill := load(TEMP_TEST_SKILL_PATH) as SkillData
-		if temp_skill != null:
-			_slots[0] = temp_skill
-			_preload_skill_pose(temp_skill)
+	# Load weapon-specific real skills ONLY when that weapon is equipped (no TEMP skill in live game)
+	if wpn != null and WEAPON_SKILLS.has(wpn.id):
+		var paths: Array = WEAPON_SKILLS[wpn.id] as Array
+		for p_v in paths:
+			var p_str: String = str(p_v)
+			if ResourceLoader.exists(p_str):
+				var sk := load(p_str) as SkillData
+				if sk != null and sk.slot_index >= 0 and sk.slot_index < MAX_SLOTS:
+					_slots[sk.slot_index] = sk
+					_preload_skill_pose(sk)
 
 	_emit_skill_bar_state()
 
@@ -168,25 +174,34 @@ func trigger_skill(slot_idx: int) -> bool:
 		) as Dictionary
 		if bool(load_res.get("has_sheet", false)):
 			var avail: Dictionary = load_res.get("anims", {}) as Dictionary
+			var prefer_left: bool = (_cast_facing == &"left") or (_cast_dir.x < -0.05)
 			if skill.omni_directional_sheet and avail.has(&"omni"):
 				_using_custom_pose = true
 				_active_pose_anim = StringName(avail[&"omni"])
 				_active_pose_flip_h = false
+			elif prefer_left and avail.has(&"left"):
+				_using_custom_pose = true
+				_active_pose_anim = StringName(avail[&"left"])
+				_active_pose_flip_h = false
+				_cast_facing = &"left"
+			elif (not prefer_left) and avail.has(&"right"):
+				_using_custom_pose = true
+				_active_pose_anim = StringName(avail[&"right"])
+				_active_pose_flip_h = false
+				_cast_facing = &"right"
 			elif avail.has(_cast_facing):
 				_using_custom_pose = true
 				_active_pose_anim = StringName(avail[_cast_facing])
 				_active_pose_flip_h = false
-			elif _cast_facing == &"left" and avail.has(&"right"):
-				_using_custom_pose = true
-				_active_pose_anim = StringName(avail[&"right"])
-				_active_pose_flip_h = true
 			elif avail.has(&"right"):
 				_using_custom_pose = true
 				_active_pose_anim = StringName(avail[&"right"])
-				_active_pose_flip_h = (_cast_dir.x < 0.0)
+				_active_pose_flip_h = prefer_left
 
+	var is_male_cast: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
+	var wpn_sheet_path: String = skill.get_skill_weapon_sheet_path(is_male_cast)
 	if player.has_method(&"begin_skill_override"):
-		player.call(&"begin_skill_override", _cast_dir)
+		player.call(&"begin_skill_override", _cast_dir, wpn_sheet_path, skill.skill_weapon_grip_px)
 
 	EventBus.player_skill_cooldown_changed.emit(slot_idx, _cooldowns[slot_idx], skill.cooldown, true)
 	_enter_frame(0)
@@ -291,8 +306,9 @@ func _enter_frame(frame_idx: int) -> void:
 	var wpn_total: int = int(player.call(&"get_weapon_frame_count")) if player.has_method(&"get_weapon_frame_count") else 12
 	var wpn_frame: int = _active_skill.get_mapped_weapon_frame(frame_idx, wpn_total)
 	var is_male: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
-	var anc: Dictionary = _active_skill.get_custom_anchor(is_male, frame_idx)
-	var rot_deg: float = _active_skill.get_weapon_rot_deg(frame_idx)
+	var is_left_cast: bool = (_cast_facing == &"left") or (_cast_dir.x < -0.05)
+	var anc: Dictionary = _active_skill.get_custom_anchor(is_male, frame_idx, is_left_cast)
+	var rot_deg: float = _active_skill.get_weapon_rot_deg(frame_idx, is_left_cast)
 
 	if player.has_method(&"apply_skill_frame"):
 		player.call(
@@ -340,7 +356,10 @@ func _enter_frame(frame_idx: int) -> void:
 			"vfx":
 				var style: String = str(ev.get("style", "slash_arc"))
 				var sc: float = float(ev.get("scale", 1.0))
-				_trigger_slash_vfx(style, sc)
+				var vfx_tint: Color = _active_skill.accent_color if _active_skill != null else Color(0.84, 0.92, 1.0, 1.0)
+				if ev.has("color") and (ev["color"] is Color):
+					vfx_tint = ev["color"] as Color
+				_trigger_slash_vfx(style, sc, vfx_tint)
 				if player.has_method(&"pulse_skill_muzzle_flash"):
 					player.call(&"pulse_skill_muzzle_flash", 0.11)
 			"shake":
@@ -547,20 +566,19 @@ func _spawn_afterimage() -> void:
 	_sync_afterimage_mm()
 
 
-func _trigger_slash_vfx(style: String, sc: float) -> void:
+func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 0.92, 1.0, 1.0)) -> void:
 	if _slash_vfx == null or not is_instance_valid(_slash_vfx) or player == null:
 		return
 	_slash_style = style
 	_slash_base_scale = maxf(0.4, sc)
-	_slash_duration = 0.26 if style == "whirl_ring" else 0.20
+	_slash_duration = 0.26 if style == "whirl_ring" else 0.22
 	_slash_timer = _slash_duration
 	_slash_vfx.mesh = _mesh_whirl_ring if style == "whirl_ring" else _mesh_slash_arc
 	_slash_vfx.global_position = player.global_position + Vector3(0.0, 0.78, 0.0)
 	var yaw: float = atan2(_cast_dir.x, _cast_dir.z)
 	_slash_vfx.rotation = Vector3(0.0, yaw, 0.0)
 	if _slash_mat != null:
-		var col: Color = _active_skill.accent_color if _active_skill != null else Color(0.45, 0.92, 1.0, 1.0)
-		_slash_mat.albedo_color = Color(col.r, col.g, col.b, 0.92)
+		_slash_mat.albedo_color = Color(tint_col.r, tint_col.g, tint_col.b, 0.96)
 	_slash_vfx.scale = Vector3(_slash_base_scale, 1.0, _slash_base_scale)
 	_slash_vfx.visible = true
 

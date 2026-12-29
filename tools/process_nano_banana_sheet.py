@@ -180,6 +180,7 @@ def fit_battle_pose_cells(
     foot_y: int = 61,
     max_colors: int = 40,
     allow_crouch_leap: bool = False,
+    scale_ref: str = "upright",
 ) -> list[Image.Image]:
     """Process raw cells -> 64x64 battle_pose cells with centered torso & foot_y=60..61."""
     keyed_cells: list[Image.Image] = []
@@ -188,17 +189,24 @@ def fit_battle_pose_cells(
 
     for cell in raw_cells:
         keyed = remove_magenta_chroma_key(cell, tolerance=chroma_tol, despill=True)
-        # Drop tiny isolated 1-2 px border dust before bbox measurement
         bbox = keyed.getbbox()
         keyed_cells.append(keyed)
         bboxes.append(bbox)
         if bbox:
             raw_heights.append(bbox[3] - bbox[1])
 
-    ref_h = statistics.median(raw_heights) if raw_heights else 64.0
-    base_scale = float(target_height) / max(1.0, float(ref_h))
     h_min = validator.POSE_HEIGHT_MIN - (validator.POSE_HEIGHT_CROUCH_TOL if allow_crouch_leap else 0)
     h_max = validator.POSE_HEIGHT_MAX + (validator.POSE_HEIGHT_CROUCH_TOL if allow_crouch_leap else 0)
+    max_raw_h = float(max(raw_heights)) if raw_heights else 64.0
+    min_raw_h = float(min(raw_heights)) if raw_heights else 64.0
+    med_raw_h = float(statistics.median(raw_heights)) if raw_heights else 64.0
+
+    if scale_ref == "upright":
+        base_scale = float(target_height) / max(1.0, max_raw_h)
+    else:
+        base_scale = float(target_height) / max(1.0, med_raw_h)
+
+    min_est_h = int(round(min_raw_h * base_scale))
 
     out_cells: list[Image.Image] = []
     for keyed, bbox in zip(keyed_cells, bboxes):
@@ -208,13 +216,24 @@ def fit_battle_pose_cells(
             continue
         cropped = keyed.crop(bbox)
         cw, ch = cropped.size
-        est_h = int(round(ch * base_scale))
-        if est_h < h_min or est_h > h_max:
-            # Clamp scale smoothly to keep pose within valid height window while preserving aspect ratio
-            clamped_h = max(h_min, min(h_max, est_h))
-            scale = clamped_h / float(ch)
+
+        if scale_ref == "upright":
+            if allow_crouch_leap and max_raw_h > min_raw_h and min_est_h < h_min:
+                # Preserve relative crouch depth monotonically across [h_min .. target_height]
+                t = (float(ch) - min_raw_h) / (max_raw_h - min_raw_h)
+                desired_h = int(round(h_min + t * float(target_height - h_min)))
+                scale = desired_h / float(ch)
+            else:
+                est_h = int(round(ch * base_scale))
+                clamped_h = max(h_min, min(target_height, est_h))
+                scale = clamped_h / float(ch)
         else:
-            scale = base_scale
+            est_h = int(round(ch * base_scale))
+            if est_h < h_min or est_h > h_max:
+                clamped_h = max(h_min, min(h_max, est_h))
+                scale = clamped_h / float(ch)
+            else:
+                scale = base_scale
 
         # Prevent horizontal overflow past 62 px width inside 64x64 cell
         if cw * scale > 62.0:
@@ -225,7 +244,6 @@ def fit_battle_pose_cells(
         resized = cropped.resize((nw, nh), Image.Resampling.NEAREST)
         cleaned = remove_magenta_chroma_key(resized, tolerance=50, despill=True)
 
-        # Trim any transparent rows created by edge despill so foot_y lands accurately on target row
         cb = cleaned.getbbox()
         if cb:
             cleaned = cleaned.crop(cb)
@@ -299,6 +317,7 @@ def run_battle_pose_mode(args: argparse.Namespace) -> int:
         foot_y=args.foot_y,
         max_colors=args.colors,
         allow_crouch_leap=args.allow_crouch_leap,
+        scale_ref=args.scale_ref,
     )
     sheet = stitch_cells_grid(processed_cells, out_cols, out_rows, cell_size=64)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -435,7 +454,8 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="Output PNG path (for --mode battle_pose).")
     ap.add_argument("--out-grid", choices=["4x2", "1x8", "4x3", "4x4"], default="4x2", help="Single-input output grid.")
     ap.add_argument("--ref", default=None, help="Reference MC sheet PNG for battle_pose QA.")
-    ap.add_argument("--target-height", type=int, default=57, help="Target standing character height in px (default: 57).")
+    ap.add_argument("--target-height", type=int, default=57, help="Target upright character height in px (default: 57).")
+    ap.add_argument("--scale-ref", choices=["upright", "median"], default="upright", help="Scale reference across batch (default: upright).")
     ap.add_argument("--foot-y", type=int, default=61, help="Target bottom-most opaque pixel row in 64x64 cell (default: 61).")
     ap.add_argument("--allow-crouch-leap", action="store_true", help="Allow +/-2 px height tolerance (54-60 px).")
     ap.add_argument("--targets", nargs="+", default=None, help="Target manifest paths (prop mode).")

@@ -45,6 +45,7 @@ var _stun_ring: MeshInstance3D
 var _facing: StringName = &"down"
 var _is_4dir: bool = false
 var _aim_yaw: float = 0.0
+var _aiming_left: bool = false
 var _recoil_amount: float = 0.0
 var _recoil_dir: Vector3 = Vector3.RIGHT
 var _muzzle_flash_timer: float = 0.0
@@ -52,6 +53,41 @@ var _muzzle_flash_timer: float = 0.0
 var _gun_arm_pivot: Node3D
 var _gun_arm_sprite: AnimatedSprite3D
 var _muzzle_light: OmniLight3D
+var _gun_arm_frame_w: float = 44.0
+var _gun_arm_frame_h: float = 36.0
+var _is_male_mc: bool = true
+
+# Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels:
+# Each entry is Vector3(px, py, z_depth) where:
+#   px, py = exact shoulder joint pixel in displayed 64x64 frame (after sprite.flip_h)
+#   z_depth = +0.045 when character's RIGHT side faces camera (down, right),
+#             -0.045 when character's RIGHT side is behind torso (up, left).
+# Source: measured directly from mc_cowo_combat_sheet.png & mc_cewe_combat_sheet.png (6x4 grid, 64x64/frame).
+const GUN_ANCHOR_PX_MALE := {
+	&"idle_down":  [Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045)],
+	&"walk_down":  [Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045)],
+	&"idle_up":    [Vector3(39.5, 26.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045)],
+	&"walk_up":    [Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.0, 25.5, -0.045), Vector3(39.5, 26.5, -0.045)],
+	&"idle_right": [Vector3(28.0, 27.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 27.0,  0.045)],
+	&"walk_right": [Vector3(28.5, 27.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(29.0, 28.0,  0.045), Vector3(30.0, 26.0,  0.045)],
+	&"idle_left":  [Vector3(31.0, 27.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 27.0, -0.045)],
+	&"walk_left":  [Vector3(30.0, 27.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(29.5, 28.0, -0.045), Vector3(28.5, 26.0, -0.045)],
+}
+
+const GUN_ANCHOR_PX_FEMALE := {
+	&"idle_down":  [Vector3(25.0, 25.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045)],
+	&"walk_down":  [Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.5, 24.5,  0.045), Vector3(25.0, 25.5,  0.045)],
+	&"idle_up":    [Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045)],
+	&"walk_up":    [Vector3(39.0, 24.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045)],
+	&"idle_right": [Vector3(28.5, 26.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 26.5,  0.045)],
+	&"walk_right": [Vector3(28.5, 26.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(30.0, 26.5,  0.045), Vector3(30.5, 25.5,  0.045)],
+	&"idle_left":  [Vector3(29.5, 26.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 26.5, -0.045)],
+	&"walk_left":  [Vector3(30.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(29.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045)],
+}
+
+const WALK_FRAME_PITCH_RAD: Array[float] = [0.022, -0.014, 0.024, -0.014]
+const GUN_SHOULDER_PX := Vector2(7.0, 22.0)
+const GUN_MUZZLE_LEN := 0.66
 
 
 func _ready() -> void:
@@ -83,6 +119,7 @@ func _load_texture_safe(res_path: String) -> Texture2D:
 
 
 func _setup_sprite() -> void:
+	_is_male_mc = (PlayerProgress.selected_mc == PlayerProgress.MC_MALE)
 	var tex := _load_texture_safe(PlayerProgress.get_selected_mc_combat_sheet_path())
 	if tex == null:
 		tex = _load_texture_safe(PlayerProgress.get_selected_mc_sheet_path())
@@ -237,6 +274,8 @@ func _setup_combat_weapon_rig() -> void:
 
 	var fw: int = maxi(1, arm_tex.get_width() / 4)
 	var fh: int = maxi(1, arm_tex.get_height())
+	_gun_arm_frame_w = float(fw)
+	_gun_arm_frame_h = float(fh)
 
 	var sf := SpriteFrames.new()
 	sf.add_animation(&"ready")
@@ -262,7 +301,7 @@ func _setup_combat_weapon_rig() -> void:
 	_gun_arm_sprite.pixel_size = (1.40 / 64.0) * 1.12
 	_gun_arm_sprite.centered = true
 	# Anchor shoulder pixel (7, 22) in 44x36 frame right onto pivot (0, 0)
-	_gun_arm_sprite.offset = Vector2(float(fw) * 0.5 - 7.0, 22.0 - float(fh) * 0.5)
+	_gun_arm_sprite.offset = Vector2(_gun_arm_frame_w * 0.5 - GUN_SHOULDER_PX.x, GUN_SHOULDER_PX.y - _gun_arm_frame_h * 0.5)
 	_gun_arm_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_gun_arm_sprite.shaded = true
 	_gun_arm_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -275,14 +314,16 @@ func _setup_combat_weapon_rig() -> void:
 	_muzzle_light.light_color = Color(0.45, 0.90, 1.0, 1.0)
 	_muzzle_light.light_energy = 0.0
 	_muzzle_light.omni_range = 3.2
-	_muzzle_light.position = Vector3(0.55, 0.05, 0.05)
+	_muzzle_light.position = Vector3(GUN_MUZZLE_LEN, 0.04, 0.04)
 	_gun_arm_pivot.add_child(_muzzle_light)
 
 	_update_gun_arm_transform(0.0)
 
 
 func get_muzzle_world_position() -> Vector3:
-	return global_position + Vector3(0.0, 0.78, 0.0) + aim_direction * 0.68
+	if _gun_arm_pivot != null:
+		return _gun_arm_pivot.global_position + aim_direction * GUN_MUZZLE_LEN
+	return global_position + Vector3(0.0, 0.80, 0.0) + aim_direction * GUN_MUZZLE_LEN
 
 
 func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
@@ -330,36 +371,78 @@ func _update_facing_from_aim() -> void:
 			_facing = &"down" if aim_direction.z >= 0.0 else &"up"
 
 
+func _resolve_anchor_key() -> StringName:
+	var is_walking: bool = false
+	if sprite != null:
+		is_walking = String(sprite.animation).begins_with("walk")
+	var prefix := "walk_" if is_walking else "idle_"
+	match _facing:
+		&"up":
+			return StringName(prefix + "up")
+		&"down":
+			return StringName(prefix + "down")
+		&"left":
+			return StringName(prefix + "left")
+		_:
+			return StringName(prefix + "right")
+
+
+func _get_right_shoulder_local_pos() -> Vector3:
+	var table: Dictionary = GUN_ANCHOR_PX_MALE if _is_male_mc else GUN_ANCHOR_PX_FEMALE
+	var key: StringName = _resolve_anchor_key()
+	var frames: Array = table.get(key, table[&"idle_down"]) as Array
+	var f_idx: int = clampi(sprite.frame if sprite != null else 0, 0, frames.size() - 1)
+	var px_anchor: Vector3 = frames[f_idx] as Vector3
+
+	var px_size: float = sprite.pixel_size if sprite != null else (1.40 / 64.0)
+	var sx: float = sprite.scale.x if sprite != null else 1.0
+	var sy: float = sprite.scale.y if sprite != null else 1.0
+	var base_pos: Vector3 = sprite.position if sprite != null else Vector3(0.0, 0.68, 0.0)
+	var yaw_rad: float = sprite.rotation.y if sprite != null else 0.0
+
+	var local_on_sprite := Vector3(
+		(px_anchor.x - 32.0) * px_size * sx,
+		(32.0 - px_anchor.y) * px_size * sy,
+		px_anchor.z
+	)
+	return base_pos + local_on_sprite.rotated(Vector3.UP, yaw_rad)
+
+
 func _update_gun_arm_transform(recoil_kick: float) -> void:
 	if _gun_arm_pivot == null:
 		return
 
-	var shoulder_pos := Vector3(-0.14, 0.80, 0.06)
-	match _facing:
-		&"down":
-			shoulder_pos = Vector3(-0.18, 0.80, 0.06)
-		&"up":
-			shoulder_pos = Vector3(0.18, 0.80, -0.05)
-		&"right":
-			shoulder_pos = Vector3(-0.10, 0.80, 0.06)
-		&"left":
-			shoulder_pos = Vector3(0.10, 0.80, 0.06)
+	var shoulder_pos: Vector3 = _get_right_shoulder_local_pos()
 
-	var aim_sx := aim_direction.x
-	var aim_sy := -aim_direction.z * 0.58
-	var aim_ang := atan2(aim_sy, aim_sx)
-	var idle_sway := sin(_light_time * 5.2) * 0.035
+	var aim_sx: float = aim_direction.x
+	var aim_sy: float = -aim_direction.z * 0.48
+	var aim_ang: float = atan2(aim_sy, aim_sx)
 
-	var recoil_offset := -_recoil_dir * (recoil_kick * 0.055)
-	_gun_arm_pivot.position = shoulder_pos + Vector3(recoil_offset.x, sin(_light_time * 5.2) * 0.012, 0.0)
+	# Hysteresis on left/right flip prevents jitter when aiming nearly straight up/down
+	if _aiming_left:
+		if aim_sx > 0.08:
+			_aiming_left = false
+	else:
+		if aim_sx < -0.08:
+			_aiming_left = true
 
-	var aiming_left := aim_sx < 0.0
+	var is_walking: bool = sprite != null and String(sprite.animation).begins_with("walk")
+	var f_idx: int = clampi(sprite.frame if sprite != null else 0, 0, WALK_FRAME_PITCH_RAD.size() - 1)
+	var stride_pitch: float = (WALK_FRAME_PITCH_RAD[f_idx] if is_walking else sin(_light_time * 3.8) * 0.018) * (-1.0 if _aiming_left else 1.0)
+
+	# Pivot stays locked to the character's right shoulder pixel (no uncoupled vertical float)
+	var recoil_push: Vector3 = -_recoil_dir * (recoil_kick * 0.025)
+	_gun_arm_pivot.position = shoulder_pos + Vector3(recoil_push.x, 0.0, 0.0)
 	_gun_arm_pivot.scale = Vector3.ONE
+
 	if _gun_arm_sprite != null:
-		_gun_arm_sprite.flip_v = aiming_left
-		_gun_arm_sprite.offset = Vector2(15.0, -4.0 if aiming_left else 4.0)
-	var recoil_ang := recoil_kick * 0.16 * (-1.0 if aiming_left else 1.0)
-	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, aim_ang + idle_sway + recoil_ang)
+		var off_x: float = _gun_arm_frame_w * 0.5 - GUN_SHOULDER_PX.x
+		var off_y: float = GUN_SHOULDER_PX.y - _gun_arm_frame_h * 0.5
+		_gun_arm_sprite.flip_v = _aiming_left
+		_gun_arm_sprite.offset = Vector2(off_x, -off_y if _aiming_left else off_y)
+
+	var recoil_ang: float = recoil_kick * 0.16 * (-1.0 if _aiming_left else 1.0)
+	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, aim_ang + stride_pitch + recoil_ang)
 
 
 func _update_combat_visuals(delta: float) -> void:
@@ -368,18 +451,19 @@ func _update_combat_visuals(delta: float) -> void:
 	if _muzzle_flash_timer > 0.0:
 		_muzzle_flash_timer = maxf(0.0, _muzzle_flash_timer - delta)
 
-	_update_gun_arm_transform(_recoil_amount)
-
-	if _muzzle_light != null:
-		var flash_ratio := clampf(_muzzle_flash_timer / 0.095, 0.0, 1.0)
-		_muzzle_light.light_energy = flash_ratio * 2.1
-
 	if sprite != null:
 		var recoil_offset := -_recoil_dir * (_recoil_amount * 0.055)
 		var ready_stance_y := 0.68 - _recoil_amount * 0.02
 		sprite.position = Vector3(recoil_offset.x, ready_stance_y, recoil_offset.z)
 		sprite.scale = Vector3(1.0 + _recoil_amount * 0.05, 1.0 - _recoil_amount * 0.04, 1.0)
-		sprite.rotation_degrees.y = clampf(aim_direction.x * 12.0, -12.0, 12.0)
+		sprite.rotation_degrees.y = clampf(aim_direction.x * 10.0, -10.0, 10.0)
+
+	# Update gun arm AFTER body sprite transform so shoulder anchor tracks recoil, scale & Y-turn identically
+	_update_gun_arm_transform(_recoil_amount)
+
+	if _muzzle_light != null:
+		var flash_ratio := clampf(_muzzle_flash_timer / 0.095, 0.0, 1.0)
+		_muzzle_light.light_energy = flash_ratio * 2.1
 
 
 func _handle_dash(delta: float) -> void:

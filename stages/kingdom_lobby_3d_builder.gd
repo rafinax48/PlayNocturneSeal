@@ -328,35 +328,35 @@ func _make_pbr_mat(albedo_file: String, normal_file: String = "", emissive_file:
 
 
 func _init_materials() -> void:
-	# Tahap 17B: 4 procedural seamless paving tiles (3x3 QA verified, 32 px/m, Nearest, luma calibrated to 04dfd62 baseline)
-	var c_up := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 2.875), 0.82, 0.55)
-	c_up.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	# Tahap 17B-Fix (A1): Warm grey-brown nocturnal stone palette (R > G > B) so amber streetlamps bloom warmly!
+	var c_up := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 2.875), 0.80, 0.55)
+	c_up.albedo_color = Color(0.84, 0.80, 0.75, 1.0)
 	_mats["cobble_upper"] = c_up
 
-	var c_lo := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 1.8625), 0.82, 0.55)
-	c_lo.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	var c_lo := _make_pbr_mat("town_env/paving_plaza_cobble.png", "cobblestone_normal.png", "", Vector2(5.0, 1.8625), 0.80, 0.55)
+	c_lo.albedo_color = Color(0.86, 0.82, 0.76, 1.0)
 	_mats["cobble_lower"] = c_lo
 
-	var a_up := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 2.875), 0.84)
-	a_up.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	var a_up := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 2.875), 0.82)
+	a_up.albedo_color = Color(0.83, 0.79, 0.75, 1.0)
 	_mats["alley_upper"] = a_up
 
-	var a_lo := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 1.8625), 0.84)
-	a_lo.albedo_color = Color(0.79, 0.80, 0.84, 1.0)
+	var a_lo := _make_pbr_mat("town_env/paving_alley_flagstone.png", "", "", Vector2(5.0, 1.8625), 0.82)
+	a_lo.albedo_color = Color(0.84, 0.80, 0.75, 1.0)
 	_mats["alley_lower"] = a_lo
 
-	var sw_mat := _make_pbr_mat("town_env/paving_curb_gutter.png", "", "", Vector2.ONE, 0.80)
-	sw_mat.albedo_color = Color(0.82, 0.81, 0.85, 1.0)
+	var sw_mat := _make_pbr_mat("town_env/paving_curb_gutter.png", "", "", Vector2.ONE, 0.79)
+	sw_mat.albedo_color = Color(0.86, 0.82, 0.77, 1.0)
 	_mats["sidewalk"] = sw_mat
 	_mats["sidewalk_lot"] = sw_mat
 	_mats["sidewalk_mid"] = sw_mat
 
-	var wall_m := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.85)
-	wall_m.albedo_color = Color(0.82, 0.82, 0.87, 1.0)
+	var wall_m := _make_pbr_mat("town_env/wall_fortress_ashlar.png", "", "", Vector2.ONE, 0.84)
+	wall_m.albedo_color = Color(0.85, 0.81, 0.78, 1.0)
 	_mats["castle_stone"] = wall_m
 
-	var step_m := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(3.0, 0.25), 0.80)
-	step_m.albedo_color = Color(0.80, 0.79, 0.84, 1.0)
+	var step_m := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(3.0, 0.25), 0.79)
+	step_m.albedo_color = Color(0.85, 0.80, 0.75, 1.0)
 	_mats["castle_step"] = step_m
 
 	_mats["roof_slate"] = _make_pbr_mat("roof_slate_albedo.png", "roof_slate_normal.png", "", Vector2(2.4, 1.6), 0.78, 1.2)
@@ -367,14 +367,14 @@ func _init_materials() -> void:
 	door_wood.albedo_color = Color(0.28, 0.18, 0.12, 1.0)
 	_mats["door_wood"] = door_wood
 
-	var prom := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2.ONE, 0.80)
-	prom.albedo_color = Color(0.81, 0.80, 0.83, 1.0)
+	var prom := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2.ONE, 0.79)
+	prom.albedo_color = Color(0.86, 0.81, 0.75, 1.0)
 	_mats["promenade"] = prom
 
 	var decals_mat := StandardMaterial3D.new()
 	decals_mat.albedo_texture = _load_tex("town_env/town_ground_decals_atlas.png")
 	decals_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	decals_mat.albedo_color = Color(0.80, 0.81, 0.86, 0.82)
+	decals_mat.albedo_color = Color(0.82, 0.80, 0.78, 0.78)
 	decals_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	decals_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	decals_mat.roughness = 0.50
@@ -575,16 +575,18 @@ func _build_terraces_and_stairs() -> void:
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 15.0), Vector3(0.0, LOWER_Y - 0.5, 10.1))
 
-	# Tahap 17B: Retaining wall at z=0.8 rebuilt with compact <= 7.2m SurfaceTool 32 px/m masonry (fixes stretched dark-box grid!)
+	# Tahap 17B-Fix (A4): Retaining wall segments pulled cleanly outside stair cheek-walls (0 intersection, 0 Z-fighting!)
+	# Center stair steps [-3.00..+3.00], cheek-walls [-3.38..-3.02] & [+3.02..+3.38] -> walls start at +-3.40
+	# Side stairs steps [+-23.50..+-26.50], cheek-walls [+-23.12..+-23.48] & [+-26.52..+-26.88] -> walls end at +-23.10 / start +-26.90
 	var wall_chunks: Array[Vector2] = [
-		Vector2(-30.0, -26.5),
-		Vector2(-23.5, -16.5),
+		Vector2(-30.0, -26.90),
+		Vector2(-23.10, -16.5),
 		Vector2(-16.5, -9.8),
-		Vector2(-9.8, -3.0),
-		Vector2(3.0, 9.8),
+		Vector2(-9.8, -3.40),
+		Vector2(3.40, 9.8),
 		Vector2(9.8, 16.5),
-		Vector2(16.5, 23.5),
-		Vector2(26.5, 30.0),
+		Vector2(16.5, 23.10),
+		Vector2(26.90, 30.0),
 	]
 	for wi in wall_chunks.size():
 		var seg: Vector2 = wall_chunks[wi]
@@ -603,12 +605,12 @@ func _build_terraces_and_stairs() -> void:
 			_st_tiled_box(st_w, Vector3(0.46, 1.38, 0.26), Vector3(mid_x, -0.66, 2.64), 2.0)
 		_commit_st(ground_root, "RetainingWall_%d" % wi, st_w, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
-	# Keep exact 4 continuous BoxColliders matching stairs at -25, 0, +25
+	# Continuous BoxColliders matching exact clean retaining wall bounds
 	var col_segments: Array[Vector2] = [
-		Vector2(-30.0, -26.5),
-		Vector2(-23.5, -3.0),
-		Vector2(3.0, 23.5),
-		Vector2(26.5, 30.0),
+		Vector2(-30.0, -26.90),
+		Vector2(-23.10, -3.40),
+		Vector2(3.40, 23.10),
+		Vector2(26.90, 30.0),
 	]
 	for cseg in col_segments:
 		_add_box_collider(Vector3(cseg.y - cseg.x, 2.4, 3.6), Vector3((cseg.x + cseg.y) * 0.5, 0.0, 0.8))
@@ -651,21 +653,28 @@ func _build_plaza_ground_details() -> void:
 		_st_tiled_box(st_l, Vector3(0.24, 0.07, len_l), Vector3(2.68, LOWER_Y + 0.035, cz_l), 2.0)
 		_commit_st(pg, "Promenade_Lower_%d" % li, st_l, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Clean chiseled stone lane dividers along x=+-20.0 (architectural border between plaza cobbles & outer alley flagstones)
+	# Tahap 17B-Fix (A2): Intentional 0.56m beveled double-course stone district curbs along x=+-20.0 (flagstone <-> cobble boundary!)
 	for sx_div in [-20.0, 20.0]:
 		var tag_d: String = "W" if sx_div < 0.0 else "E"
 		var st_du := SurfaceTool.new()
 		st_du.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_st_tiled_box(st_du, Vector3(0.30, 0.028, 10.0), Vector3(sx_div, UPPER_Y + 0.014, -6.1), 2.0)
+		# Continuous upper district border from retaining wall (-0.84) to upper sidewalk curb (-11.12)
+		_st_tiled_box(st_du, Vector3(0.56, 0.034, 10.28), Vector3(sx_div, UPPER_Y + 0.017, -5.98), 2.0)
+		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.28), Vector3(sx_div - 0.24, UPPER_Y + 0.024, -5.98), 2.0)
+		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.28), Vector3(sx_div + 0.24, UPPER_Y + 0.024, -5.98), 2.0)
 		_commit_st(pg, "LaneDivider_U_%s" % tag_d, st_du, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 		var st_dl := SurfaceTool.new()
 		st_dl.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_st_tiled_box(st_dl, Vector3(0.30, 0.028, 7.6), Vector3(sx_div, LOWER_Y + 0.014, 12.6), 2.0)
+		# Continuous lower district border from lower sidewalk curb (8.88) to south edge (16.8)
+		_st_tiled_box(st_dl, Vector3(0.56, 0.034, 7.92), Vector3(sx_div, LOWER_Y + 0.017, 12.84), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.92), Vector3(sx_div - 0.24, LOWER_Y + 0.024, 12.84), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.92), Vector3(sx_div + 0.24, LOWER_Y + 0.024, 12.84), 2.0)
 		_commit_st(pg, "LaneDivider_L_%s" % tag_d, st_dl, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
 func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
+	# Tahap 17B-Fix (A4): Clean SurfaceTool steps + stepped stone cheek-walls & newel posts (0 intersection with RetainingWall!)
 	var stair_grp := Node3D.new()
 	stair_grp.name = "Stair_%d" % roundi(center_x)
 	parent.add_child(stair_grp)
@@ -673,23 +682,41 @@ func _build_staircase(parent: Node3D, center_x: float, width: float) -> void:
 	var z_span: float = STAIR_Z_BOT - STAIR_Z_TOP
 	var dz: float = z_span / float(steps)
 	var dy: float = (UPPER_Y - LOWER_Y) / float(steps)
+
+	var st_steps := SurfaceTool.new()
+	st_steps.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in steps:
 		var step_y_top: float = UPPER_Y - float(i) * dy
 		var step_h: float = step_y_top - LOWER_Y
 		var sz: float = STAIR_Z_TOP + (float(i) + 0.5) * dz
 		if step_h > 0.05:
-			_add_box_mesh(stair_grp, Vector3(width, step_h, dz + 0.04), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), _mats["castle_step"])
+			_st_tiled_box(st_steps, Vector3(width, step_h, dz + 0.03), Vector3(center_x, LOWER_Y + step_h * 0.5, sz), 2.0)
+	_commit_st(stair_grp, "StairSteps_%d" % roundi(center_x), st_steps, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
+	# Stepped stone cheek-walls & top/bottom newel posts cleanly flanking steps inside [width*0.5+0.02 .. width*0.5+0.36]
+	var st_cheeks := SurfaceTool.new()
+	st_cheeks.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rail_angle: float = atan2(UPPER_Y - LOWER_Y, z_span)
 	var rail_dy: float = UPPER_Y - LOWER_Y
-	var rail_len: float = sqrt(z_span * z_span + rail_dy * rail_dy) + 0.25
-	var rail_sides: Array[float] = [-1.0, 1.0]
-	for side in rail_sides:
-		var rx: float = center_x + side * (width * 0.5 + 0.18)
-		_add_box_mesh(stair_grp, Vector3(0.32, 0.65, rail_len), Vector3(rx, -0.28, 0.8), _mats["trim_stone"], Vector3(rad_to_deg(rail_angle), 0.0, 0.0))
-		_add_box_collider(Vector3(0.35, 1.4, rail_len), Vector3(rx, 0.0, 0.8))
-
-	PerfOpt.merge_static_meshes(stair_grp, "Town_Stair_%d" % roundi(center_x))
+	var rail_len: float = sqrt(z_span * z_span + rail_dy * rail_dy) + 0.20
+	for side in [-1.0, 1.0]:
+		var rx: float = center_x + side * (width * 0.5 + 0.19)
+		# 4 stepped masonry tiers following stair pitch (sits cleanly from LOWER_Y up to +0.52m above steps — ZERO clipping into RetainingWall!)
+		for ti in 4:
+			var z0_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti) / 4.0)
+			var z1_t: float = lerpf(STAIR_Z_TOP, STAIR_Z_BOT, float(ti + 1) / 4.0)
+			var top_y: float = lerpf(UPPER_Y + 0.48, LOWER_Y + 0.52, (float(ti) + 0.5) / 4.0)
+			var h_t: float = top_y - LOWER_Y
+			_st_tiled_box(st_cheeks, Vector3(0.34, h_t, (z1_t - z0_t) + 0.02), Vector3(rx, LOWER_Y + h_t * 0.5, (z0_t + z1_t) * 0.5), 2.0)
+			# Subtle chiseled cap on each tier
+			_st_tiled_box(st_cheeks, Vector3(0.40, 0.08, (z1_t - z0_t) + 0.04), Vector3(rx, top_y + 0.04, (z0_t + z1_t) * 0.5), 2.0)
+		# Top stone newel post (flush with upper terrace coping at z=-1.04) & bottom stone newel post (z=+2.68)
+		_st_tiled_box(st_cheeks, Vector3(0.38, 1.88, 0.38), Vector3(rx, LOWER_Y + 0.94, STAIR_Z_TOP - 0.06), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.44, 0.10, 0.44), Vector3(rx, LOWER_Y + 1.92, STAIR_Z_TOP - 0.06), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.38, 0.72, 0.38), Vector3(rx, LOWER_Y + 0.36, STAIR_Z_BOT + 0.08), 2.0)
+		_st_tiled_box(st_cheeks, Vector3(0.44, 0.10, 0.44), Vector3(rx, LOWER_Y + 0.76, STAIR_Z_BOT + 0.08), 2.0)
+		_add_box_collider(Vector3(0.36, 1.5, rail_len), Vector3(rx, 0.0, 0.8))
+	_commit_st(stair_grp, "StairCheeks_%d" % roundi(center_x), st_cheeks, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
 	var thick: float = 0.30
 	var ramp_center := Vector3(
@@ -1468,14 +1495,14 @@ func _build_plaza_life() -> void:
 		StreetMeshes.append_contact_shadow_to_cell(_street_cells, cpos, 1.90, 1.15)
 		_add_box_collider(Vector3(1.94, 1.15, 1.06), cpos + Vector3(0.0, 0.575, 0.0), Vector3(0.0, cyaw, 0.0))
 
-	# Tahap 16C-2: Ornamental Terrace & Garden Railings (split per lot cell, thin iron bars cast_shadow = OFF!)
+	# Tahap 17B-Fix (A4): Upper terrace fence spans aligned cleanly outside stair newel posts (x=+-3.58 & +-22.92 -> 0 overlap!)
 	var fence_spans: Array[Array] = [
-		[-22.8, -15.62, UPPER_Y, -0.84],
+		[-22.92, -15.62, UPPER_Y, -0.84],
 		[-15.38, -5.12, UPPER_Y, -0.84],
-		[-4.88, -3.40, UPPER_Y, -0.84],
-		[3.40, 4.88, UPPER_Y, -0.84],
+		[-4.88, -3.58, UPPER_Y, -0.84],
+		[3.58, 4.88, UPPER_Y, -0.84],
 		[5.12, 15.38, UPPER_Y, -0.84],
-		[15.62, 22.8, UPPER_Y, -0.84],
+		[15.62, 22.92, UPPER_Y, -0.84],
 		[-24.2, -20.6, LOWER_Y, 13.6],
 		[20.6, 24.2, LOWER_Y, 13.6],
 	]

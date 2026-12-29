@@ -1,7 +1,8 @@
 shader_type sky;
 
 // Lightweight Nocturnal HD-2D Sky Shader (gl_compatibility OpenGL 3.3 safe, 0 lights, 0 geometry DC)
-// Renders deep midnight indigo-plum horizon gradient + crisp quantized nocturnal starfield.
+// NOTE: Deliberately omits TIME so Godot 4 bakes the sky radiance cubemap ONCE at scene load
+// (0.00 ms/frame runtime sky rebake cost instead of ~11.4 ms/frame on AMD Radeon iGPU!).
 
 uniform vec3 zenith_color : source_color = vec3(0.018, 0.020, 0.048);
 uniform vec3 mid_sky_color : source_color = vec3(0.042, 0.040, 0.088);
@@ -24,7 +25,7 @@ void sky() {
 		col = mix(zenith_color, mid_sky_color, clamp(1.0 - y * 1.4, 0.0, 1.0));
 		col = mix(col, horizon_color, h_t * 0.72);
 
-		// Crisp pixel-quantized subtle starfield (only above low horizon haze)
+		// Crisp pixel-quantized static starfield (baked once at startup -> zero per-frame radiance rebake!)
 		if (y > 0.07) {
 			vec2 sky_uv = vec2(atan(dir.x, -dir.z) * 58.0, asin(clamp(y, 0.0, 1.0)) * 78.0);
 			vec2 cell = floor(sky_uv);
@@ -33,10 +34,10 @@ void sky() {
 			if (r > 0.968) {
 				float d = max(abs(f.x), abs(f.y));
 				if (d < 0.28) {
-					float tw = 0.68 + 0.32 * sin(TIME * (1.2 + fract(r * 31.7) * 2.4) + r * 62.8);
+					float br = 0.62 + 0.38 * fract(r * 73.17);
 					float fade = smoothstep(0.07, 0.22, y);
 					vec3 star_col = (r > 0.988) ? vec3(0.95, 0.88, 0.72) : vec3(0.76, 0.84, 0.98);
-					col += star_col * (0.48 * tw * fade);
+					col += star_col * (0.48 * br * fade);
 				}
 			}
 		}

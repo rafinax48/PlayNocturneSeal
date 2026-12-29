@@ -566,12 +566,12 @@ func _build_terraces_and_stairs() -> void:
 			ground_root.add_child(mi)
 	_add_box_collider(Vector3(60.0, 1.0, 23.0), Vector3(0.0, UPPER_Y - 0.5, -12.5))
 
-	# Subdivided 10m x 3.725m lower ground tiles (6x4 grid) with zone paving variety
-	var lower_z: Array[float] = [4.4625, 8.1875, 11.9125, 15.6375]
+	# Subdivided 10m x 4.35m lower ground tiles (6x4 grid, z=2.60..20.00 cleanly reaching South Fortress Wall!)
+	var lower_z: Array[float] = [4.775, 9.125, 13.475, 17.825]
 	for cx in upper_x:
 		for cz in lower_z:
 			var plane := PlaneMesh.new()
-			plane.size = Vector2(10.0, 3.725)
+			plane.size = Vector2(10.0, 4.35)
 			var mi := MeshInstance3D.new()
 			mi.mesh = plane
 			var is_alley_l: bool = (absf(cx) >= 24.5)
@@ -579,7 +579,7 @@ func _build_terraces_and_stairs() -> void:
 			mi.position = Vector3(cx, LOWER_Y, cz)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			ground_root.add_child(mi)
-	_add_box_collider(Vector3(60.0, 1.0, 15.0), Vector3(0.0, LOWER_Y - 0.5, 10.1))
+	_add_box_collider(Vector3(60.0, 1.0, 17.6), Vector3(0.0, LOWER_Y - 0.5, 11.4))
 
 	# Tahap 17C-2: City River Canal replacing RetainingWall (x=-27.8..+27.8, open water z=-0.34..+2.48, y=-1.32)
 	# Banks, wet-stone bed, low city-canal kerbs & 2 Fountain sluice spouts at x=+-4.2 (8 compact <=10m chunks, <=6 OmniLights!)
@@ -692,12 +692,12 @@ func _build_plaza_ground_details() -> void:
 	_st_tiled_box(st_s, Vector3(5.6, 0.052, 5.6), Vector3(0.0, UPPER_Y + 0.026, -5.8), 2.0)
 	_commit_st(pg, "Promenade_UpperS_Medallion", st_s, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Tahap 17C-3: Lower terrace center stone road extending seamlessly from Central Bridge (z=2.90) to South Gate (z=16.40)
-	# Flagstone center (5.2m) flanked by 0.56m beveled double-course stone curbs (3 compact 4.5m chunks -> <=5 OmniLights!)
+	# Tahap 17C-3: Lower terrace center stone road extending seamlessly from Central Bridge (z=2.90) to South Gate (z=19.40)
+	# Flagstone center (5.2m) flanked by 0.56m beveled double-course stone curbs (3 compact 5.5m chunks -> <=5 OmniLights!)
 	var lower_road_spans: Array[Vector2] = [
-		Vector2(2.90, 7.40),
-		Vector2(7.40, 11.90),
-		Vector2(11.90, 16.40),
+		Vector2(2.90, 8.40),
+		Vector2(8.40, 13.90),
+		Vector2(13.90, 19.40),
 	]
 	for li in lower_road_spans.size():
 		var rsp: Vector2 = lower_road_spans[li]
@@ -727,10 +727,10 @@ func _build_plaza_ground_details() -> void:
 
 		var st_dl := SurfaceTool.new()
 		st_dl.begin(Mesh.PRIMITIVE_TRIANGLES)
-		# Continuous lower district border from lower sidewalk curb (8.88) to South Fortress Wall inner face (16.2)
-		_st_tiled_box(st_dl, Vector3(0.56, 0.034, 7.32), Vector3(sx_div, LOWER_Y + 0.017, 12.54), 2.0)
-		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.32), Vector3(sx_div - 0.24, LOWER_Y + 0.024, 12.54), 2.0)
-		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.32), Vector3(sx_div + 0.24, LOWER_Y + 0.024, 12.54), 2.0)
+		# Continuous lower district border from lower sidewalk curb (8.88) to South Fortress Wall inner face (18.8)
+		_st_tiled_box(st_dl, Vector3(0.56, 0.034, 9.92), Vector3(sx_div, LOWER_Y + 0.017, 13.84), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 9.92), Vector3(sx_div - 0.24, LOWER_Y + 0.024, 13.84), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 9.92), Vector3(sx_div + 0.24, LOWER_Y + 0.024, 13.84), 2.0)
 		_commit_st(pg, "LaneDivider_L_%s" % tag_d, st_dl, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
@@ -1139,20 +1139,20 @@ func _build_outer_terrain_skirt() -> void:
 		_st_quad(st, p0, p1, p2, p3, Vector2(0.0, v_len), Vector2(u_len, v_len), Vector2(u_len, 0.0), Vector2(0.0, 0.0), n)
 		_commit_st(sk, chunk_name, st, _mats["outer_skirt"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# West embankment (x = -44..-29.8, extended north to -30 so upper corners never show void)
+	# West embankment (x = -44..-29.8, extended north to -30 and south to +20.2 so corners never show void)
 	add_slope_chunk.call("Skirt_W_UpperN", -44.0, -29.8, -30.0, -11.0, UPPER_Y - 0.04, UPPER_Y - 1.6, "west")
 	add_slope_chunk.call("Skirt_W_UpperS", -44.0, -29.8, -11.0, 2.6, UPPER_Y - 0.04, UPPER_Y - 1.6, "west")
-	add_slope_chunk.call("Skirt_W_Lower", -44.0, -29.8, 2.6, 17.6, LOWER_Y - 0.04, LOWER_Y - 1.6, "west")
+	add_slope_chunk.call("Skirt_W_Lower", -44.0, -29.8, 2.6, 20.2, LOWER_Y - 0.04, LOWER_Y - 1.6, "west")
 
 	# East embankment (x = +29.8..+44)
 	add_slope_chunk.call("Skirt_E_UpperN", 29.8, 44.0, -30.0, -11.0, UPPER_Y - 0.04, UPPER_Y - 1.6, "east")
 	add_slope_chunk.call("Skirt_E_UpperS", 29.8, 44.0, -11.0, 2.6, UPPER_Y - 0.04, UPPER_Y - 1.6, "east")
-	add_slope_chunk.call("Skirt_E_Lower", 29.8, 44.0, 2.6, 17.6, LOWER_Y - 0.04, LOWER_Y - 1.6, "east")
+	add_slope_chunk.call("Skirt_E_Lower", 29.8, 44.0, 2.6, 20.2, LOWER_Y - 0.04, LOWER_Y - 1.6, "east")
 
-	# South embankment (z = 17.4..30.0 across full width, split in 3 clean strips, 0 OmniLights!)
-	add_slope_chunk.call("Skirt_S_West", -44.0, -14.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
-	add_slope_chunk.call("Skirt_S_Mid", -14.0, 14.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
-	add_slope_chunk.call("Skirt_S_East", 14.0, 44.0, 17.4, 30.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
+	# South embankment (z = 19.9..34.0 across full width, split in 3 clean strips, 0 OmniLights!)
+	add_slope_chunk.call("Skirt_S_West", -44.0, -14.0, 19.9, 34.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
+	add_slope_chunk.call("Skirt_S_Mid", -14.0, 14.0, 19.9, 34.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
+	add_slope_chunk.call("Skirt_S_East", 14.0, 44.0, 19.9, 34.0, LOWER_Y - 0.04, LOWER_Y - 1.8, "south")
 
 
 func _build_all_townhouses() -> void:
@@ -1722,7 +1722,190 @@ func _build_night_mist() -> void:
 
 
 func _build_perimeter_walls() -> void:
-	_add_box_collider(Vector3(1.0, 6.0, 42.0), Vector3(-27.8, 1.0, -4.0))
-	_add_box_collider(Vector3(1.0, 6.0, 42.0), Vector3(27.8, 1.0, -4.0))
-	_add_box_collider(Vector3(58.0, 6.0, 1.0), Vector3(0.0, 1.0, -21.2))
-	_add_box_collider(Vector3(58.0, 6.0, 1.0), Vector3(0.0, 0.0, 14.8))
+	# Tahap 17C-4: Full Fortress Perimeter Walls (West 4.2/3.8m, East 4.2/3.8m, South 1.52m LOS-verified)
+	# + 4 Corner Bastion Towers + Canal Culvert Grates + Closed South Gatehouse (0 new OmniLights, <=10m segments!)
+	var pw := Node3D.new()
+	pw.name = "PerimeterFortressWalls"
+	add_child(pw)
+
+	# 1. WEST & EAST FORTRESS WALLS (x = +-28.2, inner face +-27.4, <= 10.1m segments matching North Rampart)
+	for sx in [-1.0, 1.0]:
+		var wx: float = sx * 28.2
+		var tag: String = "W" if sx < 0.0 else "E"
+		var in_x: float = sx * 27.4 # inner face toward town
+		var st_cul_iron := SurfaceTool.new()
+		st_cul_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st_tw_glow := SurfaceTool.new()
+		st_tw_glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+		# Upper wall segments (z = -21.2..-11.1 & -11.1..-1.0, h=4.2m above UPPER_Y, merlons to 4.95m)
+		var u_spans: Array[Vector2] = [Vector2(-21.2, -11.1), Vector2(-11.1, -1.0)]
+		for ui in u_spans.size():
+			var sp: Vector2 = u_spans[ui]
+			var zlen: float = sp.y - sp.x
+			var mz: float = (sp.x + sp.y) * 0.5
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_st_tiled_box(st, Vector3(1.6, 4.2, zlen), Vector3(wx, UPPER_Y + 2.1, mz), 2.0)
+			_st_tiled_box(st, Vector3(1.9, 0.24, zlen), Vector3(wx, UPPER_Y + 4.15, mz), 2.0)
+			_st_tiled_box(st, Vector3(1.78, 0.20, zlen), Vector3(wx, UPPER_Y + 2.15, mz), 2.0)
+			var cz: float = sp.x + 1.0
+			while cz <= sp.y - 0.8:
+				_st_tiled_box(st, Vector3(0.54, 0.72, 1.05), Vector3(in_x + sx * 0.28, UPPER_Y + 4.60, cz), 2.0)
+				cz += 2.0
+			_commit_st(pw, "Wall_%s_Upper_%d" % [tag, ui], st, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+		# Canal Culvert Arch Bridge (z = -1.0..+2.9, spanning river z=-0.34..+2.48 with iron culvert grate!)
+		var st_cul := SurfaceTool.new()
+		st_cul.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# North & South culvert piers flanking water
+		_st_tiled_box(st_cul, Vector3(1.7, 5.2, 0.72), Vector3(wx, UPPER_Y + 0.90, -0.68), 2.0)
+		_st_tiled_box(st_cul, Vector3(1.7, 4.4, 0.56), Vector3(wx, LOWER_Y + 1.65, 2.74), 2.0)
+		# Upper lintel arch carrying wall seamlessly over river channel (underside y=-0.05 well above water y=-1.32!)
+		_st_tiled_box(st_cul, Vector3(1.7, 3.65, 3.92), Vector3(wx, 1.78, 0.95), 2.0)
+		_st_tiled_box(st_cul, Vector3(1.95, 0.26, 3.96), Vector3(wx, 3.62, 0.95), 2.0)
+		_st_tiled_box(st_cul, Vector3(0.54, 0.72, 1.05), Vector3(in_x + sx * 0.28, 4.08, 0.1), 2.0)
+		_st_tiled_box(st_cul, Vector3(0.54, 0.72, 1.05), Vector3(in_x + sx * 0.28, 4.08, 2.0), 2.0)
+		_commit_st(pw, "Wall_%s_Culvert" % tag, st_cul, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		# Iron culvert grate bars dipping into the river (local compact AABB per side -> 0..1 OmniLight!)
+		for gi in range(5):
+			var gz: float = -0.05 + float(gi) * 0.56
+			_st_tiled_box(st_cul_iron, Vector3(0.10, 1.48, 0.10), Vector3(in_x + sx * 0.12, -0.78, gz), 2.0)
+		_st_tiled_box(st_cul_iron, Vector3(0.12, 0.10, 2.65), Vector3(in_x + sx * 0.12, -0.45, 1.07), 2.0)
+		_commit_st(pw, "CulvertIron_%s" % tag, st_cul_iron, _mats["iron"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+		# Lower wall segments (z = +2.9..+11.15 & +11.15..+19.4, h=3.8m above LOWER_Y -> top y=+2.60m, merlons to +3.30m)
+		var l_spans: Array[Vector2] = [Vector2(2.9, 11.15), Vector2(11.15, 19.4)]
+		for li in l_spans.size():
+			var sp_l: Vector2 = l_spans[li]
+			var zlen_l: float = sp_l.y - sp_l.x
+			var mz_l: float = (sp_l.x + sp_l.y) * 0.5
+			var st_l := SurfaceTool.new()
+			st_l.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_st_tiled_box(st_l, Vector3(1.6, 3.8, zlen_l), Vector3(wx, LOWER_Y + 1.9, mz_l), 2.0)
+			_st_tiled_box(st_l, Vector3(1.9, 0.24, zlen_l), Vector3(wx, LOWER_Y + 3.76, mz_l), 2.0)
+			_st_tiled_box(st_l, Vector3(1.78, 0.20, zlen_l), Vector3(wx, LOWER_Y + 1.95, mz_l), 2.0)
+			var cz_l: float = sp_l.x + 1.0
+			while cz_l <= sp_l.y - 0.8:
+				_st_tiled_box(st_l, Vector3(0.54, 0.68, 1.02), Vector3(in_x + sx * 0.28, LOWER_Y + 4.18, cz_l), 2.0)
+				cz_l += 2.0
+			_commit_st(pw, "Wall_%s_Lower_%d" % [tag, li], st_l, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+		# NW/NE & SW/SE Corner Bastion Towers (1 mesh each)
+		var st_cn := SurfaceTool.new()
+		st_cn.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_cn, Vector3(3.4, 7.6, 3.4), Vector3(wx, UPPER_Y + 3.8, -21.8), 2.0)
+		_st_tiled_box(st_cn, Vector3(3.76, 0.34, 3.76), Vector3(wx, UPPER_Y + 7.68, -21.8), 2.0)
+		_st_tiled_box(st_cn, Vector3(3.60, 0.24, 3.60), Vector3(wx, UPPER_Y + 4.0, -21.8), 2.0)
+		_commit_st(pw, "CornerTower_N%s" % tag, st_cn, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+		var st_cs := SurfaceTool.new()
+		st_cs.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_cs, Vector3(3.2, 4.6, 3.2), Vector3(wx, LOWER_Y + 2.3, 19.6), 2.0)
+		_st_tiled_box(st_cs, Vector3(3.52, 0.30, 3.52), Vector3(wx, LOWER_Y + 4.66, 19.6), 2.0)
+		_st_tiled_box(st_cs, Vector3(3.38, 0.22, 3.38), Vector3(wx, LOWER_Y + 2.35, 19.6), 2.0)
+		for mx_o in [-1.1, 1.1]:
+			for mz_o in [-1.1, 1.1]:
+				_st_tiled_box(st_cs, Vector3(0.82, 0.62, 0.82), Vector3(wx + mx_o, LOWER_Y + 5.10, 19.6 + mz_o), 2.0)
+		_commit_st(pw, "CornerTower_S%s" % tag, st_cs, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		# Warm emissive arrow-slit lantern on inner side of SW/SE tower (0 OmniLights, compact AABB!)
+		_st_tiled_box(st_tw_glow, Vector3(0.18, 0.62, 0.22), Vector3(wx - sx * 1.62, LOWER_Y + 2.85, 19.2), 2.0)
+		_commit_st(pw, "TowerGlow_S%s" % tag, st_tw_glow, _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# 2. SOUTH FORTRESS CURTAIN WALL (z = +19.4, inner face +18.8; LOS-verified height 1.28m parapet + 0.24m merlons = 1.52m!)
+	# At Pusat Bawah (z=10.2), camera sightline to player's feet passes z=19.4 at 4.12m above ground & bottom viewport edge at 1.45m -> ZERO occlusion!
+	var south_spans: Array[Vector2] = [
+		Vector2(-26.8, -19.2),
+		Vector2(-19.2, -11.6),
+		Vector2(-11.6, -4.8),
+		Vector2(4.8, 11.6),
+		Vector2(11.6, 19.2),
+		Vector2(19.2, 26.8),
+	]
+	for si in south_spans.size():
+		var sp_s: Vector2 = south_spans[si]
+		var wlen_s: float = sp_s.y - sp_s.x
+		var mx_s: float = (sp_s.x + sp_s.y) * 0.5
+		var st_s := SurfaceTool.new()
+		st_s.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_tiled_box(st_s, Vector3(wlen_s, 1.28, 1.20), Vector3(mx_s, LOWER_Y + 0.64, 19.4), 2.0)
+		_st_tiled_box(st_s, Vector3(wlen_s, 0.16, 1.38), Vector3(mx_s, LOWER_Y + 1.26, 19.4), 2.0)
+		var cx_s: float = sp_s.x + 1.0
+		while cx_s <= sp_s.y - 0.8:
+			_st_tiled_box(st_s, Vector3(0.98, 0.28, 0.52), Vector3(cx_s, LOWER_Y + 1.44, 19.4), 2.0)
+			cx_s += 2.0
+		_commit_st(pw, "Wall_South_%d" % si, st_s, _mats["castle_stone"], GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+	# 3. SOUTH GATEHOUSE (x = 0.0, z = +19.4): Twin short towers (h=3.35m at x=+-4.2) + Stone Arch (h=2.45m, LOS-verified!) + Closed Oak-Iron Double Gate
+	var gate_stone_mat := (_mats["castle_stone"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	gate_stone_mat.emission_enabled = true
+	gate_stone_mat.emission_texture = gate_stone_mat.albedo_texture
+	gate_stone_mat.emission = Color(0.42, 0.34, 0.28, 1.0)
+	gate_stone_mat.emission_energy_multiplier = 0.13
+
+	var gate_wood_mat := (_mats["door_wood"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	gate_wood_mat.albedo_color = Color(0.88, 0.66, 0.44, 1.0)
+	gate_wood_mat.emission_enabled = true
+	gate_wood_mat.emission_texture = gate_wood_mat.albedo_texture
+	gate_wood_mat.emission = Color(0.56, 0.36, 0.20, 1.0)
+	gate_wood_mat.emission_energy_multiplier = 0.36
+
+	var st_gate_stone := SurfaceTool.new()
+	st_gate_stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_gate_iron := SurfaceTool.new()
+	st_gate_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_gate_glow := SurfaceTool.new()
+	st_gate_glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sx in [-1.0, 1.0]:
+		var tx: float = sx * 4.20
+		# Flanking short gatehouse tower (2.5 x 3.35 x 2.5m -> top y=+2.15m, well below 4.12m/4.55m Pusat Bawah sightlines!)
+		_st_tiled_box(st_gate_stone, Vector3(2.5, 3.35, 2.5), Vector3(tx, LOWER_Y + 1.675, 19.5), 2.0)
+		_st_tiled_box(st_gate_stone, Vector3(2.80, 0.26, 2.80), Vector3(tx, LOWER_Y + 3.38, 19.5), 2.0)
+		_st_tiled_box(st_gate_stone, Vector3(2.64, 0.18, 2.64), Vector3(tx, LOWER_Y + 1.72, 19.5), 2.0)
+		for mx_o in [-0.84, 0.84]:
+			for mz_o in [-0.84, 0.84]:
+				_st_tiled_box(st_gate_stone, Vector3(0.64, 0.42, 0.64), Vector3(tx + mx_o, LOWER_Y + 3.70, 19.5 + mz_o), 2.0)
+		# Inner archway pier framing the 4.6m gate opening
+		_st_tiled_box(st_gate_stone, Vector3(0.65, 2.05, 1.60), Vector3(sx * 2.58, LOWER_Y + 1.025, 19.4), 2.0)
+		# Emissive gatehouse sconce lanterns facing town + warm additive ground pools (0 OmniLights!)
+		_st_tiled_box(st_gate_glow, Vector3(0.24, 0.36, 0.22), Vector3(tx - sx * 0.65, LOWER_Y + 1.72, 18.20), 2.0)
+		_st_tiled_box(st_gate_iron, Vector3(0.32, 0.08, 0.30), Vector3(tx - sx * 0.65, LOWER_Y + 1.93, 18.20), 2.0)
+		_st_tiled_box(st_gate_iron, Vector3(0.28, 0.06, 0.26), Vector3(tx - sx * 0.65, LOWER_Y + 1.51, 18.20), 2.0)
+		_add_ground_glow_pool(pw, Vector3(tx - sx * 0.75, LOWER_Y, 17.55), 4.6, Color(1.0, 0.72, 0.32, 0.32))
+		# Heraldic gatehouse banner on inner face of each tower (shadow OFF)
+		_add_box_mesh(pw, Vector3(0.60, 1.45, 0.06), Vector3(tx, LOWER_Y + 2.35, 18.20), _mats["banner"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	_add_ground_glow_pool(pw, Vector3(0.0, LOWER_Y, 17.50), 5.6, Color(1.0, 0.74, 0.36, 0.26))
+
+	# Central gatehouse arch lintel & stepped keystone (top y=+1.25m = 2.45m above LOWER_Y -> ZERO occlusion at Pusat Bawah!)
+	_st_tiled_box(st_gate_stone, Vector3(5.9, 0.50, 1.50), Vector3(0.0, LOWER_Y + 2.18, 19.4), 2.0)
+	_st_tiled_box(st_gate_stone, Vector3(6.2, 0.16, 1.68), Vector3(0.0, LOWER_Y + 2.48, 19.4), 2.0)
+	_st_tiled_box(st_gate_stone, Vector3(0.62, 0.36, 1.56), Vector3(-2.08, LOWER_Y + 1.84, 19.4), 2.0)
+	_st_tiled_box(st_gate_stone, Vector3(0.62, 0.36, 1.56), Vector3(2.08, LOWER_Y + 1.84, 19.4), 2.0)
+	_st_tiled_box(st_gate_stone, Vector3(0.56, 0.60, 1.74), Vector3(0.0, LOWER_Y + 2.22, 19.4), 2.0)
+	for m_x in [-2.1, -0.9, 0.9, 2.1]:
+		_st_tiled_box(st_gate_stone, Vector3(0.60, 0.22, 0.46), Vector3(m_x, LOWER_Y + 2.66, 19.4), 2.0)
+	_commit_st(pw, "SouthGatehouse_Stone", st_gate_stone, gate_stone_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Closed Heavy Oak Double Gate Leaves + Forged Wrought-Iron Straps & Studs (2 DC total!)
+	var st_gate_wood := SurfaceTool.new()
+	st_gate_wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_tiled_box(st_gate_wood, Vector3(2.24, 2.00, 0.26), Vector3(-1.14, LOWER_Y + 1.00, 19.35), 1.8)
+	_st_tiled_box(st_gate_wood, Vector3(2.24, 2.00, 0.26), Vector3(1.14, LOWER_Y + 1.00, 19.35), 1.8)
+	_commit_st(pw, "SouthGate_TimberDoors", st_gate_wood, gate_wood_mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# Iron straps, center seam & pull rings on both sides of the closed double gate
+	_st_tiled_box(st_gate_iron, Vector3(0.14, 2.02, 0.34), Vector3(0.0, LOWER_Y + 1.01, 19.35), 2.0)
+	for sy in [0.32, 1.00, 1.66]:
+		_st_tiled_box(st_gate_iron, Vector3(4.56, 0.14, 0.34), Vector3(0.0, LOWER_Y + sy, 19.35), 2.0)
+	for sx_r in [-0.46, 0.46]:
+		_st_tiled_box(st_gate_iron, Vector3(0.20, 0.22, 0.38), Vector3(sx_r, LOWER_Y + 1.00, 19.35), 2.0)
+
+	_commit_st(pw, "SouthGate_IronDetails", st_gate_iron, _mats["iron"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_commit_st(pw, "SouthGate_EmissiveLanterns", st_gate_glow, _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+	# 4. CONTINUOUS PERIMETER BOUNDARY COLLIDERS (100% blocks player & NPCs from leaving map, including Closed South Gate!)
+	_add_box_collider(Vector3(1.8, 7.0, 44.0), Vector3(-28.2, 1.0, -1.0))
+	_add_box_collider(Vector3(1.8, 7.0, 44.0), Vector3(28.2, 1.0, -1.0))
+	_add_box_collider(Vector3(58.0, 7.0, 1.6), Vector3(0.0, 1.0, -21.2))
+	_add_box_collider(Vector3(58.0, 7.0, 1.8), Vector3(0.0, 0.5, 18.8))

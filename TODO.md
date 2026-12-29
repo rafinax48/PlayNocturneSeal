@@ -151,6 +151,12 @@
 - [x] **Cabang `aset/market-bakery` (32/32 aset):** `cottage_se` (16) + `market_hall` (14) + `door_apothecary_oak_arched.png` + `stone_knight_exterior.png`.
 - [x] **Cabang `aset/library-manor` (40/40 aset):** `library` (20) + `noble_manor` (20).
 - [x] **Tahap 16A–16C-2 — Objek Jalanan 3D & Air Mancur Mengalir (`feat/objek-jalan-3d` -> merge `--no-ff` ke `feat/rombak-12-bangunan`):** Lampu jalan 3D ×9, Bangku 3D ×4, Pohon malam Opsi 1 ×12, Air Mancur Bulan mengalir `r = 0.78 m`, Meja & kursi plaza 3D ×4, Lapak pasar 3D ×4, Tong & peti tematik 3D ×13, Gerobak dagang roda jari-jari 3D ×2, Pagar/langkan teras 8 bentang, Super-Atlas `256×256` & per-lot cell merge (`micro` + `contact_shadow`).
+- [x] **Tahap 17B–17D — Jalanan Berzona, Portal 3D, Kanal Sungai, Tembok Batas + Gerbang Selatan, 4 Penjaga Inti & Suasana Angin (`feat/suasana-batas-kota`):**
+  - 4 ubin paving hangat + curb miring `0,56 m`, decal tanah 2×2, langit malam statis tanpa `TIME` (`0.00 ms` rebake), latar Citadel & Bulan piksel, rok lahan luar penutup void.
+  - Portal 3D Gotik-Rune (`DungeonGate`, `-7 DC`, `0` lampu baru), kanal sungai penuh pengganti `RetainingWall` + 3 jembatan tangga + 2 sluice air mancur + gorong-gorong Barat/Timur rapat tanpa celah void.
+  - Tembok benteng 4 sisi (digabung per sisi, collider `<= 10 m`), Gerbang Selatan tertutup lolos uji garis pandang, 4 penjaga inti G1–G4 (`Sir Gareth`, `Sir Aldwin`, `Warden Cedric`, `Warden Roland`) + rim shader tanpa mengubah `royal_guard.png`.
+  - Penghematan anggaran DC (`TownGroundGlowPools`, `TownLampHalosMM`, `GroundMistMultiMesh`, merge dinding & rampart -> ~370 DC rata-rata kota, `<= 390`).
+  - Tahap 17D Opsi B (suasana): `WindDustMultiMesh` (92 kuad, `+1 DC`), `WindLeavesMultiMesh` (46 kuad daun teal/emas, `+1 DC`), `FirefliesMultiMesh` diperluas ke kanal & pohon (52 instans, `+0 DC`), `foliage_wind_sway.gdshader` (`+0 DC`), dan `cloth_banner_sway.gdshader` pada panji benteng/gerbang/Armory/Guild Hall & awning Bakery (`+0 DC`). Tanpa `GPUParticles3D`, tanpa `OmniLight3D` baru (tetap 24), shadow `OFF`.
 
 ## Standar Wajib Bangunan & Objek Jalanan 3D
 - **Skala UV atap & material harus benar sejak awal (`32 px/m`, `Nearest`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.

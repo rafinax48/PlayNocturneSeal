@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://stages/kingdom_lobby.gd" id="1_klobby"]
 [ext_resource type="Script" path="res://stages/kingdom_lobby_3d_builder.gd" id="2_builder"]
@@ -11,10 +11,18 @@
 [ext_resource type="PackedScene" path="res://ui/lobby/dialogue_box.tscn" id="9_dlg"]
 [ext_resource type="PackedScene" path="res://ui/lobby/guild_card_modal.tscn" id="10_gcm"]
 [ext_resource type="PackedScene" path="res://ui/lobby/kingdom_shop_modal.tscn" id="11_shop"]
+[ext_resource type="Shader" path="res://assets/shaders/night_sky_stars.gdshader" id="12_nightsky"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nightsky"]
+shader = ExtResource("12_nightsky")
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ShaderMaterial_nightsky")
 
 [sub_resource type="Environment" id="Environment_hd2d"]
-background_mode = 1
+background_mode = 2
 background_color = Color(0.032, 0.032, 0.062, 1)
+sky = SubResource("Sky_night")
 ambient_light_source = 2
 ambient_light_color = Color(0.24, 0.22, 0.3, 1)
 ambient_light_energy = 0.68
@@ -72,13 +80,41 @@ is_gate = true
 accent_color = Color(0.95, 0.42, 0.72, 1)
 
 [node name="GuardNPC" parent="World" instance=ExtResource("4_npc3d")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -16.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -15.8)
 npc_name = "Sir Gareth"
 npc_role = "Royal Guard"
 sprite_key = &"royal_guard"
 interaction_mode = &"dialogue"
 dialogue_id = "royal_guard"
 accent_color = Color(0.76, 0.84, 0.98, 1)
+
+[node name="GuardPortalEast" parent="World" instance=ExtResource("4_npc3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -15.8)
+npc_name = "Sir Aldwin"
+npc_role = "Penjaga Portal Utara"
+sprite_key = &"royal_guard"
+interaction_mode = &"dialogue"
+dialogue_id = "guard_aldwin"
+accent_color = Color(0.76, 0.84, 0.98, 1)
+
+[node name="GuardSouthWest" parent="World" instance=ExtResource("4_npc3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, -1.2, 16.8)
+npc_name = "Warden Cedric"
+npc_role = "Penjaga Gerbang Selatan"
+sprite_key = &"royal_guard"
+interaction_mode = &"dialogue"
+dialogue_id = "guard_cedric"
+accent_color = Color(0.76, 0.84, 0.98, 1)
+
+[node name="GuardSouthEast" parent="World" instance=ExtResource("4_npc3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, -1.2, 16.8)
+npc_name = "Warden Roland"
+npc_role = "Patroli Gerbang Selatan"
+sprite_key = &"royal_guard"
+interaction_mode = &"dialogue"
+dialogue_id = "guard_roland"
+accent_color = Color(0.76, 0.84, 0.98, 1)
+wander_points = Array[Vector3]([Vector3(2.7, -1.2, 16.8), Vector3(5.8, -1.2, 16.8)])
 
 [node name="BardNPC" parent="World" instance=ExtResource("4_npc3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.15)

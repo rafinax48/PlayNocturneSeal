@@ -76,8 +76,20 @@ func _build_exterior() -> void:
 	var stone_trim := _mat_tex("stone_knight_exterior.png", 1.2, 0.4, Color(0.90, 0.88, 0.85, 1.0), 0.92)
 	var roof_1x1 := _mat_tex("roof_bakery_brown_shingles.png", 2.0, 2.0, Color(0.92, 0.86, 0.80, 1.0), 0.91, true)
 	var roof_ridge_mat := _mat_tex("roof_bakery_brown_shingles.png", 2.5, 0.35, Color(0.66, 0.62, 0.56, 1.0), 0.92)
-	var awning_mat := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(0.84, 0.80, 0.76, 1.0), 0.94, true)
-	awning_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var awning_mat: Material
+	var cloth_sh := load("res://assets/shaders/cloth_banner_sway.gdshader") as Shader
+	if cloth_sh != null:
+		var asm := ShaderMaterial.new()
+		asm.shader = cloth_sh
+		asm.set_shader_parameter("albedo_tex", _load_tex(TEX_DIR + "awning_bakery_stripes.png"))
+		asm.set_shader_parameter("albedo_tint", Color(0.84, 0.80, 0.76, 1.0))
+		asm.set_shader_parameter("uv_scale", Vector2(2.0, 2.0))
+		asm.set_shader_parameter("sway_amp", 0.032)
+		awning_mat = asm
+	else:
+		var am := _mat_tex("awning_bakery_stripes.png", 2.0, 2.0, Color(0.84, 0.80, 0.76, 1.0), 0.94, true)
+		am.cull_mode = BaseMaterial3D.CULL_DISABLED
+		awning_mat = am
 	var door_mat := _mat_tex("door_bakery_arched.png", 2.0, 2.0, Color(0.96, 0.90, 0.84, 1.0), 0.88, true)
 	var wood_trim := _mat_tex("wood_dark_beams.png", 1.4, 0.6, Color(0.92, 0.86, 0.80, 1.0), 0.90)
 	var iron_mat := _mat_solid(Color(0.16, 0.17, 0.20, 1.0), 0.48, 0.68)

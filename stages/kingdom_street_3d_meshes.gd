@@ -74,20 +74,29 @@ static func build_materials() -> Dictionary:
 	mats["bark"] = bark
 
 	# Single 128x128 2x2 Foliage Atlas packing all 3 Nano Banana foliage clusters (a, b, crown)
-	# Permanently locked to user-approved OPSI 1 (-15% canopy brightness: albedo_color = 0.83, 0.83, 0.81)
-	var fol_atlas := StandardMaterial3D.new()
-	fol_atlas.albedo_texture = load_street_tex("street_foliage_atlas.png")
-	fol_atlas.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	fol_atlas.albedo_color = Color(0.83, 0.83, 0.81, 1.0)
-	fol_atlas.vertex_color_use_as_albedo = true
-	fol_atlas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	fol_atlas.alpha_scissor_threshold = 0.45
-	fol_atlas.cull_mode = BaseMaterial3D.CULL_BACK
-	fol_atlas.disable_receive_shadows = true
-	fol_atlas.roughness = 0.92
-	fol_atlas.metallic = 0.0
-	fol_atlas.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	mats["foliage_atlas"] = fol_atlas
+	# Tahap 17D-4: Vertex-shader West->East canopy sway preserving exact user-approved OPSI 1 tint (0.83, 0.83, 0.81) (+0 DC!)
+	var fol_sh := load(SHADER_DIR + "foliage_wind_sway.gdshader") as Shader
+	if fol_sh != null:
+		var fol_sm := ShaderMaterial.new()
+		fol_sm.shader = fol_sh
+		fol_sm.set_shader_parameter("albedo_tex", load_street_tex("street_foliage_atlas.png"))
+		fol_sm.set_shader_parameter("albedo_tint", Color(0.83, 0.83, 0.81, 1.0))
+		fol_sm.set_shader_parameter("alpha_scissor", 0.45)
+		mats["foliage_atlas"] = fol_sm
+	else:
+		var fol_atlas := StandardMaterial3D.new()
+		fol_atlas.albedo_texture = load_street_tex("street_foliage_atlas.png")
+		fol_atlas.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		fol_atlas.albedo_color = Color(0.83, 0.83, 0.81, 1.0)
+		fol_atlas.vertex_color_use_as_albedo = true
+		fol_atlas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		fol_atlas.alpha_scissor_threshold = 0.45
+		fol_atlas.cull_mode = BaseMaterial3D.CULL_BACK
+		fol_atlas.disable_receive_shadows = true
+		fol_atlas.roughness = 0.92
+		fol_atlas.metallic = 0.0
+		fol_atlas.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		mats["foliage_atlas"] = fol_atlas
 
 	# Shared batched contact-shadow material (merges all 37 street prop shadows per lot cell -> saves ~27 DC!)
 	var sh_mat := StandardMaterial3D.new()

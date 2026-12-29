@@ -86,16 +86,28 @@ func _build_exterior() -> void:
 	var iron_door_mat := _mat_tex("door_iron_studded.png", 1.46, 1.66, Color(1.32, 1.24, 1.14, 1.0), 0.54, Color.BLACK, 0.0, true)
 	var bronze_band := _mat_solid(Color(0.72, 0.56, 0.30, 1.0), 0.42, 0.58)
 	var banner_tex := _load_tex(TEX_DIR + "banner_armory_crimson.png")
-	var banner_mat := StandardMaterial3D.new()
-	banner_mat.albedo_texture = banner_tex
-	banner_mat.albedo_color = Color(0.92, 0.88, 0.86, 1.0)
-	banner_mat.roughness = 0.96
-	banner_mat.metallic = 0.0
-	banner_mat.metallic_specular = 0.0
-	banner_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	banner_mat.alpha_scissor_threshold = 0.45
-	banner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	banner_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var banner_mat: Material
+	var cloth_sh := load("res://assets/shaders/cloth_banner_sway.gdshader") as Shader
+	if cloth_sh != null:
+		var bsm := ShaderMaterial.new()
+		bsm.shader = cloth_sh
+		bsm.set_shader_parameter("albedo_tex", banner_tex)
+		bsm.set_shader_parameter("albedo_tint", Color(0.92, 0.88, 0.86, 1.0))
+		bsm.set_shader_parameter("alpha_scissor", 0.45)
+		bsm.set_shader_parameter("sway_amp", 0.05)
+		banner_mat = bsm
+	else:
+		var bm := StandardMaterial3D.new()
+		bm.albedo_texture = banner_tex
+		bm.albedo_color = Color(0.92, 0.88, 0.86, 1.0)
+		bm.roughness = 0.96
+		bm.metallic = 0.0
+		bm.metallic_specular = 0.0
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		bm.alpha_scissor_threshold = 0.45
+		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		banner_mat = bm
 
 	var win_warm := _mat_tex("window_leaded_glass.png", 1.0, 1.0, Color(0.94, 0.76, 0.52, 1.0), 0.25, Color(0.95, 0.56, 0.18, 1.0), 0.44, true)
 	var iron_mat := _mat_solid(Color(0.14, 0.15, 0.19, 1.0), 0.46, 0.72)

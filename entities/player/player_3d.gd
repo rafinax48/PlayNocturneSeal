@@ -44,6 +44,7 @@ var north_wall_limit: float = -999.0
 var _stun_ring: MeshInstance3D
 var _facing: StringName = &"down"
 var _is_4dir: bool = false
+var _has_dedicated_left: bool = false
 var _aim_yaw: float = 0.0
 var _aiming_left: bool = false
 var _recoil_amount: float = 0.0
@@ -56,6 +57,7 @@ var _muzzle_light: OmniLight3D
 var _gun_arm_frame_w: float = 44.0
 var _gun_arm_frame_h: float = 36.0
 var _is_male_mc: bool = true
+var _current_weapon_id: StringName = &"ofuda_barrage"
 
 # Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels:
 # Each entry is Vector3(px, py, z_depth) where:
@@ -109,13 +111,14 @@ func _ready() -> void:
 
 
 func _load_texture_safe(res_path: String) -> Texture2D:
-	var tex := load(res_path) as Texture2D
-	if tex != null and tex.get_width() >= 256:
-		return tex
+	if ResourceLoader.exists(res_path):
+		var tex := load(res_path) as Texture2D
+		if tex != null and tex.get_width() >= 128:
+			return tex
 	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
 	if img != null and not img.is_empty():
 		return ImageTexture.create_from_image(img)
-	return tex
+	return null
 
 
 func _setup_sprite() -> void:
@@ -128,6 +131,7 @@ func _setup_sprite() -> void:
 
 	var fw: int = maxi(1, tex.get_width() / 4)
 	_is_4dir = tex.get_height() >= fw * 6
+	_has_dedicated_left = tex.get_height() >= fw * 8
 	var fh: int = fw if _is_4dir else maxi(1, tex.get_height() / 2)
 
 	var sf := SpriteFrames.new()
@@ -140,6 +144,9 @@ func _setup_sprite() -> void:
 			[&"idle_right", 4, 5.5],
 			[&"walk_right", 5, 9.5],
 		]
+		if _has_dedicated_left:
+			row_specs.append([&"idle_left", 6, 5.5])
+			row_specs.append([&"walk_left", 7, 9.5])
 		for spec in row_specs:
 			var anim_name: StringName = spec[0]
 			var row_idx: int = spec[1]
@@ -262,15 +269,13 @@ func _update_aim() -> void:
 	_update_facing_from_aim()
 
 
-func _setup_combat_weapon_rig() -> void:
-	_gun_arm_pivot = Node3D.new()
-	_gun_arm_pivot.name = "GunArmPivot"
-	_gun_arm_pivot.position = Vector3(-0.14, 0.80, 0.06)
-	add_child(_gun_arm_pivot)
-
-	var arm_tex := _load_texture_safe(PlayerProgress.get_selected_mc_gun_arm_path())
+func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
+	var arm_path: String = PlayerProgress.get_selected_mc_weapon_arm_path(weapon_id)
+	var arm_tex := _load_texture_safe(arm_path)
 	if arm_tex == null:
-		return
+		arm_tex = _load_texture_safe(PlayerProgress.get_selected_mc_weapon_arm_path(&"ofuda_barrage"))
+	if arm_tex == null:
+		return null
 
 	var fw: int = maxi(1, arm_tex.get_width() / 4)
 	var fh: int = maxi(1, arm_tex.get_height())
@@ -294,6 +299,19 @@ func _setup_combat_weapon_rig() -> void:
 		at.atlas = arm_tex
 		at.region = Rect2(frame_i * fw, 0, fw, fh)
 		sf.add_frame(&"shoot", at)
+	return sf
+
+
+func _setup_combat_weapon_rig() -> void:
+	_gun_arm_pivot = Node3D.new()
+	_gun_arm_pivot.name = "GunArmPivot"
+	_gun_arm_pivot.position = Vector3(-0.14, 0.80, 0.06)
+	add_child(_gun_arm_pivot)
+
+	_current_weapon_id = PlayerProgress.equipped_weapon_id
+	var sf := _build_weapon_arm_frames(_current_weapon_id)
+	if sf == null:
+		return
 
 	_gun_arm_sprite = AnimatedSprite3D.new()
 	_gun_arm_sprite.name = "GunArmSprite"
@@ -317,6 +335,7 @@ func _setup_combat_weapon_rig() -> void:
 	_muzzle_light.position = Vector3(GUN_MUZZLE_LEN, 0.04, 0.04)
 	_gun_arm_pivot.add_child(_muzzle_light)
 
+	_apply_gun_weapon_tint(_current_weapon_id)
 	_update_gun_arm_transform(0.0)
 
 
@@ -328,19 +347,25 @@ func get_muzzle_world_position() -> Vector3:
 
 func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
 	var light_col := Color(0.45, 0.90, 1.0, 1.0)
-	var arm_tint := Color.WHITE
 	match weapon_id:
 		&"eclipse_slash":
-			light_col = Color(1.0, 0.36, 0.56, 1.0)
-			arm_tint = Color(1.0, 0.88, 0.94, 1.0)
+			light_col = Color(1.0, 0.32, 0.56, 1.0)
 		&"spirit_lanterns":
-			light_col = Color(0.32, 0.84, 1.0, 1.0)
-			arm_tint = Color(0.92, 0.98, 1.0, 1.0)
+			light_col = Color(0.28, 0.88, 1.0, 1.0)
 
 	if _muzzle_light != null:
 		_muzzle_light.light_color = light_col
 	if _gun_arm_sprite != null:
-		_gun_arm_sprite.modulate = arm_tint
+		if weapon_id != _current_weapon_id or _gun_arm_sprite.sprite_frames == null:
+			_current_weapon_id = weapon_id
+			var sf := _build_weapon_arm_frames(weapon_id)
+			if sf != null:
+				var was_anim: StringName = _gun_arm_sprite.animation
+				var was_playing: bool = _gun_arm_sprite.is_playing()
+				_gun_arm_sprite.sprite_frames = sf
+				if was_playing:
+					_gun_arm_sprite.play(was_anim if sf.has_animation(was_anim) else &"ready")
+		_gun_arm_sprite.modulate = Color.WHITE
 
 
 func on_weapon_fired(fire_dir: Vector3, weapon_id: StringName = &"ofuda_barrage") -> void:
@@ -524,8 +549,12 @@ func _apply_sprite_animation(is_moving: bool, planar_speed: float, max_spd: floa
 				anim = StringName(prefix + "down")
 				sprite.flip_h = false
 			&"left":
-				anim = StringName(prefix + "right")
-				sprite.flip_h = true
+				if _has_dedicated_left:
+					anim = StringName(prefix + "left")
+					sprite.flip_h = false
+				else:
+					anim = StringName(prefix + "right")
+					sprite.flip_h = true
 			_:
 				anim = StringName(prefix + "right")
 				sprite.flip_h = false

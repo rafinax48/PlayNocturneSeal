@@ -15,6 +15,10 @@ const MC_FEMALE_COMBAT_SHEET_PATH := "res://assets/sprites/characters/mc_cewe_co
 const MC_MALE_COMBAT_SHEET_PATH := "res://assets/sprites/characters/mc_cowo_combat_sheet.png"
 const MC_FEMALE_GUN_ARM_PATH := "res://assets/sprites/characters/mc_cewe_gun_arm.png"
 const MC_MALE_GUN_ARM_PATH := "res://assets/sprites/characters/mc_cowo_gun_arm.png"
+const MC_FEMALE_WEAPON_ECLIPSE_PATH := "res://assets/sprites/characters/mc_cewe_weapon_eclipse.png"
+const MC_MALE_WEAPON_ECLIPSE_PATH := "res://assets/sprites/characters/mc_cowo_weapon_eclipse.png"
+const MC_FEMALE_WEAPON_LANTERN_PATH := "res://assets/sprites/characters/mc_cewe_weapon_lantern.png"
+const MC_MALE_WEAPON_LANTERN_PATH := "res://assets/sprites/characters/mc_cowo_weapon_lantern.png"
 
 const GUILD_RANKS := [
 	{"level": 1, "code": "F-Rank", "title": "Iron Initiate", "color": Color(0.62, 0.64, 0.72, 1.0)},
@@ -132,9 +136,18 @@ func get_selected_mc_combat_sheet_path() -> String:
 
 
 func get_selected_mc_gun_arm_path() -> String:
-	if selected_mc == MC_MALE:
-		return MC_MALE_GUN_ARM_PATH
-	return MC_FEMALE_GUN_ARM_PATH
+	return get_selected_mc_weapon_arm_path(equipped_weapon_id)
+
+
+func get_selected_mc_weapon_arm_path(weapon_id: StringName = &"ofuda_barrage") -> String:
+	var is_male := (selected_mc == MC_MALE)
+	match weapon_id:
+		&"eclipse_slash":
+			return MC_MALE_WEAPON_ECLIPSE_PATH if is_male else MC_FEMALE_WEAPON_ECLIPSE_PATH
+		&"spirit_lanterns":
+			return MC_MALE_WEAPON_LANTERN_PATH if is_male else MC_FEMALE_WEAPON_LANTERN_PATH
+		_:
+			return MC_MALE_GUN_ARM_PATH if is_male else MC_FEMALE_GUN_ARM_PATH
 
 
 func get_selected_mc_name() -> String:

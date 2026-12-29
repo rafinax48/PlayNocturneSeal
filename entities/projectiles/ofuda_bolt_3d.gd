@@ -13,6 +13,7 @@ var _damage: float = 19.0
 var _is_crit: bool = false
 var _pierce_left: int = 1
 var _lifetime: float = 1.45
+var _hit_radius: float = 0.65
 var _hit_ids: Dictionary = {}
 var _released: bool = false
 var _spin_time: float = 0.0
@@ -69,7 +70,8 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 	_damage = dmg
 	_is_crit = is_crit
 	_pierce_left = maxi(1, pierce)
-	_lifetime = 1.45
+	_lifetime = 0.85 if weapon_id == &"royal_sword" else 1.45
+	_hit_radius = 1.05 if weapon_id == &"royal_sword" else (0.72 if weapon_id == &"astral_grimoire" else 0.65)
 	_hit_ids.clear()
 	_released = false
 	_spin_time = 0.0
@@ -79,7 +81,12 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 	if visual_pivot != null:
 		visual_pivot.rotation.y = atan2(_direction.x, _direction.z)
 		var sc: float = 1.24 if is_crit else 1.05
-		visual_pivot.scale = Vector3(sc, sc, sc)
+		if weapon_id == &"royal_sword":
+			visual_pivot.scale = Vector3(sc * 2.15, sc * 0.72, sc * 1.35)
+		elif weapon_id == &"astral_grimoire":
+			visual_pivot.scale = Vector3(sc * 1.18, sc * 1.18, sc * 1.12)
+		else:
+			visual_pivot.scale = Vector3(sc, sc, sc)
 
 
 func _apply_weapon_style(weapon_id: StringName, is_crit: bool) -> void:
@@ -91,6 +98,20 @@ func _apply_weapon_style(weapon_id: StringName, is_crit: bool) -> void:
 	var halo_col := Color(0.58, 0.88, 1.0, 0.75)
 
 	match weapon_id:
+		&"royal_sword":
+			tip_col = Color(1.0, 0.96, 0.82, 1.0)
+			tip_emit = Color(1.0, 0.84, 0.36, 1.0)
+			body_col = Color(0.84, 0.90, 0.98, 1.0)
+			casing_col = Color(0.98, 0.80, 0.30, 1.0)
+			trail_col = Color(1.0, 0.86, 0.44, 0.76)
+			halo_col = Color(0.92, 0.96, 1.0, 0.84)
+		&"astral_grimoire":
+			tip_col = Color(0.96, 0.88, 1.0, 1.0)
+			tip_emit = Color(0.76, 0.42, 1.0, 1.0)
+			body_col = Color(0.46, 0.24, 0.74, 1.0)
+			casing_col = Color(1.0, 0.82, 0.36, 1.0)
+			trail_col = Color(0.72, 0.38, 1.0, 0.74)
+			halo_col = Color(1.0, 0.86, 0.42, 0.88)
 		&"eclipse_slash":
 			tip_col = Color(0.95, 0.42, 0.56, 1.0)
 			tip_emit = Color(0.94, 0.22, 0.42, 1.0)
@@ -157,7 +178,7 @@ func _physics_process(delta: float) -> void:
 		var flicker := 0.92 + sin(_spin_time * 32.0) * 0.14
 		aura_trail.scale = Vector3(flicker, 1.0, flicker)
 
-	var hit_radius: float = 0.65
+	var hit_radius: float = _hit_radius
 	var enemies := get_tree().get_nodes_in_group(&"enemies_3d")
 	for node in enemies:
 		if _released or _pierce_left <= 0:

@@ -12,8 +12,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_weapon_catalog = [
 		load("res://data/weapons/ofuda_barrage.tres") as WeaponData,
+		load("res://data/weapons/royal_sword.tres") as WeaponData,
 		load("res://data/weapons/eclipse_slash.tres") as WeaponData,
 		load("res://data/weapons/spirit_lanterns.tres") as WeaponData,
+		load("res://data/weapons/astral_grimoire.tres") as WeaponData,
 	]
 	_passive_catalog = [
 		load("res://data/passives/crimson_rosary.tres") as PassiveData,
@@ -60,10 +62,11 @@ func _build_choices(count: int) -> Array:
 	var wpn_ctrl := player.get_node_or_null("WeaponController") as WeaponController
 	var basic_atk := player.get_node_or_null("BasicAttack3D")
 
+	var equipped_3d_wpn: WeaponData = basic_atk.get(&"weapon_data") as WeaponData if basic_atk != null else null
 	for wpn in _weapon_catalog:
 		if wpn == null:
 			continue
-		if basic_atk != null and wpn != _weapon_catalog[0]:
+		if basic_atk != null and equipped_3d_wpn != null and wpn.id != equipped_3d_wpn.id:
 			continue
 		var cur_lvl := 0
 		if basic_atk != null:

@@ -50,6 +50,8 @@ var _aiming_left: bool = false
 var _recoil_amount: float = 0.0
 var _recoil_dir: Vector3 = Vector3.RIGHT
 var _muzzle_flash_timer: float = 0.0
+var _rest_blend: float = 1.0
+var _combat_hold_timer: float = 0.0
 
 var _gun_arm_pivot: Node3D
 var _gun_arm_sprite: AnimatedSprite3D
@@ -304,7 +306,8 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 		sf.add_frame(&"ready", ready_at)
 
 	sf.add_animation(&"shoot")
-	sf.set_animation_speed(&"shoot", 20.0 if cols >= 12 else 11.5)
+	var shoot_fps: float = 22.0 if (weapon_id == &"royal_sword" and cols >= 12) else (20.0 if cols >= 12 else 11.5)
+	sf.set_animation_speed(&"shoot", shoot_fps)
 	sf.set_animation_loop(&"shoot", false)
 	var shoot_seq: Array[int] = [4, 5, 6, 7, 8, 9, 10, 11]
 	if cols < 12:
@@ -364,6 +367,10 @@ func get_muzzle_world_position() -> Vector3:
 func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
 	var light_col := Color(0.45, 0.90, 1.0, 1.0)
 	match weapon_id:
+		&"royal_sword":
+			light_col = Color(1.0, 0.86, 0.42, 1.0)
+		&"astral_grimoire":
+			light_col = Color(0.76, 0.48, 1.0, 1.0)
 		&"eclipse_slash":
 			light_col = Color(1.0, 0.32, 0.56, 1.0)
 		&"spirit_lanterns":
@@ -395,6 +402,8 @@ func on_weapon_fired(fire_dir: Vector3, weapon_id: StringName = &"ofuda_barrage"
 	if _recoil_dir.is_zero_approx():
 		_recoil_dir = aim_direction
 	_muzzle_flash_timer = 0.095
+	_rest_blend = 0.0
+	_combat_hold_timer = 0.52
 	_apply_gun_weapon_tint(weapon_id)
 	if _gun_arm_sprite != null:
 		_gun_arm_sprite.stop()
@@ -487,8 +496,18 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 		_gun_arm_sprite.flip_v = _aiming_left
 		_gun_arm_sprite.offset = Vector2(off_x, -off_y if _aiming_left else off_y)
 
-	var recoil_ang: float = recoil_kick * 0.16 * (-1.0 if _aiming_left else 1.0)
-	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, aim_ang + stride_pitch + recoil_ang)
+	var recoil_ang: float = recoil_kick * (0.06 if _current_weapon_id == &"royal_sword" else 0.16) * (-1.0 if _aiming_left else 1.0)
+
+	# When standing idle (not moving & not attacking), lower weapon naturally downward!
+	var drop_deg: float = 36.0 if _current_weapon_id == &"astral_grimoire" else 54.0
+	if _facing == &"down":
+		drop_deg = 48.0 if _current_weapon_id == &"astral_grimoire" else 74.0
+	elif _facing == &"up":
+		drop_deg = 40.0 if _current_weapon_id == &"astral_grimoire" else 58.0
+	var drop_rad: float = deg_to_rad(drop_deg)
+	var rest_ang: float = (PI + drop_rad) if _aiming_left else -drop_rad
+	var base_ang: float = lerp_angle(aim_ang, rest_ang, _rest_blend)
+	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + stride_pitch + recoil_ang)
 
 
 func _update_combat_visuals(delta: float) -> void:
@@ -496,6 +515,18 @@ func _update_combat_visuals(delta: float) -> void:
 		_recoil_amount = maxf(0.0, _recoil_amount - delta * 6.5)
 	if _muzzle_flash_timer > 0.0:
 		_muzzle_flash_timer = maxf(0.0, _muzzle_flash_timer - delta)
+	if _combat_hold_timer > 0.0:
+		_combat_hold_timer = maxf(0.0, _combat_hold_timer - delta)
+
+	var is_walking_anim: bool = sprite != null and String(sprite.animation).begins_with("walk")
+	var is_shooting_anim: bool = _gun_arm_sprite != null and _gun_arm_sprite.animation == &"shoot"
+	var want_rest: bool = (not is_walking_anim) and _dash_timer <= 0.0 and _combat_hold_timer <= 0.0 and _recoil_amount <= 0.02 and (not is_shooting_anim)
+	var rest_target: float = 1.0 if want_rest else 0.0
+	if delta <= 0.0:
+		_rest_blend = rest_target
+	else:
+		var blend_spd: float = 6.5 if want_rest else 18.0
+		_rest_blend = move_toward(_rest_blend, rest_target, blend_spd * delta)
 
 	if sprite != null:
 		var recoil_offset := -_recoil_dir * (_recoil_amount * 0.055)

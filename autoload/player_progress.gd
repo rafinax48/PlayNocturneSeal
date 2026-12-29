@@ -19,6 +19,10 @@ const MC_FEMALE_WEAPON_ECLIPSE_PATH := "res://assets/sprites/characters/mc_cewe_
 const MC_MALE_WEAPON_ECLIPSE_PATH := "res://assets/sprites/characters/mc_cowo_weapon_eclipse.png"
 const MC_FEMALE_WEAPON_LANTERN_PATH := "res://assets/sprites/characters/mc_cewe_weapon_lantern.png"
 const MC_MALE_WEAPON_LANTERN_PATH := "res://assets/sprites/characters/mc_cowo_weapon_lantern.png"
+const MC_FEMALE_WEAPON_SWORD_PATH := "res://assets/sprites/characters/mc_cewe_weapon_sword.png"
+const MC_MALE_WEAPON_SWORD_PATH := "res://assets/sprites/characters/mc_cowo_weapon_sword.png"
+const MC_FEMALE_WEAPON_GRIMOIRE_PATH := "res://assets/sprites/characters/mc_cewe_weapon_grimoire.png"
+const MC_MALE_WEAPON_GRIMOIRE_PATH := "res://assets/sprites/characters/mc_cowo_weapon_grimoire.png"
 
 const GUILD_RANKS := [
 	{"level": 1, "code": "F-Rank", "title": "Iron Initiate", "color": Color(0.62, 0.64, 0.72, 1.0)},
@@ -39,21 +43,35 @@ const WEAPON_SHOP_CATALOG := [
 		"resource_path": "res://data/weapons/ofuda_barrage.tres",
 		"name": "Ofuda Barrage",
 		"price": 0,
-		"description": "Consecrated shrine talismans fired along your manual aim.",
+		"description": "Senapan segel kuil yang menembakkan jimat suci lurus ke arah bidikan.",
+	},
+	{
+		"id": &"royal_sword",
+		"resource_path": "res://data/weapons/royal_sword.tres",
+		"name": "Nocturne Greatsword (Pedang)",
+		"price": 120,
+		"description": "Pedang baja perak ksatria malam — menebas luas dengan gelombang pedang emas menembus musuh.",
 	},
 	{
 		"id": &"eclipse_slash",
 		"resource_path": "res://data/weapons/eclipse_slash.tres",
 		"name": "Eclipse Slash",
 		"price": 140,
-		"description": "Wide dark-crimson crescent cleave that inflicts Curse.",
+		"description": "Bilah bulan sabit obsidian-merah yang menebas bayangan dan melukai musuh.",
 	},
 	{
 		"id": &"spirit_lanterns",
 		"resource_path": "res://data/weapons/spirit_lanterns.tres",
 		"name": "Spirit Lanterns",
 		"price": 160,
-		"description": "Orbiting ghostly hitodama flames that burn nearby fiends.",
+		"description": "Tongkat lentera arwah Hitodama yang melontarkan api roh biru membara.",
+	},
+	{
+		"id": &"astral_grimoire",
+		"resource_path": "res://data/weapons/astral_grimoire.tres",
+		"name": "Astral Grimoire (Buku Sihir)",
+		"price": 180,
+		"description": "Buku sihir kuno berjilid emas — memanggil rentetan peluru bintang ungu-emas cepat.",
 	},
 ]
 
@@ -142,6 +160,10 @@ func get_selected_mc_gun_arm_path() -> String:
 func get_selected_mc_weapon_arm_path(weapon_id: StringName = &"ofuda_barrage") -> String:
 	var is_male := (selected_mc == MC_MALE)
 	match weapon_id:
+		&"royal_sword":
+			return MC_MALE_WEAPON_SWORD_PATH if is_male else MC_FEMALE_WEAPON_SWORD_PATH
+		&"astral_grimoire":
+			return MC_MALE_WEAPON_GRIMOIRE_PATH if is_male else MC_FEMALE_WEAPON_GRIMOIRE_PATH
 		&"eclipse_slash":
 			return MC_MALE_WEAPON_ECLIPSE_PATH if is_male else MC_FEMALE_WEAPON_ECLIPSE_PATH
 		&"spirit_lanterns":

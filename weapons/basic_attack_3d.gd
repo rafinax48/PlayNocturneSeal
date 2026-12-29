@@ -75,6 +75,10 @@ func _get_effective_cooldown() -> float:
 
 func _get_bullet_speed(weapon_id: StringName) -> float:
 	match weapon_id:
+		&"royal_sword":
+			return 16.5
+		&"astral_grimoire":
+			return 21.5
 		&"spirit_lanterns":
 			return 19.5
 		&"eclipse_slash":
@@ -116,12 +120,16 @@ func fire_basic_ofuda() -> void:
 
 	var base_dmg: float = (weapon_data.base_damage if weapon_data else 19.0) * dmg_scale
 	var weapon_id: StringName = weapon_data.id if weapon_data != null else &"ofuda_barrage"
+	if weapon_id == &"royal_sword":
+		pierce += 2
+	elif weapon_id == &"astral_grimoire":
+		count += 1
 	var speed: float = _get_bullet_speed(weapon_id)
 	var dmg_mult: float = float(player.call(&"get_damage_multiplier"))
 	var crit_chance: float = float(player.call(&"get_crit_chance"))
 	var crit_mult: float = float(player.call(&"get_crit_multiplier"))
 
-	var spread_step: float = deg_to_rad(10.0)
+	var spread_step: float = deg_to_rad(14.0 if weapon_id == &"royal_sword" else 10.0)
 	var start_angle: float = -spread_step * float(count - 1) * 0.5
 
 	var spawn_origin: Vector3 = player.global_position + Vector3(0.0, 0.72, 0.0) + aim_dir * 0.65

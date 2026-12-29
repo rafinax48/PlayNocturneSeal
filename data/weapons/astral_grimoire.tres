@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"astral_grimoire"
+display_name = "Astral Grimoire"
+description = "Buku sihir kuno berjilid emas yang menembakkan rentetan peluru bintang ungu-emas cepat."
+accent_color = Color(0.68, 0.44, 1, 1)
+max_level = 5
+base_damage = 16.0
+base_cooldown = 0.48
+base_area = 1.0
+base_count = 2
+base_speed = 580.0
+base_pierce = 1
+level_descriptions = Array[String](["Memanggil 2 peluru bintang sihir cepat ke arah bidikan.", "+1 Peluru Bintang & +20% Damage", "+1 Pierce & kecepatan mantra meningkat", "Rentetan 4 bintang menyebar & +25% Damage", "Badai bintang 5-arah & +35% Damage"])
+weapon_script_path = "res://weapons/ofuda_barrage_weapon.gd"

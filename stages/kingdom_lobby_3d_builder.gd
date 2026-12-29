@@ -692,34 +692,45 @@ func _build_plaza_ground_details() -> void:
 	_st_tiled_box(st_s, Vector3(5.6, 0.052, 5.6), Vector3(0.0, UPPER_Y + 0.026, -5.8), 2.0)
 	_commit_st(pg, "Promenade_UpperS_Medallion", st_s, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Lower terrace center stone walkway split into 2 compact <= 6.2m chunks (<= 5 OmniLights!)
-	for li in range(2):
-		var cz_l: float = 5.6 if li == 0 else 11.4
-		var len_l: float = 5.8
+	# Tahap 17C-3: Lower terrace center stone road extending seamlessly from Central Bridge (z=2.90) to South Gate (z=16.40)
+	# Flagstone center (5.2m) flanked by 0.56m beveled double-course stone curbs (3 compact 4.5m chunks -> <=5 OmniLights!)
+	var lower_road_spans: Array[Vector2] = [
+		Vector2(2.90, 7.40),
+		Vector2(7.40, 11.90),
+		Vector2(11.90, 16.40),
+	]
+	for li in lower_road_spans.size():
+		var rsp: Vector2 = lower_road_spans[li]
+		var cz_l: float = (rsp.x + rsp.y) * 0.5
+		var len_l: float = rsp.y - rsp.x
 		var st_l := SurfaceTool.new()
 		st_l.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_st_tiled_box(st_l, Vector3(5.2, 0.036, len_l), Vector3(0.0, LOWER_Y + 0.018, cz_l), 2.0)
-		_st_tiled_box(st_l, Vector3(0.24, 0.07, len_l), Vector3(-2.68, LOWER_Y + 0.035, cz_l), 2.0)
-		_st_tiled_box(st_l, Vector3(0.24, 0.07, len_l), Vector3(2.68, LOWER_Y + 0.035, cz_l), 2.0)
+		_st_tiled_box(st_l, Vector3(5.20, 0.036, len_l), Vector3(0.0, LOWER_Y + 0.018, cz_l), 2.0)
+		for sx_c in [-1.0, 1.0]:
+			var cx_b: float = sx_c * 2.88
+			# 0.56m beveled double-course stone curb transition (flagstone <-> cobble, zero sharp seam!)
+			_st_tiled_box(st_l, Vector3(0.56, 0.044, len_l), Vector3(cx_b, LOWER_Y + 0.022, cz_l), 2.0)
+			_st_tiled_box(st_l, Vector3(0.18, 0.064, len_l), Vector3(cx_b - sx_c * 0.16, LOWER_Y + 0.032, cz_l), 2.0)
+			_st_tiled_box(st_l, Vector3(0.14, 0.032, len_l), Vector3(cx_b + sx_c * 0.22, LOWER_Y + 0.016, cz_l), 2.0)
 		_commit_st(pg, "Promenade_Lower_%d" % li, st_l, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Tahap 17B-Fix (A2): Intentional 0.56m beveled double-course stone district curbs along x=+-20.0 (flagstone <-> cobble boundary!)
+	# Tahap 17B-Fix (A2) + 17C-3: Intentional 0.56m beveled double-course stone district curbs along x=+-20.0 (flush with canal & south wall!)
 	for sx_div in [-20.0, 20.0]:
 		var tag_d: String = "W" if sx_div < 0.0 else "E"
 		var st_du := SurfaceTool.new()
 		st_du.begin(Mesh.PRIMITIVE_TRIANGLES)
-		# Continuous upper district border from retaining wall (-0.84) to upper sidewalk curb (-11.12)
-		_st_tiled_box(st_du, Vector3(0.56, 0.034, 10.28), Vector3(sx_div, UPPER_Y + 0.017, -5.98), 2.0)
-		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.28), Vector3(sx_div - 0.24, UPPER_Y + 0.024, -5.98), 2.0)
-		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.28), Vector3(sx_div + 0.24, UPPER_Y + 0.024, -5.98), 2.0)
+		# Continuous upper district border from canal upper kerb (-0.98) to upper sidewalk curb (-11.12)
+		_st_tiled_box(st_du, Vector3(0.56, 0.034, 10.14), Vector3(sx_div, UPPER_Y + 0.017, -6.05), 2.0)
+		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.14), Vector3(sx_div - 0.24, UPPER_Y + 0.024, -6.05), 2.0)
+		_st_tiled_box(st_du, Vector3(0.14, 0.048, 10.14), Vector3(sx_div + 0.24, UPPER_Y + 0.024, -6.05), 2.0)
 		_commit_st(pg, "LaneDivider_U_%s" % tag_d, st_du, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 		var st_dl := SurfaceTool.new()
 		st_dl.begin(Mesh.PRIMITIVE_TRIANGLES)
-		# Continuous lower district border from lower sidewalk curb (8.88) to south edge (16.8)
-		_st_tiled_box(st_dl, Vector3(0.56, 0.034, 7.92), Vector3(sx_div, LOWER_Y + 0.017, 12.84), 2.0)
-		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.92), Vector3(sx_div - 0.24, LOWER_Y + 0.024, 12.84), 2.0)
-		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.92), Vector3(sx_div + 0.24, LOWER_Y + 0.024, 12.84), 2.0)
+		# Continuous lower district border from lower sidewalk curb (8.88) to South Fortress Wall inner face (16.2)
+		_st_tiled_box(st_dl, Vector3(0.56, 0.034, 7.32), Vector3(sx_div, LOWER_Y + 0.017, 12.54), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.32), Vector3(sx_div - 0.24, LOWER_Y + 0.024, 12.54), 2.0)
+		_st_tiled_box(st_dl, Vector3(0.14, 0.048, 7.32), Vector3(sx_div + 0.24, LOWER_Y + 0.024, 12.54), 2.0)
 		_commit_st(pg, "LaneDivider_L_%s" % tag_d, st_dl, _mats["promenade"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
@@ -860,6 +871,8 @@ func _build_ground_decals() -> void:
 		[-2.8, LOWER_Y, 5.2, 1.65, 8.0, 1],
 		[2.6, LOWER_Y, 5.4, 1.60, -22.0, 0],
 		[-1.8, LOWER_Y, 12.8, 1.65, 31.0, 0],
+		[1.4, LOWER_Y, 14.5, 1.75, -12.0, 0],
+		[-1.3, LOWER_Y, 15.1, 1.85, 4.0, 3],
 		[4.6, LOWER_Y, 11.2, 1.75, -10.0, 2],
 		[9.2, LOWER_Y, 10.4, 1.60, 18.0, 0],
 		[13.4, LOWER_Y, 10.2, 2.15, 94.0, 3],

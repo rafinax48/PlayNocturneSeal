@@ -2,6 +2,7 @@ extends Node3D
 
 const TEX_DIR := "res://assets/textures/hd2d/"
 const PerfOpt := preload("res://scenes/buildings/_shared/building_perf_optimizer.gd")
+const StreetMeshes := preload("res://stages/kingdom_street_3d_meshes.gd")
 
 const UPPER_Y := 0.0
 const LOWER_Y := -1.2
@@ -100,6 +101,9 @@ const BUILDINGS := [
 ]
 
 var _mats: Dictionary = {}
+var _street_mats: Dictionary = {}
+var _street_cells: Dictionary = {}
+var _fountain_light: OmniLight3D = null
 var _motes: Array[Dictionary] = []
 var _mist_wisps: Array[Dictionary] = []
 var _flame_nodes: Array[Dictionary] = []
@@ -111,6 +115,7 @@ var _collider_body: StaticBody3D
 
 func _ready() -> void:
 	_init_materials()
+	_street_mats = StreetMeshes.build_materials()
 	_collider_body = StaticBody3D.new()
 	_collider_body.name = "CityColliders"
 	_collider_body.collision_layer = 1
@@ -126,6 +131,7 @@ func _ready() -> void:
 	_build_fountain()
 	_build_streetlamps_and_braziers()
 	_build_plaza_life()
+	_commit_street_lot_cells()
 	_build_night_trees()
 	_build_foreground_eaves()
 	_build_dust_motes()
@@ -163,6 +169,9 @@ func _process(delta: float) -> void:
 		var ph := float(fl["phase"])
 		var s: float = 1.0 + 0.12 * sin(_time_accum * 7.5 + ph) + 0.06 * cos(_time_accum * 12.2 + ph)
 		fn.scale = Vector3(s, s * 1.12, s)
+
+	if _fountain_light != null:
+		_fountain_light.light_energy = 1.44 + 0.10 * sin(_time_accum * 3.4) + 0.05 * cos(_time_accum * 6.1)
 
 
 func get_building_entrances() -> Array:
@@ -668,8 +677,16 @@ func _build_distant_citadel_backdrop() -> void:
 		Vector3(15.5, 0.0, -25.4),
 		Vector3(22.0, 0.0, -25.0),
 	]
-	for tp in bg_trees:
-		_add_diorama_prop(bg, "prop_night_tree.png", tp, 6.2, tp.x > 0.0, 1.8)
+	var bg_instances: Array[Dictionary] = []
+	var bg_rng := RandomNumberGenerator.new()
+	bg_rng.seed = StreetMeshes.TREE_SEED + 77
+	for idx_bg in bg_trees.size():
+		var tp: Vector3 = bg_trees[idx_bg]
+		var sc: float = 1.32 + bg_rng.randf_range(-0.06, 0.10)
+		var yaw: float = bg_rng.randf_range(-0.28, 0.28)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), tp)
+		bg_instances.append({"xf": xf, "variant": idx_bg % 2, "seed_off": idx_bg + 50})
+	StreetMeshes.spawn_zone_merged_trees(bg, "BGTree3D", bg_instances, _street_mats, false)
 
 	# Soft Harvest Moon high in the background night sky
 	var moon_mat := StandardMaterial3D.new()
@@ -885,8 +902,10 @@ func _build_fountain() -> void:
 	f.position = Vector3(0.0, UPPER_Y, -5.8)
 	add_child(f)
 
-	# Harmonized 2.25m height with 1.68m characters
-	_add_diorama_prop(f, "prop_fountain.png", Vector3.ZERO, 2.25, false, 2.2)
+	# Tahap 16C-1/16C-2: 3D Moonlit Fountain stonework merged into Super-Atlas cell N_C2 (+0 DC), wide upper basin r=0.78m locked
+	StreetMeshes.append_fountain_stone_to_cell(_street_cells, f.position)
+	StreetMeshes.build_fountain_water_nodes(f)
+	StreetMeshes.append_contact_shadow_to_cell(_street_cells, f.position, 2.75, 2.45)
 
 	var water_glow := OmniLight3D.new()
 	water_glow.position = Vector3(0.0, 1.45, 0.85)
@@ -896,6 +915,7 @@ func _build_fountain() -> void:
 	water_glow.omni_attenuation = 1.20
 	water_glow.shadow_enabled = false
 	f.add_child(water_glow)
+	_fountain_light = water_glow
 
 	_add_ground_glow_pool(f, Vector3(0.0, 0.02, 0.1), 5.6, Color(0.38, 0.72, 1.0, 0.22))
 
@@ -908,43 +928,66 @@ func _build_fountain() -> void:
 	_collider_body.add_child(cs)
 
 
+func _commit_street_lot_cells() -> void:
+	var cell_root := Node3D.new()
+	cell_root.name = "StreetPropLotCells"
+	add_child(cell_root)
+	StreetMeshes.commit_lot_cells(cell_root, _street_cells, _street_mats)
+
+
+func _add_cylinder_collider(radius: float, height: float, pos: Vector3) -> void:
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = pos
+	_collider_body.add_child(cs)
+
+
 func _build_streetlamps_and_braziers() -> void:
 	var lamps_root := Node3D.new()
 	lamps_root.name = "StreetlampsAndBraziers"
 	add_child(lamps_root)
 
-	# City light budget: 4 Upper + 3 Lower active OmniLight3Ds (<= 8 OmniLight3D per mesh even with Fountain/Gate/NightMarket)
+	# Pilot 1 (Tahap 16B): 9 3D wrought-iron streetlamps batched per compact zone (AABB <= 14 m)
+	# Relocations: M1 (clear center lower promenade -> flanking pair at +-3.35), M4 (upper curb z=-11.12 clear of NPCs & doors)
+	# Light budget: EXACTLY 7 OmniLight3Ds (4 upper + 3 lower; central pair shares 1 centered OmniLight) -> 24 total town lights (+0)
 	var placements: Array[Dictionary] = [
-		{"pos": Vector3(-17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-9.8, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(9.9, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(17.0, UPPER_Y, -10.4), "light": true, "energy": 1.75},
-		{"pos": Vector3(-17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(0.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(17.0, LOWER_Y, 9.0), "light": true, "energy": 1.65},
-		{"pos": Vector3(-24.2, LOWER_Y, 9.0), "light": false, "energy": 0.0},
+		{"pos": Vector3(-17.0, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(-10.35, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(10.45, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(17.0, UPPER_Y, -11.12), "light": true, "energy": 1.75, "light_off": Vector3(0.0, 2.55, 0.55)},
+		{"pos": Vector3(-17.0, LOWER_Y, 8.85), "light": true, "energy": 1.65, "light_off": Vector3(0.0, 2.55, 0.45)},
+		{"pos": Vector3(-3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
+		{"pos": Vector3(3.35, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
+		{"pos": Vector3(17.0, LOWER_Y, 8.85), "light": true, "energy": 1.65, "light_off": Vector3(0.0, 2.55, 0.45)},
+		{"pos": Vector3(-24.2, LOWER_Y, 8.85), "light": false, "energy": 0.0, "light_off": Vector3.ZERO},
 	]
 
 	var halo_tex := _load_tex("soft_glow.png")
+
 	for p in placements:
-		var pos: Vector3 = p["pos"]
-		_add_diorama_prop(lamps_root, "prop_streetlamp.png", pos, 2.45, false, 0.95)
-		# Warm lantern halo around streetlamp head + two-layer ground light pool
+		var pos: Vector3 = p["pos"] as Vector3
+		StreetMeshes.append_streetlamp_to_cell(_street_cells, pos)
+		_add_cylinder_collider(0.22, 2.8, pos + Vector3(0.0, 1.4, 0.0))
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, pos, 0.95, 0.85)
+
 		if halo_tex != null:
 			var halo := Sprite3D.new()
 			halo.texture = halo_tex
 			halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			halo.pixel_size = 0.016
-			halo.modulate = Color(1.0, 0.72, 0.28, 0.42)
-			halo.position = pos + Vector3(0.0, 2.28, 0.06)
+			halo.pixel_size = 0.015
+			halo.modulate = Color(1.0, 0.72, 0.28, 0.40)
+			halo.position = pos + Vector3(0.0, 2.40, 0.06)
 			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			lamps_root.add_child(halo)
-		_add_ground_glow_pool(lamps_root, pos, 6.2, Color(1.0, 0.68, 0.24, 0.42))
-		_add_ground_glow_pool(lamps_root, pos, 3.2, Color(1.0, 0.78, 0.34, 0.34))
+		_add_ground_glow_pool(lamps_root, pos, 5.8, Color(1.0, 0.68, 0.24, 0.38))
+		_add_ground_glow_pool(lamps_root, pos, 3.0, Color(1.0, 0.78, 0.34, 0.30))
 
 		if bool(p["light"]):
 			var om := OmniLight3D.new()
-			om.position = pos + Vector3(0.0, 2.35, 0.45)
+			om.position = pos + (p["light_off"] as Vector3)
 			om.light_color = Color(1.0, 0.74, 0.38, 1.0)
 			om.light_energy = float(p["energy"])
 			om.omni_range = 6.8
@@ -952,14 +995,26 @@ func _build_streetlamps_and_braziers() -> void:
 			om.shadow_enabled = false
 			lamps_root.add_child(om)
 
-	# Crafted stone-and-iron standing lanterns flanking stairs, gate, and courtyard (replaces round yellow blobs)
+	# Shared 7th OmniLight centered between the flanking lower-promenade lamps (M1 clear center, preserves 24 total)
+	var center_lower_om := OmniLight3D.new()
+	center_lower_om.position = Vector3(0.0, LOWER_Y + 2.55, 9.35)
+	center_lower_om.light_color = Color(1.0, 0.74, 0.38, 1.0)
+	center_lower_om.light_energy = 1.75
+	center_lower_om.omni_range = 7.0
+	center_lower_om.omni_attenuation = 1.20
+	center_lower_om.shadow_enabled = false
+	lamps_root.add_child(center_lower_om)
+
+	# Crafted stone-and-iron standing lanterns
+	# M8: upper stair lanterns nudged to z=-2.45 (clear above bottom HUD bar); M3: eastern lantern at (17.1, -3.4) >= 2.79m clear of table & stall!
 	var lanterns: Array[Vector3] = [
-		Vector3(-3.5, UPPER_Y, -1.3),
-		Vector3(3.5, UPPER_Y, -1.3),
-		Vector3(-3.7, UPPER_Y, -16.6),
-		Vector3(3.7, UPPER_Y, -16.6),
-		Vector3(16.5, UPPER_Y, -5.0),
-		Vector3(3.1, LOWER_Y, 10.8),
+		Vector3(-3.5, UPPER_Y, -2.45),
+		Vector3(3.5, UPPER_Y, -2.45),
+		Vector3(-2.95, UPPER_Y, -17.85),
+		Vector3(2.95, UPPER_Y, -17.85),
+		Vector3(17.1, UPPER_Y, -3.4),
+		Vector3(-3.1, LOWER_Y, 11.65),
+		Vector3(3.1, LOWER_Y, 11.65),
 	]
 	for lpos in lanterns:
 		_add_standing_lantern(lamps_root, lpos)
@@ -977,22 +1032,8 @@ func _add_crafted_wall_lantern(parent: Node3D, pos: Vector3) -> void:
 
 
 func _add_standing_lantern(parent: Node3D, pos: Vector3) -> void:
-	# Carved stone plinth + dark wrought-iron post + framed lantern cage + pitched iron roof
-	var lgrp := Node3D.new()
-	lgrp.name = "Lantern_%d_%d" % [roundi(pos.x * 10.0), roundi(pos.z * 10.0)]
-	parent.add_child(lgrp)
-	_add_box_mesh(lgrp, Vector3(0.56, 0.24, 0.56), pos + Vector3(0.0, 0.12, 0.0), _mats["trim_stone"])
-	_add_box_mesh(lgrp, Vector3(0.40, 0.42, 0.40), pos + Vector3(0.0, 0.45, 0.0), _mats["castle_stone"])
-	_add_box_mesh(lgrp, Vector3(0.46, 0.08, 0.46), pos + Vector3(0.0, 0.70, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	# Corner iron cage ribs
-	var ribs: Array[Vector2] = [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]
-	for r in ribs:
-		_add_box_mesh(lgrp, Vector3(0.05, 0.36, 0.05), pos + Vector3(r.x, 0.91, r.y), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	# Pitched lantern roof cap & finial
-	_add_box_mesh(lgrp, Vector3(0.52, 0.10, 0.52), pos + Vector3(0.0, 1.12, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(lgrp, Vector3(0.26, 0.12, 0.26), pos + Vector3(0.0, 1.22, 0.0), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	PerfOpt.disable_micro_mesh_shadows(lgrp)
-	PerfOpt.merge_static_meshes(lgrp, "Town_" + lgrp.name)
+	# Opaque stone plinth + wrought-iron cage merged into Super-Atlas lot cell (0 extra static DC!)
+	StreetMeshes.append_standing_lantern_to_cell(_street_cells, pos)
 	var glass := _add_box_mesh(parent, Vector3(0.26, 0.34, 0.26), pos + Vector3(0.0, 0.91, 0.0), _mats["lantern_glow"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_flame_nodes.append({"node": glass, "phase": pos.x * 1.1 + pos.z})
 	_add_ground_glow_pool(parent, pos, 4.8, Color(1.0, 0.64, 0.24, 0.34))
@@ -1004,62 +1045,109 @@ func _build_plaza_life() -> void:
 	life.name = "PlazaVillageProps"
 	add_child(life)
 
-	# Stone benches flanking central fountain promenade
-	var bench_xs: Array[float] = [-3.8, 3.8]
-	for bx in bench_xs:
-		_add_box_mesh(life, Vector3(0.65, 0.38, 1.85), Vector3(bx, UPPER_Y + 0.19, -5.8), _mats["trim_stone"])
-		_add_box_mesh(life, Vector3(0.55, 0.08, 1.95), Vector3(bx, UPPER_Y + 0.42, -5.8), _mats["wood"])
-		_add_box_collider(Vector3(0.70, 0.8, 1.95), Vector3(bx, UPPER_Y + 0.4, -5.8))
+	# Pilot 2 (Super-Atlas Per-Lot Cell): 4 3D wrought-iron & oak plaza benches
+	var bench_specs: Array[Dictionary] = [
+		{"pos": Vector3(-3.8, UPPER_Y, -5.8), "yaw": 90.0},
+		{"pos": Vector3(3.8, UPPER_Y, -5.8), "yaw": -90.0},
+		{"pos": Vector3(-14.8, UPPER_Y, -5.8), "yaw": 0.0},
+		{"pos": Vector3(-14.2, LOWER_Y, 12.4), "yaw": 180.0},
+	]
+	for bs in bench_specs:
+		var bpos: Vector3 = bs["pos"] as Vector3
+		var byaw: float = deg_to_rad(float(bs["yaw"]))
+		StreetMeshes.append_bench_to_cell(_street_cells, bpos, byaw)
+		var is_ns: bool = absf(sin(byaw)) > 0.7
+		var sh_w: float = 0.95 if is_ns else 2.15
+		var sh_d: float = 2.15 if is_ns else 0.95
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, bpos, sh_w, sh_d)
+		_add_box_collider(Vector3(1.94, 0.86, 0.72), bpos + Vector3(0.0, 0.43, 0.0), Vector3(0.0, byaw, 0.0))
 
-	# Outdoor plaza wooden tables & stools (kept clear of Guild Hall foreground sightline)
+	# Tahap 16C-1: 4 upgraded 3D medieval oak tables & turned stools (Super-Atlas per-lot cell)
+	# Relocated 3 old tables so ALL 11/11 NPC patrol paths (Elena, Daren, Lina) are 100% collision-free!
 	var table_spots: Array[Vector3] = [
-		Vector3(14.6, UPPER_Y, -5.8),
-		Vector3(9.4, LOWER_Y, 11.4),
-		Vector3(13.8, LOWER_Y, 11.4),
+		Vector3(14.5, UPPER_Y, -4.4),
+		Vector3(9.4, LOWER_Y, 12.15),
+		Vector3(13.8, LOWER_Y, 12.15),
 		Vector3(-9.8, LOWER_Y, 12.4),
 	]
 	for tpos in table_spots:
 		_build_plaza_table_set(life, tpos)
 
-	# Market booth & cargo crates on eastern plaza for rich visual balance
-	_add_diorama_prop(life, "prop_stall.png", Vector3(18.2, UPPER_Y, -5.8), 1.45, true, 1.6)
-	_add_diorama_prop(life, "prop_barrels.png", Vector3(17.8, LOWER_Y, 11.2), 1.05, true, 1.2)
-	_add_box_collider(Vector3(1.5, 1.4, 1.1), Vector3(18.2, UPPER_Y + 0.7, -5.8))
+	# Tahap 16C-2: 4 3D Market Stalls (replaces prop_stall billboards, Super-Atlas striped canopy, >= 2.2m clear of doors, M3 & M8!)
+	var stall_specs: Array[Dictionary] = [
+		{"pos": Vector3(19.6, UPPER_Y, -5.6), "yaw": -16.0},
+		{"pos": Vector3(-19.2, UPPER_Y, -5.6), "yaw": 14.0},
+		{"pos": Vector3(18.4, LOWER_Y, 12.2), "yaw": 168.0},
+		{"pos": Vector3(-19.2, LOWER_Y, 12.2), "yaw": -168.0},
+	]
+	for si in stall_specs.size():
+		var ss: Dictionary = stall_specs[si]
+		var spos: Vector3 = ss["pos"] as Vector3
+		var syaw: float = deg_to_rad(float(ss["yaw"]))
+		StreetMeshes.append_market_stall_to_cell(_street_cells, spos, syaw, si)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, spos, 1.95, 1.25)
+		_add_box_collider(Vector3(1.72, 1.80, 1.08), spos + Vector3(0.0, 0.90, 0.0), Vector3(0.0, syaw, 0.0))
+
+	# Tahap 16C-2: 13 Thematic 3D Barrel & Crate Clusters with colliders (M7, seed=16042026, rule 16A no. 6)
+	# theme: 0=Tavern/Blacksmith West, 1=Manor/Guild Center, 2=Library/Market East, 3=Lower Row
+	var barrel_specs: Array[Dictionary] = [
+		{"pos": Vector3(-24.5, UPPER_Y, -10.5), "theme": 0},
+		{"pos": Vector3(-22.2, UPPER_Y, -5.8), "theme": 0},
+		{"pos": Vector3(-9.6, UPPER_Y, -5.4), "theme": 0},
+		{"pos": Vector3(-6.8, UPPER_Y, -3.4), "theme": 1},
+		{"pos": Vector3(7.2, UPPER_Y, -2.8), "theme": 1},
+		{"pos": Vector3(23.9, UPPER_Y, -11.6), "theme": 2},
+		{"pos": Vector3(22.3, UPPER_Y, -5.8), "theme": 2},
+		{"pos": Vector3(11.4, UPPER_Y, -2.6), "theme": 2},
+		{"pos": Vector3(-22.8, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(-16.6, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(-6.4, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(6.4, LOWER_Y, 12.2), "theme": 3},
+		{"pos": Vector3(22.0, LOWER_Y, 12.0), "theme": 3},
+	]
+	for bi in barrel_specs.size():
+		var bs_c: Dictionary = barrel_specs[bi]
+		var bc_pos: Vector3 = bs_c["pos"] as Vector3
+		StreetMeshes.append_barrel_crate_cluster_to_cell(_street_cells, bc_pos, bi, int(bs_c["theme"]))
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, bc_pos, 1.32, 1.05)
+		_add_box_collider(Vector3(1.16, 0.96, 0.86), bc_pos + Vector3(0.0, 0.48, 0.0))
+
+	# Tahap 16C-2: 2 3D Merchant Handcarts in non-patrol zones near Blacksmith (M8) & Market Hall
+	var cart_specs: Array[Dictionary] = [
+		{"pos": Vector3(-11.4, UPPER_Y, -3.2), "yaw": 22.0},
+		{"pos": Vector3(22.2, UPPER_Y, -8.6), "yaw": -32.0},
+	]
+	for ci in cart_specs.size():
+		var cs_m: Dictionary = cart_specs[ci]
+		var cpos: Vector3 = cs_m["pos"] as Vector3
+		var cyaw: float = deg_to_rad(float(cs_m["yaw"]))
+		StreetMeshes.append_merchant_cart_to_cell(_street_cells, cpos, cyaw, ci)
+		StreetMeshes.append_contact_shadow_to_cell(_street_cells, cpos, 1.90, 1.15)
+		_add_box_collider(Vector3(1.94, 1.15, 1.06), cpos + Vector3(0.0, 0.575, 0.0), Vector3(0.0, cyaw, 0.0))
+
+	# Tahap 16C-2: Ornamental Terrace & Garden Railings (split per lot cell, thin iron bars cast_shadow = OFF!)
+	var fence_spans: Array[Array] = [
+		[-22.8, -15.62, UPPER_Y, -0.84],
+		[-15.38, -5.12, UPPER_Y, -0.84],
+		[-4.88, -3.40, UPPER_Y, -0.84],
+		[3.40, 4.88, UPPER_Y, -0.84],
+		[5.12, 15.38, UPPER_Y, -0.84],
+		[15.62, 22.8, UPPER_Y, -0.84],
+		[-24.2, -20.6, LOWER_Y, 13.6],
+		[20.6, 24.2, LOWER_Y, 13.6],
+	]
+	for fs in fence_spans:
+		StreetMeshes.append_terrace_fence_span_to_cell(_street_cells, float(fs[0]), float(fs[1]), float(fs[2]), float(fs[3]))
 
 
 func _build_plaza_table_set(parent: Node3D, pos: Vector3) -> void:
 	var table_y: float = pos.y
-	var tgrp := Node3D.new()
-	tgrp.name = "PlazaTable_%d_%d" % [roundi(pos.x * 10.0), roundi(pos.z * 10.0)]
-	parent.add_child(tgrp)
-	# Tabletop & legs
-	_add_box_mesh(tgrp, Vector3(1.55, 0.10, 0.92), Vector3(pos.x, table_y + 0.62, pos.z), _mats["wood"])
-	var leg_offsets: Array[Vector2] = [
-		Vector2(-0.62, -0.34),
-		Vector2(0.62, -0.34),
-		Vector2(-0.62, 0.34),
-		Vector2(0.62, 0.34),
-	]
-	for lo in leg_offsets:
-		_add_box_mesh(tgrp, Vector3(0.11, 0.60, 0.11), Vector3(pos.x + lo.x, table_y + 0.30, pos.z + lo.y), _mats["wood"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-
-	# Two flanking stools
-	var stool_xs: Array[float] = [-0.45, 0.45]
-	for sx in stool_xs:
-		_add_cylinder_mesh(tgrp, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z + 0.74), _mats["wood"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		_add_cylinder_mesh(tgrp, 0.22, 0.38, Vector3(pos.x + sx, table_y + 0.19, pos.z - 0.74), _mats["wood"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-
-	# Crafted wrought-iron mini lantern on table + warm ground spill (replaces plain yellow box)
-	_add_box_mesh(tgrp, Vector3(0.20, 0.04, 0.20), Vector3(pos.x, table_y + 0.69, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(tgrp, Vector3(0.22, 0.05, 0.22), Vector3(pos.x, table_y + 0.87, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_box_mesh(tgrp, Vector3(0.12, 0.05, 0.12), Vector3(pos.x, table_y + 0.92, pos.z), _mats["iron"], Vector3.ZERO, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	PerfOpt.disable_micro_mesh_shadows(tgrp)
-	PerfOpt.merge_static_meshes(tgrp, "Town_" + tgrp.name)
-
-	var candle := _add_cylinder_mesh(parent, 0.055, 0.14, Vector3(pos.x, table_y + 0.78, pos.z), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	StreetMeshes.append_plaza_table_to_cell(_street_cells, pos)
+	StreetMeshes.append_contact_shadow_to_cell(_street_cells, pos, 1.85, 1.45)
+	var candle := _add_cylinder_mesh(parent, 0.048, 0.13, Vector3(pos.x, table_y + 0.82, pos.z), _mats["lantern_glow"], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_flame_nodes.append({"node": candle, "phase": pos.x + pos.z * 0.7})
 	_add_ground_glow_pool(parent, pos, 3.0, Color(1.0, 0.72, 0.32, 0.18))
-	_add_box_collider(Vector3(1.65, 1.0, 1.35), Vector3(pos.x, table_y + 0.5, pos.z))
+	_add_box_collider(Vector3(1.60, 1.0, 1.32), Vector3(pos.x, table_y + 0.5, pos.z))
 
 
 func _build_night_trees() -> void:
@@ -1067,23 +1155,37 @@ func _build_night_trees() -> void:
 	tr.name = "NightOakTrees"
 	add_child(tr)
 
+	# Pilot 3 (Tahap 16B-FIX): 12 Organic 3D Night Oaks (11-12 cards/tree, 2 trunk variants, 3 foliage textures in 1 atlas, seed=16042026)
+	# Merged per compact zone (A+B combined) so only 12 shadow-casting tree meshes exist (bark + 2 core canopy cards), outer foliage shadow OFF
 	var spots: Array[Vector3] = [
-		Vector3(-25.8, UPPER_Y, -13.5),
-		Vector3(25.8, UPPER_Y, -13.5),
-		Vector3(-25.4, UPPER_Y, -3.4),
-		Vector3(25.4, UPPER_Y, -3.4),
-		Vector3(-17.0, UPPER_Y, -17.6),
-		Vector3(17.0, UPPER_Y, -17.6),
-		Vector3(-9.6, UPPER_Y, -17.4),
-		Vector3(9.6, UPPER_Y, -17.4),
-		Vector3(-26.4, LOWER_Y, 9.8),
-		Vector3(25.6, LOWER_Y, 12.6),
+		Vector3(-25.8, UPPER_Y, -13.6),
+		Vector3(25.8, UPPER_Y, -13.6),
+		Vector3(-25.4, UPPER_Y, -4.0),
+		Vector3(25.4, UPPER_Y, -4.0),
+		Vector3(-17.0, UPPER_Y, -18.8),
+		Vector3(17.0, UPPER_Y, -18.8),
+		Vector3(-9.8, UPPER_Y, -18.8),
+		Vector3(9.8, UPPER_Y, -18.8),
+		Vector3(-26.2, LOWER_Y, 10.6),
 		Vector3(-26.2, LOWER_Y, 5.2),
-		Vector3(25.2, LOWER_Y, 13.8),
+		Vector3(25.4, LOWER_Y, 12.8),
+		Vector3(25.4, LOWER_Y, 5.8),
 	]
+	var variant_order: Array[int] = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0]
+	var tree_instances: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = StreetMeshes.TREE_SEED
 	for i in spots.size():
-		var h: float = 4.2 + float(i % 3) * 0.32
-		_add_diorama_prop(tr, "prop_night_tree.png", spots[i], h, (i % 2) == 1, 2.2)
+		var pos: Vector3 = spots[i]
+		var sc: float = rng.randf_range(0.94, 1.08)
+		# Keep organic yaw within +-28 deg of camera hemisphere so zero cards turn edge-on while preserving natural variety
+		var yaw: float = rng.randf_range(-0.46, 0.46)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), pos)
+		tree_instances.append({"xf": xf, "variant": variant_order[i], "seed_off": i})
+		_add_contact_shadow(tr, pos, 2.4 * sc, 1.9 * sc, 0.50)
+		_add_cylinder_collider(0.42, 2.8, pos + Vector3(0.0, 1.4, 0.0))
+
+	StreetMeshes.spawn_zone_merged_trees(tr, "Tree3D", tree_instances, _street_mats, true)
 
 
 func _build_foreground_eaves() -> void:

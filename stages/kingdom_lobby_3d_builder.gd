@@ -553,10 +553,22 @@ func _init_materials() -> void:
 	iron.roughness = 0.48
 	_mats["iron"] = iron
 
-	var banner := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(0.5, 1.0), 0.92)
-	banner.albedo_color = Color(0.58, 0.16, 0.22, 1.0)
-	banner.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mats["banner"] = banner
+	var cloth_sh := load("res://assets/shaders/cloth_banner_sway.gdshader") as Shader
+	if cloth_sh != null:
+		var b_sm := ShaderMaterial.new()
+		b_sm.shader = cloth_sh
+		b_sm.set_shader_parameter("albedo_tex", _load_tex("town_env/paving_promenade.png"))
+		b_sm.set_shader_parameter("albedo_tint", Color(0.62, 0.18, 0.24, 1.0))
+		b_sm.set_shader_parameter("emission_col", Color(0.42, 0.14, 0.18, 1.0))
+		b_sm.set_shader_parameter("emission_energy", 0.24)
+		b_sm.set_shader_parameter("uv_scale", Vector2(0.5, 1.0))
+		b_sm.set_shader_parameter("sway_amp", 0.065)
+		_mats["banner"] = b_sm
+	else:
+		var banner := _make_pbr_mat("town_env/paving_promenade.png", "", "", Vector2(0.5, 1.0), 0.92)
+		banner.albedo_color = Color(0.58, 0.16, 0.22, 1.0)
+		banner.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_mats["banner"] = banner
 
 
 # --- Tahap 17B: True World-Scale 32 px/m SurfaceTool Helpers (Zero UV Stretching!) ---

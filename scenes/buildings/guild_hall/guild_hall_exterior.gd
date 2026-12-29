@@ -63,8 +63,20 @@ func _build_exterior() -> void:
 	# Tahap 13D-1: denser 32 px/m roof slate UV scales so individual shingles stay crisp & proportional
 	var roof_main_mat := _mat_box("roof_slate_blue.png", 3.4, 3.4, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(7.6, 3.8))
 	var roof_gable_mat := _mat_box("roof_slate_blue.png", 2.2, 2.7, Color(0.80, 0.82, 0.88, 1.0), 0.86, Color.BLACK, 0.0, false, Vector2(3.6, 4.2))
-	# Polesan 4: clearer muted twilight purple banner cloth (high contrast vs dark stone, zero neon)
-	var banner_mat := _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(1.18, 1.10, 1.26, 1.0), 0.92, Color(0.32, 0.22, 0.42, 1.0), 0.14, true)
+	# Polesan 4 + Tahap 17D-5: clearer muted twilight purple banner cloth with gentle West->East wind sway (+0 DC!)
+	var banner_mat: Material
+	var cloth_sh := load("res://assets/shaders/cloth_banner_sway.gdshader") as Shader
+	if cloth_sh != null:
+		var bsm := ShaderMaterial.new()
+		bsm.shader = cloth_sh
+		bsm.set_shader_parameter("albedo_tex", _load_tex(TEX_DIR + "carpet_guild_purple.png"))
+		bsm.set_shader_parameter("albedo_tint", Color(1.18, 1.10, 1.26, 1.0))
+		bsm.set_shader_parameter("emission_col", Color(0.32, 0.22, 0.42, 1.0))
+		bsm.set_shader_parameter("emission_energy", 0.14)
+		bsm.set_shader_parameter("sway_amp", 0.048)
+		banner_mat = bsm
+	else:
+		banner_mat = _mat_box("carpet_guild_purple.png", 0.46, 1.18, Color(1.18, 1.10, 1.26, 1.0), 0.92, Color(0.32, 0.22, 0.42, 1.0), 0.14, true)
 
 	# 3 brightness tiers for leaded windows (Revision 5)
 	var win_warm := _mat_box("window_leaded_glass.png", 1.0, 1.0, Color(0.90, 0.76, 0.54, 1.0), 0.25, Color(0.95, 0.58, 0.20, 1.0), 0.42, true)

@@ -181,3 +181,25 @@ Seluruh objek jalanan kota (lampu jalan, bangku, pohon malam Opsi 1, Air Mancur 
 | `assets/shaders/fountain_water_pool.gdshader` | Shader | Shader riak kolam terkuantisasi | Permukaan kolam bawah & mangkuk atas (`r = 0.78 m`), `+1 DC` | **SELESAI** |
 | `assets/shaders/fountain_water_curtain.gdshader` | Shader | Shader tirai air scroll vertikal piksel | 4 pancuran atas + 8 tirai air bawah, `+1 DC` | **SELESAI** |
 | `assets/shaders/fountain_droplets_mm.gdshader` | Shader | Vertex-shader `MultiMeshInstance3D` (38 instans) | Tetesan, percikan & kabut dasar air mancur, `+1 DC` | **SELESAI** |
+
+---
+
+## Tahap 17 — Lingkungan Kota, Kanal Sungai, Portal 3D, Tembok Batas & Suasana Angin (`feat/suasana-batas-kota`)
+
+| Berkas | Jenis / Ukuran | Sumber & Aturan | Keterangan | Status |
+| :--- | :---: | :--- | :--- | :---: |
+| `assets/textures/hd2d/town_env/paving_*.png` (4 berkas) | `64x64` | Prosedural seamless 3×3 QA (abu-cokelat hangat) | Cobble plaza, flagstone gang, promenade, curb & selokan (`32 px/m`) | **SELESAI** |
+| `assets/textures/hd2d/town_env/wall_fortress_ashlar.png` | `64x64` | Prosedural seamless 3×3 QA | Tembok benteng 4 sisi, menara sudut, Gerbang Selatan, kanal & portal | **SELESAI** |
+| `assets/textures/hd2d/town_env/terrain_outer_skirt.png` | `64x64` | Prosedural seamless 3×3 QA | Rok lahan luar Barat/Timur/Selatan penutup void | **SELESAI** |
+| `assets/textures/hd2d/town_env/town_ground_decals_atlas.png` | `128x128` | Atlas 2×2 (Nano Banana retak/lumut/genangan + jejak roda samar) | 38 decal non-berulang per sel kavling (`shadow OFF`) | **SELESAI** |
+| `assets/textures/hd2d/town_env/moon_pixel_harvest.png` | `64x64` | Prosedural piksel | Bulan purnama piksel di latar utara (`DistantCitadelBackdrop`) | **SELESAI** |
+| `assets/shaders/night_sky_stars.gdshader` | Shader `sky` | Statis **TANPA `TIME`** (dibake 1× saat load, `0.00 ms` runtime) | Langit malam berbintang (bebas rebake radiance cubemap!) | **SELESAI** |
+| `assets/shaders/shrine_portal_vortex.gdshader` | Shader `spatial` | Pusaran piksel terkuantisasi `56×68` (5 warna malam) | Portal 3D Gotik-Rune (`DungeonGate`, hemat `-7 DC`, `0` lampu baru) | **SELESAI** |
+| `assets/shaders/portal_ground_rune.gdshader` | Shader `spatial` | Lingkaran rune piksel `64×64` berputar berlawanan arah | Alas rune lantai Portal 3D | **SELESAI** |
+| `assets/shaders/portal_sparks_mm.gdshader` | Shader `spatial` | `MultiMeshInstance3D` (28 percikan naik, `shadow OFF`) | Percikan energi portal & bara 2 anglo batu | **SELESAI** |
+| `assets/shaders/town_canal_water.gdshader` | Shader `spatial` | Air piksel terkuantisasi scroll Barat→Timur + busa tepi & sluice | Kanal sungai pengganti `RetainingWall` (`x=-29.2..+29.2`, `0` OmniLight) | **SELESAI** |
+| `assets/shaders/npc_guard_rim.gdshader` | Shader `spatial` | Lantai ambient + rim 1 px pada `AnimatedSprite3D` | Keterbacaan 4 penjaga inti (G1–G4); `royal_guard.png` tetap **TERKUNCI** | **SELESAI** |
+| `assets/shaders/wind_dust_mm.gdshader` | Shader `spatial` | `MultiMeshInstance3D` (92 kuad, vertex shader, custom AABB, `shadow OFF`) | Debu & serbuk angin halus arah konsisten Barat→Timur (`+1 DC`) | **SELESAI** |
+| `assets/shaders/wind_leaves_mm.gdshader` | Shader `spatial` | `MultiMeshInstance3D` (46 kuad daun piksel teal/emas, custom AABB) | Daun gugur berorbit sinus & melayang Barat→Timur (`+1 DC`) | **SELESAI** |
+| `assets/shaders/foliage_wind_sway.gdshader` | Shader `spatial` | Vertex sway pada `foliage_atlas` (tetap kunci Opsi 1 `0.83/0.83/0.81`) | Ayunan halus tajuk pohon mengikuti angin Barat→Timur (`+0 DC`) | **SELESAI** |
+| `assets/shaders/cloth_banner_sway.gdshader` | Shader `spatial` | Vertex sway berpaku di tepi atas (`UV.y=0`), `cull_disabled`, `shadow OFF` | Ayunan kain `NorthRampart_Banners`, `SouthGate_Banners`, Armory, Guild Hall & awning Bakery (`+0 DC`) | **SELESAI** |

@@ -383,5 +383,68 @@
       },
       "end": { "end": true }
     }
+  },
+  "guard_aldwin": {
+    "start": "aldwin_hello",
+    "nodes": {
+      "aldwin_hello": {
+        "speaker": "Sir Aldwin",
+        "role": "Penjaga Portal Utara",
+        "line": "Segel lengkung batu ini terus berdenyut sejak senja, Exorcist. Saya dan Sir Gareth mengawasi sisi kanan dan kiri agar tak ada yokai yang menerobos keluar.",
+        "choices": [
+          { "text": "Apakah portal aman untuk dimasuki?", "to": "aldwin_safe" },
+          { "text": "Terima kasih atas penjagaannya, Sir Aldwin.", "to": "end" }
+        ]
+      },
+      "aldwin_safe": {
+        "speaker": "Sir Aldwin",
+        "role": "Penjaga Portal Utara",
+        "line": "Aman bagi pemegang Kartu Guild resmi. Pastikan pedangmu tajam dan ramuan dari Vespera sudah siap sebelum melangkah ke pusaran.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "guard_cedric": {
+    "start": "cedric_hello",
+    "nodes": {
+      "cedric_hello": {
+        "speaker": "Warden Cedric",
+        "role": "Penjaga Gerbang Selatan",
+        "line": "Berhenti sebentar, Exorcist. Gerbang Selatan ditutup rapat hingga fajar demi mencegah kabut luar dan monster malam menyusup ke ibu kota.",
+        "choices": [
+          { "text": "Apa yang ada di luar tembok selatan?", "to": "cedric_outside" },
+          { "text": "Saya akan tetap di dalam kota.", "to": "end" }
+        ]
+      },
+      "cedric_outside": {
+        "speaker": "Warden Cedric",
+        "role": "Penjaga Gerbang Selatan",
+        "line": "Jalan raya berbatu menuju desa pinggiran yang gelap. Malam ini satu-satunya jalur resmi para pemburu hanyalah Shrine Dungeon di utara.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
+  },
+  "guard_roland": {
+    "start": "roland_hello",
+    "nodes": {
+      "roland_hello": {
+        "speaker": "Warden Roland",
+        "role": "Patroli Gerbang Selatan",
+        "line": "Ronda tembok selatan aman dan sunyi malam ini! Palang besi gerbang terkunci kuat dan gorong-gorong kanal barat-timur sudah kami periksa.",
+        "choices": [
+          { "text": "Bagaimana kondisi kanal malam ini?", "to": "roland_canal" },
+          { "text": "Lanjutkan rondamu, Warden Roland.", "to": "end" }
+        ]
+      },
+      "roland_canal": {
+        "speaker": "Warden Roland",
+        "role": "Patroli Gerbang Selatan",
+        "line": "Air mengalir lancar dari pelimpah air mancur menuju gorong timur. Terali besi terpasang rapat sehingga tak ada makhluk air yang bisa masuk.",
+        "next": "end"
+      },
+      "end": { "end": true }
+    }
   }
 }

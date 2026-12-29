@@ -143,6 +143,7 @@ func _ready() -> void:
 	_build_night_trees()
 	_build_foreground_eaves()
 	_build_dust_motes()
+	_build_wind_dust()
 	_build_night_mist()
 	_build_perimeter_walls()
 	_commit_ground_glow_pools()
@@ -1760,6 +1761,41 @@ func _build_dust_motes() -> void:
 			"phase": rng.randf_range(0.0, TAU),
 			"speed": rng.randf_range(0.5, 1.25),
 		})
+
+
+func _build_wind_dust() -> void:
+	# Tahap 17D-1: 92 subtle West->East wind dust & pollen motes in 1 MultiMeshInstance3D (vertex shader, shadow OFF, 0 OmniLights!)
+	var sh := load("res://assets/shaders/wind_dust_mm.gdshader") as Shader
+	if sh == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = 92
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 170420261
+	for i in 92:
+		var bx: float = rng.randf_range(-26.5, 26.5)
+		var bz: float = rng.randf_range(-19.0, 17.5)
+		var by: float = get_ground_y_for_z(bz) + rng.randf_range(0.45, 3.6)
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(bx, by, bz)))
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "WindDustMultiMesh"
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Explicit world custom AABB so vertex-drifted particles are never falsely frustum-culled!
+	mmi.custom_aabb = AABB(Vector3(-32.0, -3.0, -23.0), Vector3(64.0, 10.0, 44.0))
+	add_child(mmi)
 
 
 func _build_night_mist() -> void:

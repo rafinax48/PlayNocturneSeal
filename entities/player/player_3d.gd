@@ -59,35 +59,35 @@ var _gun_arm_frame_h: float = 36.0
 var _is_male_mc: bool = true
 var _current_weapon_id: StringName = &"ofuda_barrage"
 
-# Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels:
+# Per-MC, per-animation, per-direction, per-frame RIGHT-SHOULDER anchor table in 64x64 sprite pixels (8 frames/row):
 # Each entry is Vector3(px, py, z_depth) where:
-#   px, py = exact shoulder joint pixel in displayed 64x64 frame (after sprite.flip_h)
+#   px, py = exact shoulder joint pixel in displayed 64x64 frame
 #   z_depth = +0.045 when character's RIGHT side faces camera (down, right),
 #             -0.045 when character's RIGHT side is behind torso (up, left).
-# Source: measured directly from mc_cowo_combat_sheet.png & mc_cewe_combat_sheet.png (6x4 grid, 64x64/frame).
+# Source: matched 1:1 to 8x8 mc_cowo_combat_sheet.png & mc_cewe_combat_sheet.png (512x512, 64x64/frame).
 const GUN_ANCHOR_PX_MALE := {
-	&"idle_down":  [Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045)],
-	&"walk_down":  [Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045)],
-	&"idle_up":    [Vector3(39.5, 26.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045)],
-	&"walk_up":    [Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.0, 25.5, -0.045), Vector3(39.5, 26.5, -0.045)],
-	&"idle_right": [Vector3(28.0, 27.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 27.0,  0.045)],
-	&"walk_right": [Vector3(28.5, 27.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(29.0, 28.0,  0.045), Vector3(30.0, 26.0,  0.045)],
-	&"idle_left":  [Vector3(31.0, 27.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 27.0, -0.045)],
-	&"walk_left":  [Vector3(30.0, 27.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(29.5, 28.0, -0.045), Vector3(28.5, 26.0, -0.045)],
+	&"idle_down":  [Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 26.5,  0.045)],
+	&"walk_down":  [Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 25.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 26.5,  0.045), Vector3(24.5, 25.5,  0.045)],
+	&"idle_up":    [Vector3(39.5, 26.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.5, 26.5, -0.045)],
+	&"walk_up":    [Vector3(39.5, 25.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.0, 25.5, -0.045), Vector3(39.0, 25.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.5, 26.5, -0.045), Vector3(39.5, 25.5, -0.045)],
+	&"idle_right": [Vector3(28.0, 27.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 26.0,  0.045), Vector3(28.0, 27.0,  0.045), Vector3(28.0, 27.0,  0.045)],
+	&"walk_right": [Vector3(28.5, 27.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(29.0, 28.0,  0.045), Vector3(29.0, 28.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(30.0, 26.0,  0.045), Vector3(28.5, 27.0,  0.045)],
+	&"idle_left":  [Vector3(31.0, 27.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 26.0, -0.045), Vector3(31.0, 27.0, -0.045), Vector3(31.0, 27.0, -0.045)],
+	&"walk_left":  [Vector3(30.0, 27.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(29.5, 28.0, -0.045), Vector3(29.5, 28.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(28.5, 26.0, -0.045), Vector3(30.0, 27.0, -0.045)],
 }
 
 const GUN_ANCHOR_PX_FEMALE := {
-	&"idle_down":  [Vector3(25.0, 25.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045)],
-	&"walk_down":  [Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.5, 24.5,  0.045), Vector3(25.0, 25.5,  0.045)],
-	&"idle_up":    [Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045)],
-	&"walk_up":    [Vector3(39.0, 24.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045)],
-	&"idle_right": [Vector3(28.5, 26.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 26.5,  0.045)],
-	&"walk_right": [Vector3(28.5, 26.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(30.0, 26.5,  0.045), Vector3(30.5, 25.5,  0.045)],
-	&"idle_left":  [Vector3(29.5, 26.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 26.5, -0.045)],
-	&"walk_left":  [Vector3(30.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(29.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045)],
+	&"idle_down":  [Vector3(25.0, 25.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.0, 25.5,  0.045)],
+	&"walk_down":  [Vector3(25.0, 24.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.5, 24.5,  0.045), Vector3(25.5, 24.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.0, 25.5,  0.045), Vector3(25.0, 24.5,  0.045)],
+	&"idle_up":    [Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 25.5, -0.045)],
+	&"walk_up":    [Vector3(39.0, 24.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 24.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(38.5, 25.5, -0.045), Vector3(39.0, 24.5, -0.045)],
+	&"idle_right": [Vector3(28.5, 26.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 25.5,  0.045), Vector3(28.5, 26.5,  0.045), Vector3(28.5, 26.5,  0.045)],
+	&"walk_right": [Vector3(28.5, 26.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(30.0, 26.5,  0.045), Vector3(30.0, 26.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(30.5, 25.5,  0.045), Vector3(28.5, 26.5,  0.045)],
+	&"idle_left":  [Vector3(29.5, 26.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 25.5, -0.045), Vector3(29.5, 26.5, -0.045), Vector3(29.5, 26.5, -0.045)],
+	&"walk_left":  [Vector3(30.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(29.0, 26.5, -0.045), Vector3(29.0, 26.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(28.5, 25.5, -0.045), Vector3(30.0, 26.5, -0.045)],
 }
 
-const WALK_FRAME_PITCH_RAD: Array[float] = [0.022, -0.014, 0.024, -0.014]
+const WALK_FRAME_PITCH_RAD: Array[float] = [0.020, 0.008, -0.014, 0.006, 0.022, 0.008, -0.014, 0.006]
 const GUN_SHOULDER_PX := Vector2(7.0, 22.0)
 const GUN_MUZZLE_LEN := 0.66
 
@@ -129,24 +129,28 @@ func _setup_sprite() -> void:
 	if tex == null or sprite == null:
 		return
 
-	var fw: int = maxi(1, tex.get_width() / 4)
+	var cols: int = 8 if tex.get_width() >= 512 else 4
+	var fw: int = maxi(1, tex.get_width() / cols)
 	_is_4dir = tex.get_height() >= fw * 6
 	_has_dedicated_left = tex.get_height() >= fw * 8
 	var fh: int = fw if _is_4dir else maxi(1, tex.get_height() / 2)
+	var idle_fps: float = 8.5 if cols >= 8 else 5.5
+	var walk_fps: float = 13.5 if cols >= 8 else 9.0
+	var walk_side_fps: float = 14.0 if cols >= 8 else 9.5
 
 	var sf := SpriteFrames.new()
 	if _is_4dir:
 		var row_specs := [
-			[&"idle_down", 0, 5.5],
-			[&"walk_down", 1, 9.0],
-			[&"idle_up", 2, 5.5],
-			[&"walk_up", 3, 9.0],
-			[&"idle_right", 4, 5.5],
-			[&"walk_right", 5, 9.5],
+			[&"idle_down", 0, idle_fps],
+			[&"walk_down", 1, walk_fps],
+			[&"idle_up", 2, idle_fps],
+			[&"walk_up", 3, walk_fps],
+			[&"idle_right", 4, idle_fps],
+			[&"walk_right", 5, walk_side_fps],
 		]
 		if _has_dedicated_left:
-			row_specs.append([&"idle_left", 6, 5.5])
-			row_specs.append([&"walk_left", 7, 9.5])
+			row_specs.append([&"idle_left", 6, idle_fps])
+			row_specs.append([&"walk_left", 7, walk_side_fps])
 		for spec in row_specs:
 			var anim_name: StringName = spec[0]
 			var row_idx: int = spec[1]
@@ -154,7 +158,7 @@ func _setup_sprite() -> void:
 			sf.add_animation(anim_name)
 			sf.set_animation_speed(anim_name, fps)
 			sf.set_animation_loop(anim_name, true)
-			for col in 4:
+			for col in cols:
 				var at := AtlasTexture.new()
 				at.atlas = tex
 				at.region = Rect2(col * fw, row_idx * fh, fw, fh)
@@ -277,24 +281,35 @@ func _build_weapon_arm_frames(weapon_id: StringName) -> SpriteFrames:
 	if arm_tex == null:
 		return null
 
-	var fw: int = maxi(1, arm_tex.get_width() / 4)
+	var cols: int = 12 if arm_tex.get_width() >= 528 else 4
+	var fw: int = maxi(1, arm_tex.get_width() / cols)
 	var fh: int = maxi(1, arm_tex.get_height())
 	_gun_arm_frame_w = float(fw)
 	_gun_arm_frame_h = float(fh)
 
 	var sf := SpriteFrames.new()
 	sf.add_animation(&"ready")
-	sf.set_animation_speed(&"ready", 4.0)
+	sf.set_animation_speed(&"ready", 6.5 if cols >= 12 else 4.0)
 	sf.set_animation_loop(&"ready", true)
-	var ready_at := AtlasTexture.new()
-	ready_at.atlas = arm_tex
-	ready_at.region = Rect2(0, 0, fw, fh)
-	sf.add_frame(&"ready", ready_at)
+	if cols >= 12:
+		for r_i in 4:
+			var ready_at := AtlasTexture.new()
+			ready_at.atlas = arm_tex
+			ready_at.region = Rect2(r_i * fw, 0, fw, fh)
+			sf.add_frame(&"ready", ready_at)
+	else:
+		var ready_at := AtlasTexture.new()
+		ready_at.atlas = arm_tex
+		ready_at.region = Rect2(0, 0, fw, fh)
+		sf.add_frame(&"ready", ready_at)
 
 	sf.add_animation(&"shoot")
-	sf.set_animation_speed(&"shoot", 11.5)
+	sf.set_animation_speed(&"shoot", 20.0 if cols >= 12 else 11.5)
 	sf.set_animation_loop(&"shoot", false)
-	for frame_i in [1, 2, 3, 0]:
+	var shoot_seq: Array[int] = [4, 5, 6, 7, 8, 9, 10, 11]
+	if cols < 12:
+		shoot_seq = [1, 2, 3, 0]
+	for frame_i in shoot_seq:
 		var at := AtlasTexture.new()
 		at.atlas = arm_tex
 		at.region = Rect2(frame_i * fw, 0, fw, fh)
@@ -325,6 +340,7 @@ func _setup_combat_weapon_rig() -> void:
 	_gun_arm_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_gun_arm_sprite.double_sided = true
 	_gun_arm_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gun_arm_sprite.animation_finished.connect(_on_gun_arm_animation_finished)
 	_gun_arm_sprite.play(&"ready")
 	_gun_arm_pivot.add_child(_gun_arm_sprite)
 
@@ -366,6 +382,11 @@ func _apply_gun_weapon_tint(weapon_id: StringName) -> void:
 				if was_playing:
 					_gun_arm_sprite.play(was_anim if sf.has_animation(was_anim) else &"ready")
 		_gun_arm_sprite.modulate = Color.WHITE
+
+
+func _on_gun_arm_animation_finished() -> void:
+	if _gun_arm_sprite != null and _gun_arm_sprite.animation == &"shoot":
+		_gun_arm_sprite.play(&"ready")
 
 
 func on_weapon_fired(fire_dir: Vector3, weapon_id: StringName = &"ofuda_barrage") -> void:

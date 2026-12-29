@@ -1,18 +1,22 @@
-# Asset Manifest — Penggantian Aset PIL ke Nano Banana (Nocturne Seal)
+# Asset Manifest — Aset Bangunan (130/130 Selesai) & Objek Jalanan 3D (Nocturne Seal)
 
-Dokumen ini adalah **sumber kebenaran tunggal (*single source of truth*)** bagi kontributor aset prop/decal/tekstur bangunan, pemroses `tools/process_nano_banana_sheet.py`, dan validator otomatis `tools/validate_asset_pr.py`. Seluruh prompt wajib mengikuti **[`docs/nano_banana_batch_plan.md`](nano_banana_batch_plan.md)**.
+Dokumen ini adalah **sumber kebenaran tunggal (*single source of truth*)** bagi kontributor aset prop/decal/tekstur bangunan, pemroses `tools/process_nano_banana_sheet.py`, dan validator otomatis `tools/validate_asset_pr.py`. Seluruh prompt elemen non-berulang wajib mengikuti **[`docs/nano_banana_batch_plan.md`](nano_banana_batch_plan.md)**.
 
-> **KARAKTER TERKUNCI (Revisi Pasca-Pull):** Seluruh folder `assets/sprites/characters/` dan `assets/sprites/npcs/` **dikunci total berdasarkan folder**. Kelima entri sprite NPC lama telah dihapus dari manifest ini dan tidak lagi termasuk dalam cakupan penggantian aset. Audit aktual kini mencatat **130 berkas PIL non-karakter** yang terbagi bersih ke **4 cabang kerja (0 overlap, 27–40 berkas/cabang)**.
+> **STATUS TERKINI (`feat/rombak-12-bangunan`):**
+> - **Aset Bangunan Non-Karakter:** **130/130 SELESAI** & terintegrasi (0 konflik) dari 4 cabang aset.
+> - **KARAKTER TERKUNCI:** Seluruh folder `assets/sprites/characters/` dan `assets/sprites/npcs/` **dikunci total berdasarkan folder**. Kelima entri sprite NPC lama tetap dikeluarkan dari manifest dan validator.
+> - **Objek Jalanan 3D (Tahap 16A–16C-2):** **SELESAI** & ter-merge (`--no-ff`) menggunakan **Super-Atlas `256×256`** (`assets/textures/hd2d/street_3d/street_props_atlas_256.png`) + `street_foliage_atlas.png` (`128×128`) + 3 shader air mancur (`r = 0.78 m`).
+> - **Aturan Tekstur Wajib:** Tekstur berulang (*seamless tiling*) **wajib prosedural seamless lulus uji tegel 3×3**; **Nano Banana HANYA untuk elemen non-berulang** (prop, tanda, panel pintu, rumpun daun, dan panel aksen Super-Atlas).
 
-## Ringkasan Pembagian 4 Cabang Seimbang (0 Overlap)
+## Ringkasan 4 Cabang Aset Bangunan (130/130 Selesai, 0 Overlap)
 
-| Cabang Kerja | Pemilik Disarankan | Cakupan Bangunan / Jenis | Total | P1 | P2 | P3 |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
-| `aset/blacksmith` | Kontributor A | `blacksmith` (23), `shared (api)` (4) | **27** | 3 | 19 | 5 |
-| `aset/tavern` | Kontributor B | `tavern` (31: 24 prop/decal + 7 tekstur) | **31** | 5 | 25 | 1 |
-| `aset/market-bakery` | Kontributor C | `cottage_se` (16), `market_hall` (14), `apothecary` (1), `house_se` (1) | **32** | 7 | 22 | 3 |
-| `aset/library-manor` | Kontributor D | `library` (20), `noble_manor` (20) | **40** | 11 | 29 | 0 |
-| **Total** | **4 Kontributor (27–40/orang)** | **Seluruh Aset PIL Bangunan di `TODO.md`** | **130** | **26** | **95** | **9** |
+| Cabang Kerja | Status | Cakupan Bangunan / Jenis | Total | P1 | P2 | P3 |
+| :--- | :---: | :--- | ---: | ---: | ---: | ---: |
+| `aset/blacksmith` | **SELESAI (27/27)** | `blacksmith` (23), `shared (api)` (4) | **27** | 3 | 19 | 5 |
+| `aset/tavern` | **SELESAI (31/31)** | `tavern` (31: 24 prop/decal + 7 tekstur) | **31** | 5 | 25 | 1 |
+| `aset/market-bakery` | **SELESAI (32/32)** | `cottage_se` (16), `market_hall` (14), `apothecary` (1), `house_se` (1) | **32** | 7 | 22 | 3 |
+| `aset/library-manor` | **SELESAI (40/40)** | `library` (20), `noble_manor` (20) | **40** | 11 | 29 | 0 |
+| **Total Bangunan** | **130/130 SELESAI** | **Seluruh Aset Bangunan Non-Karakter** | **130** | **26** | **95** | **9** |
 
 ### Legenda Prioritas
 - **P1 (Tinggi):** Papan nama (`sign_*`), pintu (`door_*`), atap tenda pasar, dan prop fokus hero bangunan.
@@ -155,3 +159,25 @@ Dokumen ini adalah **sumber kebenaran tunggal (*single source of truth*)** bagi 
 | 128 | `assets/buildings/textures/roof_manor_slate_steep.png` | `64x64` | `noble_manor` | Tekstur | **P2** | `aset/library-manor` |
 | 129 | `assets/buildings/textures/stone_manor_dark_warm.png` | `64x64` | `noble_manor` | Tekstur | **P2** | `aset/library-manor` |
 | 130 | `assets/buildings/textures/wood_manor_ebony_panel.png` | `64x64` | `noble_manor` | Tekstur | **P2** | `aset/library-manor` |
+
+---
+
+## Aset Objek Jalanan 3D & Super-Atlas (`assets/textures/hd2d/street_3d/`, Tahap 16A–16C-2 — SELESAI)
+
+Seluruh objek jalanan kota (lampu jalan, bangku, pohon malam Opsi 1, Air Mancur Bulan mengalir `r = 0.78 m`, meja & kursi plaza, lapak pasar, tong & peti tematik, gerobak dagang beroda jari-jari, serta pagar/langkan teras) menggunakan aset berikut (total **3 panggilan Nano Banana** kumulatif untuk seluruh Tahap 16B–16C; **0 panggilan** untuk ubin berulang):
+
+| Berkas | Ukuran | Jenis & Sumber | Peran di Game (`Nearest`, `32 px/m`) | Status |
+| :--- | :---: | :--- | :--- | :---: |
+| `assets/textures/hd2d/street_3d/street_props_atlas_256.png` | `256x256` | Super-Atlas 4×4 slot `64×64` (8 ubin prosedural 3×3 QA + 4 panel Nano Banana non-berulang) | Satu material tunggal untuk seluruh sel kavling `StreetPropLotCells` (`opaque` & `micro`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_foliage_atlas.png` | `128x128` | Atlas 2×2 rumpun daun Nano Banana (terkunci Opsi 1 `-15%`) | Pohon malam 3D multi-lapis (11–12 kartu/pohon, bayangan inti saja) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_iron_wrought.png` | `64x64` | Ubin prosedural seamless (lulus uji tegel 3×3) | Sumber slot 0 (`SLOT_IRON`) & slot 11 (`SLOT_IRON_DARK`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_brass_aged.png` | `64x64` | Ubin prosedural seamless (lulus uji tegel 3×3) | Sumber slot 1 (`SLOT_BRASS`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_oak_planks.png` | `64x64` | Ubin prosedural seamless (lulus uji tegel 3×3) | Sumber slot 2 (`SLOT_OAK`) & slot 10 (`SLOT_DARK_OAK`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_stone_plinth.png` | `64x64` | Ubin prosedural seamless (lulus uji tegel 3×3) | Sumber slot 3 (`SLOT_STONE`) & slot 5 (`SLOT_WET_STONE`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_tree_bark.png` | `64x64` | Ubin prosedural seamless (lulus uji tegel 3×3) | Batang & cabang pohon malam 3D (`luma ~29.3`) | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_foliage_a.png` | `64x64` | Elemen non-berulang Nano Banana (alpha, 0 magenta) | Sumber rumpun daun A untuk `street_foliage_atlas.png` | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_foliage_b.png` | `64x64` | Elemen non-berulang Nano Banana (alpha, 0 magenta) | Sumber rumpun daun B untuk `street_foliage_atlas.png` | **SELESAI** |
+| `assets/textures/hd2d/street_3d/street_foliage_crown.png` | `64x64` | Elemen non-berulang Nano Banana (alpha, 0 magenta) | Sumber rumpun mahkota untuk `street_foliage_atlas.png` | **SELESAI** |
+| `assets/shaders/fountain_water_pool.gdshader` | Shader | Shader riak kolam terkuantisasi | Permukaan kolam bawah & mangkuk atas (`r = 0.78 m`), `+1 DC` | **SELESAI** |
+| `assets/shaders/fountain_water_curtain.gdshader` | Shader | Shader tirai air scroll vertikal piksel | 4 pancuran atas + 8 tirai air bawah, `+1 DC` | **SELESAI** |
+| `assets/shaders/fountain_droplets_mm.gdshader` | Shader | Vertex-shader `MultiMeshInstance3D` (38 instans) | Tetesan, percikan & kabut dasar air mancur, `+1 DC` | **SELESAI** |

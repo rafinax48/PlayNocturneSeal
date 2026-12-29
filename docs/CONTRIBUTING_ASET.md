@@ -1,6 +1,11 @@
-# Panduan Kontribusi Penggantian Aset Nano Banana — Nocturne Seal
+# Panduan Kontribusi Aset — Nocturne Seal
 
-Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang mengganti aset sementara bangunan buatan skrip PIL (terdaftar di [`docs/asset_manifest.md`](asset_manifest.md)) dengan aset piksel-art Nano Banana, agar pengerjaan paralel oleh beberapa orang berjalan **tanpa konflik merge**, tanpa merusak kode game, dan lolos verifikasi otomatis.
+> **Status Terkini (`feat/rombak-12-bangunan`):**
+> - **Aset Bangunan Non-Karakter:** **130/130 SELESAI** & terintegrasi (0 konflik) dari 4 cabang aset (`aset/blacksmith`, `aset/tavern`, `aset/market-bakery`, `aset/library-manor`).
+> - **Objek Jalanan 3D (Tahap 16A–16C-2):** **SELESAI** & ter-merge (`--no-ff`) memakai **Super-Atlas `256×256`** (`assets/textures/hd2d/street_3d/street_props_atlas_256.png`) dan Air Mancur Bulan mengalir (`r = 0.78 m`).
+> - **KARAKTER TERKUNCI:** Seluruh `assets/sprites/characters/` dan `assets/sprites/npcs/` dikunci total berdasarkan folder.
+
+Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang memelihara atau menambah aset bangunan dan objek jalanan 3D (terdaftar di [`docs/asset_manifest.md`](asset_manifest.md)), agar pengerjaan paralel berjalan **tanpa konflik merge**, tanpa merusak kode game, dan lolos verifikasi otomatis.
 
 ---
 
@@ -25,8 +30,15 @@ Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang mengganti aset
    - Resolusi permukaan `32 px/m`, filter `Nearest` (tepi piksel tajam, **tanpa blur / anti-aliasing lembut**).
    - **Luma tepi prop/tanda/decal transparan (*outline/edge luminance*):** rata-rata luma piksel tepi non-transparan wajib berada di rentang **`45 – 100`** (**GAGAL KERAS jika `< 35`** karena garis luar hitam pekat `#000000` merusak integrasi HD-2D malam; khusus lapisan api emisif `flame_*.png`, batas atas 100 dikecualikan agar inti api kuning-oranye tetap berpendar alami sambil tetap mewajibkan `>= 45`). *Catatan teknis:* ambang lama `60–100` hanya relevan untuk sprite karakter (yang kini berstatus **KARAKTER TERKUNCI**); untuk prop logam, besi tempa, kayu hangus, dan batu gelap, memaksa luma tepi `>= 60` atau menaikkan batas bawah *despill* (`48 -> 64`) justru memucatkan tepi dan menciptakan *halo* semu.
    - **Bebas sisa magenta (*chroma-key residue*):** wajib **`0 piksel`** dengan `alpha > 0` yang warnanya mendekati `#FF00FF` (`R > 180`, `B > 180`, `G < 110`). Terdeteksi 1 piksel saja langsung **GAGAL** di validator.
-   - **Tekstur dinding, lantai, dan atap (`64×64` / `128×128` px):** wajib *seamless* tanpa bingkai tepi (uji susunan 3×3).
+   - **Tekstur berulang (*seamless tiling* — dinding, lantai, atap, batu, kayu, besi tempa `64×64` / `128×128` px):** **WAJIB dibuat secara prosedural seamless dan lulus uji tegel 3×3** tanpa bingkai tepi atau jahitan terlihat (`32 px/m`, filter `Nearest`). **Dilarang** memakai Nano Banana untuk menghasilkan ubin berulang (*seamless tile*).
+   - **Nano Banana HANYA untuk elemen non-berulang:** prop transparan, papan nama (`sign_*`), daun pintu panel utuh, rumpun daun pohon malam (`street_foliage_*.png`), dan panel aksen non-berulang pada Super-Atlas jalanan (`relief air mancur`, `kanopi lapak`, `stensil peti Guild`, `taplak meja`).
    - **Prop & decal:** jaga orientasi dan jangkar bawah (*bottom-aligned*) agar prop tidak melayang dari meja atau lantai.
+
+### 1.5 Standar Super-Atlas Jalanan 3D (`256×256`) & Per-Lot Cell Merge
+- Seluruh objek jalanan 3D di kota (`stages/kingdom_street_3d_meshes.gd`) memakai satu **Super-Atlas `256×256`** (`assets/textures/hd2d/street_3d/street_props_atlas_256.png`, grid `4×4` slot `64×64 px`, `Nearest`, `32 px/m`):
+  - **Slot 0–5, 10–11:** ubin material berulang prosedural seamless (lulus uji tegel 3×3: besi tempa, kuningan tua, papan ek, batu plinth, kulit kayu, batu basah, ek gelap, besi gelap).
+  - **Slot 6–9:** 4 panel aksen non-berulang Nano Banana (relief bulan air mancur, kanopi lapak bergaris, stensil peti Guild, taplak kain malam).
+- Geometri digabung per sel kavling (`StreetPropLotCells`, AABB kompak `<= 12 m`) agar batas `gl_compatibility` tetap terjaga (**24 OmniLight3D total, `<= 6` statis, `<= 7` berjalan, 0 mesh > 8**). Detail tipis (jeruji pagar, jari-jari roda gerobak, simpai tong, rangka kawat lentera, barang dagangan kecil) wajib masuk lapisan **`micro` (`cast_shadow = OFF`)**, dan bayangan kontak jalanan digabung pada lapisan `contact_shadow` per sel.
 
 ---
 

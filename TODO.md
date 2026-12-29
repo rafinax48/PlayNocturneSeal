@@ -86,14 +86,14 @@
   - Kurangi kejenuhan merah bata oven serta haluskan segmen kubah oven bata interior agar siluet kubahnya lebih membulat alami. *(Selesai Tahap 13D-2: kubah 16-segmen × 7-ring dalam 1 ArrayMesh halus + tint bata terakota teredam).*
 - [x] **(c) Pintu eksterior terlalu ramai (`scenes/buildings/cottage_se/cottage_se_exterior.gd`)**:
   - Sederhanakan ornamen di sekitar/atas pintu eksterior (pita, paku, dan susunan batu lengkung) agar pintu lebih rapi dan tidak penuh sesak. *(Selesai Tahap 13D-2: hapus 13 paku perak & ringkas lengkung batu ke 3 batu ambang rapi).*
-- [ ] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
-  - Ganti 9 prop piksel-art hasil skrip PIL dengan aset hasil Nano Banana agar setara detailnya dengan konsep dan karakter aktif.
+- [x] **(d) 9 prop `cottage_se` dibuat ulang dengan Nano Banana setelah kuota kembali (`assets/buildings/props/sign_bakery_wheat_bread.png`, `prop_bakery_*.png`)**:
+  - Selesai di cabang `aset/market-bakery` & terintegrasi penuh (130/130) di `feat/rombak-12-bangunan`.
 
 ## Utang Polesan Tahap 8 — Night Market Hall (`market_hall`)
 *(Wajib dikerjakan sebelum rombakan 12 bangunan dinyatakan selesai)*
 
-- [ ] **(a) 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali (`assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
-  - Ganti 10 prop buatan skrip PIL dengan hasil Nano Banana. *(Bagian sprite NPC Pip **DITUTUP** — diganti paket karakter terkunci `assets/sprites/npcs/market_merchant.png`).*
+- [x] **(a) 10 prop `market_hall` dibuat ulang dengan Nano Banana saat kuota kembali (`assets/buildings/props/sign_market_scale_lantern.png`, `assets/buildings/props/prop_market_*.png`)**:
+  - Selesai di cabang `aset/market-bakery` & terintegrasi penuh (130/130) di `feat/rombak-12-bangunan`. *(Bagian sprite NPC Pip **DITUTUP** — diganti paket karakter terkunci `assets/sprites/npcs/market_merchant.png`).*
 - [x] **(b) Lantai interior terlalu besar dan bergaris hitam (`scenes/buildings/market_hall/market_hall_interior.gd` / `assets/buildings/textures/floor_market_cobble_worn.png`)**:
   - Perkecil skala ubin batu lantai dan perhalus celah/garis mortar hitam agar tidak tampak terlalu kontras dan kasar. *(Selesai Tahap 13D-2: skala ubin ~0,5 m & mortar gelap diperhalus tanpa grid hitam).*
 - [x] **(c) Pulau rempah tengah kecil dan rendah (`scenes/buildings/market_hall/market_hall_interior.gd`)**:
@@ -143,202 +143,44 @@
 - [x] **Gaya garis luar sprite NPC** — **DITUTUP** (seluruh NPC aktif kini satu paket gaya seragam dari commit karakter terbaru).
 - [x] **5 sprite NPC buatan skrip PIL** (`merchant_pip.png`, `librarian_aurelia.png`, `lord_valerian.png`, `borin_blacksmith.png`, `innkeeper_bram.png`) — **DITUTUP** & dihapus dari `docs/asset_manifest.md` (total manifest turun dari 135 ke **130 aset bangunan non-karakter**).
 
-## TAHAP GANTI ASET NANO BANANA
-*(Daftar terpusat seluruh 130 aset bangunan non-karakter sementara buatan skrip Python PIL yang diganti ulang dengan Nano Banana; 5 sprite NPC lama berstatus DITUTUP karena folder karakter terkunci)*
+## TAHAP GANTI ASET NANO BANANA — SELESAI (130/130 Terintegrasi di `feat/rombak-12-bangunan`)
+*(Seluruh 130 aset bangunan non-karakter dari 4 cabang `aset/blacksmith` [27], `aset/tavern` [31], `aset/market-bakery` [32], dan `aset/library-manor` [40] telah selesai, lolos `validate_asset_pr.py` 130/130 PASS, dan tergabung dengan 0 konflik ke `feat/rombak-12-bangunan`; 5 sprite NPC lama berstatus DITUTUP karena folder karakter terkunci. Rincian daftar lengkap tetap tercatat di `docs/asset_manifest.md`.)*
 
-### Tahap 7 — Toko Roti Malam Ottilie (`cottage_se`)
-*(Skrip: `tools/process_otto_and_bakery_props.py`, `tools/generate_bakery_textures.py`)*
-- 9 Prop PIL:
-  - [ ] `assets/buildings/props/sign_bakery_wheat_bread.png`
-  - [ ] `assets/buildings/props/prop_bakery_bread_basket.png`
-  - [ ] `assets/buildings/props/prop_bakery_cooling_rack.png`
-  - [ ] `assets/buildings/props/prop_bakery_dough_tools.png`
-  - [ ] `assets/buildings/props/prop_bakery_firewood_stack.png`
-  - [ ] `assets/buildings/props/prop_bakery_flour_sack_open.png`
-  - [ ] `assets/buildings/props/prop_bakery_flour_sack_tied.png`
-  - [ ] `assets/buildings/props/prop_bakery_peel.png`
-  - [ ] `assets/buildings/props/prop_bakery_tray_rolls.png`
-- 3 Decal & 4 Tekstur PIL:
-  - [ ] `assets/buildings/props/decal_peeling_brick.png`
-  - [ ] `assets/buildings/props/decal_flour_footprints.png`
-  - [ ] `assets/buildings/props/decal_soot_smudge.png`
-  - [ ] `assets/buildings/textures/roof_bakery_brown_shingles.png`
-  - [ ] `assets/buildings/textures/plaster_bakery_peeling.png`
-  - [ ] `assets/buildings/textures/awning_bakery_stripes.png`
-  - [ ] `assets/buildings/textures/door_bakery_arched.png`
+- [x] **Cabang `aset/blacksmith` (27/27 aset):** `blacksmith` (23) + 4 lapisan api bersama (`flame_*`).
+- [x] **Cabang `aset/tavern` (31/31 aset):** `tavern` (24 prop/decal + 7 tekstur).
+- [x] **Cabang `aset/market-bakery` (32/32 aset):** `cottage_se` (16) + `market_hall` (14) + `door_apothecary_oak_arched.png` + `stone_knight_exterior.png`.
+- [x] **Cabang `aset/library-manor` (40/40 aset):** `library` (20) + `noble_manor` (20).
+- [x] **Tahap 16A–16C-2 — Objek Jalanan 3D & Air Mancur Mengalir (`feat/objek-jalan-3d` -> merge `--no-ff` ke `feat/rombak-12-bangunan`):** Lampu jalan 3D ×9, Bangku 3D ×4, Pohon malam Opsi 1 ×12, Air Mancur Bulan mengalir `r = 0.78 m`, Meja & kursi plaza 3D ×4, Lapak pasar 3D ×4, Tong & peti tematik 3D ×13, Gerobak dagang roda jari-jari 3D ×2, Pagar/langkan teras 8 bentang, Super-Atlas `256×256` & per-lot cell merge (`micro` + `contact_shadow`).
 
-### Tahap 8 — Night Market Hall (`market_hall`)
-*(Skrip: `tools/process_pip_and_market_props.py`, `tools/generate_market_textures.py`)*
-- 1 Sprite NPC PIL (**DITUTUP**):
-  - [x] ~~`assets/sprites/npcs/merchant_pip.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/market_merchant.png`)*
-- 10 Prop PIL:
-  - [ ] `assets/buildings/props/sign_market_scale_lantern.png`
-  - [ ] `assets/buildings/props/prop_market_spice_baskets.png`
-  - [ ] `assets/buildings/props/prop_market_skewer_cart.png`
-  - [ ] `assets/buildings/props/prop_market_fabric_rolls.png`
-  - [ ] `assets/buildings/props/prop_market_jewelry_scale.png`
-  - [ ] `assets/buildings/props/prop_market_crates_stack.png`
-  - [ ] `assets/buildings/props/prop_market_barrels_sack.png`
-  - [ ] `assets/buildings/props/prop_market_spice_jars.png`
-  - [ ] `assets/buildings/props/prop_market_bunting_cloth.png`
-  - [ ] `assets/buildings/props/prop_market_bench.png`
-- 4 Tekstur PIL:
-  - [ ] `assets/buildings/textures/tent_market_patchwork.png`
-  - [ ] `assets/buildings/textures/canopy_market_stripes.png`
-  - [ ] `assets/buildings/textures/door_market_double_gate.png`
-  - [ ] `assets/buildings/textures/floor_market_cobble_worn.png`
+## Standar Wajib Bangunan & Objek Jalanan 3D
+- **Skala UV atap & material harus benar sejak awal (`32 px/m`, `Nearest`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
+- **Tekstur Berulang vs Nano Banana:** Tekstur berulang (*seamless tiling*) **wajib prosedural seamless lulus uji tegel 3×3**; **Nano Banana HANYA untuk elemen non-berulang** (prop, tanda, panel pintu, rumpun daun, dan panel aksen Super-Atlas).
+- **KARAKTER TERKUNCI (`assets/sprites/characters/` & `assets/sprites/npcs/`)**: Seluruh folder karakter pemain dan NPC dikunci berdasarkan folder dan tidak boleh diubah, ditambah, atau dihapus oleh PR aset (otomatis ditolak `tools/validate_asset_pr.py`).
+- **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan dan jalanan terasa hidup.
+- **Pintu wajib terstandar & lolos audit visual**: Bangunan `tavern`, `blacksmith`, `market_hall`, `noble_manor`, `library`, dan `cottage_se` wajib memakai `BuildingStandards.build_standard_door_assembly`.
 
-### Tahap 9 — Arsip Kerajaan (`library`, Tahap 9A & 9B)
-*(Skrip: `tools/generate_library_textures.py`, `tools/process_aurelia_and_library_props.py`)*
-- 1 Sprite NPC PIL (**DITUTUP**):
-  - [x] ~~`assets/sprites/npcs/librarian_aurelia.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/librarian_boy.png`)*
-- 14 Prop PIL:
-  - [ ] `assets/buildings/props/sign_library_open_book.png`
-  - [ ] `assets/buildings/props/prop_library_bookshelf_var1.png`
-  - [ ] `assets/buildings/props/prop_library_bookshelf_var2.png`
-  - [ ] `assets/buildings/props/prop_library_bookshelf_var3.png`
-  - [ ] `assets/buildings/props/prop_library_bookshelf_var4.png`
-  - [ ] `assets/buildings/props/prop_library_catalog_front.png`
-  - [ ] `assets/buildings/props/prop_library_short_shelf.png`
-  - [ ] `assets/buildings/props/prop_library_rolling_ladder.png`
-  - [ ] `assets/buildings/props/prop_library_green_lamp.png`
-  - [ ] `assets/buildings/props/prop_library_globe.png`
-  - [ ] `assets/buildings/props/prop_library_scroll_rack.png`
-  - [ ] `assets/buildings/props/prop_library_lectern.png`
-  - [ ] `assets/buildings/props/prop_library_book_stacks.png`
-  - [ ] `assets/buildings/props/prop_library_chair.png`
-- 6 Tekstur PIL:
-  - [ ] `assets/buildings/textures/stone_library_ivory.png`
-  - [ ] `assets/buildings/textures/stone_library_fluted.png`
-  - [ ] `assets/buildings/textures/dome_library_patina.png`
-  - [ ] `assets/buildings/textures/door_library_mahogany.png`
-  - [ ] `assets/buildings/textures/floor_library_stone_dark.png`
-  - [ ] `assets/buildings/textures/carpet_library_midnight.png`
-
-### Tahap 10 — Rumah Bangsawan (`noble_manor`, Tahap 10A & 10B)
-*(Skrip: `tools/generate_manor_textures.py`, `tools/process_valerian_and_manor_props.py`)*
-- 1 Sprite NPC PIL (**DITUTUP**):
-  - [x] ~~`assets/sprites/npcs/lord_valerian.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/noble_elder.png`)*
-- 14 Prop PIL unik (Tahap 10B, 0% pakai ulang prop `library`):
-  - [ ] `assets/buildings/props/sign_manor_valerian_crest.png`
-  - [ ] `assets/buildings/props/sign_manor_stone_shield.png`
-  - [ ] `assets/buildings/props/prop_manor_exterior_banner.png`
-  - [ ] `assets/buildings/props/prop_manor_portrait_lord.png`
-  - [ ] `assets/buildings/props/prop_manor_portrait_lady.png`
-  - [ ] `assets/buildings/props/prop_manor_portrait_estate.png`
-  - [ ] `assets/buildings/props/prop_manor_tapestry_wall.png`
-  - [ ] `assets/buildings/props/prop_manor_highback_chair.png`
-  - [ ] `assets/buildings/props/prop_manor_table_feast.png`
-  - [ ] `assets/buildings/props/prop_manor_chandelier.png`
-  - [ ] `assets/buildings/props/prop_manor_sideboard_silver.png`
-  - [ ] `assets/buildings/props/prop_manor_study_desk.png`
-  - [ ] `assets/buildings/props/prop_manor_leather_armchair.png`
-  - [ ] `assets/buildings/props/prop_manor_candelabra_floor.png`
-- 6 Tekstur seamless PIL (Tahap 10A & revisi 10B):
-  - [ ] `assets/buildings/textures/stone_manor_dark_warm.png`
-  - [ ] `assets/buildings/textures/roof_manor_slate_steep.png`
-  - [ ] `assets/buildings/textures/wood_manor_ebony_panel.png`
-  - [ ] `assets/buildings/textures/door_manor_gothic_ebony.png`
-  - [ ] `assets/buildings/textures/floor_manor_stone_dark.png`
-  - [ ] `assets/buildings/textures/carpet_manor_burgundy.png`
-
-### Tahap 11 — Bengkel Pandai Besi (`blacksmith`, Tahap 11A & 11B)
-*(Skrip: `tools/generate_blacksmith_textures.py`, `tools/process_borin_and_blacksmith_props.py`)*
-- 1 Sprite NPC PIL (**DITUTUP**):
-  - [x] ~~`assets/sprites/npcs/borin_blacksmith.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/blacksmith.png`)*
-- 7 Tekstur PIL (Tahap 11A & 11B):
-  - [ ] `assets/buildings/textures/stone_forge_soot.png`
-  - [ ] `assets/buildings/textures/brick_forge_scorched.png`
-  - [ ] `assets/buildings/textures/roof_forge_soot_dark.png`
-  - [ ] `assets/buildings/textures/wood_forge_charred.png`
-  - [ ] `assets/buildings/textures/door_forge_dutch_oak.png`
-  - [ ] `assets/buildings/textures/floor_forge_flagstone.png`
-  - [ ] `assets/buildings/textures/dais_forge_rune_ring.png`
-- 16 Prop & Decal unik PIL (Tahap 11B, 0% pakai ulang `library`, `noble_manor`, `armory`):
-  - [ ] `assets/buildings/props/sign_forge_anvil.png`
-  - [ ] `assets/buildings/props/prop_forge_horseshoes.png`
-  - [ ] `assets/buildings/props/prop_forge_ext_tool_rack.png`
-  - [ ] `assets/buildings/props/prop_forge_outdoor_anvil.png`
-  - [ ] `assets/buildings/props/prop_forge_water_barrel.png`
-  - [ ] `assets/buildings/props/prop_forge_coal_heap.png`
-  - [ ] `assets/buildings/props/decal_forge_soot_arch.png`
-  - [ ] `assets/buildings/props/prop_forge_enhance_anvil.png`
-  - [ ] `assets/buildings/props/prop_forge_anvil_work.png`
-  - [ ] `assets/buildings/props/prop_forge_slack_tub.png`
-  - [ ] `assets/buildings/props/prop_forge_bellows.png`
-  - [ ] `assets/buildings/props/prop_forge_grindstone.png`
-  - [ ] `assets/buildings/props/prop_forge_tool_rack.png`
-  - [ ] `assets/buildings/props/prop_forge_ingot_stacks.png`
-  - [ ] `assets/buildings/props/prop_forge_scrap_crate.png`
-  - [ ] `assets/buildings/props/prop_forge_charcoal_decal.png`
-
-### Tahap 12 — The Moonlit Tankard (`tavern`, Tahap 12A & 12B)
-*(Skrip: `tools/generate_tavern_textures.py`, `tools/process_bram_and_tavern_props.py`)*
-- 1 Sprite NPC PIL (**DITUTUP**):
-  - [x] ~~`assets/sprites/npcs/innkeeper_bram.png`~~ *(DITUTUP — diganti paket karakter terkunci `assets/sprites/npcs/tavern_cashier.png` + `tavern_server.png`)*
-- 7 Tekstur PIL (Tahap 12A & 12B):
-  - [ ] `assets/buildings/textures/plaster_tavern_warm_muted.png`
-  - [ ] `assets/buildings/textures/stone_tavern_hearth_cobble.png`
-  - [ ] `assets/buildings/textures/roof_tavern_cedar_shingle.png`
-  - [ ] `assets/buildings/textures/wood_tavern_oak_dark.png`
-  - [ ] `assets/buildings/textures/floor_tavern_oak_planks.png`
-  - [ ] `assets/buildings/textures/door_tavern_moon_oak.png`
-  - [ ] `assets/buildings/textures/rug_tavern_dining.png`
-- 24 Prop & Decal unik PIL (Tahap 12B, 0% pakai ulang `library`, `noble_manor`, `armory`, `blacksmith`):
-  - [ ] `assets/buildings/props/sign_tavern_moonlit_tankard.png`
-  - [ ] `assets/buildings/props/prop_tavern_terrace_bench.png`
-  - [ ] `assets/buildings/props/prop_tavern_terrace_kegs.png`
-  - [ ] `assets/buildings/props/prop_tavern_terrace_lantern.png`
-  - [ ] `assets/buildings/props/prop_tavern_bar_kegs.png`
-  - [ ] `assets/buildings/props/prop_tavern_bottle_shelf.png`
-  - [ ] `assets/buildings/props/prop_tavern_bar_stool.png`
-  - [ ] `assets/buildings/props/prop_tavern_tankard_tray.png`
-  - [ ] `assets/buildings/props/prop_tavern_chalkboard.png`
-  - [ ] `assets/buildings/props/decal_tavern_ale_spill.png`
-  - [ ] `assets/buildings/props/prop_tavern_booth_set.png`
-  - [ ] `assets/buildings/props/prop_tavern_candle_cluster.png`
-  - [ ] `assets/buildings/props/prop_tavern_wall_sconce.png`
-  - [ ] `assets/buildings/props/prop_tavern_bard_lute.png`
-  - [ ] `assets/buildings/props/prop_tavern_firewood.png`
-  - [ ] `assets/buildings/props/prop_tavern_cauldron.png`
-  - [ ] `assets/buildings/props/prop_tavern_moon_banner.png`
-  - [ ] `assets/buildings/props/prop_tavern_potted_herb.png`
-  - [ ] `assets/buildings/props/prop_tavern_understair_kegs.png`
-  - [ ] `assets/buildings/props/prop_tavern_ledger_desk.png`
-  - [ ] `assets/buildings/props/prop_tavern_luggage_trunk.png`
-  - [ ] `assets/buildings/props/prop_tavern_dining_table_a.png`
-  - [ ] `assets/buildings/props/prop_tavern_dining_table_b.png`
-  - [ ] `assets/buildings/props/prop_tavern_chandelier.png`
-
-### Aset PIL Tambahan dari Tahap Sebelumnya
-- [ ] `assets/buildings/textures/door_apothecary_oak_arched.png` (`tools/build_apothecary_door_tex.py`)
-- [ ] `assets/buildings/textures/stone_knight_exterior.png` (`tools/build_house_se_stone_ext.py`)
-- [ ] `assets/buildings/props/flame_ember_bed.png`, `assets/buildings/props/flame_organic_outer.png`, `assets/buildings/props/flame_organic_mid.png`, `assets/buildings/props/flame_organic_core.png` (lapisan api prosedural bersama)
-- Catatan: tekstur ubin prosedural dari skrip `tools/build_*_textures.py` (Guild Hall, Pondok Botani, Rumah Kerajinan, Armory, Apothecary, Rumah Ksatria) tetap ditinjau bila perlu peningkatan detail bersama saat polesan akhir.
-
-## Standar Wajib Bangunan Berikutnya (Tahap 3 dst.)
-- **Skala UV atap & material harus benar sejak awal (`32 px/m`)**: Tidak boleh menunggu tahap polesan untuk ukuran genteng/sirap dan batu lantai.
-- **KARAKTER TERKUNCI (`assets/sprites/characters/` & `assets/sprites/npcs/`)**: Seluruh folder karakter pemain dan NPC dikunci berdasarkan folder dan tidak boleh diubah, ditambah, atau dihapus oleh PR aset bangunan (otomatis ditolak `tools/validate_asset_pr.py`).
-- **Anti-slop wajib sejak konsep**: Sertakan tanda pemakaian (soot/wear/moss/clutter) dan sedikit asimetri alami sejak konsep agar bangunan terasa hidup dan tidak simetris/duplikatif kaku.
-- **Pintu wajib terstandar & lolos audit visual**: Bangunan `tavern`, `blacksmith`, `market_hall`, `noble_manor`, dan `library` (serta `cottage_se`) **wajib** memakai `BuildingStandards.build_standard_door_assembly` dan lolos cek pintu terbaca dari kamera game sebelum dinyatakan selesai.
-
-## Catatan Utang Pasca-Tahap 13B (Dikerjakan di Tahap 13D / Polesan Akhir)
+## Catatan Utang Pasca-Tahap 13B–13C
 - [x] Batas 8 `OmniLight3D`/mesh di `gl_compatibility` (tercapai 0 mesh > 8, 0 swap jalan 3×).
 - [x] Offset label `y/z` eksplisit 12/12 bangunan, kontras pintu `house_sw` & `armory`, warna pintu `blacksmith` (ek hangat) & `library` (mahoni gelap dingin).
-- [ ] Minor 13B: Eksterior `armory` (`z_vs_13a = -1.06`, luma tengah `39.1`) masih sedikit lebih gelap dibanding rata-rata baru (`43.5`) — tinjau saat polesan material Tahap 13D.
-- [ ] Optimasi performa dari hasil profiling D.1–D.5 -> dikerjakan pada **Tahap 13C**.
+- [x] Optimasi performa Tahap 13C (bayangan 2 cascade, `BuildingPerfOptimizer` batching, MultiMesh kunang-kunang, `micro` shadow OFF & contact shadow per sel jalanan 3D -> rata-rata kota ~386–387 DC).
+- [ ] **Minor 13B:** Eksterior `armory` (`z_vs_13a = -1.06`, luma tengah `39.1`) sedikit lebih gelap dibanding rata-rata kota — opsional tinjauan ringan bila diperlukan.
 
 ## Catatan Polesan Kode Akhir (Dari Review Tahap 14A — Selesai Dikerjakan)
 - [x] **`tavern` eksterior (`sign_tavern_moonlit_tankard`):** `modulate` dinaikkan (`1.24, 1.20, 1.12`) dan ukuran `1.48 -> 1.56 m` di `tavern_exterior.gd` agar keterbacaan setara versi PIL.
 - [x] **`tavern` interior (`prop_tavern_bottle_shelf` & `decal_tavern_ale_spill`):** `prop_tavern_bottle_shelf` dilebarkan `1.26x` di relung belakang bar dan opasitas `decal_tavern_ale_spill` diturunkan (`0.62 -> 0.30`, `0.50 -> 0.24`) agar serat papan ek tetap terbaca.
 - [x] **`blacksmith` interior (`prop_forge_tool_rack`):** diluruskan menghadap kamera di dinding batu utara (`x = 1.88, y = 1.76, z = -3.86`, `rotation = 0 deg`).
-- [x] **Verifikasi langsung nyala api `cottage_se` (oven) & `house_se` (obor/lentera):** diverifikasi langsung di dalam game pada sesi cabang `aset/market-bakery` (dengan tangkapan close-up langsung pada mulut oven & 6 titik api `house_se`).
-- [ ] **Standar pelaporan metrik visual:** hindari frasa "identik 100%" apabila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
-- [x] **`house_se` interior (luma `75.1`, batas `<= 75`):** tint lantai sedikit diredam di `house_se_interior.gd` agar luma interior turun nyaman di bawah 75.
-- [x] **`armory` interior (luma `38.6`):** dinaikkan ke rentang ~45–50 lewat tint material & 3 `OmniLight3D` eksisting (0 lampu baru) tanpa menghilangkan suasana benteng batu.
-- [x] **`noble_manor` interior (`prop_manor_table_feast`):** ditata ulang menjadi 1 piring jamuan utama di tengah taplak meja makan (bebas lampu gantung), menghilangkan duplikat di bawah lampu gantung dan di meja sudut kecil.
+- [x] **Verifikasi langsung nyala api `cottage_se` (oven) & `house_se` (obor/lentera):** diverifikasi langsung di dalam game pada sesi cabang `aset/market-bakery`.
+- [x] **`house_se` interior (luma `75.1`, batas `<= 75`):** tint lantai sedikit diredam di `house_se_interior.gd` sehingga luma turun ke `69.0` (`< 75`).
+- [x] **`armory` interior (luma `38.6`):** dinaikkan ke `47.5` lewat tint material & 3 `OmniLight3D` eksisting (0 lampu baru).
+- [x] **`noble_manor` interior (`prop_manor_table_feast`):** ditata ulang menjadi 1 piring jamuan utama di tengah taplak meja makan (bebas lampu gantung).
 
-## UTANG TERBUKA — Performa Kota
-- [ ] **FPS Kota `52,6 FPS` (audit 03:54 WIB, aplikasi latar aktif):** Tercatat rata-rata 4 titik kota `52,6 FPS` (min `39,3 FPS`, `392` draw calls) pada audit 03:54 WIB saat `brave`, `RobloxPlayerBeta`, dan `MsMpEng` aktif di latar. Jangan bereksperimen optimasi baru untuk sementara (referensi kondisi bersih 06:09 WIB: `60,13 FPS` rata-rata / `59,9` min; pasca-polesan: `58,9 FPS` rata-rata / `55,4` min pada `392` draw calls).
+## UTANG TERBUKA TERSISA (Pasca-Merge Tahap 16)
+- [ ] **Performa Kota `52,6 FPS` (audit 03:54 WIB, aplikasi latar aktif):** Tercatat rata-rata 4 titik kota `52,6 FPS` (min `39,3 FPS`, `392` DC) saat `brave`, `RobloxPlayerBeta`, dan `MsMpEng` aktif di latar. Jangan bereksperimen optimasi baru tanpa instruksi (pada audit pasca-16C-2 VSync 60 Hz tercatat ~`59,5 FPS` rata-rata / `386` DC; A-B-B-A menyimpulkan tidak ada regresi performa).
+- [ ] **Pembersihan PNG Billboard Jalanan Lama (Menunggu Keputusan Pemilik Proyek — BELUM DIHAPUS):**
+  - *0 referensi di seluruh repo:* `assets/textures/hd2d/props/prop_fountain.png`, `assets/textures/hd2d/props/prop_streetlamp.png`.
+  - *Hanya di cabang fallback lama tidak tercapai (`building_interior.gd` & `_build_townhouse()`):* `assets/textures/hd2d/props/prop_night_tree.png`, `assets/textures/hd2d/props/prop_stall.png`, `assets/textures/hd2d/props/prop_barrels.png` (jika dihapus, bersihkan juga `const`/cabang fallback tersebut).
+  - *JANGAN dihapus (dipakai aktif di `stages/shrine_map_3d.gd`):* `prop_dead_tree.png`, `prop_obelisk.png`, `prop_torii.png`, `prop_toro_lantern.png`.
+- [ ] **Minor 7(a) & 13B (Opsional):** Interior `cottage_se` sudut lantai/dinding samping (luma tengah kini `52.8`, aman) dan eksterior `armory` agak gelap (`39.1` di 13B, `46.5` di audit akhir).
+- [ ] **Aturan Pelaporan Metrik Visual (Tetap Berlaku):** Hindari frasa "identik 100%" bila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
 
 

@@ -1,44 +1,71 @@
 shader_type spatial;
 render_mode blend_mix, unshaded, cull_disabled, depth_draw_never;
 
-uniform vec4 core_color : source_color = vec4(0.22, 0.10, 0.42, 1.0);
-uniform vec4 inner_glow_color : source_color = vec4(0.54, 0.34, 0.96, 1.0);
-uniform vec4 outer_wisp_color : source_color = vec4(0.96, 0.62, 0.42, 1.0);
+// Tahap 17B-Portal: Crisp 16-bit HD-2D Pixel-Art Quantized Gothic Arch Vortex
+// Quantized 56x68 pixel grid + 5-step nocturnal violet-to-moon-silver palette (NO smooth airbrush pinwheel!)
+
+uniform vec3 col_abyss   : source_color = vec3(0.08, 0.04, 0.16);
+uniform vec3 col_plum    : source_color = vec3(0.28, 0.12, 0.48);
+uniform vec3 col_violet  : source_color = vec3(0.52, 0.28, 0.84);
+uniform vec3 col_lilac   : source_color = vec3(0.72, 0.56, 0.94);
+uniform vec3 col_silver  : source_color = vec3(0.84, 0.78, 0.96);
 uniform float time_scale : hint_range(0.1, 3.0) = 1.0;
-uniform float alpha_strength : hint_range(0.1, 1.0) = 0.88;
 
 void fragment() {
-	vec2 centered = UV - vec2(0.5);
-	float r = length(centered);
-	float angle = atan(centered.y, centered.x);
+	// Quantize UV to crisp 56x68 pixel grid (32 px/m matched to 3D arch opening!)
+	vec2 q = (floor(UV * vec2(56.0, 68.0)) + 0.5) / vec2(56.0, 68.0);
 	float t = TIME * time_scale;
 
-	// Soft radial falloff so edges melt seamlessly with zero opaque sticker border
-	float edge_fade = smoothstep(0.50, 0.18, r);
+	// Gothic pointed-arch mask: straight sides below y=0.44, pointed ogee/gothic arch above
+	float x = (q.x - 0.5) * 2.0; // -1..1
+	float y = 1.0 - q.y;         // 0=bottom, 1=top
+	float arch_half_w = 0.88;
+	if (y > 0.44) {
+		float ay = (y - 0.44) / 0.54; // 0..1 to apex
+		arch_half_w = 0.88 * sqrt(max(0.0, 1.0 - ay * ay * 1.04));
+		// Slight gothic point pinch near top
+		arch_half_w *= (1.0 - 0.18 * ay * ay);
+	}
+	float dist_edge = arch_half_w - abs(x);
+	if (dist_edge < 0.0 || y < 0.03 || y > 0.97) {
+		discard;
+	}
 
-	// Animated occult spiral wisps
-	float swirl_a = sin(angle * 4.0 - r * 18.0 + t * 2.2) * 0.5 + 0.5;
-	float swirl_b = sin(angle * 3.0 + r * 14.0 - t * 1.6) * 0.5 + 0.5;
-	float wisp_band = smoothstep(0.32, 0.86, swirl_a * 0.6 + swirl_b * 0.4) * smoothstep(0.48, 0.16, r);
+	// Polar coordinates around arch heart (0.5, 0.48)
+	vec2 c = vec2(q.x - 0.5, (q.y - 0.52) * 1.18);
+	float r = length(c);
+	float ang = atan(c.y, c.x);
 
-	// Counter-rotating delicate arcane rune rings
-	float ring_outer_mask = exp(-pow((r - 0.33) / 0.018, 2.0));
-	float outer_ticks = smoothstep(0.15, 0.65, sin(angle * 16.0 + t * 1.15));
-	float ring_outer = ring_outer_mask * (0.45 + 0.55 * outer_ticks);
+	// Dual counter-swirling quantized arcane vortex + subtle radial ripples
+	float swirl1 = sin(ang * 5.0 - r * 20.0 + t * 2.3) * 0.5 + 0.5;
+	float swirl2 = sin(ang * 3.0 + r * 14.0 - t * 1.5) * 0.5 + 0.5;
+	float ripple = sin(r * 28.0 - t * 3.2) * 0.5 + 0.5;
+	float pulse = 0.90 + 0.10 * sin(t * 2.4);
 
-	float ring_inner_mask = exp(-pow((r - 0.21) / 0.014, 2.0));
-	float inner_ticks = smoothstep(0.10, 0.60, sin(angle * 12.0 - t * 1.55));
-	float ring_inner = ring_inner_mask * (0.50 + 0.50 * inner_ticks);
+	float core = clamp(1.0 - r * 2.15, 0.0, 1.0);
+	float rim_spark = smoothstep(0.10, 0.0, dist_edge) * (0.55 + 0.45 * sin(y * 24.0 - t * 3.8));
 
-	// Luminous calm occult core
-	float core_glow = smoothstep(0.24, 0.0, r);
+	float energy = (swirl1 * 0.44 + swirl2 * 0.28 + ripple * 0.16) * (0.55 + 0.65 * core) + core * 0.52 + rim_spark * 0.42;
+	energy *= pulse;
 
-	vec3 col = mix(core_color.rgb, inner_glow_color.rgb, clamp(wisp_band * 0.75 + core_glow * 0.85, 0.0, 1.0));
-	col += outer_wisp_color.rgb * (ring_outer * 0.95 + wisp_band * smoothstep(0.14, 0.42, r) * 0.55);
-	col += inner_glow_color.rgb * (ring_inner * 1.05 + core_glow * 0.45);
+	// Discrete 5-step pixel-art palette quantization
+	vec3 col;
+	if (energy < 0.28) {
+		col = col_abyss;
+	} else if (energy < 0.48) {
+		col = col_plum;
+	} else if (energy < 0.68) {
+		col = col_violet;
+	} else if (energy < 0.86) {
+		col = col_lilac;
+	} else {
+		col = col_silver;
+	}
 
-	float alpha = clamp((edge_fade * (0.42 + 0.48 * wisp_band) + ring_outer * 0.55 + ring_inner * 0.60 + core_glow * 0.45) * alpha_strength, 0.0, 1.0);
-	alpha *= smoothstep(0.50, 0.41, r);
+	float alpha = (dist_edge < 0.05) ? 0.72 : 0.92;
+	if (y < 0.09) {
+		alpha *= smoothstep(0.03, 0.09, y);
+	}
 
 	ALBEDO = col;
 	ALPHA = alpha;

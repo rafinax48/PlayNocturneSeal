@@ -29,6 +29,9 @@ const NPC_SPRITES := {
 }
 
 const PORTAL_VORTEX_SHADER := "res://assets/shaders/shrine_portal_vortex.gdshader"
+const PORTAL_GROUND_RUNE_SHADER := "res://assets/shaders/portal_ground_rune.gdshader"
+const PORTAL_SPARKS_SHADER := "res://assets/shaders/portal_sparks_mm.gdshader"
+const PORTAL_STONE_ALBEDO := "res://assets/textures/hd2d/town_env/wall_fortress_ashlar.png"
 const CASTLE_STONE_ALBEDO := "res://assets/textures/hd2d/castle_stone_albedo.png"
 const CASTLE_STONE_NORMAL := "res://assets/textures/hd2d/castle_stone_normal.png"
 const SOFT_GLOW_TEX := "res://assets/textures/hd2d/soft_glow.png"
@@ -61,6 +64,7 @@ var _pause_timer: float = 0.0
 var _pulse_time: float = 0.0
 
 var _door_ring: MeshInstance3D = null
+var _gate_light: OmniLight3D = null
 var _proximity_area: Area3D = null
 var _music_notes: Array[Dictionary] = []
 
@@ -82,8 +86,8 @@ func _ready() -> void:
 
 	if is_gate:
 		prompt_label.text = "[E] Masuk Gerbang"
-		name_label.position.y = 3.85
-		prompt_label.position.y = 4.30
+		name_label.position.y = 4.92
+		prompt_label.position.y = 5.48
 	elif is_door:
 		prompt_label.text = door_prompt_text
 		if interaction_mode == &"exit_building":
@@ -238,128 +242,245 @@ func _build_door_marker() -> void:
 	_door_ring = null
 
 
+func _portal_add_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2, n: Vector3) -> void:
+	if (p2 - p0).cross(p1 - p0).dot(n) >= 0.0:
+		st.set_normal(n); st.set_uv(uv0); st.add_vertex(p0)
+		st.set_normal(n); st.set_uv(uv1); st.add_vertex(p1)
+		st.set_normal(n); st.set_uv(uv2); st.add_vertex(p2)
+		st.set_normal(n); st.set_uv(uv0); st.add_vertex(p0)
+		st.set_normal(n); st.set_uv(uv2); st.add_vertex(p2)
+		st.set_normal(n); st.set_uv(uv3); st.add_vertex(p3)
+	else:
+		st.set_normal(n); st.set_uv(uv0); st.add_vertex(p0)
+		st.set_normal(n); st.set_uv(uv2); st.add_vertex(p2)
+		st.set_normal(n); st.set_uv(uv1); st.add_vertex(p1)
+		st.set_normal(n); st.set_uv(uv0); st.add_vertex(p0)
+		st.set_normal(n); st.set_uv(uv3); st.add_vertex(p3)
+		st.set_normal(n); st.set_uv(uv2); st.add_vertex(p2)
+
+
+func _portal_add_box(st: SurfaceTool, size: Vector3, center: Vector3, rot_deg: Vector3 = Vector3.ZERO, tile_m: float = 2.0) -> void:
+	var hx: float = size.x * 0.5
+	var hy: float = size.y * 0.5
+	var hz: float = size.z * 0.5
+	var b := Basis.from_euler(Vector3(deg_to_rad(rot_deg.x), deg_to_rad(rot_deg.y), deg_to_rad(rot_deg.z)))
+	var faces: Array[Array] = [
+		[Vector3(-hx, -hy, hz), Vector3(hx, -hy, hz), Vector3(hx, hy, hz), Vector3(-hx, hy, hz), Vector3(0, 0, 1), size.x / tile_m, size.y / tile_m],
+		[Vector3(hx, -hy, -hz), Vector3(-hx, -hy, -hz), Vector3(-hx, hy, -hz), Vector3(hx, hy, -hz), Vector3(0, 0, -1), size.x / tile_m, size.y / tile_m],
+		[Vector3(hx, -hy, hz), Vector3(hx, -hy, -hz), Vector3(hx, hy, -hz), Vector3(hx, hy, hz), Vector3(1, 0, 0), size.z / tile_m, size.y / tile_m],
+		[Vector3(-hx, -hy, -hz), Vector3(-hx, -hy, hz), Vector3(-hx, hy, hz), Vector3(-hx, hy, -hz), Vector3(-1, 0, 0), size.z / tile_m, size.y / tile_m],
+		[Vector3(-hx, hy, hz), Vector3(hx, hy, hz), Vector3(hx, hy, -hz), Vector3(-hx, hy, -hz), Vector3(0, 1, 0), size.x / tile_m, size.z / tile_m],
+		[Vector3(-hx, -hy, -hz), Vector3(hx, -hy, -hz), Vector3(hx, -hy, hz), Vector3(-hx, -hy, hz), Vector3(0, -1, 0), size.x / tile_m, size.z / tile_m],
+	]
+	for f in faces:
+		var p0: Vector3 = center + b * (f[0] as Vector3)
+		var p1: Vector3 = center + b * (f[1] as Vector3)
+		var p2: Vector3 = center + b * (f[2] as Vector3)
+		var p3: Vector3 = center + b * (f[3] as Vector3)
+		var n: Vector3 = (b * (f[4] as Vector3)).normalized()
+		var u: float = float(f[5])
+		var v: float = float(f[6])
+		_portal_add_quad(st, p0, p1, p2, p3, Vector2(0.0, v), Vector2(u, v), Vector2(u, 0.0), Vector2(0.0, 0.0), n)
+
+
+func _portal_add_oct_prism(st: SurfaceTool, r_bot: float, r_top: float, y_bot: float, y_top: float, center_xz: Vector2 = Vector2.ZERO, sides: int = 8) -> void:
+	var c_top := Vector3(center_xz.x, y_top, center_xz.y)
+	var rot0: float = PI / float(sides)
+	for i in sides:
+		var a0: float = float(i) / float(sides) * TAU + rot0
+		var a1: float = float(i + 1) / float(sides) * TAU + rot0
+		var b0 := Vector3(center_xz.x + cos(a0) * r_bot, y_bot, center_xz.y + sin(a0) * r_bot)
+		var b1 := Vector3(center_xz.x + cos(a1) * r_bot, y_bot, center_xz.y + sin(a1) * r_bot)
+		var t0 := Vector3(center_xz.x + cos(a0) * r_top, y_top, center_xz.y + sin(a0) * r_top)
+		var t1 := Vector3(center_xz.x + cos(a1) * r_top, y_top, center_xz.y + sin(a1) * r_top)
+		var am: float = (a0 + a1) * 0.5
+		var n := Vector3(cos(am), 0.0, sin(am)).normalized()
+		var uw: float = b0.distance_to(b1) / 2.0
+		var vh: float = (y_top - y_bot) / 2.0
+		_portal_add_quad(st, b0, b1, t1, t0, Vector2(0.0, vh), Vector2(uw, vh), Vector2(uw, 0.0), Vector2(0.0, 0.0), n)
+		# Top cap triangle
+		if (t1 - c_top).cross(t0 - c_top).dot(Vector3.UP) >= 0.0:
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5, 0.5)); st.add_vertex(c_top)
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5 + cos(a0) * r_top * 0.25, 0.5 + sin(a0) * r_top * 0.25)); st.add_vertex(t0)
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5 + cos(a1) * r_top * 0.25, 0.5 + sin(a1) * r_top * 0.25)); st.add_vertex(t1)
+		else:
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5, 0.5)); st.add_vertex(c_top)
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5 + cos(a1) * r_top * 0.25, 0.5 + sin(a1) * r_top * 0.25)); st.add_vertex(t1)
+			st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5 + cos(a0) * r_top * 0.25, 0.5 + sin(a0) * r_top * 0.25)); st.add_vertex(t0)
+
+
 func _build_gate_portal() -> void:
+	# Tahap 17B-Portal: Complete 3D Gothic-Runic Stone Archway (net -7 DC vs old 12 boxes!),
+	# separate 64x64 pixel ground rune circle, quantized pixel vortex, 28-spark MultiMesh & pulsing existing OmniLight (0 new lights!)
 	var stone_mat := StandardMaterial3D.new()
-	var stone_tex := _load_texture_safe(CASTLE_STONE_ALBEDO, 32)
-	var stone_norm := _load_texture_safe(CASTLE_STONE_NORMAL, 32)
+	var stone_tex := _load_texture_safe(PORTAL_STONE_ALBEDO, 32)
+	if stone_tex == null:
+		stone_tex = _load_texture_safe(CASTLE_STONE_ALBEDO, 32)
 	if stone_tex != null:
 		stone_mat.albedo_texture = stone_tex
 		stone_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	stone_mat.albedo_color = Color(0.46, 0.44, 0.54, 1.0)
-	stone_mat.roughness = 0.86
-	stone_mat.uv1_scale = Vector3(1.4, 2.2, 1.0)
-	if stone_norm != null:
-		stone_mat.normal_enabled = true
-		stone_mat.normal_texture = stone_norm
-		stone_mat.normal_scale = 1.1
+	stone_mat.albedo_color = Color(0.84, 0.80, 0.86, 1.0)
+	stone_mat.roughness = 0.84
 
-	var gold_trim := StandardMaterial3D.new()
-	gold_trim.albedo_color = Color(0.84, 0.68, 0.34, 1.0)
-	gold_trim.metallic = 0.55
-	gold_trim.roughness = 0.38
+	var rune_mat := StandardMaterial3D.new()
+	rune_mat.albedo_color = Color(0.68, 0.46, 0.92, 1.0)
+	rune_mat.emission_enabled = true
+	rune_mat.emission = Color(0.64, 0.36, 0.96, 1.0)
+	rune_mat.emission_energy_multiplier = 1.25
+	rune_mat.roughness = 0.34
 
-	var dais := CylinderMesh.new()
-	dais.top_radius = 2.15
-	dais.bottom_radius = 2.30
-	dais.height = 0.14
-	dais.radial_segments = 20
-	var dais_mi := MeshInstance3D.new()
-	dais_mi.mesh = dais
-	dais_mi.material_override = stone_mat
-	dais_mi.position = Vector3(0.0, 0.07, 0.0)
-	dais_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(dais_mi)
+	var st_stone := SurfaceTool.new()
+	st_stone.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	var step := CylinderMesh.new()
-	step.top_radius = 1.85
-	step.bottom_radius = 1.92
-	step.height = 0.10
-	step.radial_segments = 20
-	var step_mi := MeshInstance3D.new()
-	step_mi.mesh = step
-	step_mi.material_override = stone_mat
-	step_mi.position = Vector3(0.0, 0.19, 0.0)
-	step_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(step_mi)
+	# 1. Two-tier stepped octagonal stone dais (y=0.00..0.24 m)
+	_portal_add_oct_prism(st_stone, 2.46, 2.38, 0.00, 0.13, Vector2.ZERO, 8)
+	_portal_add_oct_prism(st_stone, 2.04, 1.98, 0.13, 0.24, Vector2.ZERO, 8)
 
-	var pillar_mesh := BoxMesh.new()
-	pillar_mesh.size = Vector3(0.48, 3.3, 0.48)
-	var cap_mesh := BoxMesh.new()
-	cap_mesh.size = Vector3(0.64, 0.24, 0.64)
-	var band_mesh := BoxMesh.new()
-	band_mesh.size = Vector3(0.54, 0.14, 0.54)
+	# 2. Carved fluted Gothic stone piers at x = +-1.48 m (bases, recessed pilasters, capitals)
+	for sx in [-1.0, 1.0]:
+		var px: float = sx * 1.48
+		# Stepped base plinth
+		_portal_add_box(st_stone, Vector3(0.76, 0.34, 0.78), Vector3(px, 0.41, 0.0))
+		_portal_add_box(st_stone, Vector3(0.64, 0.16, 0.68), Vector3(px, 0.66, 0.0))
+		# Main carved shaft + twin vertical buttress ribs
+		_portal_add_box(st_stone, Vector3(0.52, 1.68, 0.56), Vector3(px, 1.56, 0.0))
+		_portal_add_box(st_stone, Vector3(0.14, 1.66, 0.66), Vector3(px - 0.19, 1.56, 0.0))
+		_portal_add_box(st_stone, Vector3(0.14, 1.66, 0.66), Vector3(px + 0.19, 1.56, 0.0))
+		# Carved stone capital supporting the arch springer
+		_portal_add_box(st_stone, Vector3(0.66, 0.16, 0.70), Vector3(px, 2.42, 0.0))
+		_portal_add_box(st_stone, Vector3(0.74, 0.14, 0.78), Vector3(px, 2.55, 0.0))
 
-	var pillar_xs: Array[float] = [-1.45, 1.45]
-	for px in pillar_xs:
-		var pil := MeshInstance3D.new()
-		pil.mesh = pillar_mesh
-		pil.material_override = stone_mat
-		pil.position = Vector3(px, 1.75, 0.0)
-		pil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(pil)
+		# Flanking stepped stone brazier pedestals at (+-2.15, 0.0, 0.48) — 0 new OmniLights!
+		var bx: float = sx * 2.15
+		_portal_add_oct_prism(st_stone, 0.40, 0.34, 0.00, 0.22, Vector2(bx, 0.48), 8)
+		_portal_add_oct_prism(st_stone, 0.25, 0.22, 0.22, 0.76, Vector2(bx, 0.48), 8)
+		_portal_add_oct_prism(st_stone, 0.24, 0.38, 0.76, 0.94, Vector2(bx, 0.48), 8)
 
-		var cap := MeshInstance3D.new()
-		cap.mesh = cap_mesh
-		cap.material_override = stone_mat
-		cap.position = Vector3(px, 3.32, 0.0)
-		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(cap)
+	# 3. True 3D Gothic Pointed Arch (9 radial stone voussoir blocks curving up to y=3.92 m!)
+	var arch_pts: Array[Array] = [
+		[-1.44, 2.74, 14.0],
+		[-1.30, 3.08, 30.0],
+		[-1.06, 3.38, 46.0],
+		[-0.74, 3.64, 62.0],
+		[-0.38, 3.82, 74.0],
+		[0.38, 3.82, -74.0],
+		[0.74, 3.64, -62.0],
+		[1.06, 3.38, -46.0],
+		[1.30, 3.08, -30.0],
+		[1.44, 2.74, -14.0],
+	]
+	for ap in arch_pts:
+		var ax: float = float(ap[0])
+		var ay: float = float(ap[1])
+		var arot: float = float(ap[2])
+		_portal_add_box(st_stone, Vector3(0.46, 0.44, 0.64), Vector3(ax, ay, 0.0), Vector3(0.0, 0.0, arot))
+		# Outer stone hood-molding ridge
+		var out_dir := Vector2(ax, ay - 2.35).normalized()
+		_portal_add_box(st_stone, Vector3(0.14, 0.46, 0.74), Vector3(ax + out_dir.x * 0.24, ay + out_dir.y * 0.24, 0.0), Vector3(0.0, 0.0, arot))
 
-		var band := MeshInstance3D.new()
-		band.mesh = band_mesh
-		band.material_override = gold_trim
-		band.position = Vector3(px, 2.45, 0.0)
-		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(band)
+	# 4. Protruding Gothic Moon-Seal Keystone at arch apex (y=3.96 m) + stepped spire finial
+	_portal_add_box(st_stone, Vector3(0.56, 0.62, 0.78), Vector3(0.0, 3.96, 0.02))
+	_portal_add_box(st_stone, Vector3(0.36, 0.26, 0.56), Vector3(0.0, 4.34, 0.0))
+	_portal_add_box(st_stone, Vector3(0.16, 0.28, 0.24), Vector3(0.0, 4.56, 0.0))
 
-	var lintel := BoxMesh.new()
-	lintel.size = Vector3(3.65, 0.38, 0.62)
-	var lintel_mi := MeshInstance3D.new()
-	lintel_mi.mesh = lintel
-	lintel_mi.material_override = stone_mat
-	lintel_mi.position = Vector3(0.0, 3.45, 0.0)
-	lintel_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(lintel_mi)
+	var arch_mi := MeshInstance3D.new()
+	arch_mi.name = "PortalStoneArch"
+	arch_mi.mesh = st_stone.commit()
+	arch_mi.material_override = stone_mat
+	arch_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(arch_mi)
 
-	var crest := BoxMesh.new()
-	crest.size = Vector3(2.40, 0.26, 0.42)
-	var crest_mi := MeshInstance3D.new()
-	crest_mi.mesh = crest
-	crest_mi.material_override = gold_trim
-	crest_mi.position = Vector3(0.0, 3.74, 0.0)
-	crest_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(crest_mi)
+	# 5. Merged Emissive Carved Runes, Keystone Moon Seal & Brazier Embers (1 mesh, cast_shadow = OFF!)
+	var st_rune := SurfaceTool.new()
+	st_rune.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sx in [-1.0, 1.0]:
+		var px: float = sx * 1.48
+		# 4 recessed glowing rune inlays running vertically up each pier face
+		for ri in 4:
+			var ry: float = 0.92 + float(ri) * 0.38
+			_portal_add_box(st_rune, Vector3(0.11, 0.22, 0.04), Vector3(px, ry, 0.29))
+		# Brazier glowing arcane crystal flame (tiered, no OmniLight!)
+		_portal_add_oct_prism(st_rune, 0.24, 0.19, 0.91, 0.97, Vector2(sx * 2.15, 0.48), 8)
+		_portal_add_oct_prism(st_rune, 0.16, 0.08, 0.97, 1.12, Vector2(sx * 2.15, 0.48), 6)
+		_portal_add_oct_prism(st_rune, 0.08, 0.02, 1.12, 1.25, Vector2(sx * 2.15, 0.48), 6)
+	# Keystone crescent moon sigil (3 angled pixel-crisp luminous bars forming crescent on front face!)
+	_portal_add_box(st_rune, Vector3(0.10, 0.26, 0.05), Vector3(-0.08, 3.96, 0.42))
+	_portal_add_box(st_rune, Vector3(0.20, 0.08, 0.05), Vector3(0.00, 4.08, 0.42), Vector3(0.0, 0.0, -18.0))
+	_portal_add_box(st_rune, Vector3(0.20, 0.08, 0.05), Vector3(0.00, 3.84, 0.42), Vector3(0.0, 0.0, 18.0))
 
-	var portal_shader := load(PORTAL_VORTEX_SHADER) as Shader
-	var veil_mat := ShaderMaterial.new()
-	veil_mat.shader = portal_shader
+	var rune_mi := MeshInstance3D.new()
+	rune_mi.name = "PortalRunesAndBraziers"
+	rune_mi.mesh = st_rune.commit()
+	rune_mi.material_override = rune_mat
+	rune_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(rune_mi)
 
+	# 6. Vertical Pixel-Art Quantized Gothic Arch Vortex
+	var vortex_mat := ShaderMaterial.new()
+	vortex_mat.shader = load(PORTAL_VORTEX_SHADER) as Shader
 	var veil := QuadMesh.new()
-	veil.size = Vector2(2.5, 2.9)
+	veil.size = Vector2(2.68, 3.48)
 	var veil_mi := MeshInstance3D.new()
+	veil_mi.name = "PortalVortex"
 	veil_mi.mesh = veil
-	veil_mi.material_override = veil_mat
-	veil_mi.position = Vector3(0.0, 1.65, 0.0)
+	veil_mi.material_override = vortex_mat
+	veil_mi.position = Vector3(0.0, 1.98, 0.0)
 	veil_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(veil_mi)
 
+	# 7. Separate 64x64 Pixel-Art Ground Arcane Rune Circle on the stepped dais
+	var rune_floor_mat := ShaderMaterial.new()
+	rune_floor_mat.shader = load(PORTAL_GROUND_RUNE_SHADER) as Shader
 	var floor_disc := QuadMesh.new()
-	floor_disc.size = Vector2(2.5, 2.5)
+	floor_disc.size = Vector2(3.56, 3.56)
 	var floor_mi := MeshInstance3D.new()
+	floor_mi.name = "PortalGroundRune"
 	floor_mi.mesh = floor_disc
-	floor_mi.material_override = veil_mat
-	floor_mi.position = Vector3(0.0, 0.25, 0.0)
+	floor_mi.material_override = rune_floor_mat
+	floor_mi.position = Vector3(0.0, 0.258, 0.0)
 	floor_mi.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	floor_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mi)
 
+	# 8. Rising Arcane Rune Sparks & Brazier Embers (1 MultiMeshInstance3D, 28 instances, cast_shadow = OFF)
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.0, 1.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = sq
+	mm.instance_count = 28
+	mm.custom_aabb = AABB(Vector3(-2.6, 0.0, -1.2), Vector3(5.2, 4.4, 2.4))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17092026
+	for i in 16:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(float(i) / 16.0, rng.randf_range(0.0, TAU), 0.0, rng.randf_range(0.24, 0.42)))
+	for i in 12:
+		var idx_b: int = 16 + i
+		var kind_b: float = 0.5 if (i < 6) else 1.0
+		mm.set_instance_transform(idx_b, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(idx_b, Color(float(i % 6) / 6.0, rng.randf_range(0.0, TAU), kind_b, rng.randf_range(0.45, 0.72)))
+	var sp_mat := ShaderMaterial.new()
+	sp_mat.shader = load(PORTAL_SPARKS_SHADER) as Shader
+	var sp_mmi := MultiMeshInstance3D.new()
+	sp_mmi.name = "PortalSparksMM"
+	sp_mmi.multimesh = mm
+	sp_mmi.material_override = sp_mat
+	sp_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp_mmi.extra_cull_margin = 2.0
+	add_child(sp_mmi)
+
+	# 9. Existing 1 OmniLight3D (0 new lights -> total stays 24!) with subtle rhythmic pulse in _process()
 	var gate_light := OmniLight3D.new()
-	gate_light.light_color = Color(0.84, 0.46, 0.94, 1.0)
-	gate_light.light_energy = 1.20
+	gate_light.light_color = Color(0.80, 0.48, 0.96, 1.0)
+	gate_light.light_energy = 1.18
 	gate_light.omni_range = 6.2
 	gate_light.omni_attenuation = 1.22
-	gate_light.position = Vector3(0.0, 1.85, 0.55)
+	gate_light.shadow_enabled = false
+	gate_light.position = Vector3(0.0, 1.90, 0.65)
 	add_child(gate_light)
+	_gate_light = gate_light
 
 
 func _process(delta: float) -> void:
@@ -367,6 +488,8 @@ func _process(delta: float) -> void:
 	_update_proximity_labels(delta)
 
 	if is_gate:
+		if _gate_light != null:
+			_gate_light.light_energy = 1.18 + 0.18 * sin(_pulse_time * 2.4) + 0.07 * cos(_pulse_time * 4.3)
 		return
 
 	if is_door:

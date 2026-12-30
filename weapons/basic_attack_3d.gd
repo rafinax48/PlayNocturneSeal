@@ -6,6 +6,9 @@ const SPEED_SCALE := 0.035
 const WEAPON_BASIC_ANIMS := {
 	&"katana_iaido": "res://data/basic_attacks/katana_iaido_basic.tres",
 	&"ofuda_barrage": "res://data/basic_attacks/ofuda_barrage_basic.tres",
+	&"eclipse_slash": "res://data/basic_attacks/eclipse_slash_basic.tres",
+	&"spirit_lanterns": "res://data/basic_attacks/spirit_lanterns_basic.tres",
+	&"astral_grimoire": "res://data/basic_attacks/astral_grimoire_basic.tres",
 }
 
 ## Exact swing/fire hit_frame delay (seconds) for overlay-only weapons (5 old weapons + Grace fallback)
@@ -23,8 +26,8 @@ const WEAPON_OVERLAY_HIT_DELAY := {
 const WEAPON_MOVE_SPEED_MULT := {
 	&"ofuda_barrage": 0.90,
 	&"katana_iaido": 0.55,
-	&"royal_sword": 0.25,
-	&"eclipse_slash": 0.60,
+	&"royal_sword": 0.35,
+	&"eclipse_slash": 0.45,
 	&"spirit_lanterns": 0.80,
 	&"astral_grimoire": 0.85,
 }
@@ -390,7 +393,7 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		var use_melee: bool = bool(_anim_step_cfg.get("use_melee", true))
 		var use_vfx: bool = bool(_anim_step_cfg.get("use_vfx", true))
 
-		# Pooled slash / ground-fissure VFX (+1 DC max, +0 OmniLight3D; skipped for pistol to keep burst <= +2 DC!)
+		# Pooled slash / ground-fissure / eclipse-arc VFX (+1 DC max, +0 OmniLight3D)
 		var sr: Node = player.get(&"skill_runner") as Node
 		if use_vfx and sr != null and sr.has_method(&"play_pooled_slash_vfx"):
 			var vfx_style: String = str(_anim_step_cfg.get("vfx_style", "slash_arc"))
@@ -400,13 +403,14 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 
 		var hit_any: bool = false
 		if use_melee and sr != null and sr.has_method(&"execute_basic_melee_hitbox"):
-			var base_melee_dmg: float = (weapon_data.base_damage if weapon_data else 31.0) * _get_level_dmg_scale() * 0.65
+			var melee_ratio: float = float(_anim_step_cfg.get("melee_dmg_scale", 0.65 if spawn_bolt else 1.0))
+			var base_melee_dmg: float = (weapon_data.base_damage if weapon_data else 31.0) * _get_level_dmg_scale() * melee_ratio
 			var hits: int = int(sr.call(&"execute_basic_melee_hitbox", _anim_step_cfg, _anim_cast_dir, base_melee_dmg))
 			hit_any = hits > 0
 
-		if spawn_bolt:
+		if spawn_bolt and _anim_data.stagger_shot_frames.is_empty():
 			var extra_cnt: int = _anim_data.burst_extra_projectiles if _anim_is_burst_shot else 0
-			_spawn_weapon_projectiles(_anim_cast_dir, dmg_mult, bolt_scale, extra_cnt)
+			_spawn_weapon_projectiles(_anim_cast_dir, dmg_mult, bolt_scale, extra_cnt, _anim_data.split_projectiles_count)
 
 		var shake_val: float = float(_anim_step_cfg.get("shake", 0.08)) * (1.35 if _anim_is_burst_shot else 1.0)
 		if shake_val > 0.0:
@@ -417,6 +421,18 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		var stop_sec: float = float(_anim_step_cfg.get("hit_stop_sec", 0.0))
 		if stop_sec > 0.0 and (hit_any or _anim_is_sheath_draw or _anim_step_idx == 1):
 			_anim_hit_stop_timer = maxf(_anim_hit_stop_timer, stop_sec)
+
+	# Staggered projectile release (e.g. Astral Grimoire fires star #1 on f1, star #2 60ms later on f2)
+	if _anim_data.stagger_shot_frames.size() > 0:
+		for s_idx in _anim_data.stagger_shot_frames.size():
+			if _anim_data.stagger_shot_frames[s_idx] == f_idx:
+				last_attack_hit_frame = f_idx
+				var dmg_mult_s: float = float(_anim_step_cfg.get("damage_mult", 1.0))
+				var bolt_scale_s: float = float(_anim_step_cfg.get("bolt_scale_mult", 1.0))
+				_spawn_staggered_single_projectile(_anim_cast_dir, s_idx, _anim_data.stagger_shot_frames.size(), dmg_mult_s, bolt_scale_s)
+				if player.has_method(&"pulse_skill_muzzle_flash"):
+					player.call(&"pulse_skill_muzzle_flash", 0.10)
+				break
 
 
 func _tick_body_anim(delta: float) -> void:
@@ -557,7 +573,59 @@ func fire_basic_ofuda() -> void:
 	trigger_basic_attack()
 
 
-func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bolt_scale_mult: float = 1.0, extra_count: int = 0) -> void:
+func _spawn_staggered_single_projectile(aim_dir: Vector3, wave_idx: int, total_waves: int, step_dmg_mult: float = 1.0, bolt_scale_mult: float = 1.0) -> void:
+	# Preserves EXACT total projectile count & damage of weapon (e.g. Astral Grimoire Lv.1 = 2 stars total: 1 on f1, 1 on f2 +60ms)
+	var total_count: int = 1
+	var pierce: int = 1
+	var dmg_scale: float = _get_level_dmg_scale()
+	match level:
+		1:
+			total_count = 1; pierce = 1
+		2:
+			total_count = 2; pierce = 1
+		3:
+			total_count = 2; pierce = 2
+		4:
+			total_count = 3; pierce = 2
+		_:
+			total_count = 4; pierce = 3
+	var weapon_id: StringName = weapon_data.id if weapon_data != null else &"astral_grimoire"
+	if weapon_id == &"astral_grimoire":
+		total_count += 1
+	var waves: int = maxi(1, total_waves)
+	# Distribute total_count evenly across staggered waves (e.g. 2 -> [1, 1]; 3 -> [2, 1])
+	var wave_count: int = total_count / waves + (1 if wave_idx < (total_count % waves) else 0)
+	if wave_count <= 0:
+		return
+	if wave_idx == 0:
+		last_attack_projectile_count = 0
+	last_attack_projectile_count += wave_count
+
+	var base_dmg: float = (weapon_data.base_damage if weapon_data else 16.0) * dmg_scale * step_dmg_mult
+	var speed: float = _get_bullet_speed(weapon_id)
+	var dmg_mult: float = float(player.call(&"get_damage_multiplier"))
+	var crit_chance: float = float(player.call(&"get_crit_chance"))
+	var crit_mult: float = float(player.call(&"get_crit_multiplier"))
+	var spawn_origin: Vector3 = player.global_position + Vector3(0.0, 0.72, 0.0) + aim_dir * 0.65
+	if player.has_method(&"get_muzzle_world_position"):
+		spawn_origin = player.call(&"get_muzzle_world_position")
+
+	var wave_offset_ang: float = deg_to_rad(-4.5 if (wave_idx % 2 == 0) else 4.5)
+	var spread_step: float = deg_to_rad(8.0)
+	var start_angle: float = wave_offset_ang - spread_step * float(wave_count - 1) * 0.5
+	for i in wave_count:
+		var angle: float = start_angle + spread_step * float(i)
+		var dir: Vector3 = aim_dir.rotated(Vector3.UP, angle)
+		var bolt := PoolManager.acquire(BOLT_SCENE, projectile_parent) as Node3D
+		if bolt == null:
+			continue
+		var is_crit: bool = randf() < crit_chance
+		var dmg: float = base_dmg * dmg_mult * (crit_mult if is_crit else 1.0)
+		bolt.global_position = spawn_origin + dir * 0.12
+		bolt.call(&"launch", dir, speed, dmg, is_crit, pierce, weapon_id, bolt_scale_mult)
+
+
+func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bolt_scale_mult: float = 1.0, extra_count: int = 0, split_count: int = 0) -> void:
 	var count: int = 1
 	var pierce: int = 1
 	var dmg_scale: float = _get_level_dmg_scale()
@@ -579,7 +647,12 @@ func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bol
 			pierce = 3
 	count += maxi(0, extra_count)
 
-	var base_dmg: float = (weapon_data.base_damage if weapon_data else 19.0) * dmg_scale * step_dmg_mult
+	var split_div: float = 1.0
+	if split_count > 1:
+		count *= split_count
+		split_div = float(split_count)
+
+	var base_dmg: float = ((weapon_data.base_damage if weapon_data else 19.0) * dmg_scale * step_dmg_mult) / split_div
 	var weapon_id: StringName = weapon_data.id if weapon_data != null else &"ofuda_barrage"
 	# Balance of all other weapons intentionally preserved
 	if weapon_id == &"royal_sword" or weapon_id == &"katana_iaido":
@@ -592,7 +665,7 @@ func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bol
 	var crit_chance: float = float(player.call(&"get_crit_chance"))
 	var crit_mult: float = float(player.call(&"get_crit_multiplier"))
 
-	var spread_step: float = deg_to_rad(14.0 if weapon_id == &"royal_sword" else (11.0 if weapon_id == &"katana_iaido" else (7.0 if weapon_id == &"ofuda_barrage" else 10.0)))
+	var spread_step: float = deg_to_rad(14.0 if weapon_id == &"royal_sword" else (11.0 if weapon_id == &"katana_iaido" else (16.0 if weapon_id == &"spirit_lanterns" else (7.0 if weapon_id == &"ofuda_barrage" else 10.0))))
 	var start_angle: float = -spread_step * float(count - 1) * 0.5
 
 	var spawn_origin: Vector3 = player.global_position + Vector3(0.0, 0.72, 0.0) + aim_dir * 0.65

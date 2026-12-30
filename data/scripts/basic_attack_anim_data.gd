@@ -39,6 +39,8 @@ extends Resource
 @export var burst_reset_idle_sec: float = 1.8
 @export var burst_extra_projectiles: int = 1
 @export var burst_hit_weapon_frame: int = -1
+@export var stagger_shot_frames: PackedInt32Array = PackedInt32Array()
+@export var split_projectiles_count: int = 0
 ## Each Dictionary step defines:
 ##   start_frame, end_frame, hit_frame, damage_mult, step_in_dist, step_in_dur,
 ##   move_speed_mult, hit_stop_sec, shake, vfx_style, vfx_scale, vfx_color,

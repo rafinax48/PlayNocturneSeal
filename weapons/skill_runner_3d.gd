@@ -45,6 +45,8 @@ var _mesh_slash_arc: ArrayMesh
 var _mesh_whirl_ring: ArrayMesh
 var _mesh_parry_flash: ArrayMesh
 var _mesh_ground_fissure: ArrayMesh
+var _mesh_eclipse_arc: ArrayMesh
+var _mesh_lantern_glow: ArrayMesh
 var _slash_timer: float = 0.0
 var _slash_duration: float = 0.22
 var _slash_style: String = "slash_arc"
@@ -530,6 +532,8 @@ func _setup_vfx_pools() -> void:
 		_mesh_whirl_ring = _build_whirl_petals_mesh(1.10, 2.85, 26)
 		_mesh_parry_flash = _build_parry_flash_mesh(1.35)
 		_mesh_ground_fissure = _build_ground_fissure_mesh(3.4)
+		_mesh_eclipse_arc = _build_eclipse_arc_mesh(1.05, 3.10, deg_to_rad(-110.0), deg_to_rad(110.0), 24)
+		_mesh_lantern_glow = _build_lantern_glow_mesh(1.15)
 
 		_slash_vfx = MeshInstance3D.new()
 		_slash_vfx.name = "SkillSlashVFX"
@@ -737,6 +741,15 @@ func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: flo
 		if shape == "circle":
 			var rad: float = float(ev.get("melee_radius", ev.get("radius", 2.8))) + e_rad
 			is_hit = rel.length_squared() <= rad * rad
+		elif shape == "sector":
+			var rad_s: float = float(ev.get("melee_radius", ev.get("radius", 3.1))) + e_rad
+			var half_arc: float = deg_to_rad(float(ev.get("melee_arc_deg", 220.0)) * 0.5)
+			if rel.length_squared() <= rad_s * rad_s:
+				if rel.length_squared() <= 0.16:
+					is_hit = true
+				else:
+					var ang_diff: float = absf(fwd.angle_to(rel.normalized()))
+					is_hit = ang_diff <= half_arc
 		else:
 			var half_len: float = float(ev.get("melee_length", ev.get("length", 2.8))) * 0.5 + e_rad
 			var half_w: float = float(ev.get("melee_width", ev.get("width", 2.1))) * 0.5 + e_rad
@@ -791,12 +804,78 @@ func _build_ground_fissure_mesh(length: float) -> ArrayMesh:
 	return st.commit()
 
 
+func _build_eclipse_arc_mesh(inner_r: float, outer_r: float, start_a: float, end_a: float, segs: int) -> ArrayMesh:
+	# Single 1-DC 220-deg persistent crimson-violet scythe sweep arc + blood-moon ember wisps (+0 extra DC!)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in segs:
+		var t0: float = float(i) / float(segs)
+		var t1: float = float(i + 1) / float(segs)
+		var a0: float = lerpf(start_a, end_a, t0)
+		var a1: float = lerpf(start_a, end_a, t1)
+		var taper0: float = sin(t0 * PI)
+		var taper1: float = sin(t1 * PI)
+		var r_in0: float = lerpf(outer_r * 0.90, inner_r, taper0)
+		var r_in1: float = lerpf(outer_r * 0.90, inner_r, taper1)
+		var p0_in := Vector3(sin(a0) * r_in0, -0.02, cos(a0) * r_in0)
+		var p0_out := Vector3(sin(a0) * outer_r, 0.05, cos(a0) * outer_r)
+		var p1_in := Vector3(sin(a1) * r_in1, -0.02, cos(a1) * r_in1)
+		var p1_out := Vector3(sin(a1) * outer_r, 0.05, cos(a1) * outer_r)
+		var c0_in := Color(0.54, 0.16, 0.78, 0.14 * taper0)
+		var c0_out := Color(0.98, 0.24, 0.48, 0.96 * taper0)
+		var c1_in := Color(0.54, 0.16, 0.78, 0.14 * taper1)
+		var c1_out := Color(0.98, 0.24, 0.48, 0.96 * taper1)
+		st.set_color(c0_in); st.add_vertex(p0_in)
+		st.set_color(c0_out); st.add_vertex(p0_out)
+		st.set_color(c1_out); st.add_vertex(p1_out)
+		st.set_color(c0_in); st.add_vertex(p0_in)
+		st.set_color(c1_out); st.add_vertex(p1_out)
+		st.set_color(c1_in); st.add_vertex(p1_in)
+	# 12 blood-violet ember shards floating along outer sweep arc
+	for k in 12:
+		var tk: float = (float(k) + 0.5) / 12.0
+		var ak: float = lerpf(start_a, end_a, tk)
+		var rk: float = lerpf(inner_r * 1.15, outer_r * 1.06, float((k * 3) % 5) / 4.0)
+		var cx: float = sin(ak) * rk
+		var cz: float = cos(ak) * rk
+		var py: float = 0.08 + float(k % 4) * 0.07
+		var ec := Color(0.98, 0.36, 0.62, 0.92) if (k % 2 == 0) else Color(0.68, 0.32, 0.96, 0.90)
+		st.set_color(ec); st.add_vertex(Vector3(cx - 0.14, py, cz))
+		st.set_color(ec); st.add_vertex(Vector3(cx + 0.14, py + 0.06, cz + 0.10))
+		st.set_color(ec); st.add_vertex(Vector3(cx, py - 0.06, cz - 0.12))
+	return st.commit()
+
+
+func _build_lantern_glow_mesh(radius: float) -> ArrayMesh:
+	# Single 1-DC teal-cyan lantern spirit aura ring + 6 floating spark pips
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs: int = 16
+	for i in segs:
+		var a0: float = (float(i) / float(segs)) * TAU
+		var a1: float = (float(i + 1) / float(segs)) * TAU
+		var r_in: float = radius * 0.52
+		var p0_in := Vector3(sin(a0) * r_in, 0.0, cos(a0) * r_in)
+		var p0_out := Vector3(sin(a0) * radius, 0.02, cos(a0) * radius)
+		var p1_in := Vector3(sin(a1) * r_in, 0.0, cos(a1) * r_in)
+		var p1_out := Vector3(sin(a1) * radius, 0.02, cos(a1) * radius)
+		var c_in := Color(0.84, 1.0, 1.0, 0.72)
+		var c_out := Color(0.24, 0.76, 1.0, 0.14)
+		st.set_color(c_in); st.add_vertex(p0_in)
+		st.set_color(c_out); st.add_vertex(p0_out)
+		st.set_color(c_out); st.add_vertex(p1_out)
+		st.set_color(c_in); st.add_vertex(p0_in)
+		st.set_color(c_out); st.add_vertex(p1_out)
+		st.set_color(c_in); st.add_vertex(p1_in)
+	return st.commit()
+
+
 func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 0.92, 1.0, 1.0)) -> void:
 	if _slash_vfx == null or not is_instance_valid(_slash_vfx) or player == null:
 		return
 	_slash_style = style
 	_slash_base_scale = maxf(0.4, sc)
-	_slash_duration = 0.26 if style == "whirl_ring" else (0.16 if style == "parry_flash" else (0.28 if style == "ground_fissure" else 0.22))
+	_slash_duration = 0.26 if style == "whirl_ring" else (0.16 if style == "parry_flash" else (0.28 if style == "ground_fissure" else (0.38 if style == "eclipse_arc" else (0.24 if style == "lantern_glow" else 0.22))))
 	_slash_timer = _slash_duration
 	if style == "whirl_ring":
 		_slash_vfx.mesh = _mesh_whirl_ring
@@ -804,9 +883,13 @@ func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 
 		_slash_vfx.mesh = _mesh_parry_flash
 	elif style == "ground_fissure":
 		_slash_vfx.mesh = _mesh_ground_fissure
+	elif style == "eclipse_arc":
+		_slash_vfx.mesh = _mesh_eclipse_arc
+	elif style == "lantern_glow":
+		_slash_vfx.mesh = _mesh_lantern_glow
 	else:
 		_slash_vfx.mesh = _mesh_slash_arc
-	_slash_vfx.global_position = player.global_position + Vector3(0.0, 0.06 if style == "ground_fissure" else 0.78, 0.0)
+	_slash_vfx.global_position = player.global_position + Vector3(_cast_dir.x * (0.65 if style == "lantern_glow" else 0.0), 0.06 if style == "ground_fissure" else 0.78, _cast_dir.z * (0.65 if style == "lantern_glow" else 0.0))
 	var yaw: float = atan2(_cast_dir.x, _cast_dir.z)
 	_slash_vfx.rotation = Vector3(0.0, 0.0 if style == "parry_flash" else yaw, 0.0)
 	if _slash_mat != null:
@@ -842,6 +925,14 @@ func _update_vfx(delta: float) -> void:
 		elif _slash_style == "ground_fissure":
 			var sc_g: float = _slash_base_scale * (0.82 + progress * 0.40)
 			_slash_vfx.scale = Vector3(sc_g, 1.0 + progress * 0.45, sc_g)
+		elif _slash_style == "eclipse_arc":
+			# Lingers briefly in mid-air as a crimson-violet crescent trace, expanding gently then dissolving
+			var sc_e: float = _slash_base_scale * (0.94 + progress * 0.24)
+			_slash_vfx.scale = Vector3(sc_e, 1.0, sc_e)
+			_slash_vfx.rotation.y += delta * 1.15
+		elif _slash_style == "lantern_glow":
+			var sc_l: float = _slash_base_scale * (0.80 + progress * 0.55)
+			_slash_vfx.scale = Vector3(sc_l, sc_l, sc_l)
 		else:
 			var sc_a: float = _slash_base_scale * (0.85 + progress * 0.42)
 			_slash_vfx.scale = Vector3(sc_a, 1.0, sc_a)

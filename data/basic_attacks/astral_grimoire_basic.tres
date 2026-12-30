@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="BasicAttackAnimData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/basic_attack_anim_data.gd" id="1_ba"]
+
+[resource]
+script = ExtResource("1_ba")
+weapon_id = &"astral_grimoire"
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_basic_book_cast"
+grid_cols = 6
+grid_rows = 1
+frame_count = 6
+omni_directional_sheet = false
+frame_durations = PackedFloat32Array(0.045, 0.060, 0.065, 0.065, 0.060, 0.055)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_grimoire.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(24.0, 28.0)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 3, 4, 5)
+sheath_draw_weapon_frame_map = PackedInt32Array()
+weapon_anchors_male = Array[Vector3]([])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-8.0, 12.0, 20.0, 10.0, 2.0, 0.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(-8.0, 12.0, 20.0, 10.0, 2.0, 0.0)
+sheath_draw_rot_deg_offsets = PackedFloat32Array()
+sheath_draw_rot_deg_offsets_left = PackedFloat32Array()
+move_speed_mult = 0.85
+combo_window_sec = 0.0
+has_sheath_draw = false
+sheath_idle_threshold_sec = 1.5
+burst_every_n_shots = 0
+burst_reset_idle_sec = 1.8
+burst_extra_projectiles = 0
+burst_hit_weapon_frame = -1
+stagger_shot_frames = PackedInt32Array(1, 2)
+split_projectiles_count = 0
+steps = Array[Dictionary]([{
+"bolt_scale_mult": 1.0,
+"damage_mult": 1.0,
+"end_frame": 5,
+"hit_frame": 1,
+"hit_stop_sec": 0.0,
+"move_speed_mult": 0.85,
+"shake": 0.05,
+"spawn_bolt": true,
+"start_frame": 0,
+"step_in_dist": 0.0,
+"step_in_dur": 0.05,
+"use_melee": false,
+"use_vfx": false
+}])
+sheath_draw_step_override = {}

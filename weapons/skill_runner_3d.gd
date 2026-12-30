@@ -710,7 +710,7 @@ func play_pooled_slash_vfx(style: String, sc: float, tint_col: Color, dir: Vecto
 	_trigger_slash_vfx(style, sc, tint_col)
 
 
-func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: float) -> int:
+func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: float, exclude_ids: Dictionary = {}) -> int:
 	if player == null:
 		return 0
 	var shape: String = str(ev.get("melee_shape", ev.get("shape", "box")))
@@ -734,6 +734,9 @@ func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: flo
 			continue
 		var enemy := node as Node3D
 		if not enemy.visible:
+			continue
+		var eid: int = enemy.get_instance_id()
+		if exclude_ids.has(eid):
 			continue
 		var rel := Vector2(enemy.global_position.x - origin.x, enemy.global_position.z - origin.z)
 		var e_rad: float = float(enemy.get(&"hit_radius")) if enemy.get(&"hit_radius") != null else 0.55
@@ -759,6 +762,7 @@ func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: flo
 			is_hit = absf(local_fwd) <= half_len and local_side <= half_w
 
 		if is_hit:
+			exclude_ids[eid] = true
 			var is_crit: bool = randf() < crit_chance
 			var final_dmg: float = base_dmg * dmg_mult_ev * p_dmg_mult * (crit_mult if is_crit else 1.0)
 			var push_v := Vector3(fwd.x, 0.0, fwd.y) * knock_spd

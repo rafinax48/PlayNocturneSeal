@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_ba")
 weapon_id = &"spirit_lanterns"
-supported_mcs = PackedStringArray("male")
+supported_mcs = PackedStringArray("male", "female")
+require_pose_sheet_for_female = true
 pose_id = &"pose_basic_staff_swing"
 grid_cols = 6
 grid_rows = 1
@@ -13,7 +14,7 @@ frame_count = 6
 omni_directional_sheet = false
 frame_durations = PackedFloat32Array(0.055, 0.065, 0.065, 0.070, 0.065, 0.060)
 skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_lantern.png"
-skill_weapon_sheet_female = ""
+skill_weapon_sheet_female = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_lantern.png"
 skill_weapon_grip_px = Vector2(20.0, 26.0)
 weapon_frame_map = PackedInt32Array(0, 1, 2, 3, 4, 5)
 sheath_draw_weapon_frame_map = PackedInt32Array()

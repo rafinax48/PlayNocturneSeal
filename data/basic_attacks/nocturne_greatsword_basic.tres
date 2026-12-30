@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="BasicAttackAnimData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/basic_attack_anim_data.gd" id="1_ba"]
+
+[resource]
+script = ExtResource("1_ba")
+weapon_id = &"royal_sword"
+supported_mcs = PackedStringArray("male", "female")
+require_pose_sheet_for_female = true
+pose_id = &"pose_basic_heavy_cleave"
+grid_cols = 8
+grid_rows = 1
+frame_count = 8
+omni_directional_sheet = false
+frame_durations = PackedFloat32Array(0.065, 0.080, 0.095, 0.075, 0.085, 0.085, 0.080, 0.075)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_greatsword.png"
+skill_weapon_sheet_female = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_greatsword.png"
+skill_weapon_grip_px = Vector2(14.0, 24.0)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 0)
+sheath_draw_weapon_frame_map = PackedInt32Array()
+weapon_anchors_male = Array[Vector3]([Vector3(42.0, 34.0, 0.045), Vector3(22.0, 23.0, 0.045), Vector3(34.0, 8.0, 0.045), Vector3(47.0, 34.0, 0.045), Vector3(48.0, 37.0, 0.045), Vector3(38.0, 38.0, 0.045), Vector3(25.0, 32.0, 0.045), Vector3(42.0, 34.0, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(20.0, 35.0, 0.045), Vector3(20.0, 22.0, 0.045), Vector3(31.0, 8.0, 0.045), Vector3(15.0, 35.0, 0.045), Vector3(15.0, 38.0, 0.045), Vector3(24.0, 39.0, 0.045), Vector3(38.0, 34.0, 0.045), Vector3(20.0, 35.0, 0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-28.0, 118.0, 155.0, -18.0, -46.0, -56.0, -32.0, -28.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(-28.0, 118.0, 155.0, -18.0, -46.0, -56.0, -32.0, -28.0)
+sheath_draw_rot_deg_offsets = PackedFloat32Array()
+sheath_draw_rot_deg_offsets_left = PackedFloat32Array()
+move_speed_mult = 0.25
+combo_window_sec = 0.0
+has_sheath_draw = false
+sheath_idle_threshold_sec = 1.5
+burst_every_n_shots = 0
+burst_reset_idle_sec = 1.8
+burst_extra_projectiles = 0
+burst_hit_weapon_frame = -1
+stagger_shot_frames = PackedInt32Array()
+split_projectiles_count = 0
+steps = Array[Dictionary]([{
+"bolt_scale_mult": 1.0,
+"damage_mult": 1.0,
+"end_frame": 7,
+"hit_end_frame": 4,
+"hit_frame": 3,
+"hit_stop_sec": 0.055,
+"melee_dmg_scale": 1.0,
+"melee_knockback": 12.5,
+"melee_length": 3.2,
+"melee_offset": 1.6,
+"melee_shape": "box",
+"melee_width": 2.2,
+"move_speed_mult": 0.25,
+"shake": 0.16,
+"spawn_bolt": false,
+"start_frame": 0,
+"step_in_dist": 0.55,
+"step_in_dur": 0.11,
+"use_melee": true,
+"use_vfx": true,
+"vfx_color": Color(1.0, 0.86, 0.38, 0.96),
+"vfx_scale": 1.0,
+"vfx_style": "ground_fissure"
+}])
+sheath_draw_step_override = {}

@@ -6,6 +6,7 @@ const SPEED_SCALE := 0.035
 const WEAPON_BASIC_ANIMS := {
 	&"katana_iaido": "res://data/basic_attacks/katana_iaido_basic.tres",
 	&"ofuda_barrage": "res://data/basic_attacks/ofuda_barrage_basic.tres",
+	&"royal_sword": "res://data/basic_attacks/nocturne_greatsword_basic.tres",
 	&"eclipse_slash": "res://data/basic_attacks/eclipse_slash_basic.tres",
 	&"spirit_lanterns": "res://data/basic_attacks/spirit_lanterns_basic.tres",
 	&"astral_grimoire": "res://data/basic_attacks/astral_grimoire_basic.tres",
@@ -68,6 +69,7 @@ var _anim_using_pose: bool = false
 var _anim_step_in_timer: float = 0.0
 var _anim_step_in_vel: Vector3 = Vector3.ZERO
 var _anim_move_mult: float = 1.0
+var _anim_melee_hit_ids: Dictionary = {}
 
 var _next_combo_step: int = 0
 var _combo_window_timer: float = 0.0
@@ -125,6 +127,14 @@ func _load_anim_data_for_weapon(wpn: WeaponData) -> void:
 	var is_male: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
 	if not loaded.is_available_for_mc(is_male):
 		return
+	# Safe Grace gate: NEVER activate battle_v2 basic attack for Grace until her dedicated mc_cewe_<pose_id>.png exists!
+	if (not is_male) and loaded.require_pose_sheet_for_female:
+		if loaded.pose_id == &"":
+			return
+		var f_r_path := "res://assets/sprites/characters/battle_v2/mc_cewe_%s.png" % String(loaded.pose_id)
+		var f_r_alt := "res://assets/sprites/characters/battle_v2/mc_cewe_%s_right.png" % String(loaded.pose_id)
+		if (not ResourceLoader.exists(f_r_path)) and (not ResourceLoader.exists(f_r_alt)):
+			return
 	_anim_data = loaded
 	if loaded.pose_id != &"" and player.has_method(&"ensure_pose_loaded"):
 		player.call(
@@ -293,6 +303,7 @@ func _start_body_anim_attack(force_sheath_draw: bool) -> void:
 	_anim_hit_stop_timer = 0.0
 	_anim_step_in_timer = 0.0
 	_anim_step_in_vel = Vector3.ZERO
+	_anim_melee_hit_ids.clear()
 	_anim_move_mult = float(_anim_step_cfg.get("move_speed_mult", _anim_data.move_speed_mult))
 
 	# Resolve custom battle_v2 pose sheet (dedicated R & L)
@@ -405,7 +416,7 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		if use_melee and sr != null and sr.has_method(&"execute_basic_melee_hitbox"):
 			var melee_ratio: float = float(_anim_step_cfg.get("melee_dmg_scale", 0.65 if spawn_bolt else 1.0))
 			var base_melee_dmg: float = (weapon_data.base_damage if weapon_data else 31.0) * _get_level_dmg_scale() * melee_ratio
-			var hits: int = int(sr.call(&"execute_basic_melee_hitbox", _anim_step_cfg, _anim_cast_dir, base_melee_dmg))
+			var hits: int = int(sr.call(&"execute_basic_melee_hitbox", _anim_step_cfg, _anim_cast_dir, base_melee_dmg, _anim_melee_hit_ids))
 			hit_any = hits > 0
 
 		if spawn_bolt and _anim_data.stagger_shot_frames.is_empty():
@@ -421,6 +432,20 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		var stop_sec: float = float(_anim_step_cfg.get("hit_stop_sec", 0.0))
 		if stop_sec > 0.0 and (hit_any or _anim_is_sheath_draw or _anim_step_idx == 1):
 			_anim_hit_stop_timer = maxf(_anim_hit_stop_timer, stop_sec)
+	else:
+		# Multi-frame active melee window (e.g. Greatsword f3-f4 cleave) with per-attack enemy deduplication
+		var hit_end_f: int = int(_anim_step_cfg.get("hit_end_frame", hit_f))
+		if f_idx > hit_f and f_idx <= hit_end_f and bool(_anim_step_cfg.get("use_melee", false)):
+			var sr2: Node = player.get(&"skill_runner") as Node
+			if sr2 != null and sr2.has_method(&"execute_basic_melee_hitbox"):
+				var spawn_bolt2: bool = bool(_anim_step_cfg.get("spawn_bolt", true))
+				var melee_ratio2: float = float(_anim_step_cfg.get("melee_dmg_scale", 0.65 if spawn_bolt2 else 1.0))
+				var base_melee_dmg2: float = (weapon_data.base_damage if weapon_data else 31.0) * _get_level_dmg_scale() * melee_ratio2
+				var hits2: int = int(sr2.call(&"execute_basic_melee_hitbox", _anim_step_cfg, _anim_cast_dir, base_melee_dmg2, _anim_melee_hit_ids))
+				if hits2 > 0:
+					var stop_sec2: float = float(_anim_step_cfg.get("hit_stop_sec", 0.0))
+					if stop_sec2 > 0.0:
+						_anim_hit_stop_timer = maxf(_anim_hit_stop_timer, stop_sec2)
 
 	# Staggered projectile release (e.g. Astral Grimoire fires star #1 on f1, star #2 60ms later on f2)
 	if _anim_data.stagger_shot_frames.size() > 0:

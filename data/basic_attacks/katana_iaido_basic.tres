@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_ba")
 weapon_id = &"katana_iaido"
-supported_mcs = PackedStringArray("male")
+supported_mcs = PackedStringArray("male", "female")
+require_pose_sheet_for_female = true
 pose_id = &"pose_basic_katana_combo"
 grid_cols = 8
 grid_rows = 1
@@ -13,7 +14,7 @@ frame_count = 8
 omni_directional_sheet = false
 frame_durations = PackedFloat32Array(0.055, 0.055, 0.075, 0.075, 0.055, 0.055, 0.075, 0.075)
 skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana.png"
-skill_weapon_sheet_female = ""
+skill_weapon_sheet_female = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana.png"
 skill_weapon_grip_px = Vector2(20.0, 26.0)
 weapon_frame_map = PackedInt32Array(5, 6, 8, 5, 5, 7, 9, 5)
 sheath_draw_weapon_frame_map = PackedInt32Array(2, 6, 7, 8, 5, 7, 9, 5)

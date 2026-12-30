@@ -6,6 +6,7 @@ extends Resource
 
 @export var weapon_id: StringName = &""
 @export var supported_mcs: PackedStringArray = PackedStringArray(["male"])
+@export var require_pose_sheet_for_female: bool = true
 
 @export_group("Body Pose Sheet (battle_v2)")
 @export var pose_id: StringName = &""

@@ -70,6 +70,9 @@ var _skill_wpn_rot_rad: float = 0.0
 var _skill_custom_anchor: Vector3 = Vector3.ZERO
 var _skill_has_custom_anchor: bool = false
 var _skill_using_dedicated_wpn: bool = false
+var _basic_body_override_active: bool = false
+var _basic_move_speed_mult: float = 1.0
+var _basic_step_vel: Vector3 = Vector3.ZERO
 var _active_weapon_pivot_px: Vector2 = GUN_SHOULDER_PX
 var _saved_normal_wpn_frames: SpriteFrames = null
 var _saved_normal_wpn_w: float = 44.0
@@ -580,7 +583,7 @@ func _resolve_anchor_key() -> StringName:
 
 func _get_right_shoulder_local_pos() -> Vector3:
 	var px_anchor: Vector3
-	if _skill_override_active and _skill_has_custom_anchor:
+	if (_skill_override_active or _basic_body_override_active) and _skill_has_custom_anchor:
 		px_anchor = _skill_custom_anchor
 	else:
 		var table: Dictionary = GUN_ANCHOR_PX_MALE if _is_male_mc else GUN_ANCHOR_PX_FEMALE
@@ -614,8 +617,9 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 	var aim_ang: float = atan2(aim_sy, aim_sx)
 
 	# Hysteresis on left/right flip prevents jitter when aiming nearly straight up/down.
-	# During active skill, preserve the skill's per-frame facing (needed for 360° spin).
-	if not _skill_override_active:
+	# During active skill or body-animated basic attack, preserve per-frame facing.
+	var body_pose_locked: bool = _skill_override_active or _basic_body_override_active
+	if not body_pose_locked:
 		if _aiming_left:
 			if aim_sx > 0.08:
 				_aiming_left = false
@@ -650,12 +654,12 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 	var drop_rad: float = deg_to_rad(drop_deg)
 	var rest_ang: float = (PI + drop_rad) if _aiming_left else -drop_rad
 	var base_ang: float
-	if _skill_override_active and _skill_using_dedicated_wpn:
+	if body_pose_locked and _skill_using_dedicated_wpn:
 		base_ang = PI if _aiming_left else 0.0
 	else:
 		base_ang = lerp_angle(aim_ang, rest_ang, _rest_blend)
-	var skill_rot: float = (_skill_wpn_rot_rad * (-1.0 if _aiming_left else 1.0)) if _skill_override_active else 0.0
-	var pitch_term: float = 0.0 if (_skill_override_active and _skill_using_dedicated_wpn) else stride_pitch
+	var skill_rot: float = (_skill_wpn_rot_rad * (-1.0 if _aiming_left else 1.0)) if body_pose_locked else 0.0
+	var pitch_term: float = 0.0 if (body_pose_locked and _skill_using_dedicated_wpn) else stride_pitch
 	_gun_arm_pivot.rotation = Vector3(0.0, 0.0, base_ang + pitch_term + recoil_ang + skill_rot)
 
 
@@ -768,6 +772,80 @@ func end_skill_override() -> void:
 		_gun_arm_sprite.play(&"ready")
 
 
+func begin_basic_attack_override(lock_aim_dir: Vector3, wpn_path: String = "", grip_px: Vector2 = GUN_SHOULDER_PX, move_mult: float = 0.55) -> void:
+	if _skill_override_active:
+		return
+	_basic_body_override_active = true
+	_basic_move_speed_mult = clampf(move_mult, 0.0, 1.0)
+	_basic_step_vel = Vector3.ZERO
+	_skill_wpn_rot_rad = 0.0
+	_skill_has_custom_anchor = false
+	_active_weapon_pivot_px = GUN_SHOULDER_PX
+	_rest_blend = 0.0
+	_combat_hold_timer = 0.65
+	if lock_aim_dir.length_squared() > 0.001:
+		aim_direction = Vector3(lock_aim_dir.x, 0.0, lock_aim_dir.z).normalized()
+		_aim_yaw = atan2(aim_direction.x, aim_direction.z)
+		_aiming_left = aim_direction.x < -0.05
+		_facing = &"left" if _aiming_left else &"right"
+
+	if wpn_path != "" and _gun_arm_sprite != null:
+		var built: Dictionary
+		if _skill_wpn_frames_cache.has(wpn_path):
+			built = _skill_wpn_frames_cache[wpn_path] as Dictionary
+		else:
+			built = _build_weapon_frames_from_path(wpn_path, _current_weapon_id)
+			if not built.is_empty():
+				_skill_wpn_frames_cache[wpn_path] = built
+		if not built.is_empty():
+			if not _skill_using_dedicated_wpn:
+				_saved_normal_wpn_frames = _gun_arm_sprite.sprite_frames
+				_saved_normal_wpn_w = _gun_arm_frame_w
+				_saved_normal_wpn_h = _gun_arm_frame_h
+				_saved_normal_wpn_total = _gun_arm_total_frames
+			_gun_arm_sprite.sprite_frames = built["sf"] as SpriteFrames
+			_gun_arm_frame_w = float(built["fw"])
+			_gun_arm_frame_h = float(built["fh"])
+			_gun_arm_total_frames = int(built["total"])
+			_active_weapon_pivot_px = grip_px
+			_skill_using_dedicated_wpn = true
+
+
+func apply_basic_attack_frame(body_anim: StringName, body_frame: int, flip_body_h: bool, wpn_raw_frame: int, custom_anchor: Vector3, has_anchor: bool, wpn_rot_deg: float, facing_override: StringName) -> void:
+	if _skill_override_active:
+		return
+	apply_skill_frame(body_anim, body_frame, flip_body_h, wpn_raw_frame, custom_anchor, has_anchor, wpn_rot_deg, facing_override)
+
+
+func set_basic_attack_motion(move_mult: float, step_vel: Vector3) -> void:
+	_basic_move_speed_mult = clampf(move_mult, 0.0, 1.0)
+	_basic_step_vel = Vector3(step_vel.x, 0.0, step_vel.z)
+
+
+func end_basic_attack_override() -> void:
+	_basic_body_override_active = false
+	_basic_move_speed_mult = 1.0
+	_basic_step_vel = Vector3.ZERO
+	if _skill_override_active:
+		return
+	_skill_wpn_rot_rad = 0.0
+	_skill_has_custom_anchor = false
+	_active_weapon_pivot_px = GUN_SHOULDER_PX
+	if _skill_using_dedicated_wpn and _gun_arm_sprite != null and _saved_normal_wpn_frames != null:
+		_gun_arm_sprite.sprite_frames = _saved_normal_wpn_frames
+		_gun_arm_frame_w = _saved_normal_wpn_w
+		_gun_arm_frame_h = _saved_normal_wpn_h
+		_gun_arm_total_frames = _saved_normal_wpn_total
+	_skill_using_dedicated_wpn = false
+	_saved_normal_wpn_frames = null
+	_combat_hold_timer = 0.45
+	if sprite != null:
+		sprite.flip_h = false
+		_apply_sprite_animation(false, 0.0, _stat_move_speed)
+	if _gun_arm_sprite != null and _gun_arm_sprite.sprite_frames != null and _gun_arm_sprite.sprite_frames.has_animation(&"ready"):
+		_gun_arm_sprite.play(&"ready")
+
+
 func _update_combat_visuals(delta: float) -> void:
 	if _recoil_amount > 0.0:
 		_recoil_amount = maxf(0.0, _recoil_amount - delta * 6.5)
@@ -778,7 +856,7 @@ func _update_combat_visuals(delta: float) -> void:
 
 	var is_walking_anim: bool = sprite != null and String(sprite.animation).begins_with("walk")
 	var is_shooting_anim: bool = _gun_arm_sprite != null and _gun_arm_sprite.animation == &"shoot"
-	var want_rest: bool = (not _skill_override_active) and (not is_walking_anim) and _dash_timer <= 0.0 and _combat_hold_timer <= 0.0 and _recoil_amount <= 0.02 and (not is_shooting_anim)
+	var want_rest: bool = (not _skill_override_active) and (not _basic_body_override_active) and (not is_walking_anim) and _dash_timer <= 0.0 and _combat_hold_timer <= 0.0 and _recoil_amount <= 0.02 and (not is_shooting_anim)
 	var rest_target: float = 1.0 if want_rest else 0.0
 	if delta <= 0.0:
 		_rest_blend = rest_target
@@ -812,6 +890,8 @@ func _handle_dash(delta: float) -> void:
 		return
 
 	if Input.is_action_just_pressed(&"dash") and _dash_cooldown_timer <= 0.0 and _stun_timer <= 0.0:
+		if basic_attack != null and basic_attack.has_method(&"cancel_active_attack"):
+			basic_attack.call(&"cancel_active_attack")
 		var input_dir := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		_dash_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized() if not input_dir.is_zero_approx() else aim_direction
 		_dash_timer = 0.20
@@ -832,14 +912,18 @@ func _handle_movement(delta: float) -> void:
 			global_position.z = north_wall_limit
 		return
 
-	var spd: float = _stat_move_speed * (1.35 if _ward_timer > 0.0 else 1.0)
+	var base_spd: float = _stat_move_speed * (1.35 if _ward_timer > 0.0 else 1.0)
+	var spd: float = base_spd * (_basic_move_speed_mult if _dash_timer <= 0.0 else 1.0)
 	var input_dir := Vector2.ZERO if _stun_timer > 0.0 else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if _dash_timer > 0.0 and _stun_timer <= 0.0:
-		velocity.x = _dash_dir.x * (spd * 2.85)
-		velocity.z = _dash_dir.z * (spd * 2.85)
+		velocity.x = _dash_dir.x * (base_spd * 2.85)
+		velocity.z = _dash_dir.z * (base_spd * 2.85)
+	elif _basic_step_vel.length_squared() > 0.01 and _stun_timer <= 0.0:
+		velocity.x = input_dir.x * spd + _basic_step_vel.x
+		velocity.z = input_dir.y * spd + _basic_step_vel.z
 	else:
-		var accel: float = spd * 11.0
-		var friction: float = spd * 13.0
+		var accel: float = maxf(spd, 1.5) * 11.0
+		var friction: float = maxf(base_spd, 1.5) * 13.0
 		var rate: float = accel if not input_dir.is_zero_approx() else friction
 		velocity.x = move_toward(velocity.x, input_dir.x * spd, rate * delta)
 		velocity.z = move_toward(velocity.z, input_dir.y * spd, rate * delta)
@@ -849,10 +933,11 @@ func _handle_movement(delta: float) -> void:
 	if global_position.z < north_wall_limit:
 		global_position.z = north_wall_limit
 
-	var planar_vel := Vector2(velocity.x, velocity.z)
-	var planar_speed := planar_vel.length()
-	var is_moving := not input_dir.is_zero_approx() or _dash_timer > 0.0 or planar_speed > 0.35
-	_apply_sprite_animation(is_moving, planar_speed, spd, planar_vel)
+	if not _basic_body_override_active:
+		var planar_vel := Vector2(velocity.x, velocity.z)
+		var planar_speed := planar_vel.length()
+		var is_moving := not input_dir.is_zero_approx() or _dash_timer > 0.0 or planar_speed > 0.35
+		_apply_sprite_animation(is_moving, planar_speed, base_spd, planar_vel)
 
 
 func _apply_sprite_animation(is_moving: bool, planar_speed: float, max_spd: float, planar_vel: Vector2 = Vector2.ZERO) -> void:

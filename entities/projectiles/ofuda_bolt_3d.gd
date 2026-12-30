@@ -61,7 +61,7 @@ func on_pool_release() -> void:
 	_hit_ids.clear()
 
 
-func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, weapon_id: StringName = &"ofuda_barrage") -> void:
+func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, weapon_id: StringName = &"ofuda_barrage", scale_mult: float = 1.0) -> void:
 	_ensure_unique_materials()
 	_direction = Vector3(dir.x, 0.0, dir.z).normalized()
 	if _direction.is_zero_approx():
@@ -71,20 +71,33 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 	_is_crit = is_crit
 	_pierce_left = maxi(1, pierce)
 	_lifetime = 0.82 if (weapon_id == &"royal_sword" or weapon_id == &"katana_iaido") else 1.45
-	_hit_radius = 1.05 if weapon_id == &"royal_sword" else (1.02 if weapon_id == &"katana_iaido" else (0.72 if weapon_id == &"astral_grimoire" else 0.65))
+	var sm: float = clampf(scale_mult, 0.5, 2.2)
+	_hit_radius = (1.05 if weapon_id == &"royal_sword" else (1.02 if weapon_id == &"katana_iaido" else (0.72 if weapon_id == &"astral_grimoire" else 0.65))) * (0.85 + 0.15 * sm)
 	_hit_ids.clear()
 	_released = false
 	_spin_time = 0.0
 
 	_apply_weapon_style(weapon_id, is_crit)
 
+	var is_katana_wave: bool = (weapon_id == &"katana_iaido")
+	if bullet_tip != null:
+		bullet_tip.visible = true
+	if bullet_body != null:
+		bullet_body.visible = not is_katana_wave
+	if bullet_casing != null:
+		bullet_casing.visible = not is_katana_wave
+	if aura_trail != null:
+		aura_trail.visible = not is_katana_wave
+	if seal_halo != null:
+		seal_halo.visible = not is_katana_wave
+
 	if visual_pivot != null:
 		visual_pivot.rotation.y = atan2(_direction.x, _direction.z)
-		var sc: float = 1.24 if is_crit else 1.05
+		var sc: float = (1.24 if is_crit else 1.05) * sm
 		if weapon_id == &"royal_sword":
 			visual_pivot.scale = Vector3(sc * 2.15, sc * 0.72, sc * 1.35)
 		elif weapon_id == &"katana_iaido":
-			visual_pivot.scale = Vector3(sc * 2.25, sc * 0.56, sc * 1.45)
+			visual_pivot.scale = Vector3(sc * 2.65, sc * 0.36, sc * 1.45)
 		elif weapon_id == &"astral_grimoire":
 			visual_pivot.scale = Vector3(sc * 1.18, sc * 1.18, sc * 1.12)
 		else:

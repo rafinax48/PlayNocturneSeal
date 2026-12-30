@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BasicAttackAnimData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/basic_attack_anim_data.gd" id="1_ba"]
+
+[resource]
+script = ExtResource("1_ba")
+weapon_id = &"katana_iaido"
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_basic_katana_combo"
+grid_cols = 8
+grid_rows = 1
+frame_count = 8
+omni_directional_sheet = false
+frame_durations = PackedFloat32Array(0.055, 0.055, 0.075, 0.075, 0.055, 0.055, 0.075, 0.075)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(20.0, 26.0)
+weapon_frame_map = PackedInt32Array(5, 6, 8, 5, 5, 7, 9, 5)
+sheath_draw_weapon_frame_map = PackedInt32Array(2, 6, 7, 8, 5, 7, 9, 5)
+weapon_anchors_male = Array[Vector3]([Vector3(28.0, 34.0, 0.045), Vector3(54.0, 23.0, 0.045), Vector3(49.0, 34.0, 0.045), Vector3(28.0, 34.0, 0.045), Vector3(39.0, 31.0, 0.045), Vector3(53.0, 19.0, 0.045), Vector3(20.0, 36.0, 0.045), Vector3(36.0, 35.0, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(34.0, 33.0, -0.045), Vector3(9.0, 24.0, -0.045), Vector3(39.0, 32.0, -0.045), Vector3(16.0, 26.0, -0.045), Vector3(41.0, 29.0, -0.045), Vector3(12.0, 18.0, -0.045), Vector3(15.0, 35.0, -0.045), Vector3(18.0, 36.0, -0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-154.0, -2.0, -32.0, -36.0, -162.0, 22.0, -138.0, -42.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(-158.0, -2.0, -152.0, 24.0, -156.0, 22.0, -34.0, -42.0)
+sheath_draw_rot_deg_offsets = PackedFloat32Array(-16.0, 2.0, -26.0, -34.0, -162.0, 22.0, -138.0, -42.0)
+sheath_draw_rot_deg_offsets_left = PackedFloat32Array(-14.0, 2.0, -148.0, 24.0, -156.0, 22.0, -34.0, -42.0)
+move_speed_mult = 0.55
+combo_window_sec = 0.5
+has_sheath_draw = true
+sheath_idle_threshold_sec = 1.5
+steps = Array[Dictionary]([{
+"bolt_scale_mult": 1.0,
+"damage_mult": 1.0,
+"end_frame": 3,
+"hit_frame": 1,
+"hit_stop_sec": 0.0,
+"melee_knockback": 6.0,
+"melee_length": 2.8,
+"melee_offset": 1.15,
+"melee_shape": "box",
+"melee_width": 2.1,
+"move_speed_mult": 0.55,
+"shake": 0.08,
+"spawn_bolt": true,
+"start_frame": 0,
+"step_in_dist": 0.4,
+"step_in_dur": 0.075,
+"vfx_color": Color(0.84, 0.93, 1, 0.92),
+"vfx_scale": 0.84,
+"vfx_style": "slash_arc"
+}, {
+"bolt_scale_mult": 1.08,
+"damage_mult": 1.15,
+"end_frame": 7,
+"hit_frame": 5,
+"hit_stop_sec": 0.03,
+"melee_knockback": 7.5,
+"melee_length": 3.0,
+"melee_offset": 1.2,
+"melee_shape": "box",
+"melee_width": 2.3,
+"move_speed_mult": 0.55,
+"shake": 0.14,
+"spawn_bolt": true,
+"start_frame": 4,
+"step_in_dist": 0.45,
+"step_in_dur": 0.075,
+"vfx_color": Color(0.92, 0.97, 1, 0.96),
+"vfx_scale": 0.98,
+"vfx_style": "slash_arc"
+}])
+sheath_draw_step_override = {
+"bolt_scale_mult": 1.38,
+"damage_mult": 1.35,
+"hit_stop_sec": 0.04,
+"melee_knockback": 9.0,
+"melee_length": 3.6,
+"melee_offset": 1.35,
+"melee_width": 2.6,
+"shake": 0.18,
+"step_in_dist": 0.6,
+"step_in_dur": 0.08,
+"vfx_color": Color(0.96, 0.99, 1, 1),
+"vfx_scale": 1.26,
+"vfx_style": "slash_arc"
+}

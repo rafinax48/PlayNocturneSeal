@@ -189,4 +189,8 @@
 - [ ] **Minor 7(a) & 13B (Opsional):** Interior `cottage_se` sudut lantai/dinding samping (luma tengah kini `52.8`, aman) dan eksterior `armory` agak gelap (`39.1` di 13B, `46.5` di audit akhir).
 - [ ] **Aturan Pelaporan Metrik Visual (Tetap Berlaku):** Hindari frasa "identik 100%" bila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
 
+## Catatan Audit Tahap 18C-0 / 18C-1 — Serangan Dasar Per Senjata
+- [ ] **Balance `eclipse_slash.tres` & `spirit_lanterns.tres` (tunda ke fase senjata masing-masing di 18C-2):** Kedua `.tres` mencantumkan `base_pierce = 99` serta script 2D lama, tetapi `BasicAttack3D` saat ini menetapkan `pierce = 1` di Lv.1 (sengaja tidak diubah di 18C-1 sesuai aturan tanpa perubahan balance senjata lain).
+
+
 

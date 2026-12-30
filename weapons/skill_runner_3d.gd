@@ -172,6 +172,11 @@ func trigger_skill(slot_idx: int) -> bool:
 	if _cooldowns[slot_idx] > 0.0:
 		return false
 
+	# Skills ALWAYS have immediate cancel priority over any active basic attack
+	var ba_node: Node = player.get(&"basic_attack") as Node
+	if ba_node != null and ba_node.has_method(&"cancel_active_attack"):
+		ba_node.call(&"cancel_active_attack")
+
 	var aim_dir: Vector3 = Vector3.RIGHT
 	if player.has_method(&"get_aim_direction_3d"):
 		aim_dir = player.call(&"get_aim_direction_3d")
@@ -688,6 +693,64 @@ func _spawn_afterimage() -> void:
 		_ghost_entries.pop_front()
 	_ghost_entries.append(entry)
 	_sync_afterimage_mm()
+
+
+func play_pooled_slash_vfx(style: String, sc: float, tint_col: Color, dir: Vector3) -> void:
+	if _active_skill != null:
+		return
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	if flat.length_squared() > 0.001:
+		_cast_dir = flat.normalized()
+	_trigger_slash_vfx(style, sc, tint_col)
+
+
+func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: float) -> int:
+	if player == null:
+		return 0
+	var shape: String = str(ev.get("melee_shape", ev.get("shape", "box")))
+	var dmg_mult_ev: float = float(ev.get("damage_mult", 1.0))
+	var knock_spd: float = float(ev.get("melee_knockback", ev.get("knockback", 6.5)))
+
+	var p_dmg_mult: float = float(player.call(&"get_damage_multiplier")) if player.has_method(&"get_damage_multiplier") else 1.0
+	var crit_chance: float = float(player.call(&"get_crit_chance")) if player.has_method(&"get_crit_chance") else 0.08
+	var crit_mult: float = float(player.call(&"get_crit_multiplier")) if player.has_method(&"get_crit_multiplier") else 1.75
+
+	var origin: Vector3 = player.global_position
+	var fwd := Vector2(cast_dir.x, cast_dir.z).normalized()
+	if fwd.is_zero_approx():
+		fwd = Vector2.RIGHT
+	var right_v := Vector2(-fwd.y, fwd.x)
+
+	var hit_count: int = 0
+	var enemies := get_tree().get_nodes_in_group(&"enemies_3d")
+	for node in enemies:
+		if not is_instance_valid(node) or not (node is Node3D):
+			continue
+		var enemy := node as Node3D
+		if not enemy.visible:
+			continue
+		var rel := Vector2(enemy.global_position.x - origin.x, enemy.global_position.z - origin.z)
+		var e_rad: float = float(enemy.get(&"hit_radius")) if enemy.get(&"hit_radius") != null else 0.55
+		var is_hit: bool = false
+		if shape == "circle":
+			var rad: float = float(ev.get("melee_radius", ev.get("radius", 2.8))) + e_rad
+			is_hit = rel.length_squared() <= rad * rad
+		else:
+			var half_len: float = float(ev.get("melee_length", ev.get("length", 2.8))) * 0.5 + e_rad
+			var half_w: float = float(ev.get("melee_width", ev.get("width", 2.1))) * 0.5 + e_rad
+			var offset_fwd: float = float(ev.get("melee_offset", ev.get("offset_fwd", 1.15)))
+			var local_fwd: float = rel.dot(fwd) - offset_fwd
+			var local_side: float = absf(rel.dot(right_v))
+			is_hit = absf(local_fwd) <= half_len and local_side <= half_w
+
+		if is_hit:
+			var is_crit: bool = randf() < crit_chance
+			var final_dmg: float = base_dmg * dmg_mult_ev * p_dmg_mult * (crit_mult if is_crit else 1.0)
+			var push_v := Vector3(fwd.x, 0.0, fwd.y) * knock_spd
+			if enemy.has_method(&"take_projectile_hit"):
+				enemy.call(&"take_projectile_hit", final_dmg, is_crit, push_v)
+				hit_count += 1
+	return hit_count
 
 
 func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 0.92, 1.0, 1.0)) -> void:

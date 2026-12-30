@@ -44,6 +44,7 @@ var _slash_mat: StandardMaterial3D
 var _mesh_slash_arc: ArrayMesh
 var _mesh_whirl_ring: ArrayMesh
 var _mesh_parry_flash: ArrayMesh
+var _mesh_ground_fissure: ArrayMesh
 var _slash_timer: float = 0.0
 var _slash_duration: float = 0.22
 var _slash_style: String = "slash_arc"
@@ -528,6 +529,7 @@ func _setup_vfx_pools() -> void:
 		_mesh_slash_arc = _build_crescent_arc_mesh(0.85, 2.45, deg_to_rad(-82.0), deg_to_rad(82.0), 18)
 		_mesh_whirl_ring = _build_whirl_petals_mesh(1.10, 2.85, 26)
 		_mesh_parry_flash = _build_parry_flash_mesh(1.35)
+		_mesh_ground_fissure = _build_ground_fissure_mesh(3.4)
 
 		_slash_vfx = MeshInstance3D.new()
 		_slash_vfx.name = "SkillSlashVFX"
@@ -753,20 +755,58 @@ func execute_basic_melee_hitbox(ev: Dictionary, cast_dir: Vector3, base_dmg: flo
 	return hit_count
 
 
+func _build_ground_fissure_mesh(length: float) -> ArrayMesh:
+	# Single 1-DC ArrayMesh for Nocturne Greatsword ground slam: jagged golden fissure + 14 flying dust/stone shards!
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs: int = 8
+	for i in segs:
+		var t0: float = float(i) / float(segs)
+		var t1: float = float(i + 1) / float(segs)
+		var z0: float = 0.55 + t0 * length
+		var z1: float = 0.55 + t1 * length
+		var zig0: float = sin(float(i) * 2.4) * 0.22
+		var zig1: float = sin(float(i + 1) * 2.4) * 0.22
+		var w0: float = lerpf(0.46, 0.14, t0)
+		var w1: float = lerpf(0.46, 0.14, t1)
+		var c0 := Color(1.0, 0.88, 0.42, lerpf(0.96, 0.45, t0))
+		var c1 := Color(1.0, 0.78, 0.28, lerpf(0.96, 0.25, t1))
+		var a := Vector3(zig0 - w0, 0.04, z0)
+		var b := Vector3(zig0 + w0, 0.04, z0)
+		var c := Vector3(zig1 + w1, 0.04, z1)
+		var d := Vector3(zig1 - w1, 0.04, z1)
+		st.set_color(c0); st.add_vertex(a); st.set_color(c0); st.add_vertex(b); st.set_color(c1); st.add_vertex(c)
+		st.set_color(c0); st.add_vertex(a); st.set_color(c1); st.add_vertex(c); st.set_color(c1); st.add_vertex(d)
+	# 14 flying stone/gold dust shards bursting upward along the fissure
+	for k in 14:
+		var fk: float = float(k) / 14.0
+		var sz: float = 0.65 + fk * (length * 0.92)
+		var sx: float = (0.35 + float((k * 3) % 5) * 0.16) * (1.0 if (k % 2 == 0) else -1.0)
+		var sy: float = 0.12 + float((k * 5) % 7) * 0.11
+		var r: float = 0.11 + float(k % 3) * 0.03
+		var col := Color(0.98, 0.84, 0.44, 0.92) if (k % 3 == 0) else Color(0.76, 0.72, 0.66, 0.78)
+		st.set_color(col); st.add_vertex(Vector3(sx - r, sy, sz))
+		st.set_color(col); st.add_vertex(Vector3(sx + r, sy + r * 0.8, sz + r * 0.5))
+		st.set_color(col); st.add_vertex(Vector3(sx, sy - r * 0.6, sz - r * 0.5))
+	return st.commit()
+
+
 func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 0.92, 1.0, 1.0)) -> void:
 	if _slash_vfx == null or not is_instance_valid(_slash_vfx) or player == null:
 		return
 	_slash_style = style
 	_slash_base_scale = maxf(0.4, sc)
-	_slash_duration = 0.26 if style == "whirl_ring" else (0.16 if style == "parry_flash" else 0.22)
+	_slash_duration = 0.26 if style == "whirl_ring" else (0.16 if style == "parry_flash" else (0.28 if style == "ground_fissure" else 0.22))
 	_slash_timer = _slash_duration
 	if style == "whirl_ring":
 		_slash_vfx.mesh = _mesh_whirl_ring
 	elif style == "parry_flash":
 		_slash_vfx.mesh = _mesh_parry_flash
+	elif style == "ground_fissure":
+		_slash_vfx.mesh = _mesh_ground_fissure
 	else:
 		_slash_vfx.mesh = _mesh_slash_arc
-	_slash_vfx.global_position = player.global_position + Vector3(0.0, 0.78, 0.0)
+	_slash_vfx.global_position = player.global_position + Vector3(0.0, 0.06 if style == "ground_fissure" else 0.78, 0.0)
 	var yaw: float = atan2(_cast_dir.x, _cast_dir.z)
 	_slash_vfx.rotation = Vector3(0.0, 0.0 if style == "parry_flash" else yaw, 0.0)
 	if _slash_mat != null:
@@ -799,6 +839,9 @@ func _update_vfx(delta: float) -> void:
 			var sc_p: float = _slash_base_scale * (0.75 + progress * 0.65)
 			_slash_vfx.scale = Vector3(sc_p, sc_p, sc_p)
 			_slash_vfx.rotation.z += delta * 6.0
+		elif _slash_style == "ground_fissure":
+			var sc_g: float = _slash_base_scale * (0.82 + progress * 0.40)
+			_slash_vfx.scale = Vector3(sc_g, 1.0 + progress * 0.45, sc_g)
 		else:
 			var sc_a: float = _slash_base_scale * (0.85 + progress * 0.42)
 			_slash_vfx.scale = Vector3(sc_a, 1.0, sc_a)

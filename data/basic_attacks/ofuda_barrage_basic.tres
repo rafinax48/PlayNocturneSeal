@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BasicAttackAnimData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/basic_attack_anim_data.gd" id="1_ba"]
+
+[resource]
+script = ExtResource("1_ba")
+weapon_id = &"ofuda_barrage"
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_basic_shoot"
+grid_cols = 6
+grid_rows = 1
+frame_count = 6
+omni_directional_sheet = false
+frame_durations = PackedFloat32Array(0.04, 0.05, 0.06, 0.06, 0.07, 0.06)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_pistol.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(18.0, 28.0)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 3, 4, 5)
+sheath_draw_weapon_frame_map = PackedInt32Array()
+weapon_anchors_male = Array[Vector3]([Vector3(52.0, 23.0, 0.045), Vector3(52.0, 18.0, 0.045), Vector3(51.0, 15.0, 0.045), Vector3(51.0, 26.0, 0.045), Vector3(53.0, 22.0, 0.045), Vector3(45.0, 36.0, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(11.0, 22.0, -0.045), Vector3(11.0, 19.0, -0.045), Vector3(11.0, 16.0, -0.045), Vector3(13.0, 23.0, -0.045), Vector3(12.0, 22.0, -0.045), Vector3(18.0, 36.0, -0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(0.0, 16.0, 28.0, 8.0, 0.0, -56.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(0.0, 16.0, 28.0, 8.0, 0.0, -56.0)
+sheath_draw_rot_deg_offsets = PackedFloat32Array()
+sheath_draw_rot_deg_offsets_left = PackedFloat32Array()
+move_speed_mult = 0.9
+combo_window_sec = 0.0
+has_sheath_draw = false
+sheath_idle_threshold_sec = 1.5
+burst_every_n_shots = 3
+burst_reset_idle_sec = 1.8
+burst_extra_projectiles = 1
+burst_hit_weapon_frame = 6
+steps = Array[Dictionary]([{
+"bolt_scale_mult": 1.0,
+"damage_mult": 1.0,
+"end_frame": 5,
+"hit_frame": 1,
+"hit_stop_sec": 0.0,
+"move_speed_mult": 0.9,
+"shake": 0.07,
+"spawn_bolt": true,
+"start_frame": 0,
+"step_in_dist": -0.08,
+"step_in_dur": 0.06,
+"use_melee": false,
+"use_vfx": false
+}])
+sheath_draw_step_override = {}

@@ -300,6 +300,8 @@ def run_battle_pose_mode(args: argparse.Namespace) -> int:
             raw_cells = slice_grid(im, args.cols, args.rows)
         if args.out_grid == "1x8":
             out_cols, out_rows = (8, 1)
+        elif args.out_grid == "1x6":
+            out_cols, out_rows = (6, 1)
         elif args.out_grid == "4x3":
             out_cols, out_rows = (4, 3)
         elif args.out_grid == "4x4":
@@ -452,7 +454,7 @@ def main() -> int:
     ap.add_argument("--cols", type=int, default=4, help="Input grid columns (default: 4).")
     ap.add_argument("--rows", type=int, default=2, help="Input grid rows (default: 2).")
     ap.add_argument("--out", default=None, help="Output PNG path (for --mode battle_pose).")
-    ap.add_argument("--out-grid", choices=["4x2", "1x8", "4x3", "4x4"], default="4x2", help="Single-input output grid.")
+    ap.add_argument("--out-grid", choices=["4x2", "1x8", "1x6", "4x3", "4x4"], default="4x2", help="Single-input output grid.")
     ap.add_argument("--ref", default=None, help="Reference MC sheet PNG for battle_pose QA.")
     ap.add_argument("--target-height", type=int, default=57, help="Target upright character height in px (default: 57).")
     ap.add_argument("--scale-ref", choices=["upright", "median"], default="upright", help="Scale reference across batch (default: upright).")

@@ -5,6 +5,7 @@ const SPEED_SCALE := 0.035
 
 const WEAPON_BASIC_ANIMS := {
 	&"katana_iaido": "res://data/basic_attacks/katana_iaido_basic.tres",
+	&"ofuda_barrage": "res://data/basic_attacks/ofuda_barrage_basic.tres",
 }
 
 ## Exact swing/fire hit_frame delay (seconds) for overlay-only weapons (5 old weapons + Grace fallback)
@@ -22,7 +23,7 @@ const WEAPON_OVERLAY_HIT_DELAY := {
 const WEAPON_MOVE_SPEED_MULT := {
 	&"ofuda_barrage": 0.90,
 	&"katana_iaido": 0.55,
-	&"royal_sword": 0.50,
+	&"royal_sword": 0.25,
 	&"eclipse_slash": 0.60,
 	&"spirit_lanterns": 0.80,
 	&"astral_grimoire": 0.85,
@@ -68,6 +69,8 @@ var _anim_move_mult: float = 1.0
 var _next_combo_step: int = 0
 var _combo_window_timer: float = 0.0
 var _idle_since_attack_sec: float = 2.0  # Starts ready for signature Tebasan Hunus!
+var _consecutive_shot_count: int = 0
+var _anim_is_burst_shot: bool = false
 
 # Pending overlay-only frame-timed fire (used by weapons without custom body pose yet & Grace fallback)
 var _pending_overlay_active: bool = false
@@ -81,6 +84,8 @@ var _pending_overlay_fired: bool = false
 var last_attack_kind: String = ""
 var last_attack_hit_frame: int = -1
 var last_attack_was_sheath_draw: bool = false
+var last_attack_was_burst: bool = false
+var last_attack_projectile_count: int = 0
 var last_attack_step: int = 0
 
 
@@ -96,6 +101,8 @@ func setup(owner_player: Node3D, proj_parent: Node3D, starting_weapon: WeaponDat
 	_next_combo_step = 0
 	_combo_window_timer = 0.0
 	_idle_since_attack_sec = 2.0
+	_consecutive_shot_count = 0
+	_anim_is_burst_shot = false
 	cancel_active_attack()
 	_load_anim_data_for_weapon(weapon_data)
 
@@ -146,6 +153,8 @@ func equip_or_upgrade(data: WeaponData) -> void:
 	_next_combo_step = 0
 	_combo_window_timer = 0.0
 	_idle_since_attack_sec = 2.0
+	_consecutive_shot_count = 0
+	_anim_is_burst_shot = false
 	_load_anim_data_for_weapon(data)
 
 
@@ -258,6 +267,15 @@ func _start_body_anim_attack(force_sheath_draw: bool) -> void:
 		_anim_step_idx = clampi(_next_combo_step, 0, _anim_data.steps.size() - 1)
 		_anim_is_sheath_draw = false
 
+	# Signature 3rd-consecutive-shot Twin-Seal Burst tracking (Ofuda Barrage pistol)
+	_anim_is_burst_shot = false
+	if _anim_data.burst_every_n_shots > 0:
+		if _idle_since_attack_sec > _anim_data.burst_reset_idle_sec:
+			_consecutive_shot_count = 0
+		_consecutive_shot_count += 1
+		if (_consecutive_shot_count % _anim_data.burst_every_n_shots) == 0:
+			_anim_is_burst_shot = true
+
 	_idle_since_attack_sec = 0.0
 	var base_step: Dictionary = (_anim_data.steps[_anim_step_idx] as Dictionary).duplicate()
 	if _anim_is_sheath_draw and not _anim_data.sheath_draw_step_override.is_empty():
@@ -311,8 +329,10 @@ func _start_body_anim_attack(force_sheath_draw: bool) -> void:
 
 	_anim_active = true
 	last_attack_was_sheath_draw = _anim_is_sheath_draw
+	last_attack_was_burst = _anim_is_burst_shot
+	last_attack_projectile_count = 0
 	last_attack_step = _anim_step_idx
-	last_attack_kind = "sheath_draw" if _anim_is_sheath_draw else ("combo_step_b" if _anim_step_idx == 1 else "combo_step_a")
+	last_attack_kind = "burst_shot" if _anim_is_burst_shot else ("sheath_draw" if _anim_is_sheath_draw else ("combo_step_b" if _anim_step_idx == 1 else "combo_step_a"))
 
 	# Prepare next combo step if chaining within combo_window_sec
 	if _anim_data.steps.size() > 1:
@@ -333,6 +353,10 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 	var is_left: bool = (_anim_cast_facing == &"left")
 	var wpn_total: int = int(player.call(&"get_weapon_frame_count")) if player.has_method(&"get_weapon_frame_count") else 16
 	var wpn_f: int = _anim_data.get_mapped_weapon_frame(f_idx, wpn_total, _anim_is_sheath_draw)
+	var start_f: int = int(_anim_step_cfg.get("start_frame", 0))
+	var hit_f: int = int(_anim_step_cfg.get("hit_frame", start_f + 1))
+	if _anim_is_burst_shot and f_idx == hit_f and _anim_data.burst_hit_weapon_frame >= 0:
+		wpn_f = clampi(_anim_data.burst_hit_weapon_frame, 0, maxi(0, wpn_total - 1))
 	var anc: Dictionary = _anim_data.get_custom_anchor(is_male, f_idx, is_left)
 	var rot_deg: float = _anim_data.get_weapon_rot_deg(f_idx, is_left, _anim_is_sheath_draw)
 
@@ -342,7 +366,6 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		player.call(&"apply_basic_attack_frame", body_anim, body_frame, _anim_pose_flip_h, wpn_f, anc["pos"] as Vector3, bool(anc["has"]), rot_deg, _anim_cast_facing)
 
 	# Scabbard glint flash at wind-up frame 0 of Tebasan Hunus!
-	var start_f: int = int(_anim_step_cfg.get("start_frame", 0))
 	if _anim_is_sheath_draw and f_idx == start_f:
 		if player.has_method(&"pulse_skill_muzzle_flash"):
 			player.call(&"pulse_skill_muzzle_flash", 0.14)
@@ -350,10 +373,9 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		if sr_glint != null and sr_glint.has_method(&"play_pooled_slash_vfx"):
 			sr_glint.call(&"play_pooled_slash_vfx", "parry_flash", 0.58, Color(0.92, 0.97, 1.0, 0.92), _anim_cast_dir)
 
-	var hit_f: int = int(_anim_step_cfg.get("hit_frame", start_f + 1))
 	if f_idx == hit_f:
 		last_attack_hit_frame = f_idx
-		# Micro step-in lunge on swing frame
+		# Micro step-in lunge (or negative recoil kick for pistol) on hit frame
 		var step_dist: float = float(_anim_step_cfg.get("step_in_dist", 0.35))
 		var step_dur: float = maxf(0.04, float(_anim_step_cfg.get("step_in_dur", 0.075)))
 		if absf(step_dist) > 0.01:
@@ -365,29 +387,32 @@ func _enter_body_anim_frame(f_idx: int) -> void:
 		var dmg_mult: float = float(_anim_step_cfg.get("damage_mult", 1.0))
 		var bolt_scale: float = float(_anim_step_cfg.get("bolt_scale_mult", 1.0))
 		var spawn_bolt: bool = bool(_anim_step_cfg.get("spawn_bolt", true))
+		var use_melee: bool = bool(_anim_step_cfg.get("use_melee", true))
+		var use_vfx: bool = bool(_anim_step_cfg.get("use_vfx", true))
 
-		# Pooled slash arc VFX (+1 DC max, +0 OmniLight3D)
+		# Pooled slash / ground-fissure VFX (+1 DC max, +0 OmniLight3D; skipped for pistol to keep burst <= +2 DC!)
 		var sr: Node = player.get(&"skill_runner") as Node
-		if sr != null and sr.has_method(&"play_pooled_slash_vfx"):
+		if use_vfx and sr != null and sr.has_method(&"play_pooled_slash_vfx"):
 			var vfx_style: String = str(_anim_step_cfg.get("vfx_style", "slash_arc"))
 			var vfx_sc: float = float(_anim_step_cfg.get("vfx_scale", 0.85))
 			var vfx_col: Color = _anim_step_cfg.get("vfx_color", Color(0.86, 0.94, 1.0, 0.94)) as Color
 			sr.call(&"play_pooled_slash_vfx", vfx_style, vfx_sc, vfx_col, _anim_cast_dir)
 
 		var hit_any: bool = false
-		if sr != null and sr.has_method(&"execute_basic_melee_hitbox"):
+		if use_melee and sr != null and sr.has_method(&"execute_basic_melee_hitbox"):
 			var base_melee_dmg: float = (weapon_data.base_damage if weapon_data else 31.0) * _get_level_dmg_scale() * 0.65
 			var hits: int = int(sr.call(&"execute_basic_melee_hitbox", _anim_step_cfg, _anim_cast_dir, base_melee_dmg))
 			hit_any = hits > 0
 
 		if spawn_bolt:
-			_spawn_weapon_projectiles(_anim_cast_dir, dmg_mult, bolt_scale)
+			var extra_cnt: int = _anim_data.burst_extra_projectiles if _anim_is_burst_shot else 0
+			_spawn_weapon_projectiles(_anim_cast_dir, dmg_mult, bolt_scale, extra_cnt)
 
-		var shake_val: float = float(_anim_step_cfg.get("shake", 0.08))
+		var shake_val: float = float(_anim_step_cfg.get("shake", 0.08)) * (1.35 if _anim_is_burst_shot else 1.0)
 		if shake_val > 0.0:
 			EventBus.camera_shake_requested.emit(shake_val)
 		if player.has_method(&"pulse_skill_muzzle_flash"):
-			player.call(&"pulse_skill_muzzle_flash", 0.10)
+			player.call(&"pulse_skill_muzzle_flash", 0.14 if _anim_is_burst_shot else 0.10)
 
 		var stop_sec: float = float(_anim_step_cfg.get("hit_stop_sec", 0.0))
 		if stop_sec > 0.0 and (hit_any or _anim_is_sheath_draw or _anim_step_idx == 1):
@@ -510,6 +535,8 @@ func _get_level_dmg_scale() -> float:
 
 func _get_bullet_speed(weapon_id: StringName) -> float:
 	match weapon_id:
+		&"ofuda_barrage":
+			return 22.0
 		&"katana_iaido":
 			return 20.5
 		&"royal_sword":
@@ -530,7 +557,7 @@ func fire_basic_ofuda() -> void:
 	trigger_basic_attack()
 
 
-func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bolt_scale_mult: float = 1.0) -> void:
+func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bolt_scale_mult: float = 1.0, extra_count: int = 0) -> void:
 	var count: int = 1
 	var pierce: int = 1
 	var dmg_scale: float = _get_level_dmg_scale()
@@ -550,20 +577,22 @@ func _spawn_weapon_projectiles(aim_dir: Vector3, step_dmg_mult: float = 1.0, bol
 		_:
 			count = 4
 			pierce = 3
+	count += maxi(0, extra_count)
 
 	var base_dmg: float = (weapon_data.base_damage if weapon_data else 19.0) * dmg_scale * step_dmg_mult
 	var weapon_id: StringName = weapon_data.id if weapon_data != null else &"ofuda_barrage"
-	# Balance of all 5 other weapons intentionally unchanged in Tahap 18C-1
+	# Balance of all other weapons intentionally preserved
 	if weapon_id == &"royal_sword" or weapon_id == &"katana_iaido":
 		pierce += 2
 	elif weapon_id == &"astral_grimoire":
 		count += 1
+	last_attack_projectile_count = count
 	var speed: float = _get_bullet_speed(weapon_id)
 	var dmg_mult: float = float(player.call(&"get_damage_multiplier"))
 	var crit_chance: float = float(player.call(&"get_crit_chance"))
 	var crit_mult: float = float(player.call(&"get_crit_multiplier"))
 
-	var spread_step: float = deg_to_rad(14.0 if weapon_id == &"royal_sword" else (11.0 if weapon_id == &"katana_iaido" else 10.0))
+	var spread_step: float = deg_to_rad(14.0 if weapon_id == &"royal_sword" else (11.0 if weapon_id == &"katana_iaido" else (7.0 if weapon_id == &"ofuda_barrage" else 10.0)))
 	var start_angle: float = -spread_step * float(count - 1) * 0.5
 
 	var spawn_origin: Vector3 = player.global_position + Vector3(0.0, 0.72, 0.0) + aim_dir * 0.65

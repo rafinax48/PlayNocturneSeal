@@ -919,8 +919,26 @@ func _handle_movement(delta: float) -> void:
 		velocity.x = _dash_dir.x * (base_spd * 2.85)
 		velocity.z = _dash_dir.z * (base_spd * 2.85)
 	elif _basic_step_vel.length_squared() > 0.01 and _stun_timer <= 0.0:
-		velocity.x = input_dir.x * spd + _basic_step_vel.x
-		velocity.z = input_dir.y * spd + _basic_step_vel.z
+		var step_v: Vector3 = _basic_step_vel
+		# Prevent forward attack lunge from tunneling into or through enemies
+		var step_dir := Vector2(step_v.x, step_v.z)
+		if step_dir.length_squared() > 0.01:
+			var sn := step_dir.normalized()
+			var enemies := get_tree().get_nodes_in_group(&"enemies_3d")
+			for node in enemies:
+				if not is_instance_valid(node) or not (node is Node3D):
+					continue
+				var e := node as Node3D
+				if not e.visible:
+					continue
+				var rel := Vector2(e.global_position.x - global_position.x, e.global_position.z - global_position.z)
+				var e_rad: float = float(e.get(&"hit_radius")) if e.get(&"hit_radius") != null else 0.50
+				var min_sep: float = e_rad + 0.42
+				if rel.dot(sn) > 0.0 and rel.length() <= min_sep:
+					step_v = Vector3.ZERO
+					break
+		velocity.x = input_dir.x * spd + step_v.x
+		velocity.z = input_dir.y * spd + step_v.z
 	else:
 		var accel: float = maxf(spd, 1.5) * 11.0
 		var friction: float = maxf(base_spd, 1.5) * 13.0
@@ -929,6 +947,8 @@ func _handle_movement(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, input_dir.y * spd, rate * delta)
 	velocity.y = 0.0
 	move_and_slide()
+	global_position.x = clampf(global_position.x, -19.2, 19.2)
+	global_position.z = clampf(global_position.z, -19.2, 19.2)
 	global_position.y = 0.0
 	if global_position.z < north_wall_limit:
 		global_position.z = north_wall_limit

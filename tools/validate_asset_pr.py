@@ -49,6 +49,7 @@ VALID_BATTLE_POSE_SIZES: dict[tuple[int, int], tuple[int, int]] = {
     (256, 192): (4, 3),  # 12-frame standard skill grid
     (256, 128): (4, 2),  # 8-frame half-batch (Batch A / Batch B)
     (512, 64): (8, 1),   # 8-frame horizontal strip
+    (384, 64): (6, 1),   # 6-frame horizontal strip (basic shoot / cast)
 }
 
 VALID_WEAPON_OVERLAY_SIZES: dict[tuple[int, int], str] = {

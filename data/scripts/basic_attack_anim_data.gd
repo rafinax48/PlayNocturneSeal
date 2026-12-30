@@ -35,6 +35,10 @@ extends Resource
 @export var combo_window_sec: float = 0.50
 @export var has_sheath_draw: bool = false
 @export var sheath_idle_threshold_sec: float = 1.5
+@export var burst_every_n_shots: int = 0
+@export var burst_reset_idle_sec: float = 1.8
+@export var burst_extra_projectiles: int = 1
+@export var burst_hit_weapon_frame: int = -1
 ## Each Dictionary step defines:
 ##   start_frame, end_frame, hit_frame, damage_mult, step_in_dist, step_in_dur,
 ##   move_speed_mult, hit_stop_sec, shake, vfx_style, vfx_scale, vfx_color,

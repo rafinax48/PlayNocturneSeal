@@ -23,18 +23,84 @@ var _body_mat: StandardMaterial3D
 var _casing_mat: StandardMaterial3D
 var _trail_mat: StandardMaterial3D
 var _halo_mat: StandardMaterial3D
+var _orig_tip_mesh: Mesh
+var _talisman_mat: StandardMaterial3D
+var _active_weapon_id: StringName = &"ofuda_barrage"
+static var _ofuda_talisman_trail_mesh: ArrayMesh = null
 
 
 func _ready() -> void:
 	_ensure_unique_materials()
 
 
+static func _get_ofuda_talisman_trail_mesh() -> ArrayMesh:
+	if _ofuda_talisman_trail_mesh != null:
+		return _ofuda_talisman_trail_mesh
+	# Single 1-DC ArrayMesh: glowing silver-blue ofuda bullet head + 3 fluttering crimson-white paper seal talismans trailing behind!
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	# 1) Glowing consecrated bullet spearhead (front +Z)
+	var c_core := Color(0.95, 0.99, 1.0, 1.0)
+	var c_blue := Color(0.38, 0.88, 1.0, 0.95)
+	var p_tip := Vector3(0.0, 0.0, 0.42)
+	var p_l := Vector3(-0.14, 0.02, 0.08)
+	var p_r := Vector3( 0.14, 0.02, 0.08)
+	var p_u := Vector3(0.0, 0.12, 0.10)
+	var p_b := Vector3(0.0, 0.0, -0.14)
+	# Top & side facets
+	st.set_color(c_core); st.add_vertex(p_tip); st.set_color(c_blue); st.add_vertex(p_l); st.set_color(c_blue); st.add_vertex(p_r)
+	st.set_color(c_core); st.add_vertex(p_tip); st.set_color(c_core); st.add_vertex(p_u); st.set_color(c_blue); st.add_vertex(p_r)
+	st.set_color(c_core); st.add_vertex(p_tip); st.set_color(c_blue); st.add_vertex(p_l); st.set_color(c_core); st.add_vertex(p_u)
+	st.set_color(c_blue); st.add_vertex(p_l); st.set_color(c_blue); st.add_vertex(p_b); st.set_color(c_blue); st.add_vertex(p_r)
+
+	# 2) 3 Fluttering paper ofuda talisman slips trailing behind (-Z) with red seal bands (0 extra nodes, 0 extra DC!)
+	var slips := [
+		[-0.14, 0.04, -0.30,  0.14,  0.12, 0.24],
+		[ 0.15, 0.08, -0.62, -0.16,  0.11, 0.22],
+		[-0.10, 0.02, -0.96,  0.18,  0.10, 0.20],
+	]
+	for sp in slips:
+		var sx: float = float(sp[0])
+		var sy: float = float(sp[1])
+		var sz: float = float(sp[2])
+		var tilt: float = float(sp[3])
+		var hw: float = float(sp[4])
+		var hl: float = float(sp[5])
+		var paper_c := Color(0.98, 0.94, 0.86, 0.96)
+		var red_c := Color(0.96, 0.26, 0.38, 0.98)
+		var a := Vector3(sx - hw, sy + tilt * 0.25, sz + hl)
+		var b := Vector3(sx + hw, sy - tilt * 0.25, sz + hl)
+		var c := Vector3(sx + hw * 0.9, sy - tilt * 0.45, sz - hl)
+		var d := Vector3(sx - hw * 0.9, sy + tilt * 0.45, sz - hl)
+		st.set_color(paper_c); st.add_vertex(a); st.set_color(paper_c); st.add_vertex(b); st.set_color(paper_c); st.add_vertex(c)
+		st.set_color(paper_c); st.add_vertex(a); st.set_color(paper_c); st.add_vertex(c); st.set_color(paper_c); st.add_vertex(d)
+		# Red seal calligraphy bar down center of each paper slip
+		var ra := Vector3(sx - hw * 0.32, sy + 0.015, sz + hl * 0.65)
+		var rb := Vector3(sx + hw * 0.32, sy + 0.015, sz + hl * 0.65)
+		var rc := Vector3(sx + hw * 0.28, sy + 0.015, sz - hl * 0.65)
+		var rd := Vector3(sx - hw * 0.28, sy + 0.015, sz - hl * 0.65)
+		st.set_color(red_c); st.add_vertex(ra); st.set_color(red_c); st.add_vertex(rb); st.set_color(red_c); st.add_vertex(rc)
+		st.set_color(red_c); st.add_vertex(ra); st.set_color(red_c); st.add_vertex(rc); st.set_color(red_c); st.add_vertex(rd)
+
+	_ofuda_talisman_trail_mesh = st.commit()
+	return _ofuda_talisman_trail_mesh
+
+
 func _ensure_unique_materials() -> void:
 	if _tip_mat != null:
 		return
-	if bullet_tip != null and bullet_tip.get_surface_override_material(0) != null:
-		_tip_mat = bullet_tip.get_surface_override_material(0).duplicate() as StandardMaterial3D
-		bullet_tip.set_surface_override_material(0, _tip_mat)
+	if bullet_tip != null:
+		_orig_tip_mesh = bullet_tip.mesh
+		if bullet_tip.get_surface_override_material(0) != null:
+			_tip_mat = bullet_tip.get_surface_override_material(0).duplicate() as StandardMaterial3D
+			bullet_tip.set_surface_override_material(0, _tip_mat)
+	_talisman_mat = StandardMaterial3D.new()
+	_talisman_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_talisman_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_talisman_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_talisman_mat.vertex_color_use_as_albedo = true
+	_talisman_mat.albedo_color = Color.WHITE
 	if bullet_body != null and bullet_body.get_surface_override_material(0) != null:
 		_body_mat = bullet_body.get_surface_override_material(0).duplicate() as StandardMaterial3D
 		bullet_body.set_surface_override_material(0, _body_mat)
@@ -77,27 +143,39 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 	_released = false
 	_spin_time = 0.0
 
+	_active_weapon_id = weapon_id
 	_apply_weapon_style(weapon_id, is_crit)
 
-	var is_katana_wave: bool = (weapon_id == &"katana_iaido")
+	var is_ofuda_talisman: bool = (weapon_id == &"ofuda_barrage")
+	var is_single_mesh_wave: bool = (weapon_id == &"katana_iaido" or weapon_id == &"royal_sword" or is_ofuda_talisman)
 	if bullet_tip != null:
 		bullet_tip.visible = true
+		if is_ofuda_talisman:
+			bullet_tip.mesh = _get_ofuda_talisman_trail_mesh()
+			bullet_tip.set_surface_override_material(0, _talisman_mat)
+		else:
+			if _orig_tip_mesh != null:
+				bullet_tip.mesh = _orig_tip_mesh
+			if _tip_mat != null:
+				bullet_tip.set_surface_override_material(0, _tip_mat)
 	if bullet_body != null:
-		bullet_body.visible = not is_katana_wave
+		bullet_body.visible = not is_single_mesh_wave
 	if bullet_casing != null:
-		bullet_casing.visible = not is_katana_wave
+		bullet_casing.visible = not is_single_mesh_wave
 	if aura_trail != null:
-		aura_trail.visible = not is_katana_wave
+		aura_trail.visible = not is_single_mesh_wave
 	if seal_halo != null:
-		seal_halo.visible = not is_katana_wave
+		seal_halo.visible = not is_single_mesh_wave
 
 	if visual_pivot != null:
-		visual_pivot.rotation.y = atan2(_direction.x, _direction.z)
+		visual_pivot.rotation = Vector3(0.0, atan2(_direction.x, _direction.z), 0.0)
 		var sc: float = (1.24 if is_crit else 1.05) * sm
 		if weapon_id == &"royal_sword":
-			visual_pivot.scale = Vector3(sc * 2.15, sc * 0.72, sc * 1.35)
+			visual_pivot.scale = Vector3(sc * 2.55, sc * 0.34, sc * 1.50)
 		elif weapon_id == &"katana_iaido":
 			visual_pivot.scale = Vector3(sc * 2.65, sc * 0.36, sc * 1.45)
+		elif is_ofuda_talisman:
+			visual_pivot.scale = Vector3(sc * 1.15, sc * 1.15, sc * 1.15)
 		elif weapon_id == &"astral_grimoire":
 			visual_pivot.scale = Vector3(sc * 1.18, sc * 1.18, sc * 1.12)
 		else:
@@ -192,11 +270,14 @@ func _physics_process(delta: float) -> void:
 	global_position += _direction * (_speed * delta)
 
 	_spin_time += delta
-	if seal_halo != null:
+	if _active_weapon_id == &"ofuda_barrage" and visual_pivot != null:
+		# Subtle fluttering paper talisman roll wave as the consecrated shot flies!
+		visual_pivot.rotation.z = sin(_spin_time * 28.0) * 0.24
+	if seal_halo != null and seal_halo.visible:
 		seal_halo.rotation.z = _spin_time * 14.0
 		var pulse := 1.0 + sin(_spin_time * 24.0) * 0.12
 		seal_halo.scale = Vector3(pulse, pulse, 1.0)
-	if aura_trail != null:
+	if aura_trail != null and aura_trail.visible:
 		var flicker := 0.92 + sin(_spin_time * 32.0) * 0.14
 		aura_trail.scale = Vector3(flicker, 1.0, flicker)
 

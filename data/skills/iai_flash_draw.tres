@@ -13,6 +13,7 @@ cooldown = 4.5
 accent_color = Color(0.84, 0.93, 1, 1)
 icon_kind = &"dash_slash"
 is_temporary = false
+supported_mcs = PackedStringArray("male")
 pose_id = &"pose_iaido_draw"
 grid_cols = 4
 grid_rows = 4

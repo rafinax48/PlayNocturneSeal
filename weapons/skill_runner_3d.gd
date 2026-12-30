@@ -3,7 +3,11 @@ extends Node
 
 const MAX_SLOTS := 3
 const WEAPON_SKILLS := {
-	&"katana_iaido": ["res://data/skills/iai_flash_draw.tres"],
+	&"katana_iaido": [
+		"res://data/skills/iai_flash_draw.tres",
+		"res://data/skills/crescent_parry.tres",
+		"res://data/skills/tempest_blossom.tres",
+	],
 }
 const AFTERIMAGE_SHADER_PATH := "res://assets/shaders/skill_afterimage_mm.gdshader"
 const MAX_AFTERIMAGES := 4
@@ -39,10 +43,14 @@ var _slash_vfx: MeshInstance3D
 var _slash_mat: StandardMaterial3D
 var _mesh_slash_arc: ArrayMesh
 var _mesh_whirl_ring: ArrayMesh
+var _mesh_parry_flash: ArrayMesh
 var _slash_timer: float = 0.0
 var _slash_duration: float = 0.22
 var _slash_style: String = "slash_arc"
 var _slash_base_scale: float = 1.0
+
+var _parry_guard_timer: float = 0.0
+var _parry_triggered: bool = false
 
 
 func setup(owner_player: Node3D, starting_weapon: WeaponData) -> void:
@@ -91,6 +99,9 @@ func equip_skill_in_slot(slot_idx: int, skill: SkillData) -> void:
 func _preload_skill_pose(skill: SkillData) -> void:
 	if player == null or skill == null or skill.pose_id == &"":
 		return
+	var is_male: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
+	if not skill.is_available_for_mc(is_male):
+		return
 	if player.has_method(&"ensure_pose_loaded"):
 		player.call(
 			&"ensure_pose_loaded",
@@ -128,7 +139,23 @@ func get_active_vfx_counts() -> Dictionary:
 		"afterimages": _ghost_entries.size(),
 		"slash_visible": _slash_vfx != null and _slash_vfx.visible,
 		"hit_stop_active": _hit_stop_timer > 0.0,
+		"parry_guard_active": _parry_guard_timer > 0.0,
+		"parry_triggered": _parry_triggered,
 	}
+
+
+func try_absorb_parry_hit(_amount: float, _push_dir: Vector3) -> bool:
+	if _parry_guard_timer <= 0.0 or _active_skill == null or player == null:
+		return false
+	_parry_triggered = true
+	_parry_guard_timer = 0.0
+	_hit_stop_timer = maxf(_hit_stop_timer, 0.045)
+	_trigger_slash_vfx("parry_flash", 1.15, Color(0.95, 0.98, 1.0, 0.98))
+	if player.has_method(&"pulse_skill_muzzle_flash"):
+		player.call(&"pulse_skill_muzzle_flash", 0.16)
+	EventBus.camera_shake_requested.emit(0.22)
+	AudioManager.play_sfx(&"crit", 0.04)
+	return true
 
 
 func trigger_skill(slot_idx: int) -> bool:
@@ -138,6 +165,9 @@ func trigger_skill(slot_idx: int) -> bool:
 		return false
 	var skill: SkillData = _slots[slot_idx]
 	if skill == null:
+		return false
+	var is_male_check: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
+	if not skill.is_available_for_mc(is_male_check):
 		return false
 	if _cooldowns[slot_idx] > 0.0:
 		return false
@@ -154,6 +184,8 @@ func trigger_skill(slot_idx: int) -> bool:
 	_cooldowns[slot_idx] = maxf(0.25, skill.cooldown)
 	_current_frame = 0
 	_hit_stop_timer = 0.0
+	_parry_guard_timer = 0.0
+	_parry_triggered = false
 	_lunge_timer = 0.0
 	_lunge_velocity = Vector3.ZERO
 	_afterimage_spawn_left = 0
@@ -233,6 +265,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Active skill execution
+	if _parry_guard_timer > 0.0:
+		_parry_guard_timer = maxf(0.0, _parry_guard_timer - delta)
+
 	if _hit_stop_timer > 0.0:
 		_hit_stop_timer = maxf(0.0, _hit_stop_timer - delta)
 		if player.has_method(&"set_skill_lunge_velocity"):
@@ -306,7 +341,11 @@ func _enter_frame(frame_idx: int) -> void:
 	var wpn_total: int = int(player.call(&"get_weapon_frame_count")) if player.has_method(&"get_weapon_frame_count") else 12
 	var wpn_frame: int = _active_skill.get_mapped_weapon_frame(frame_idx, wpn_total)
 	var is_male: bool = bool(player.call(&"is_male_mc")) if player.has_method(&"is_male_mc") else true
-	var is_left_cast: bool = (_cast_facing == &"left") or (_cast_dir.x < -0.05)
+	var is_left_cast: bool
+	if _active_skill.omni_directional_sheet:
+		is_left_cast = (_cast_facing == &"left")
+	else:
+		is_left_cast = (_cast_facing == &"left") or (_cast_dir.x < -0.05)
 	var anc: Dictionary = _active_skill.get_custom_anchor(is_male, frame_idx, is_left_cast)
 	var rot_deg: float = _active_skill.get_weapon_rot_deg(frame_idx, is_left_cast)
 
@@ -337,6 +376,12 @@ func _enter_frame(frame_idx: int) -> void:
 				var sec: float = float(ev.get("sec", 0.25))
 				if player.has_method(&"grant_invulnerability"):
 					player.call(&"grant_invulnerability", sec)
+			"parry_guard":
+				var psec: float = float(ev.get("sec", 0.35))
+				_parry_guard_timer = maxf(_parry_guard_timer, psec)
+				_parry_triggered = false
+				if player.has_method(&"grant_invulnerability"):
+					player.call(&"grant_invulnerability", psec)
 			"lunge":
 				var dist: float = float(ev.get("distance", 4.0))
 				var dur: float = maxf(0.04, float(ev.get("duration", 0.12)))
@@ -380,6 +425,8 @@ func _finish_active_skill() -> void:
 	_lunge_timer = 0.0
 	_lunge_velocity = Vector3.ZERO
 	_hit_stop_timer = 0.0
+	_parry_guard_timer = 0.0
+	_parry_triggered = false
 	if player != null and player.has_method(&"end_skill_override"):
 		player.call(&"end_skill_override")
 	if finished_slot >= 0 and finished_skill != null:
@@ -391,6 +438,8 @@ func _execute_hitbox(ev: Dictionary) -> bool:
 		return false
 	var shape: String = str(ev.get("shape", "box"))
 	var dmg_mult_ev: float = float(ev.get("damage_mult", 2.0))
+	if _parry_triggered and ev.has("parry_bonus_mult"):
+		dmg_mult_ev *= float(ev.get("parry_bonus_mult", 1.45))
 	var knock_spd: float = float(ev.get("knockback", 8.0))
 
 	var base_wpn_dmg: float = weapon_data.base_damage if weapon_data != null else 22.0
@@ -469,10 +518,11 @@ func _setup_vfx_pools() -> void:
 		_afterimage_mm.material_override = _afterimage_mat
 		vfx_parent.add_child.call_deferred(_afterimage_mm)
 
-	# 2) Single pooled MeshInstance3D for crescent slash arc / 360 whirl ring (+1 DC max while active, +0 DC idle)
+	# 2) Single pooled MeshInstance3D for crescent slash / 360 silver petals whirl / parry glint (+1 DC max, +0 DC idle)
 	if _slash_vfx == null or not is_instance_valid(_slash_vfx):
 		_mesh_slash_arc = _build_crescent_arc_mesh(0.85, 2.45, deg_to_rad(-82.0), deg_to_rad(82.0), 18)
-		_mesh_whirl_ring = _build_crescent_arc_mesh(1.05, 2.45, 0.0, TAU * 0.94, 24)
+		_mesh_whirl_ring = _build_whirl_petals_mesh(1.10, 2.85, 26)
+		_mesh_parry_flash = _build_parry_flash_mesh(1.35)
 
 		_slash_vfx = MeshInstance3D.new()
 		_slash_vfx.name = "SkillSlashVFX"
@@ -526,6 +576,80 @@ func _build_crescent_arc_mesh(inner_r: float, outer_r: float, start_a: float, en
 	return st.commit()
 
 
+func _build_whirl_petals_mesh(inner_r: float, outer_r: float, segs: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Base 360 silver whirlwind slash ribbon
+	for i in segs:
+		var t0: float = float(i) / float(segs)
+		var t1: float = float(i + 1) / float(segs)
+		var a0: float = t0 * TAU * 0.95
+		var a1: float = t1 * TAU * 0.95
+		var taper0: float = 0.25 + 0.75 * sin(t0 * PI)
+		var taper1: float = 0.25 + 0.75 * sin(t1 * PI)
+		var r_in0: float = lerpf(outer_r * 0.88, inner_r, taper0)
+		var r_in1: float = lerpf(outer_r * 0.88, inner_r, taper1)
+		var p0_in := Vector3(sin(a0) * r_in0, 0.0, cos(a0) * r_in0)
+		var p0_out := Vector3(sin(a0) * outer_r, 0.03, cos(a0) * outer_r)
+		var p1_in := Vector3(sin(a1) * r_in1, 0.0, cos(a1) * r_in1)
+		var p1_out := Vector3(sin(a1) * outer_r, 0.03, cos(a1) * outer_r)
+		var c0_in := Color(0.76, 0.82, 0.98, 0.14 * taper0)
+		var c0_out := Color(0.96, 0.95, 1.0, 0.95 * taper0)
+		var c1_in := Color(0.76, 0.82, 0.98, 0.14 * taper1)
+		var c1_out := Color(0.96, 0.95, 1.0, 0.95 * taper1)
+		st.set_color(c0_in); st.add_vertex(p0_in)
+		st.set_color(c0_out); st.add_vertex(p0_out)
+		st.set_color(c1_out); st.add_vertex(p1_out)
+		st.set_color(c0_in); st.add_vertex(p0_in)
+		st.set_color(c1_out); st.add_vertex(p1_out)
+		st.set_color(c1_in); st.add_vertex(p1_in)
+
+	# 18 silver sakura/moonlight petals & flash shards baked into the SAME mesh (+0 extra DC!)
+	for k in 18:
+		var ang: float = (float(k) / 18.0) * TAU + (0.14 if (k % 2 == 0) else -0.10)
+		var rad: float = lerpf(1.25, outer_r * 1.08, float((k * 5) % 9) / 8.0)
+		var py: float = 0.08 + float((k * 3) % 7) * 0.13
+		var cx: float = sin(ang) * rad
+		var cz: float = cos(ang) * rad
+		var tx: float = cos(ang) * 0.24
+		var tz: float = -sin(ang) * 0.24
+		var rx: float = sin(ang) * 0.11
+		var rz: float = cos(ang) * 0.11
+		var p_a := Vector3(cx - tx, py - 0.04, cz - tz)
+		var p_b := Vector3(cx + rx, py + 0.08, cz + rz)
+		var p_c := Vector3(cx + tx, py + 0.02, cz + tz)
+		var p_d := Vector3(cx - rx, py - 0.08, cz - rz)
+		var pcol := Color(0.98, 0.90, 0.98, 0.96) if (k % 3 == 0) else Color(0.86, 0.95, 1.0, 0.94)
+		st.set_color(pcol); st.add_vertex(p_a)
+		st.set_color(pcol); st.add_vertex(p_b)
+		st.set_color(pcol); st.add_vertex(p_c)
+		st.set_color(pcol); st.add_vertex(p_a)
+		st.set_color(pcol); st.add_vertex(p_c)
+		st.set_color(pcol); st.add_vertex(p_d)
+	return st.commit()
+
+
+func _build_parry_flash_mesh(radius: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Crisp 4-point silver parry star glint + outer defensive crescent ring (1 single mesh = +1 DC)
+	var rays: Array[Vector3] = [
+		Vector3(radius, 0.0, 0.0), Vector3(-radius, 0.0, 0.0),
+		Vector3(0.0, radius * 0.85, 0.0), Vector3(0.0, -radius * 0.65, 0.0),
+		Vector3(radius * 0.68, radius * 0.55, 0.0), Vector3(-radius * 0.68, -radius * 0.55, 0.0),
+		Vector3(radius * 0.68, -radius * 0.55, 0.0), Vector3(-radius * 0.68, radius * 0.55, 0.0),
+	]
+	var center := Vector3(0.0, 0.12, 0.20)
+	var c_core := Color(1.0, 1.0, 1.0, 0.98)
+	var c_tip := Color(0.76, 0.92, 1.0, 0.12)
+	for tip in rays:
+		var perp := Vector3(-tip.y, tip.x, 0.0).normalized() * 0.10
+		st.set_color(c_core); st.add_vertex(center + perp)
+		st.set_color(c_tip); st.add_vertex(center + tip)
+		st.set_color(c_core); st.add_vertex(center - perp)
+	return st.commit()
+
+
 func _spawn_afterimage() -> void:
 	if player == null or _afterimage_mm == null or not is_instance_valid(_afterimage_mm):
 		return
@@ -571,12 +695,17 @@ func _trigger_slash_vfx(style: String, sc: float, tint_col: Color = Color(0.84, 
 		return
 	_slash_style = style
 	_slash_base_scale = maxf(0.4, sc)
-	_slash_duration = 0.26 if style == "whirl_ring" else 0.22
+	_slash_duration = 0.26 if style == "whirl_ring" else (0.16 if style == "parry_flash" else 0.22)
 	_slash_timer = _slash_duration
-	_slash_vfx.mesh = _mesh_whirl_ring if style == "whirl_ring" else _mesh_slash_arc
+	if style == "whirl_ring":
+		_slash_vfx.mesh = _mesh_whirl_ring
+	elif style == "parry_flash":
+		_slash_vfx.mesh = _mesh_parry_flash
+	else:
+		_slash_vfx.mesh = _mesh_slash_arc
 	_slash_vfx.global_position = player.global_position + Vector3(0.0, 0.78, 0.0)
 	var yaw: float = atan2(_cast_dir.x, _cast_dir.z)
-	_slash_vfx.rotation = Vector3(0.0, yaw, 0.0)
+	_slash_vfx.rotation = Vector3(0.0, 0.0 if style == "parry_flash" else yaw, 0.0)
 	if _slash_mat != null:
 		_slash_mat.albedo_color = Color(tint_col.r, tint_col.g, tint_col.b, 0.96)
 	_slash_vfx.scale = Vector3(_slash_base_scale, 1.0, _slash_base_scale)
@@ -602,6 +731,11 @@ func _update_vfx(delta: float) -> void:
 			_slash_vfx.rotation.y += delta * 24.0
 			var sc_w: float = _slash_base_scale * (0.88 + progress * 0.36)
 			_slash_vfx.scale = Vector3(sc_w, 1.0, sc_w)
+		elif _slash_style == "parry_flash" and player != null:
+			_slash_vfx.global_position = player.global_position + Vector3(_cast_dir.x * 0.45, 0.84, 0.12)
+			var sc_p: float = _slash_base_scale * (0.75 + progress * 0.65)
+			_slash_vfx.scale = Vector3(sc_p, sc_p, sc_p)
+			_slash_vfx.rotation.z += delta * 6.0
 		else:
 			var sc_a: float = _slash_base_scale * (0.85 + progress * 0.42)
 			_slash_vfx.scale = Vector3(sc_a, 1.0, sc_a)
@@ -640,12 +774,14 @@ func _dir_to_facing(dir: Vector3) -> StringName:
 
 func _emit_skill_bar_state() -> void:
 	var summary: Array = []
+	var is_male: bool = bool(player.call(&"is_male_mc")) if (player != null and player.has_method(&"is_male_mc")) else true
 	for i in MAX_SLOTS:
 		var sk: SkillData = _slots[i]
 		if sk == null:
 			summary.append({
 				"slot": i,
 				"empty": true,
+				"disabled": false,
 				"hotkey": str(i + 1),
 				"name": "Slot Kosong",
 				"cooldown": 0.0,
@@ -654,10 +790,26 @@ func _emit_skill_bar_state() -> void:
 				"icon_kind": &"empty",
 				"is_temporary": false,
 			})
+		elif not sk.is_available_for_mc(is_male):
+			summary.append({
+				"slot": i,
+				"empty": false,
+				"disabled": true,
+				"disabled_label": "Belum tersedia untuk Grace",
+				"id": sk.id,
+				"hotkey": str(i + 1),
+				"name": sk.display_name,
+				"cooldown": sk.cooldown,
+				"remaining": 0.0,
+				"accent": Color(0.48, 0.42, 0.58, 1.0),
+				"icon_kind": sk.icon_kind,
+				"is_temporary": false,
+			})
 		else:
 			summary.append({
 				"slot": i,
 				"empty": false,
+				"disabled": false,
 				"id": sk.id,
 				"hotkey": str(i + 1),
 				"name": sk.display_name,

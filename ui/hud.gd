@@ -229,7 +229,7 @@ func _setup_skill_bar_slots() -> void:
 
 	for i in 3:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(166, 56)
+		card.custom_minimum_size = Vector2(174, 56)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.06, 0.14, 0.90)
@@ -328,10 +328,12 @@ func _on_skills_changed(skill_slots: Array) -> void:
 		var entry: Dictionary = skill_slots[i] as Dictionary
 		var w: Dictionary = _skill_slot_widgets[i]
 		var is_empty: bool = bool(entry.get("empty", true))
+		var is_disabled: bool = bool(entry.get("disabled", false))
 		var accent: Color = entry.get("accent", Color(0.45, 0.44, 0.56, 1.0)) as Color
 		var icon_kind: StringName = StringName(str(entry.get("icon_kind", "empty")))
 		var is_temp: bool = bool(entry.get("is_temporary", false))
 		w["empty"] = is_empty
+		w["disabled"] = is_disabled
 		w["accent"] = accent
 
 		var style: StyleBoxFlat = w["style"] as StyleBoxFlat
@@ -341,13 +343,23 @@ func _on_skills_changed(skill_slots: Array) -> void:
 		var cd_lbl: Label = w["cd_lbl"] as Label
 		var cd_bar: ProgressBar = w["cd_bar"] as ProgressBar
 
-		icon_rect.texture = _build_skill_icon_texture(icon_kind, accent)
+		icon_rect.texture = _build_skill_icon_texture(icon_kind, accent.darkened(0.45) if is_disabled else accent)
 		if is_empty:
 			style.border_color = Color(0.32, 0.30, 0.42, 0.72)
-			name_lbl.text = "Slot %d (18B)" % (i + 1)
+			name_lbl.text = "Slot %d" % (i + 1)
+			name_lbl.add_theme_font_size_override(&"font_size", 10)
 			name_lbl.add_theme_color_override(&"font_color", Color(0.62, 0.60, 0.72, 0.70))
 			cd_lbl.text = "--"
 			cd_lbl.add_theme_color_override(&"font_color", Color(0.55, 0.54, 0.65, 0.65))
+			cd_bar.value = 0.0
+		elif is_disabled:
+			style.border_color = Color(0.48, 0.36, 0.54, 0.78)
+			var dis_msg: String = str(entry.get("disabled_label", "Belum tersedia untuk Grace"))
+			name_lbl.text = dis_msg
+			name_lbl.add_theme_font_size_override(&"font_size", 8)
+			name_lbl.add_theme_color_override(&"font_color", Color(0.84, 0.72, 0.90, 0.92))
+			cd_lbl.text = "KUNCI"
+			cd_lbl.add_theme_color_override(&"font_color", Color(0.76, 0.58, 0.84, 0.88))
 			cd_bar.value = 0.0
 		else:
 			style.border_color = Color(0.98, 0.78, 0.32, 0.92) if is_temp else accent
@@ -366,7 +378,7 @@ func _on_skill_cooldown_changed(slot_index: int, remaining: float, total: float,
 	if slot_index < 0 or slot_index >= _skill_slot_widgets.size():
 		return
 	var w: Dictionary = _skill_slot_widgets[slot_index]
-	if bool(w.get("empty", true)):
+	if bool(w.get("empty", true)) or bool(w.get("disabled", false)):
 		return
 	_apply_skill_slot_cd(w, remaining, total, is_active)
 

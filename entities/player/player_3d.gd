@@ -613,13 +613,15 @@ func _update_gun_arm_transform(recoil_kick: float) -> void:
 	var aim_sy: float = -aim_direction.z * 0.48
 	var aim_ang: float = atan2(aim_sy, aim_sx)
 
-	# Hysteresis on left/right flip prevents jitter when aiming nearly straight up/down
-	if _aiming_left:
-		if aim_sx > 0.08:
-			_aiming_left = false
-	else:
-		if aim_sx < -0.08:
-			_aiming_left = true
+	# Hysteresis on left/right flip prevents jitter when aiming nearly straight up/down.
+	# During active skill, preserve the skill's per-frame facing (needed for 360° spin).
+	if not _skill_override_active:
+		if _aiming_left:
+			if aim_sx > 0.08:
+				_aiming_left = false
+		else:
+			if aim_sx < -0.08:
+				_aiming_left = true
 
 	var is_walking: bool = sprite != null and String(sprite.animation).begins_with("walk")
 	var f_idx: int = clampi(sprite.frame if sprite != null else 0, 0, WALK_FRAME_PITCH_RAD.size() - 1)
@@ -718,7 +720,7 @@ func apply_skill_frame(body_anim: StringName, body_frame: int, flip_body_h: bool
 		_facing = facing_override
 		if facing_override == &"left":
 			_aiming_left = true
-		elif facing_override == &"right":
+		elif facing_override == &"right" or facing_override == &"up" or facing_override == &"down":
 			_aiming_left = false
 	_skill_has_custom_anchor = has_anchor
 	_skill_custom_anchor = custom_anchor
@@ -904,6 +906,9 @@ func _handle_regen(delta: float) -> void:
 
 
 func take_contact_damage(amount: float, push_dir: Vector3) -> void:
+	if not health.is_dead and amount > 0.0 and skill_runner != null and skill_runner.has_method(&"try_absorb_parry_hit"):
+		if bool(skill_runner.call(&"try_absorb_parry_hit", amount, push_dir)):
+			return
 	if health.is_dead or _invuln_timer > 0.0 or amount <= 0.0:
 		return
 	_invuln_timer = 0.45

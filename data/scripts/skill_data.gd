@@ -10,6 +10,7 @@ extends Resource
 @export var accent_color: Color = Color(0.45, 0.90, 1.0, 1.0)
 @export var icon_kind: StringName = &"dash_slash"
 @export var is_temporary: bool = false
+@export var supported_mcs: PackedStringArray = PackedStringArray(["male"])
 
 @export var pose_id: StringName = &""
 @export var grid_cols: int = 4
@@ -51,10 +52,17 @@ func get_mapped_weapon_frame(frame_idx: int, total_wpn_frames: int) -> int:
 	return clampi(raw_idx, 0, total_wpn_frames - 1)
 
 
+func is_available_for_mc(is_male: bool) -> bool:
+	if supported_mcs.is_empty():
+		return true
+	var key: String = "male" if is_male else "female"
+	return supported_mcs.has(key)
+
+
 func get_skill_weapon_sheet_path(is_male: bool) -> String:
 	if is_male:
 		return skill_weapon_sheet_male
-	return skill_weapon_sheet_female if skill_weapon_sheet_female != "" else skill_weapon_sheet_male
+	return skill_weapon_sheet_female
 
 
 func get_weapon_rot_deg(frame_idx: int, is_left: bool = false) -> float:

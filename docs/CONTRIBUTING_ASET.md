@@ -12,11 +12,15 @@ Dokumen ini menjadi panduan standar bagi seluruh anggota tim yang memelihara ata
 ## KARAKTER TERKUNCI
 
 > **ATURAN KERAS (DIKUNCI BERDASARKAN FOLDER):**
-> Seluruh isi folder karakter berikut berstatus **KARAKTER TERKUNCI** dan **bukan** bagian dari pekerjaan penggantian aset Nano Banana:
-> - `assets/sprites/characters/` (karakter pemain utama: `mc_cewe_*`, `mc_cowo_*`, beserta seluruh berkas di dalamnya)
-> - `assets/sprites/npcs/` (seluruh NPC bangunan dan warga kota)
+> Seluruh isi folder karakter berikut berstatus **KARAKTER TERKUNCI** dan **bukan** bagian dari pekerjaan penggantian aset bangunan:
+> - `assets/sprites/characters/` (sprite MC lama overworld & combat: `mc_cewe_*`, `mc_cowo_*`)
+> - `assets/sprites/npcs/` (seluruh NPC bangunan, `royal_guard.png`, dan warga kota)
 >
-> Penguncian dilakukan **berdasarkan folder (prefix path)**, bukan per nama berkas, sehingga tetap berlaku meskipun nama berkas karakter berubah di kemudian hari. **Setiap PR yang menambah, mengubah, memindahkan, atau menghapus berkas apa pun di dalam `assets/sprites/characters/` atau `assets/sprites/npcs/` akan otomatis DITOLAK oleh `tools/validate_asset_pr.py`.**
+> **Pengecualian Terkontrol (`battle_v2/` — Tahap 18B–18C):**
+> - **HANYA FILE BARU** di subfolder `assets/sprites/characters/battle_v2/` yang diizinkan untuk pose battle & overlay senjata MC (`mc_cowo_pose_*`, `mc_cewe_pose_*`, `mc_cowo_weapon_*`, `mc_cewe_weapon_*`). Dilarang menimpa atau menghapus berkas MC lama di root `assets/sprites/characters/`.
+> - Pemasangan pose battle wajib lewat `tools/install_battle_pose.py --weapon <id> --mc <male|female> --input-r <raw_r> --input-l <raw_l>` (`--scale-ref upright`, target `57 px`, `foot_y=61`, sel `64×64`, sheet R & L digenerasi terpisah bukan flip) dan lolos `tools/validate_asset_pr.py --mode battle_pose` (palet `>= 88%`, tinggi `54–57 px`, edge luma `45–100`, `0 px` magenta).
+> - Untuk prompt Nano Banana **Grace (`mc_cewe`)**, wajib memakai referensi `mc_cewe_combat_sheet.png` (bukan Gavin), menyertakan `"Grace's bracers are leather-silver"`, serta menjaga rambut, kostum, dan palet persis sama dengan referensi.
+> - **Setiap PR yang mengubah atau menghapus berkas lama di `assets/sprites/characters/` atau menyentuh `assets/sprites/npcs/` otomatis DITOLAK oleh `tools/validate_asset_pr.py`.**
 
 ---
 

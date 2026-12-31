@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/skill_data.gd" id="1_skl"]
+
+[resource]
+script = ExtResource("1_skl")
+id = &"temp_phantom_dash_slash"
+display_name = "[TEMP] Bayangan Tebas"
+description = "SKILL UJI SEMENTARA (Tahap 18B-0): Dash-tebas cepat dengan 3 afterimage, hitbox area depan, dan hit-stop memakai frame MC lama."
+weapon_id = &"*"
+slot_index = 0
+cooldown = 3.5
+accent_color = Color(0.42, 0.92, 1, 1)
+icon_kind = &"dash_slash"
+is_temporary = true
+pose_id = &""
+grid_cols = 4
+grid_rows = 3
+frame_count = 12
+omni_directional_sheet = false
+fallback_anim_prefix = &"walk_"
+fallback_frame_indices = PackedInt32Array(0, 1, 2, 2, 3, 4, 5, 5, 6, 7, 0, 0)
+frame_durations = PackedFloat32Array(0.065, 0.07, 0.075, 0.035, 0.035, 0.095, 0.065, 0.045, 0.045, 0.05, 0.05, 0.045)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 0)
+weapon_anchors_male = Array[Vector3]([])
+weapon_anchors_female = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-42.0, -58.0, -72.0, -30.0, 18.0, 46.0, 62.0, 48.0, 28.0, 12.0, 4.0, 0.0)
+timeline_events = Array[Dictionary]([{
+"frame": 0,
+"sec": 0.34,
+"type": "invuln"
+}, {
+"afterimages": 3,
+"distance": 4.6,
+"duration": 0.13,
+"frame": 3,
+"type": "lunge"
+}, {
+"frame": 5,
+"scale": 1.12,
+"style": "slash_arc",
+"type": "vfx"
+}, {
+"damage_mult": 2.6,
+"frame": 5,
+"knockback": 9.5,
+"length": 4.6,
+"offset_fwd": 1.9,
+"shape": "box",
+"type": "hitbox",
+"width": 2.2
+}, {
+"always": true,
+"frame": 5,
+"sec": 0.065,
+"type": "hit_stop"
+}, {
+"frame": 5,
+"trauma": 0.32,
+"type": "shake"
+}])

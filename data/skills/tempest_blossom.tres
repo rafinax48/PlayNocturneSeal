@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/skill_data.gd" id="1_skl"]
+
+[resource]
+script = ExtResource("1_skl")
+id = &"tempest_blossom"
+display_name = "Tempest Blossom"
+description = "Badai putaran katana 360 derajat (AoE 3,2 m) dengan kelopak dan kilat perak, menghantam seluruh musuh di sekitar dua kali."
+weapon_id = &"katana_iaido"
+slot_index = 2
+cooldown = 7.0
+accent_color = Color(0.9, 0.86, 1, 1)
+icon_kind = &"whirl_360"
+is_temporary = false
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_spin_whirl"
+grid_cols = 4
+grid_rows = 4
+frame_count = 16
+omni_directional_sheet = true
+fallback_anim_prefix = &"walk_"
+fallback_frame_indices = PackedInt32Array(0, 1, 2, 0, 2, 4, 6, 0, 2, 4, 6, 5, 6, 7, 0, 0)
+frame_durations = PackedFloat32Array(0.055, 0.06, 0.05, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.075, 0.055, 0.05, 0.045, 0.045)
+weapon_frame_map = PackedInt32Array(0, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 9, 10, 0)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana_arm.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(7, 22)
+weapon_anchors_male = Array[Vector3]([Vector3(27.0, 27.0, 0.045), Vector3(27.5, 29.0, 0.045), Vector3(24.5, 28.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(30.0, 26.5, -0.045), Vector3(40.0, 26.5, -0.045), Vector3(27.5, 26.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(30.0, 26.5, -0.045), Vector3(40.0, 26.5, -0.045), Vector3(27.5, 26.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(28.5, 26.5, 0.045), Vector3(27.5, 26.5, 0.045), Vector3(27.0, 26.5, 0.045), Vector3(27.0, 26.5, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(27.0, 27.0, 0.045), Vector3(27.5, 29.0, 0.045), Vector3(24.5, 28.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(30.0, 26.5, -0.045), Vector3(40.0, 26.5, -0.045), Vector3(27.5, 26.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(30.0, 26.5, -0.045), Vector3(40.0, 26.5, -0.045), Vector3(27.5, 26.5, 0.045), Vector3(24.5, 26.5, 0.045), Vector3(28.5, 26.5, 0.045), Vector3(27.5, 26.5, 0.045), Vector3(27.0, 26.5, 0.045), Vector3(27.0, 26.5, 0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-30.0, -45.0, -25.0, -18.0, 4.0, -8.0, 6.0, -16.0, 8.0, -4.0, 10.0, -12.0, 12.0, -8.0, -22.0, -32.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(-30.0, -45.0, -25.0, -18.0, 4.0, -8.0, 6.0, -16.0, 8.0, -4.0, 10.0, -12.0, 12.0, -8.0, -22.0, -32.0)
+timeline_events = Array[Dictionary]([{
+"frame": 0,
+"sec": 0.45,
+"type": "invuln"
+}, {
+"dir": "right",
+"frame": 0,
+"type": "facing_dir"
+}, {
+"dir": "down",
+"frame": 2,
+"type": "facing_dir"
+}, {
+"dir": "down",
+"frame": 3,
+"type": "facing_dir"
+}, {
+"afterimages": 3,
+"distance": 1.1,
+"duration": 0.28,
+"frame": 3,
+"type": "lunge"
+}, {
+"color": Color(0.92, 0.9, 1, 0.96),
+"frame": 3,
+"scale": 1.18,
+"style": "whirl_ring",
+"type": "vfx"
+}, {
+"dir": "left",
+"frame": 4,
+"type": "facing_dir"
+}, {
+"damage_mult": 1.7,
+"frame": 4,
+"knockback": 5.5,
+"radius": 3.2,
+"shape": "circle",
+"type": "hitbox"
+}, {
+"dir": "up",
+"frame": 5,
+"type": "facing_dir"
+}, {
+"dir": "right",
+"frame": 6,
+"type": "facing_dir"
+}, {
+"dir": "down",
+"frame": 7,
+"type": "facing_dir"
+}, {
+"dir": "left",
+"frame": 8,
+"type": "facing_dir"
+}, {
+"damage_mult": 2.3,
+"frame": 8,
+"knockback": 9.0,
+"radius": 3.2,
+"shape": "circle",
+"type": "hitbox"
+}, {
+"always": true,
+"frame": 8,
+"sec": 0.055,
+"type": "hit_stop"
+}, {
+"frame": 8,
+"trauma": 0.32,
+"type": "shake"
+}, {
+"dir": "up",
+"frame": 9,
+"type": "facing_dir"
+}, {
+"dir": "right",
+"frame": 10,
+"type": "facing_dir"
+}, {
+"dir": "down",
+"frame": 11,
+"type": "facing_dir"
+}, {
+"dir": "right",
+"frame": 12,
+"type": "facing_dir"
+}])

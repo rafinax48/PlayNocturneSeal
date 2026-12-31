@@ -189,4 +189,11 @@
 - [ ] **Minor 7(a) & 13B (Opsional):** Interior `cottage_se` sudut lantai/dinding samping (luma tengah kini `52.8`, aman) dan eksterior `armory` agak gelap (`39.1` di 13B, `46.5` di audit akhir).
 - [ ] **Aturan Pelaporan Metrik Visual (Tetap Berlaku):** Hindari frasa "identik 100%" bila nilai MAE piksel > 0; selalu laporkan angka MAE dan persentase piksel berubah apa adanya.
 
+## Catatan Audit Tahap 18C — Serangan Dasar Per Senjata (Gavin 6/6 & Grace 6/6 SELESAI)
+- [x] **Tahap 18C-1 s.d. 18C-2e (Gavin — 6/6 Senjata, 12 Sheet NB + Tambalan `f7`):** Katana, Pistol, Greatsword, Sabit, Lentera, dan Grimoire selesai dengan pose tubuh unik R & L terpisah di `battle_v2/` (`eed60da`, disetujui).
+- [x] **Tahap 18C-3 (Grace — 6/6 Senjata, 12 Sheet NB):** Seluruh 6 senjata dasar Grace (`mc_cewe_pose_basic_*` R & L terpisah, 12/12 PASS `validate_asset_pr.py --mode battle_pose`, kalibrasi `weapon_anchors_female` + `weapon_anchors_female_left`, 6/6 paritas damage Lv.1 identik dengan Gavin, skill Grace tetap terkunci 3/3).
+- [ ] **Skill Grace (`[1][2][3]` Katana & senjata lain — Tahap 18B-2 / lanjutan):** Slot skill Grace sengaja tetap terkunci (`3/3`) pada Tahap 18C-3 hingga fase skill Grace dilanjutkan.
+- [ ] **Balance `eclipse_slash.tres` & `spirit_lanterns.tres`:** Kedua `.tres` mencantumkan `base_pierce = 99` serta script 2D lama, tetapi `BasicAttack3D` menetapkan `pierce = 1` di Lv.1 (sengaja tidak diubah di 18C-1..18C-3 sesuai aturan `data/weapons/*.tres` 0 baris berubah).
+
+
 

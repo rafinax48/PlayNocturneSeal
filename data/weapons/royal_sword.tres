@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/weapon_data.gd" id="1_wpn"]
+
+[resource]
+script = ExtResource("1_wpn")
+id = &"royal_sword"
+display_name = "Nocturne Greatsword"
+description = "Pedang baja perak ksatria malam yang menebas luas dengan gelombang pedang emas menembus musuh."
+accent_color = Color(0.96, 0.82, 0.42, 1)
+max_level = 5
+base_damage = 28.0
+base_cooldown = 0.62
+base_area = 1.25
+base_count = 1
+base_speed = 460.0
+base_pierce = 3
+level_descriptions = Array[String](["Tebasan gelombang pedang baja-emas menembus 3 musuh.", "+1 Tebasan Ganda & +20% Damage", "+1 Pierce & tebasan lebih cepat", "Tebasan 3-arah luas & +25% Damage", "Gelombang pedang ksatria penuh & +35% Damage"])
+weapon_script_path = "res://weapons/eclipse_slash_weapon.gd"

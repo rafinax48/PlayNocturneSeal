@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/skill_data.gd" id="1_skl"]
+
+[resource]
+script = ExtResource("1_skl")
+id = &"iai_flash_draw"
+display_name = "Iai Flash Draw"
+description = "Teknik hunus kilat katana bulan perak: kuda-kuda rendah, dash 5,5 m + 3 afterimage, tebasan perak 16-frame, hit-stop 60 ms, dan sarungkan kembali."
+weapon_id = &"katana_iaido"
+slot_index = 0
+cooldown = 4.5
+accent_color = Color(0.84, 0.93, 1, 1)
+icon_kind = &"dash_slash"
+is_temporary = false
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_iaido_draw"
+grid_cols = 4
+grid_rows = 4
+frame_count = 16
+omni_directional_sheet = false
+fallback_anim_prefix = &"walk_"
+fallback_frame_indices = PackedInt32Array(0, 1, 2, 2, 3, 4, 5, 5, 6, 7, 7, 6, 5, 4, 1, 0)
+frame_durations = PackedFloat32Array(0.075, 0.075, 0.065, 0.045, 0.03, 0.11, 0.065, 0.045, 0.045, 0.045, 0.055, 0.05, 0.05, 0.05, 0.045, 0.04)
+weapon_frame_map = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(20.0, 26.0)
+weapon_anchors_male = Array[Vector3]([Vector3(24.0, 38.0, 0.045), Vector3(30.0, 32.0, 0.045), Vector3(31.0, 35.0, 0.045), Vector3(33.0, 33.0, 0.045), Vector3(22.0, 30.0, 0.045), Vector3(50.0, 20.0, 0.045), Vector3(52.0, 22.0, 0.045), Vector3(24.0, 38.0, 0.045), Vector3(25.0, 38.0, 0.045), Vector3(16.0, 36.0, 0.045), Vector3(22.0, 36.0, 0.045), Vector3(42.0, 33.0, 0.045), Vector3(41.0, 32.0, 0.045), Vector3(26.0, 38.0, 0.045), Vector3(24.0, 38.0, 0.045), Vector3(24.0, 38.0, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(20.0, 38.0, -0.045), Vector3(28.0, 32.0, -0.045), Vector3(26.0, 33.0, -0.045), Vector3(16.0, 31.0, -0.045), Vector3(16.0, 32.0, -0.045), Vector3(24.0, 28.0, -0.045), Vector3(12.0, 24.0, -0.045), Vector3(20.0, 36.0, -0.045), Vector3(20.0, 36.0, -0.045), Vector3(13.0, 35.0, -0.045), Vector3(25.0, 30.0, -0.045), Vector3(25.0, 30.0, -0.045), Vector3(26.0, 30.0, -0.045), Vector3(26.0, 31.0, -0.045), Vector3(21.0, 36.0, -0.045), Vector3(20.0, 37.0, -0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(-35.0, -18.0, -12.0, -8.0, 2.0, 16.0, 0.0, -28.0, -32.0, -148.0, -22.0, -18.0, -20.0, -28.0, -34.0, -36.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(-35.0, -16.0, -10.0, -6.0, 0.0, 14.0, 0.0, -28.0, -32.0, -34.0, -148.0, -148.0, -148.0, -148.0, -36.0, -38.0)
+timeline_events = Array[Dictionary]([{
+"frame": 0,
+"sec": 0.42,
+"type": "invuln"
+}, {
+"afterimages": 3,
+"distance": 5.5,
+"duration": 0.12,
+"frame": 3,
+"type": "lunge"
+}, {
+"color": Color(0.88, 0.95, 1, 0.96),
+"frame": 5,
+"scale": 1.24,
+"style": "slash_arc",
+"type": "vfx"
+}, {
+"damage_mult": 2.8,
+"frame": 5,
+"knockback": 10.5,
+"length": 5.6,
+"offset_fwd": 2.1,
+"shape": "box",
+"type": "hitbox",
+"width": 2.2
+}, {
+"always": true,
+"frame": 5,
+"sec": 0.06,
+"type": "hit_stop"
+}, {
+"frame": 5,
+"trauma": 0.34,
+"type": "shake"
+}])

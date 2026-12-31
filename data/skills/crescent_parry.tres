@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/scripts/skill_data.gd" id="1_skl"]
+
+[resource]
+script = ExtResource("1_skl")
+id = &"crescent_parry"
+display_name = "Crescent Parry"
+description = "Kuda-kuda tangkis i-frame 0,35 dtk: memantulkan serangan musuh dengan kilau perak, lalu membalas tebasan sabit lebar (+45% damage bila berhasil menangkis)."
+weapon_id = &"katana_iaido"
+slot_index = 1
+cooldown = 5.0
+accent_color = Color(0.86, 0.96, 1, 1)
+icon_kind = &"parry_counter"
+is_temporary = false
+supported_mcs = PackedStringArray("male")
+pose_id = &"pose_guard_counter"
+grid_cols = 8
+grid_rows = 1
+frame_count = 8
+omni_directional_sheet = false
+fallback_anim_prefix = &"walk_"
+fallback_frame_indices = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 0)
+frame_durations = PackedFloat32Array(0.08, 0.14, 0.13, 0.07, 0.055, 0.1, 0.075, 0.07)
+weapon_frame_map = PackedInt32Array(5, 6, 7, 5, 6, 8, 9, 5)
+skill_weapon_sheet_male = "res://assets/sprites/characters/battle_v2/mc_cowo_weapon_katana.png"
+skill_weapon_sheet_female = ""
+skill_weapon_grip_px = Vector2(20.0, 26.0)
+weapon_anchors_male = Array[Vector3]([Vector3(42.0, 19.0, 0.045), Vector3(33.0, 23.0, 0.045), Vector3(34.0, 27.0, 0.045), Vector3(16.0, 33.0, 0.045), Vector3(49.0, 21.0, 0.045), Vector3(53.0, 22.0, 0.045), Vector3(29.0, 34.0, 0.045), Vector3(36.0, 35.0, 0.045)])
+weapon_anchors_female = Array[Vector3]([])
+weapon_anchors_male_left = Array[Vector3]([Vector3(18.0, 20.0, -0.045), Vector3(16.0, 25.0, -0.045), Vector3(20.0, 19.0, -0.045), Vector3(21.0, 32.0, -0.045), Vector3(42.0, 22.0, 0.045), Vector3(11.0, 24.0, -0.045), Vector3(13.0, 35.0, -0.045), Vector3(19.0, 36.0, -0.045)])
+weapon_anchors_female_left = Array[Vector3]([])
+weapon_rot_deg_offsets = PackedFloat32Array(68.0, 58.0, 46.0, -148.0, 16.0, -2.0, -34.0, -42.0)
+weapon_rot_deg_offsets_left = PackedFloat32Array(68.0, 58.0, 48.0, -28.0, 152.0, 0.0, -34.0, -42.0)
+timeline_events = Array[Dictionary]([{
+"frame": 0,
+"sec": 0.35,
+"type": "invuln"
+}, {
+"frame": 0,
+"sec": 0.35,
+"type": "parry_guard"
+}, {
+"afterimages": 2,
+"distance": 1.35,
+"duration": 0.1,
+"frame": 4,
+"type": "lunge"
+}, {
+"color": Color(0.9, 0.97, 1, 0.98),
+"frame": 5,
+"scale": 1.32,
+"style": "slash_arc",
+"type": "vfx"
+}, {
+"damage_mult": 2.4,
+"frame": 5,
+"knockback": 9.5,
+"length": 4.8,
+"offset_fwd": 1.1,
+"parry_bonus_mult": 1.45,
+"shape": "box",
+"type": "hitbox",
+"width": 3.0
+}, {
+"always": true,
+"frame": 5,
+"sec": 0.05,
+"type": "hit_stop"
+}, {
+"frame": 5,
+"trauma": 0.28,
+"type": "shake"
+}])

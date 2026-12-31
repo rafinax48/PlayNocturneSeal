@@ -203,3 +203,24 @@ Seluruh objek jalanan kota (lampu jalan, bangku, pohon malam Opsi 1, Air Mancur 
 | `assets/shaders/wind_leaves_mm.gdshader` | Shader `spatial` | `MultiMeshInstance3D` (46 kuad daun piksel teal/emas, custom AABB) | Daun gugur berorbit sinus & melayang Barat→Timur (`+1 DC`) | **SELESAI** |
 | `assets/shaders/foliage_wind_sway.gdshader` | Shader `spatial` | Vertex sway pada `foliage_atlas` (tetap kunci Opsi 1 `0.83/0.83/0.81`) | Ayunan halus tajuk pohon mengikuti angin Barat→Timur (`+0 DC`) | **SELESAI** |
 | `assets/shaders/cloth_banner_sway.gdshader` | Shader `spatial` | Vertex sway berpaku di tepi atas (`UV.y=0`), `cull_disabled`, `shadow OFF` | Ayunan kain `NorthRampart_Banners`, `SouthGate_Banners`, Armory, Guild Hall & awning Bakery (`+0 DC`) | **SELESAI** |
+
+---
+
+## Tahap 18B–18C — Pose Battle MC (`assets/sprites/characters/battle_v2/`, Cabang `feat/battle-gerakan-mc`)
+
+> **Aturan Whitelist `battle_v2/`:** Seluruh sprite MC lama (`mc_cowo_*` & `mc_cewe_*` di root `assets/sprites/characters/`) serta seluruh `assets/sprites/npcs/` tetap **TERKUNCI (0 berkas diubah)**. Semua pose battle baru berupa **FILE BARU** di `assets/sprites/characters/battle_v2/`, diproses via `tools/install_battle_pose.py` (`--scale-ref upright`, target `57 px`, `foot_y=61`, sel `64×64`), dan lolos `tools/validate_asset_pr.py --mode battle_pose` (palet `>= 88%`, edge luma `45–100`, `0 px` magenta).
+
+### Serangan Dasar Per Senjata — Gavin (`mc_cowo`, 6/6) & Grace (`mc_cewe`, 6/6) — **24/24 SHEET SELESAI**
+
+| Senjata | Pose ID (`battle_v2/`) | Grid R & L | Gavin (`mc_cowo`) | Grace (`mc_cewe`) | Overlay Senjata (Dipakai Ulang) | Status |
+| :--- | :--- | :---: | :---: | :---: | :--- | :---: |
+| **Moonshadow Iaido** (Katana) | `pose_basic_katana_combo` (+`_left`) | `1x8` (`512x64`) | **R+L PASS** (`f7` NB) | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_katana.png` (`256x192`) | **SELESAI** |
+| **Ofuda Barrage** (Pistol) | `pose_basic_shoot` (+`_left`) | `1x6` (`384x64`) | **R+L PASS** | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_pistol.png` (`256x192`) | **SELESAI** |
+| **Nocturne Greatsword** (Pedang Besi) | `pose_basic_heavy_cleave` (+`_left`) | `1x8` (`512x64`) | **R+L PASS** (`f7` NB) | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_greatsword.png` (`256x192`) | **SELESAI** |
+| **Eclipse Slash** (Sabit) | `pose_basic_scythe_sweep` (+`_left`) | `1x8` (`512x64`) | **R+L PASS** | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_scythe.png` (`256x192`) | **SELESAI** |
+| **Spirit Lanterns** (Lentera) | `pose_basic_staff_swing` (+`_left`) | `1x6` (`384x64`) | **R+L PASS** | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_lantern.png` (`256x192`) | **SELESAI** |
+| **Astral Grimoire** (Buku Sihir) | `pose_basic_book_cast` (+`_left`) | `1x6` (`384x64`) | **R+L PASS** | **R+L PASS** (`18C-3`) | `mc_cowo_weapon_grimoire.png` (`256x192`) | **SELESAI** |
+
+### Skill Katana (`battle_v2/`) — Gavin Selesai (3/3), Grace **TERKUNCI**
+- **Gavin (`mc_cowo`):** `pose_iaido_draw` (+`_left`, 4×4 `256x256`), `pose_guard_counter` (+`_left`, 1×8 `512x64`), `pose_spin_whirl` (4×4 `256x256`, prosedural 360°).
+- **Grace (`mc_cewe`):** Slot skill `[1][2][3]` tetap **TERKUNCI (3/3)** hingga tahap skill Grace berikutnya.

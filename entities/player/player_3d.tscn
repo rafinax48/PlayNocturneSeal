@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player_3d.gd" id="1_p3d"]
 [ext_resource type="Resource" path="res://data/characters/exorcist.tres" id="2_char"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="3_hp"]
 [ext_resource type="Script" path="res://weapons/basic_attack_3d.gd" id="4_atk"]
+[ext_resource type="Script" path="res://weapons/skill_runner_3d.gd" id="5_skl"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p3d"]
 radius = 0.35
@@ -74,3 +75,6 @@ script = ExtResource("3_hp")
 
 [node name="BasicAttack3D" type="Node" parent="."]
 script = ExtResource("4_atk")
+
+[node name="SkillRunner3D" type="Node" parent="."]
+script = ExtResource("5_skl")

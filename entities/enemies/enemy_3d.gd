@@ -150,6 +150,8 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_dir.z * _move_speed + _knockback_velocity.z + separation_push.z
 	velocity.y = 0.0
 	move_and_slide()
+	global_position.x = clampf(global_position.x, -19.2, 19.2)
+	global_position.z = clampf(global_position.z, -19.2, 19.2)
 	global_position.y = 0.0
 	separation_push = Vector3.ZERO
 
@@ -158,7 +160,10 @@ func take_projectile_hit(amount: float, is_crit: bool, knockback: Vector3) -> vo
 	if _is_dying or not visible or amount <= 0.0:
 		return
 	_flash_timer = 0.14
-	_knockback_velocity += Vector3(knockback.x, 0.0, knockback.z)
+	var kb_flat := Vector3(knockback.x, 0.0, knockback.z)
+	_knockback_velocity += kb_flat
+	if _knockback_velocity.length() > 14.0:
+		_knockback_velocity = _knockback_velocity.normalized() * 14.0
 	AudioManager.play_sfx(&"crit" if is_crit else &"hit", 0.08)
 	EventBus.damage_dealt.emit(Vector2(global_position.x, global_position.z), amount, is_crit, false)
 	health.take_damage(amount)

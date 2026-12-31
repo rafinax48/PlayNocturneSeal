@@ -48,7 +48,7 @@ light_color = Color(0.58, 0.66, 0.95, 1)
 light_energy = 0.68
 shadow_enabled = true
 shadow_blur = 2.0
-directional_shadow_max_distance = 55.0
+directional_shadow_max_distance = 36.0
 
 [node name="ShrineMap3D" type="Node3D" parent="."]
 script = ExtResource("2_map3d")

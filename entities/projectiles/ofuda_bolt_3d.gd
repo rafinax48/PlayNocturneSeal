@@ -32,6 +32,13 @@ var _wisp_phase: float = 0.0
 static var _ofuda_talisman_trail_mesh: ArrayMesh = null
 static var _lantern_wisp_mesh: ArrayMesh = null
 static var _astral_star_mesh: ArrayMesh = null
+static var _shared_talisman_mat: StandardMaterial3D = null
+static var _shared_style_mats: Dictionary = {}
+static var _base_tip_mat: StandardMaterial3D = null
+static var _base_body_mat: StandardMaterial3D = null
+static var _base_casing_mat: StandardMaterial3D = null
+static var _base_trail_mat: StandardMaterial3D = null
+static var _base_halo_mat: StandardMaterial3D = null
 
 
 func _ready() -> void:
@@ -181,32 +188,27 @@ static func _get_astral_star_mesh() -> ArrayMesh:
 
 
 func _ensure_unique_materials() -> void:
-	if _tip_mat != null:
-		return
-	if bullet_tip != null:
+	if _orig_tip_mesh == null and bullet_tip != null:
 		_orig_tip_mesh = bullet_tip.mesh
 		_orig_tip_transform = bullet_tip.transform
-		if bullet_tip.get_surface_override_material(0) != null:
-			_tip_mat = bullet_tip.get_surface_override_material(0).duplicate() as StandardMaterial3D
-			bullet_tip.set_surface_override_material(0, _tip_mat)
-	_talisman_mat = StandardMaterial3D.new()
-	_talisman_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_talisman_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_talisman_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_talisman_mat.vertex_color_use_as_albedo = true
-	_talisman_mat.albedo_color = Color.WHITE
-	if bullet_body != null and bullet_body.get_surface_override_material(0) != null:
-		_body_mat = bullet_body.get_surface_override_material(0).duplicate() as StandardMaterial3D
-		bullet_body.set_surface_override_material(0, _body_mat)
-	if bullet_casing != null and bullet_casing.get_surface_override_material(0) != null:
-		_casing_mat = bullet_casing.get_surface_override_material(0).duplicate() as StandardMaterial3D
-		bullet_casing.set_surface_override_material(0, _casing_mat)
-	if aura_trail != null and aura_trail.get_surface_override_material(0) != null:
-		_trail_mat = aura_trail.get_surface_override_material(0).duplicate() as StandardMaterial3D
-		aura_trail.set_surface_override_material(0, _trail_mat)
-	if seal_halo != null and seal_halo.get_surface_override_material(0) != null:
-		_halo_mat = seal_halo.get_surface_override_material(0).duplicate() as StandardMaterial3D
-		seal_halo.set_surface_override_material(0, _halo_mat)
+		if _base_tip_mat == null and bullet_tip.get_surface_override_material(0) != null:
+			_base_tip_mat = bullet_tip.get_surface_override_material(0) as StandardMaterial3D
+	if _base_body_mat == null and bullet_body != null and bullet_body.get_surface_override_material(0) != null:
+		_base_body_mat = bullet_body.get_surface_override_material(0) as StandardMaterial3D
+	if _base_casing_mat == null and bullet_casing != null and bullet_casing.get_surface_override_material(0) != null:
+		_base_casing_mat = bullet_casing.get_surface_override_material(0) as StandardMaterial3D
+	if _base_trail_mat == null and aura_trail != null and aura_trail.get_surface_override_material(0) != null:
+		_base_trail_mat = aura_trail.get_surface_override_material(0) as StandardMaterial3D
+	if _base_halo_mat == null and seal_halo != null and seal_halo.get_surface_override_material(0) != null:
+		_base_halo_mat = seal_halo.get_surface_override_material(0) as StandardMaterial3D
+	if _shared_talisman_mat == null:
+		_shared_talisman_mat = StandardMaterial3D.new()
+		_shared_talisman_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shared_talisman_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shared_talisman_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_shared_talisman_mat.vertex_color_use_as_albedo = true
+		_shared_talisman_mat.albedo_color = Color.WHITE
+	_talisman_mat = _shared_talisman_mat
 
 
 func on_pool_acquire() -> void:
@@ -292,79 +294,110 @@ func launch(dir: Vector3, speed: float, dmg: float, is_crit: bool, pierce: int, 
 
 
 func _apply_weapon_style(weapon_id: StringName, is_crit: bool) -> void:
-	var tip_col := Color(0.82, 0.92, 0.99, 1.0)
-	var tip_emit := Color(0.30, 0.84, 1.0, 1.0)
-	var body_col := Color(0.56, 0.62, 0.72, 1.0)
-	var casing_col := Color(0.88, 0.67, 0.24, 1.0)
-	var trail_col := Color(0.30, 0.82, 1.0, 0.65)
-	var halo_col := Color(0.58, 0.88, 1.0, 0.75)
+	var cache_key: String = "%s_%d" % [weapon_id, 1 if is_crit else 0]
+	var cached: Dictionary
+	if _shared_style_mats.has(cache_key):
+		cached = _shared_style_mats[cache_key] as Dictionary
+	else:
+		var tip_col := Color(0.82, 0.92, 0.99, 1.0)
+		var tip_emit := Color(0.30, 0.84, 1.0, 1.0)
+		var body_col := Color(0.56, 0.62, 0.72, 1.0)
+		var casing_col := Color(0.88, 0.67, 0.24, 1.0)
+		var trail_col := Color(0.30, 0.82, 1.0, 0.65)
+		var halo_col := Color(0.58, 0.88, 1.0, 0.75)
 
-	match weapon_id:
-		&"katana_iaido":
-			tip_col = Color(0.94, 0.97, 1.0, 1.0)
-			tip_emit = Color(0.76, 0.90, 1.0, 1.0)
-			body_col = Color(0.74, 0.82, 0.94, 1.0)
-			casing_col = Color(0.86, 0.76, 0.44, 1.0)
-			trail_col = Color(0.78, 0.92, 1.0, 0.78)
-			halo_col = Color(0.92, 0.96, 1.0, 0.86)
-		&"royal_sword":
-			tip_col = Color(1.0, 0.96, 0.82, 1.0)
-			tip_emit = Color(1.0, 0.84, 0.36, 1.0)
-			body_col = Color(0.84, 0.90, 0.98, 1.0)
-			casing_col = Color(0.98, 0.80, 0.30, 1.0)
-			trail_col = Color(1.0, 0.86, 0.44, 0.76)
-			halo_col = Color(0.92, 0.96, 1.0, 0.84)
-		&"astral_grimoire":
-			tip_col = Color(0.96, 0.88, 1.0, 1.0)
-			tip_emit = Color(0.76, 0.42, 1.0, 1.0)
-			body_col = Color(0.46, 0.24, 0.74, 1.0)
-			casing_col = Color(1.0, 0.82, 0.36, 1.0)
-			trail_col = Color(0.72, 0.38, 1.0, 0.74)
-			halo_col = Color(1.0, 0.86, 0.42, 0.88)
-		&"eclipse_slash":
-			tip_col = Color(0.95, 0.42, 0.56, 1.0)
-			tip_emit = Color(0.94, 0.22, 0.42, 1.0)
-			body_col = Color(0.28, 0.22, 0.34, 1.0)
-			casing_col = Color(0.76, 0.32, 0.92, 1.0)
-			trail_col = Color(0.88, 0.22, 0.48, 0.70)
-			halo_col = Color(0.78, 0.34, 0.98, 0.80)
-		&"spirit_lanterns":
-			tip_col = Color(0.68, 0.95, 1.0, 1.0)
-			tip_emit = Color(0.24, 0.74, 1.0, 1.0)
-			body_col = Color(0.36, 0.48, 0.68, 1.0)
-			casing_col = Color(0.62, 0.82, 0.96, 1.0)
-			trail_col = Color(0.24, 0.72, 1.0, 0.72)
-			halo_col = Color(0.42, 0.92, 1.0, 0.82)
-		_:
-			# Consecrated Silver-Brass Revolver Bullet (Exorcist Aura)
-			tip_col = Color(0.84, 0.94, 1.0, 1.0)
-			tip_emit = Color(0.32, 0.86, 1.0, 1.0)
-			body_col = Color(0.58, 0.64, 0.74, 1.0)
-			casing_col = Color(0.90, 0.68, 0.24, 1.0)
-			trail_col = Color(0.32, 0.84, 1.0, 0.66)
-			halo_col = Color(0.68, 0.54, 1.0, 0.74)
+		match weapon_id:
+			&"katana_iaido":
+				tip_col = Color(0.94, 0.97, 1.0, 1.0)
+				tip_emit = Color(0.76, 0.90, 1.0, 1.0)
+				body_col = Color(0.74, 0.82, 0.94, 1.0)
+				casing_col = Color(0.86, 0.76, 0.44, 1.0)
+				trail_col = Color(0.78, 0.92, 1.0, 0.78)
+				halo_col = Color(0.92, 0.96, 1.0, 0.86)
+			&"royal_sword":
+				tip_col = Color(1.0, 0.96, 0.82, 1.0)
+				tip_emit = Color(1.0, 0.84, 0.36, 1.0)
+				body_col = Color(0.84, 0.90, 0.98, 1.0)
+				casing_col = Color(0.98, 0.80, 0.30, 1.0)
+				trail_col = Color(1.0, 0.86, 0.44, 0.76)
+				halo_col = Color(0.92, 0.96, 1.0, 0.84)
+			&"astral_grimoire":
+				tip_col = Color(0.96, 0.88, 1.0, 1.0)
+				tip_emit = Color(0.76, 0.42, 1.0, 1.0)
+				body_col = Color(0.46, 0.24, 0.74, 1.0)
+				casing_col = Color(1.0, 0.82, 0.36, 1.0)
+				trail_col = Color(0.72, 0.38, 1.0, 0.74)
+				halo_col = Color(1.0, 0.86, 0.42, 0.88)
+			&"eclipse_slash":
+				tip_col = Color(0.95, 0.42, 0.56, 1.0)
+				tip_emit = Color(0.94, 0.22, 0.42, 1.0)
+				body_col = Color(0.28, 0.22, 0.34, 1.0)
+				casing_col = Color(0.76, 0.32, 0.92, 1.0)
+				trail_col = Color(0.88, 0.22, 0.48, 0.70)
+				halo_col = Color(0.78, 0.34, 0.98, 0.80)
+			&"spirit_lanterns":
+				tip_col = Color(0.68, 0.95, 1.0, 1.0)
+				tip_emit = Color(0.24, 0.74, 1.0, 1.0)
+				body_col = Color(0.36, 0.48, 0.68, 1.0)
+				casing_col = Color(0.62, 0.82, 0.96, 1.0)
+				trail_col = Color(0.24, 0.72, 1.0, 0.72)
+				halo_col = Color(0.42, 0.92, 1.0, 0.82)
+			_:
+				tip_col = Color(0.84, 0.94, 1.0, 1.0)
+				tip_emit = Color(0.32, 0.86, 1.0, 1.0)
+				body_col = Color(0.58, 0.64, 0.74, 1.0)
+				casing_col = Color(0.90, 0.68, 0.24, 1.0)
+				trail_col = Color(0.32, 0.84, 1.0, 0.66)
+				halo_col = Color(0.68, 0.54, 1.0, 0.74)
 
-	if is_crit:
-		tip_emit = Color(1.0, 0.82, 0.32, 1.0)
-		trail_col = Color(1.0, 0.76, 0.30, 0.78)
-		halo_col = Color(1.0, 0.88, 0.44, 0.88)
+		if is_crit:
+			tip_emit = Color(1.0, 0.82, 0.32, 1.0)
+			trail_col = Color(1.0, 0.76, 0.30, 0.78)
+			halo_col = Color(1.0, 0.88, 0.44, 0.88)
 
-	if _tip_mat != null:
-		_tip_mat.albedo_color = tip_col
-		_tip_mat.emission = tip_emit
-		_tip_mat.emission_energy_multiplier = 1.35 if is_crit else 0.90
-	if _body_mat != null:
-		_body_mat.albedo_color = body_col
-		_body_mat.emission = body_col.lerp(tip_emit, 0.25)
-		_body_mat.emission_energy_multiplier = 0.65
-	if _casing_mat != null:
-		_casing_mat.albedo_color = casing_col
-		_casing_mat.emission = casing_col
-		_casing_mat.emission_energy_multiplier = 0.78
-	if _trail_mat != null:
-		_trail_mat.albedo_color = trail_col
-	if _halo_mat != null:
-		_halo_mat.albedo_color = halo_col
+		cached = {}
+		if _base_tip_mat != null:
+			var tm := _base_tip_mat.duplicate() as StandardMaterial3D
+			tm.albedo_color = tip_col
+			tm.emission = tip_emit
+			tm.emission_energy_multiplier = 1.35 if is_crit else 0.90
+			cached["tip"] = tm
+		if _base_body_mat != null:
+			var bm := _base_body_mat.duplicate() as StandardMaterial3D
+			bm.albedo_color = body_col
+			bm.emission = body_col.lerp(tip_emit, 0.25)
+			bm.emission_energy_multiplier = 0.65
+			cached["body"] = bm
+		if _base_casing_mat != null:
+			var cm := _base_casing_mat.duplicate() as StandardMaterial3D
+			cm.albedo_color = casing_col
+			cm.emission = casing_col
+			cm.emission_energy_multiplier = 0.78
+			cached["casing"] = cm
+		if _base_trail_mat != null:
+			var trm := _base_trail_mat.duplicate() as StandardMaterial3D
+			trm.albedo_color = trail_col
+			cached["trail"] = trm
+		if _base_halo_mat != null:
+			var hm := _base_halo_mat.duplicate() as StandardMaterial3D
+			hm.albedo_color = halo_col
+			cached["halo"] = hm
+		_shared_style_mats[cache_key] = cached
+
+	_tip_mat = cached.get("tip", null) as StandardMaterial3D
+	_body_mat = cached.get("body", null) as StandardMaterial3D
+	_casing_mat = cached.get("casing", null) as StandardMaterial3D
+	_trail_mat = cached.get("trail", null) as StandardMaterial3D
+	_halo_mat = cached.get("halo", null) as StandardMaterial3D
+
+	if bullet_body != null and _body_mat != null:
+		bullet_body.set_surface_override_material(0, _body_mat)
+	if bullet_casing != null and _casing_mat != null:
+		bullet_casing.set_surface_override_material(0, _casing_mat)
+	if aura_trail != null and _trail_mat != null:
+		aura_trail.set_surface_override_material(0, _trail_mat)
+	if seal_halo != null and _halo_mat != null:
+		seal_halo.set_surface_override_material(0, _halo_mat)
 
 
 func _physics_process(delta: float) -> void:
@@ -377,11 +410,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_spin_time += delta
+	# Fetch enemies group once per physics tick (shared by homing + hit test).
+	var enemies := get_tree().get_nodes_in_group(&"enemies_3d")
+
 	# Gentle homing + sinusoidal winding path for Spirit Lanterns wisps (no heavy extra nodes!)
 	if _homing_strength > 0.0:
 		var best_enemy: Node3D = null
 		var best_d2: float = 100.0  # 10 m homing awareness
-		for node in get_tree().get_nodes_in_group(&"enemies_3d"):
+		for node in enemies:
 			if not is_instance_valid(node) or not (node is Node3D):
 				continue
 			var en := node as Node3D
@@ -422,7 +458,6 @@ func _physics_process(delta: float) -> void:
 		aura_trail.scale = Vector3(flicker, 1.0, flicker)
 
 	var hit_radius: float = _hit_radius
-	var enemies := get_tree().get_nodes_in_group(&"enemies_3d")
 	for node in enemies:
 		if _released or _pierce_left <= 0:
 			break

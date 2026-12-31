@@ -20,6 +20,7 @@ var _is_transitioning: bool = false
 func _ready() -> void:
 	GameManager.set_state(GameManager.GameState.LOBBY)
 	AudioManager.play_music(LOBBY_BGM_PATH, 0.8)
+	get_viewport().use_occlusion_culling = true
 
 	if key_light != null:
 		key_light.rotation_degrees = Vector3(-42.0, -36.0, 0.0)

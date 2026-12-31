@@ -35,6 +35,16 @@ func configure(
 
 func _ready() -> void:
 	_build_flame_assembly()
+	# Skip per-frame animation work when the flame is outside the camera frustum.
+	var vis := VisibleOnScreenNotifier3D.new()
+	vis.name = "VisibilityNotifier"
+	vis.aabb = AABB(
+		Vector3(-flame_width * 0.7, -0.2, -0.5),
+		Vector3(flame_width * 1.4, flame_height * 1.6 + 0.4, 1.0)
+	)
+	vis.screen_entered.connect(func() -> void: set_process(true))
+	vis.screen_exited.connect(func() -> void: set_process(false))
+	add_child(vis)
 
 
 func _process(delta: float) -> void:

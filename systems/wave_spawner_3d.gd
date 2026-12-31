@@ -9,6 +9,7 @@ const BOSS_FASE1_SCENE := "res://entities/enemies/boss_fase1_3d.tscn"
 const BOSS_FASE_AKHIR_SCENE := "res://entities/enemies/boss_fase_akhir_3d.tscn"
 const SHARD_SCENE := "res://entities/pickups/soul_shard_3d.tscn"
 const LEVEL5_TOTAL_MINIONS := 24
+const MAX_ACTIVE_SHARDS := 60
 
 var player: Node3D
 var enemies_parent: Node3D
@@ -218,7 +219,7 @@ func _spawn_enemy(data: EnemyData, hp_scale: float) -> void:
 func _apply_separation() -> void:
 	var active_list: Array[Node3D] = []
 	for child in enemies_parent.get_children():
-		if child is Node3D and (child as Node3D).visible:
+		if child is Node3D and (child as Node3D).visible and child.get(&"separation_push") is Vector3:
 			active_list.append(child as Node3D)
 
 	var n: int = active_list.size()
@@ -247,11 +248,30 @@ func _on_enemy_died(world_pos: Vector2, enemy_data: Resource) -> void:
 		minion_progress_changed.emit(rem, LEVEL5_TOTAL_MINIONS)
 	if pickups_parent == null or not is_instance_valid(pickups_parent):
 		return
+	var xp_val: int = 5
+	if enemy_data is EnemyData:
+		xp_val = (enemy_data as EnemyData).xp_value
+
+	# Cap active shard nodes by merging overflow XP into the nearest visible shard.
+	var active_count: int = 0
+	var nearest_shard: Node3D = null
+	var nearest_d2: float = INF
+	for ch in pickups_parent.get_children():
+		if ch is Node3D and (ch as Node3D).visible:
+			active_count += 1
+			var s_node := ch as Node3D
+			var dx: float = s_node.global_position.x - world_pos.x
+			var dz: float = s_node.global_position.z - world_pos.y
+			var d2: float = dx * dx + dz * dz
+			if d2 < nearest_d2:
+				nearest_d2 = d2
+				nearest_shard = s_node
+	if active_count >= MAX_ACTIVE_SHARDS and nearest_shard != null:
+		nearest_shard.set(&"xp_value", int(nearest_shard.get(&"xp_value")) + xp_val)
+		return
+
 	var shard := PoolManager.acquire(SHARD_SCENE, pickups_parent) as Node3D
 	if shard == null:
 		return
 	shard.global_position = Vector3(world_pos.x, 0.0, world_pos.y)
-	var xp_val: int = 5
-	if enemy_data is EnemyData:
-		xp_val = (enemy_data as EnemyData).xp_value
 	shard.call(&"setup", xp_val, player)

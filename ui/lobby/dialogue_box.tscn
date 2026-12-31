@@ -1,18 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/lobby/dialogue_box.gd" id="1_dlg"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.06, 0.045, 0.11, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.88, 0.72, 0.36, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [node name="DialogueBox" type="Control"]
 visible = false
@@ -31,7 +19,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.015, 0.04, 0.45)
+color = Color(0.02, 0.015, 0.04, 0.14)
+
+[node name="BottomFade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
 
 [node name="BottomCenter" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -39,41 +37,92 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -270.0
+offset_top = -180.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/margin_left = 140
-theme_override_constants/margin_right = 140
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 28
 
 [node name="Panel" type="PanelContainer" parent="BottomCenter"]
+custom_minimum_size = Vector2(0, 152)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Margin" type="MarginContainer" parent="BottomCenter/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
 
-[node name="VBox" type="VBoxContainer" parent="BottomCenter/Panel/Margin"]
+[node name="ContentRow" type="HBoxContainer" parent="BottomCenter/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 24
 
-[node name="SpeakerLabel" type="Label" parent="BottomCenter/Panel/Margin/VBox"]
+[node name="LineWrap" type="MarginContainer" parent="BottomCenter/Panel/Margin/ContentRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.82, 0.4, 1)
-theme_override_font_sizes/font_size = 18
-text = "Sir Gareth — Royal Gate Warden"
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.65
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
 
-[node name="LineLabel" type="Label" parent="BottomCenter/Panel/Margin/VBox"]
+[node name="LineLabel" type="Label" parent="BottomCenter/Panel/Margin/ContentRow/LineWrap"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.92, 0.98, 1)
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 15
 text = "..."
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="ChoicesBox" type="VBoxContainer" parent="BottomCenter/Panel/Margin/VBox"]
+[node name="ColumnDivider" type="ColorRect" parent="BottomCenter/Panel/Margin/ContentRow"]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-theme_override_constants/separation = 6
+mouse_filter = 2
+color = Color(0.788, 0.651, 0.42, 0.24)
+
+[node name="ChoicesBox" type="VBoxContainer" parent="BottomCenter/Panel/Margin/ContentRow"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="NameplateTab" type="PanelContainer" parent="."]
+z_index = 4
+layout_mode = 0
+offset_left = 78.0
+offset_top = 524.0
+offset_right = 330.0
+offset_bottom = 556.0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="NameplateTab"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Diamond" type="Label" parent="NameplateTab/Row"]
+layout_mode = 2
+mouse_filter = 2
+text = "◆"
+vertical_alignment = 1
+
+[node name="SpeakerLabel" type="Label" parent="NameplateTab/Row"]
+layout_mode = 2
+mouse_filter = 2
+text = "SIR GARETH"
+vertical_alignment = 1
+
+[node name="RoleSep" type="Label" parent="NameplateTab/Row"]
+layout_mode = 2
+mouse_filter = 2
+text = "|"
+vertical_alignment = 1
+
+[node name="RoleLabel" type="Label" parent="NameplateTab/Row"]
+layout_mode = 2
+mouse_filter = 2
+text = "Royal Gate Warden"
+vertical_alignment = 1

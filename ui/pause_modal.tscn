@@ -1,18 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/pause_modal.gd" id="1_pause"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.06, 0.04, 0.11, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.56, 0.3, 0.88, 0.85)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[ext_resource type="PackedScene" path="res://ui/settings_modal.tscn" id="2_settings"]
 
 [node name="PauseModal" type="Control"]
 process_mode = 3
@@ -32,7 +21,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.015, 0.05, 0.72)
+color = Color(0.03, 0.025, 0.045, 0.84)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -42,50 +31,76 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(320, 0)
+[node name="Column" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_constants/separation = 14
 
-[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel"]
+[node name="TopRuleSlot" type="CenterContainer" parent="CenterContainer/Column"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
+mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/Margin"]
+[node name="Title" type="Label" parent="CenterContainer/Column"]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_font_sizes/font_size = 34
 text = "RITUAL PAUSED"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="BottomRuleSlot" type="CenterContainer" parent="CenterContainer/Column"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-text = "Resume (Esc)"
+mouse_filter = 2
 
-[node name="MuteButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="MenuGap" type="Control" parent="CenterContainer/Column"]
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
-text = "Audio: ON"
+mouse_filter = 2
 
-[node name="RestartButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="MenuStack" type="VBoxContainer" parent="CenterContainer/Column"]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
-text = "Restart Run"
+size_flags_horizontal = 4
+theme_override_constants/separation = 2
 
-[node name="LobbyButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="ResumeButton" type="Button" parent="CenterContainer/Column/MenuStack"]
+custom_minimum_size = Vector2(400, 44)
 layout_mode = 2
-text = "Return to Kingdom Lobby"
+text = "RESUME (ESC)"
 
-[node name="MainMenuButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="SettingsButton" type="Button" parent="CenterContainer/Column/MenuStack"]
+custom_minimum_size = Vector2(400, 44)
 layout_mode = 2
-text = "Return to Main Menu"
+text = "SETTINGS"
+
+[node name="RestartButton" type="Button" parent="CenterContainer/Column/MenuStack"]
+custom_minimum_size = Vector2(400, 44)
+layout_mode = 2
+text = "RESTART RUN"
+
+[node name="LobbyButton" type="Button" parent="CenterContainer/Column/MenuStack"]
+custom_minimum_size = Vector2(400, 44)
+layout_mode = 2
+text = "RETURN TO ROYAL CAPITAL"
+
+[node name="MainMenuButton" type="Button" parent="CenterContainer/Column/MenuStack"]
+custom_minimum_size = Vector2(400, 44)
+layout_mode = 2
+text = "RETURN TO MAIN MENU"
+
+[node name="HintGap" type="Control" parent="CenterContainer/Column"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="CenterContainer/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.455, 0.42, 0.369, 1)
+theme_override_font_sizes/font_size = 10
+text = "ARROW KEYS / MOUSE  ·  ENTER TO CONFIRM  ·  ESC TO RESUME"
+horizontal_alignment = 1
+
+[node name="SettingsModal" parent="." instance=ExtResource("2_settings")]
+visible = false
+layout_mode = 1

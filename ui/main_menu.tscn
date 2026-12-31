@@ -1,36 +1,13 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://ui/menu_backdrop.gd" id="2_bg"]
 [ext_resource type="Shader" path="res://assets/shaders/vignette_occult.gdshader" id="3_vig"]
+[ext_resource type="PackedScene" path="res://ui/settings_modal.tscn" id="4_settings"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("3_vig")
 shader_parameter/danger_pulse = 0.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.06, 0.045, 0.12, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.3, 0.88, 0.8)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_panel"]
-bg_color = Color(0.06, 0.04, 0.12, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.76, 0.34, 0.94, 0.88)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -68,237 +45,213 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 68
-theme_override_constants/margin_top = 42
-theme_override_constants/margin_right = 68
-theme_override_constants/margin_bottom = 42
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 28
 
-[node name="LayoutRow" type="HBoxContainer" parent="MainMargin"]
+[node name="RootVBox" type="VBoxContainer" parent="MainMargin"]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 0
 
-[node name="LeftColumn" type="VBoxContainer" parent="MainMargin/LayoutRow"]
+[node name="TopBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="EyebrowLabel" type="Label" parent="MainMargin/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 12
+theme_override_colors/font_color = Color(0.7, 0.65, 0.56, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "NIGHT SHRINE SURVIVORS  ·  TEN CURSED REALMS"
 
-[node name="EyebrowLabel" type="Label" parent="MainMargin/LayoutRow/LeftColumn"]
+[node name="ChangeMcButton" type="Button" parent="MainMargin/RootVBox/TopBar"]
+custom_minimum_size = Vector2(180, 34)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.72, 0.38, 0.95)
-theme_override_font_sizes/font_size = 13
-text = "✦ NIGHT SHRINE SURVIVORS · 10 STAGES ✦"
+text = "SWITCH CHARACTER"
 
-[node name="TitleLabel" type="Label" parent="MainMargin/LayoutRow/LeftColumn"]
+[node name="ContentRow" type="HBoxContainer" parent="MainMargin/RootVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.95, 1, 1)
-theme_override_colors/font_outline_color = Color(0.28, 0.05, 0.16, 1)
-theme_override_constants/outline_size = 8
+size_flags_vertical = 3
+theme_override_constants/separation = 56
+
+[node name="LeftColumn" type="VBoxContainer" parent="MainMargin/RootVBox/ContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="TitleLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
 theme_override_font_sizes/font_size = 52
 text = "NOCTURNE SEAL"
 
-[node name="TaglineLabel" type="Label" parent="MainMargin/LayoutRow/LeftColumn"]
+[node name="TitleGapA" type="Control" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.72, 0.88, 0.92)
+mouse_filter = 2
+
+[node name="TitleRuleSlot" type="HBoxContainer" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(420, 12)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="TitleGapB" type="Control" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TaglineLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
 theme_override_font_sizes/font_size = 15
 text = "Purge 10 cursed realms beneath the crimson moon."
 autowrap_mode = 2
 
-[node name="SelectedStageLabel" type="Label" parent="MainMargin/LayoutRow/LeftColumn"]
+[node name="StatusGap" type="Control" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.52, 0.98, 1)
-theme_override_font_sizes/font_size = 14
-text = "Selected: Level 1 · Midnight Shrine  (♪ Nocturne Bell)"
+mouse_filter = 2
 
-[node name="ButtonStack" type="VBoxContainer" parent="MainMargin/LayoutRow/LeftColumn"]
-custom_minimum_size = Vector2(290, 0)
+[node name="SelectedStageLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.651, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "Guild License: F-Rank (Lv.1)  ·  150 Gold  ·  Unlocked: Lv.1–1"
+
+[node name="MenuGap" type="Control" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ButtonStack" type="VBoxContainer" parent="MainMargin/RootVBox/ContentRow/LeftColumn"]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_constants/separation = 10
+theme_override_constants/separation = 2
 
-[node name="PlayButton" type="Button" parent="MainMargin/LayoutRow/LeftColumn/ButtonStack"]
-custom_minimum_size = Vector2(290, 46)
+[node name="PlayButton" type="Button" parent="MainMargin/RootVBox/ContentRow/LeftColumn/ButtonStack"]
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
 text = "ENTER ROYAL KINGDOM"
 
-[node name="StageSelectButton" type="Button" parent="MainMargin/LayoutRow/LeftColumn/ButtonStack"]
-custom_minimum_size = Vector2(290, 42)
+[node name="StageSelectButton" type="Button" parent="MainMargin/RootVBox/ContentRow/LeftColumn/ButtonStack"]
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
 text = "QUICK DUNGEON (1 - 10)"
 
-[node name="ControlsButton" type="Button" parent="MainMargin/LayoutRow/LeftColumn/ButtonStack"]
-custom_minimum_size = Vector2(290, 40)
+[node name="SettingsButton" type="Button" parent="MainMargin/RootVBox/ContentRow/LeftColumn/ButtonStack"]
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "CONTROLS & GUIDE"
+text = "SETTINGS"
 
-[node name="MuteButton" type="Button" parent="MainMargin/LayoutRow/LeftColumn/ButtonStack"]
-custom_minimum_size = Vector2(290, 40)
+[node name="QuitButton" type="Button" parent="MainMargin/RootVBox/ContentRow/LeftColumn/ButtonStack"]
+custom_minimum_size = Vector2(360, 42)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "SOUND: ON"
-
-[node name="QuitButton" type="Button" parent="MainMargin/LayoutRow/LeftColumn/ButtonStack"]
-custom_minimum_size = Vector2(290, 40)
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "QUIT"
 
-[node name="FooterHint" type="Label" parent="MainMargin/LayoutRow/LeftColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.58, 0.75, 0.75)
-theme_override_font_sizes/font_size = 12
-text = "Arrow Keys / Mouse to Navigate  ·  Enter to Confirm"
-
-[node name="RightColumn" type="CenterContainer" parent="MainMargin/LayoutRow"]
+[node name="RightColumn" type="CenterContainer" parent="MainMargin/RootVBox/ContentRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="CharacterCard" type="PanelContainer" parent="MainMargin/LayoutRow/RightColumn"]
-custom_minimum_size = Vector2(320, 390)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
-
-[node name="CardMargin" type="MarginContainer" parent="MainMargin/LayoutRow/RightColumn/CharacterCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 22
-
-[node name="CardVBox" type="VBoxContainer" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="CardBadge" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.38, 0.52, 0.95)
-theme_override_font_sizes/font_size = 12
-text = "ACTIVE EXORCIST"
-horizontal_alignment = 1
-
-[node name="SpriteStage" type="CenterContainer" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-custom_minimum_size = Vector2(180, 160)
+[node name="CharacterShrine" type="PanelContainer" parent="MainMargin/RootVBox/ContentRow/RightColumn"]
+custom_minimum_size = Vector2(332, 396)
 layout_mode = 2
 
-[node name="PreviewSprite" type="TextureRect" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox/SpriteStage"]
-texture_filter = 1
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="CharNameLabel" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 24
-text = "Grace"
-horizontal_alignment = 1
-
-[node name="CharTitleLabel" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.65, 0.95, 0.9)
-theme_override_font_sizes/font_size = 14
-text = "Shrine Exorcist"
-horizontal_alignment = 1
-
-[node name="Sep" type="HSeparator" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-modulate = Color(0.62, 0.34, 0.9, 0.5)
-layout_mode = 2
-
-[node name="WeaponLabel" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.82, 0.42, 1)
-theme_override_font_sizes/font_size = 14
-text = "Starting Seal: Ofuda Barrage"
-horizontal_alignment = 1
-
-[node name="StatsLabel" type="Label" parent="MainMargin/LayoutRow/RightColumn/CharacterCard/CardMargin/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.76, 0.88, 0.88)
-theme_override_font_sizes/font_size = 13
-text = "HP 120  |  SPD 200  |  CRIT 8%"
-horizontal_alignment = 1
-
-[node name="ChangeMcButton" type="Button" parent="."]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -296.0
-offset_top = 34.0
-offset_right = -68.0
-offset_bottom = 74.0
-grow_horizontal = 0
-theme_override_font_sizes/font_size = 13
-text = "PILIH ULANG KARAKTER"
-
-[node name="ControlsOverlay" type="Control" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Backdrop" type="ColorRect" parent="ControlsOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.02, 0.015, 0.05, 0.82)
-
-[node name="Center" type="CenterContainer" parent="ControlsOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="OverlayPanel" type="PanelContainer" parent="ControlsOverlay/Center"]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_overlay_panel")
-
-[node name="OverlayMargin" type="MarginContainer" parent="ControlsOverlay/Center/OverlayPanel"]
+[node name="CardMargin" type="MarginContainer" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine"]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="OverlayVBox" type="VBoxContainer" parent="ControlsOverlay/Center/OverlayPanel/OverlayMargin"]
+[node name="CardVBox" type="VBoxContainer" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="ControlsOverlay/Center/OverlayPanel/OverlayMargin/OverlayVBox"]
+[node name="CardBadge" type="Label" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.86, 1, 1)
-theme_override_font_sizes/font_size = 24
-text = "SHRINE EXORCIST GUIDE"
+theme_override_colors/font_color = Color(0.541, 0.427, 0.231, 1)
+theme_override_font_sizes/font_size = 10
+text = "ACTIVE EXORCIST"
 horizontal_alignment = 1
 
-[node name="GuideBody" type="Label" parent="ControlsOverlay/Center/OverlayPanel/OverlayMargin/OverlayVBox"]
+[node name="SpriteStage" type="Control" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
+custom_minimum_size = Vector2(200, 184)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.84, 0.94, 1)
-theme_override_font_sizes/font_size = 15
-text = "WASD / Arrows  —  Move around the shrine
-Mouse Cursor   —  Manual aim direction
-Hold Right Click — Lock aim while strafing
-Space / Shift  —  Shadow Step Dash (i-frames)
-1 / 2 / 3      —  Choose Seal on Level Up
-Esc            —  Pause / Resume Ritual"
+size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="CloseButton" type="Button" parent="ControlsOverlay/Center/OverlayPanel/OverlayMargin/OverlayVBox"]
-custom_minimum_size = Vector2(0, 42)
+[node name="PreviewSprite" type="TextureRect" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox/SpriteStage"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -78.0
+offset_top = -78.0
+offset_right = 78.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharNameLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
 layout_mode = 2
-text = "Back (Esc)"
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_font_sizes/font_size = 28
+text = "GRACE"
+horizontal_alignment = 1
+
+[node name="CharTitleLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541, 0.427, 0.231, 1)
+theme_override_font_sizes/font_size = 11
+text = "SHRINE EXORCIST"
+horizontal_alignment = 1
+
+[node name="HairlineSlot" type="Control" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WeaponLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.886, 0.769, 0.553, 1)
+theme_override_font_sizes/font_size = 14
+text = "Ofuda Barrage"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="MainMargin/RootVBox/ContentRow/RightColumn/CharacterShrine/CardMargin/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
+theme_override_font_sizes/font_size = 11
+text = "HP 120  ·  SPD 200  ·  CRIT 8%"
+horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+
+[node name="FooterHint" type="Label" parent="MainMargin/RootVBox/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.455, 0.42, 0.369, 1)
+theme_override_font_sizes/font_size = 11
+text = "Arrow Keys / Mouse to Navigate  ·  Enter to Confirm"
+
+[node name="VersionLabel" type="Label" parent="MainMargin/RootVBox/BottomBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.455, 0.42, 0.369, 1)
+theme_override_font_sizes/font_size = 11
+text = "NOCTURNE SEAL  ·  v1.0"
+horizontal_alignment = 2
 
 [node name="StageSelectOverlay" type="Control" parent="."]
 visible = false
@@ -316,7 +269,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.015, 0.05, 0.86)
+color = Color(0.03, 0.025, 0.045, 0.86)
 
 [node name="Center" type="CenterContainer" parent="StageSelectOverlay"]
 layout_mode = 1
@@ -327,43 +280,77 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="StagePanel" type="PanelContainer" parent="StageSelectOverlay/Center"]
-custom_minimum_size = Vector2(760, 560)
+custom_minimum_size = Vector2(1060, 560)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_overlay_panel")
 
 [node name="StageMargin" type="MarginContainer" parent="StageSelectOverlay/Center/StagePanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 26
 
 [node name="StageVBox" type="VBoxContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="StageRuleSlot" type="CenterContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="StageHeader" type="Label" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.86, 1, 1)
-theme_override_font_sizes/font_size = 24
-text = "SELECT REALM (LEVEL 1 - 10)"
+theme_override_colors/font_color = Color(0.886, 0.769, 0.553, 1)
+theme_override_font_sizes/font_size = 26
+text = "QUICK DUNGEON  ·  TEN CURSED REALMS"
 horizontal_alignment = 1
 
-[node name="StageScroll" type="ScrollContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+[node name="StageSubtitle" type="Label" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
+theme_override_font_sizes/font_size = 13
+text = "Select an unlocked realm to purge directly. Increase your Guild License to break deeper seals."
+horizontal_alignment = 1
+
+[node name="StageTopLine" type="Control" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StageGrid" type="GridContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
 
-[node name="StageGrid" type="GridContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageScroll"]
+[node name="StageBottomLine" type="Control" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StageFooter" type="HBoxContainer" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="StageBackButton" type="Button" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageFooter"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+text = "BACK (ESC)"
+
+[node name="StageUnlockLabel" type="Label" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageFooter"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 12
-columns = 2
+theme_override_colors/font_color = Color(0.455, 0.42, 0.369, 1)
+theme_override_font_sizes/font_size = 11
+text = "Guild License: F-Rank (Lv.1)  ·  Unlocked Realms: Lv.1–1"
+horizontal_alignment = 1
 
-[node name="StageBackButton" type="Button" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox"]
-custom_minimum_size = Vector2(0, 42)
+[node name="StageEnterButton" type="Button" parent="StageSelectOverlay/Center/StagePanel/StageMargin/StageVBox/StageFooter"]
+custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
-text = "Back (Esc)"
+text = "ENTER LEVEL 1"
 
 [node name="McSelectOverlay" type="Control" parent="."]
 visible = false
@@ -381,7 +368,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.015, 0.05, 0.78)
+color = Color(0.03, 0.025, 0.045, 0.88)
 
 [node name="Center" type="CenterContainer" parent="McSelectOverlay"]
 layout_mode = 1
@@ -391,127 +378,194 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SelectPanel" type="PanelContainer" parent="McSelectOverlay/Center"]
-custom_minimum_size = Vector2(680, 490)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_overlay_panel")
-
-[node name="SelectMargin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
-
-[node name="SelectVBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin"]
+[node name="SelectVBox" type="VBoxContainer" parent="McSelectOverlay/Center"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="SelectEyebrow" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+[node name="SelectEyebrow" type="Label" parent="McSelectOverlay/Center/SelectVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.72, 0.38, 0.95)
+theme_override_colors/font_color = Color(0.541, 0.427, 0.231, 1)
+theme_override_font_sizes/font_size = 11
+text = "NOCTURNE SEAL"
+horizontal_alignment = 1
+
+[node name="SelectHeader" type="Label" parent="McSelectOverlay/Center/SelectVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_font_sizes/font_size = 32
+text = "CHOOSE YOUR EXORCIST"
+horizontal_alignment = 1
+
+[node name="SelectRuleSlot" type="CenterContainer" parent="McSelectOverlay/Center/SelectVBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SelectSub" type="Label" parent="McSelectOverlay/Center/SelectVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
 theme_override_font_sizes/font_size = 13
-text = "✦ NOCTURNE SEAL ✦"
+text = "Select your sworn exorcist. Your choice is saved automatically."
 horizontal_alignment = 1
 
-[node name="SelectHeader" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+[node name="CardsGap" type="Control" parent="McSelectOverlay/Center/SelectVBox"]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "PILIH KARAKTER MC"
-horizontal_alignment = 1
+mouse_filter = 2
 
-[node name="SelectSub" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
+[node name="CardsRow" type="HBoxContainer" parent="McSelectOverlay/Center/SelectVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.74, 0.9, 0.9)
-theme_override_font_sizes/font_size = 14
-text = "Pilih karakter utamamu terlebih dahulu. Pilihan akan tersimpan otomatis."
-horizontal_alignment = 1
-
-[node name="CardsRow" type="HBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 28
+theme_override_constants/separation = 48
 alignment = 1
 
-[node name="FemaleCard" type="PanelContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow"]
-custom_minimum_size = Vector2(280, 320)
+[node name="FemaleShrine" type="PanelContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow"]
+custom_minimum_size = Vector2(300, 368)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard"]
+[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
 
-[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin"]
+[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="SpriteBox" type="CenterContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
-custom_minimum_size = Vector2(180, 180)
+[node name="FemaleEyebrow" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541, 0.427, 0.231, 1)
+theme_override_font_sizes/font_size = 10
+text = "SHRINE EXORCIST"
+horizontal_alignment = 1
+
+[node name="SpriteBox" type="Control" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(180, 176)
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="FemaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox/SpriteBox"]
+[node name="FemaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox/SpriteBox"]
 texture_filter = 1
-custom_minimum_size = Vector2(144, 144)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -78.0
+offset_top = -78.0
+offset_right = 78.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FemaleName" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
+[node name="FemaleName" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "Grace"
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_font_sizes/font_size = 24
+text = "GRACE"
 horizontal_alignment = 1
 
-[node name="SelectFemaleButton" type="Button" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/FemaleCard/Margin/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="HairlineSlot" type="Control" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "PILIH GRACE"
+mouse_filter = 2
 
-[node name="MaleCard" type="PanelContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow"]
-custom_minimum_size = Vector2(280, 320)
+[node name="FemaleStats" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
+theme_override_font_sizes/font_size = 11
+text = "HP 120  ·  SPD 200  ·  CRIT 8%"
+horizontal_alignment = 1
 
-[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard"]
+[node name="SelectFemaleButton" type="Button" parent="McSelectOverlay/Center/SelectVBox/CardsRow/FemaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 18
+text = "SELECT GRACE"
 
-[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin"]
+[node name="MaleShrine" type="PanelContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow"]
+custom_minimum_size = Vector2(300, 368)
 layout_mode = 2
-theme_override_constants/separation = 12
 
-[node name="SpriteBox" type="CenterContainer" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
-custom_minimum_size = Vector2(180, 180)
+[node name="Margin" type="MarginContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MaleEyebrow" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541, 0.427, 0.231, 1)
+theme_override_font_sizes/font_size = 10
+text = "SHRINE EXORCIST"
+horizontal_alignment = 1
+
+[node name="SpriteBox" type="Control" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(180, 176)
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="MaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox/SpriteBox"]
+[node name="MaleSprite" type="TextureRect" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox/SpriteBox"]
 texture_filter = 1
-custom_minimum_size = Vector2(144, 144)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -78.0
+offset_top = -78.0
+offset_right = 78.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MaleName" type="Label" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
+[node name="MaleName" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "Gavin"
+theme_override_colors/font_color = Color(0.902, 0.859, 0.784, 1)
+theme_override_font_sizes/font_size = 24
+text = "GAVIN"
 horizontal_alignment = 1
 
-[node name="SelectMaleButton" type="Button" parent="McSelectOverlay/Center/SelectPanel/SelectMargin/SelectVBox/CardsRow/MaleCard/Margin/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="HairlineSlot" type="Control" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "PILIH GAVIN"
+mouse_filter = 2
+
+[node name="MaleStats" type="Label" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.702, 0.651, 0.565, 1)
+theme_override_font_sizes/font_size = 11
+text = "HP 120  ·  SPD 200  ·  CRIT 8%"
+horizontal_alignment = 1
+
+[node name="SelectMaleButton" type="Button" parent="McSelectOverlay/Center/SelectVBox/CardsRow/MaleShrine/Margin/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "SELECT GAVIN"
+
+[node name="SelectBackWrap" type="CenterContainer" parent="McSelectOverlay/Center/SelectVBox"]
+layout_mode = 2
+
+[node name="SelectBackButton" type="Button" parent="McSelectOverlay/Center/SelectVBox/SelectBackWrap"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "BACK (ESC)"
+
+[node name="SettingsModal" parent="." instance=ExtResource("4_settings")]
+visible = false
+layout_mode = 1

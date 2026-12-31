@@ -18,51 +18,47 @@ void fragment() {
 	float bottom_blur = smoothstep(focus_band * 0.80, focus_band + 0.22, max(0.0, dist)) * bottom_blur_strength;
 	float blur_px = max(top_blur, bottom_blur);
 
-	// Dual-ring 20-tap Poisson disc bokeh offsets (inner 10 + outer 10)
-	const vec2 POISSON_INNER[10] = vec2[10](
-		vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696,  0.457),
-		vec2(-0.203,  0.621), vec2( 0.962, -0.195), vec2( 0.473, -0.480),
-		vec2( 0.519,  0.767), vec2( 0.185, -0.893), vec2( 0.507,  0.064),
-		vec2(-0.792, -0.598)
+	// Lightweight 8-tap dual-ring diagonal kernel (down from 27 taps -> ~3x fewer screen_tex reads).
+	// Reuses sampled taps for warm bloom so no separate 6-tap bloom loop runs on sharp pixels.
+	const vec2 INNER_RING[4] = vec2[4](
+		vec2(-0.707, -0.707), vec2( 0.707, -0.707),
+		vec2(-0.707,  0.707), vec2( 0.707,  0.707)
 	);
-	const vec2 POISSON_OUTER[10] = vec2[10](
-		vec2( 0.896,  0.412), vec2(-0.322, -0.933), vec2(-0.118,  0.945),
-		vec2( 0.742, -0.668), vec2(-0.924,  0.285), vec2( 0.284,  0.920),
-		vec2(-0.562, -0.812), vec2( 0.965, -0.025), vec2(-0.640,  0.725),
-		vec2( 0.045, -0.985)
-	);
-
-	const vec2 BLOOM_RING[6] = vec2[6](
-		vec2( 1.000,  0.000), vec2( 0.500,  0.866), vec2(-0.500,  0.866),
-		vec2(-1.000,  0.000), vec2(-0.500, -0.866), vec2( 0.500, -0.866)
+	const vec2 OUTER_RING[4] = vec2[4](
+		vec2( 1.000,  0.000), vec2(-1.000,  0.000),
+		vec2( 0.000,  1.000), vec2( 0.000, -1.000)
 	);
 
 	vec3 sharp_col = texture(screen_tex, uv).rgb;
 	vec3 dof_col = sharp_col;
+	float inv_thresh = 1.0 / max(0.001, 1.0 - bloom_threshold);
 	vec3 bloom_accum = vec3(0.0);
-	float bloom_radius = 6.5 + blur_px * 0.5;
 
-	if (blur_px > 0.05) {
-		vec3 accum = sharp_col;
-		for (int i = 0; i < 10; i++) {
-			vec2 inner_uv = clamp(uv + POISSON_INNER[i] * SCREEN_PIXEL_SIZE * (blur_px * 0.52), vec2(0.002), vec2(0.998));
-			accum += texture(screen_tex, inner_uv).rgb;
-
-			vec2 outer_uv = clamp(uv + POISSON_OUTER[i] * SCREEN_PIXEL_SIZE * blur_px, vec2(0.002), vec2(0.998));
-			accum += texture(screen_tex, outer_uv).rgb;
+	if (blur_px > 0.08) {
+		vec3 accum = sharp_col * 1.5;
+		vec2 step_in = SCREEN_PIXEL_SIZE * (blur_px * 0.55);
+		vec2 step_out = SCREEN_PIXEL_SIZE * (blur_px * 1.05);
+		for (int i = 0; i < 4; i++) {
+			vec3 s_in = texture(screen_tex, clamp(uv + INNER_RING[i] * step_in, vec2(0.002), vec2(0.998))).rgb;
+			vec3 s_out = texture(screen_tex, clamp(uv + OUTER_RING[i] * step_out, vec2(0.002), vec2(0.998))).rgb;
+			accum += s_in + s_out;
+			float luma_out = dot(s_out, vec3(0.299, 0.587, 0.114));
+			bloom_accum += s_out * (max(0.0, luma_out - bloom_threshold) * inv_thresh);
 		}
-		dof_col = accum / 21.0;
+		dof_col = accum / 9.5;
+		bloom_accum *= 0.25;
+	} else {
+		// Cheap center-band bloom using just 4 diagonal taps
+		vec2 b_step = SCREEN_PIXEL_SIZE * 6.0;
+		for (int j = 0; j < 4; j++) {
+			vec3 s_b = texture(screen_tex, clamp(uv + INNER_RING[j] * b_step, vec2(0.002), vec2(0.998))).rgb;
+			float luma_b = dot(s_b, vec3(0.299, 0.587, 0.114));
+			bloom_accum += s_b * (max(0.0, luma_b - bloom_threshold) * inv_thresh);
+		}
+		bloom_accum *= 0.25;
 	}
 
-	for (int j = 0; j < 6; j++) {
-		vec2 bl_uv = clamp(uv + BLOOM_RING[j] * SCREEN_PIXEL_SIZE * bloom_radius, vec2(0.002), vec2(0.998));
-		vec3 s_col = texture(screen_tex, bl_uv).rgb;
-		float luma = dot(s_col, vec3(0.299, 0.587, 0.114));
-		float bright = max(0.0, luma - bloom_threshold) / max(0.001, 1.0 - bloom_threshold);
-		bloom_accum += s_col * bright;
-	}
-
-	vec3 warm_bloom = (bloom_accum / 6.0) * vec3(1.10, 0.94, 0.72) * bloom_intensity;
+	vec3 warm_bloom = bloom_accum * vec3(1.10, 0.94, 0.72) * bloom_intensity;
 
 	// Warm-filmic HD-2D curve and subtle neutral twilight edge vignette
 	vec3 col = dof_col + warm_bloom;

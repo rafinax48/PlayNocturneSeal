@@ -6,22 +6,25 @@
         "speaker": "Sir Gareth",
         "role": "Royal Gate Warden",
         "line": "Malam yang tenang di ibu kota, Exorcist. Gerbang Utara menuju Shrine Dungeon dijaga ketat — hanya pemilik Kartu Guild berperingkat cukup tinggi yang diizinkan melangkah lebih dalam.",
+        "line_en": "A quiet night in the capital, Exorcist. The North Gate to the Shrine Dungeon is tightly guarded — only holders of a high enough Guild License are permitted to venture deeper.",
         "choices": [
-          { "text": "Bagaimana cara menaikkan Kartu Guild?", "to": "guard_guild" },
-          { "text": "Ada kabar dari gerbang malam ini?", "to": "guard_rumor" },
-          { "text": "Selamat bertugas, Sir Gareth.", "to": "end" }
+          { "text": "Bagaimana cara menaikkan Kartu Guild?", "text_en": "How do I raise my Guild License rank?", "to": "guard_guild" },
+          { "text": "Ada kabar dari gerbang malam ini?", "text_en": "Any word from the gate tonight?", "to": "guard_rumor" },
+          { "text": "Selamat bertugas, Sir Gareth.", "text_en": "Keep watch well, Sir Gareth.", "to": "end" }
         ]
       },
       "guard_guild": {
         "speaker": "Sir Gareth",
         "role": "Royal Gate Warden",
         "line": "Kunjungi Guildmaster Aldric di aula timur laut. Ambil misi sesuai levelmu, selesaikan di dungeon, lalu klaim upah Gold dan Guild XP untuk menaikkan kartu!",
+        "line_en": "Visit Guildmaster Aldric in the northeast hall. Take contracts suited to your rank, complete them in the dungeon, then claim your Gold and Guild XP to upgrade your license!",
         "next": "end"
       },
       "guard_rumor": {
         "speaker": "Sir Gareth",
         "role": "Royal Gate Warden",
         "line": "Para Oni di lantai atas mulai gelisah saat bulan purnama. Jangan lupa tempa armor di Blacksmith dan bawa ramuan dari Alchemist sebelum berangkat.",
+        "line_en": "The Oni in the upper halls grow restless beneath the full moon. Be sure to temper your armor at the Blacksmith and stock potions from the Alchemist before you depart.",
         "next": "end"
       },
       "end": { "end": true }
@@ -34,22 +37,25 @@
         "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "♪ Petikan kecapi di bawah sinar bulan... Ibu kota selalu terasa damai saat malam tiba, meski di luar tembok para yokai berkeliaran.",
+        "line_en": "♪ Plucked strings beneath the silver moon... The capital always feels peaceful after dusk, even as yokai prowl beyond the walls.",
         "choices": [
-          { "text": "Ceritakan tentang 10 alam terkutuk.", "to": "bard_lore" },
-          { "text": "Lagu malam ini sangat menenangkan.", "to": "bard_thanks" },
-          { "text": "Sampai jumpa lagi.", "to": "end" }
+          { "text": "Ceritakan tentang 10 alam terkutuk.", "text_en": "Tell me about the 10 cursed realms.", "to": "bard_lore" },
+          { "text": "Lagu malam ini sangat menenangkan.", "text_en": "Tonight's melody is very soothing.", "to": "bard_thanks" },
+          { "text": "Sampai jumpa lagi.", "text_en": "Farewell for now.", "to": "end" }
         ]
       },
       "bard_lore": {
         "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "Konon ada sepuluh segel kuno—dari Midnight Shrine hingga Throne of the Crimson Moon. Setiap alam menyimpan melodi dan penguasanya sendiri.",
+        "line_en": "Legend speaks of ten ancient seals — from the Midnight Shrine to the Throne of the Crimson Moon. Each realm holds its own melody and sovereign.",
         "next": "end"
       },
       "bard_thanks": {
         "speaker": "Lyon",
         "role": "Nocturne Minstrel",
         "line": "Terima kasih! Semoga nadaku menemanimu sebelum melangkah ke kegelapan. Tekan [C] kapan saja untuk memeriksa Kartu Guild milikmu.",
+        "line_en": "Thank you! May my song keep you company before you step into the dark. Press [C] anytime to inspect your Guild License.",
         "next": "end"
       },
       "end": { "end": true }
@@ -62,15 +68,17 @@
         "speaker": "Elena",
         "role": "Citizen of the Capital",
         "line": "Selamat malam, Exorcist! Berkat penjagaan kalian di dungeon, pasar malam kerajaan tetap aman dan lentera terus menyala hangat.",
+        "line_en": "Good evening, Exorcist! Thanks to your watch over the dungeon, the royal night market stays safe and the lanterns burn warm.",
         "choices": [
-          { "text": "Di mana letak toko-toko di kota?", "to": "villager_shops" },
-          { "text": "Senang melihat kota tetap damai.", "to": "end" }
+          { "text": "Di mana letak toko-toko di kota?", "text_en": "Where can I find the shops in town?", "to": "villager_shops" },
+          { "text": "Senang melihat kota tetap damai.", "text_en": "Glad to see the city at peace.", "to": "end" }
         ]
       },
       "villager_shops": {
         "speaker": "Elena",
         "role": "Citizen of the Capital",
         "line": "Di sisi barat ada Pandai Besi untuk Enhance dan Toko Senjata. Di sisi timur ada Aula Guild dan Apotek Ramuan. Gerbang Dungeon ada tepat di utara air mancur!",
+        "line_en": "To the west you'll find the Blacksmith Forge and the Royal Armory. To the east lie the Guild Hall and the Apothecary. The Dungeon Gate stands just north of the fountain!",
         "next": "end"
       },
       "end": { "end": true }
@@ -83,15 +91,17 @@
         "speaker": "Master Corvus",
         "role": "Royal Arcanist",
         "line": "Menarik sekali... energi dari gerbang utara beresonansi dengan senjata ofuda milikmu. Apakah kamu sudah membeli ramuan darurat?",
+        "line_en": "How fascinating... the energy from the North Gate resonates with your ofuda seal. Have you stocked up on emergency elixirs yet?",
         "choices": [
-          { "text": "Bagaimana cara memakai ramuan di dungeon?", "to": "scholar_potions" },
-          { "text": "Terima kasih atas sarannya.", "to": "end" }
+          { "text": "Bagaimana cara memakai ramuan di dungeon?", "text_en": "How do I use potions in the dungeon?", "to": "scholar_potions" },
+          { "text": "Terima kasih atas sarannya.", "text_en": "Thank you for the advice.", "to": "end" }
         ]
       },
       "scholar_potions": {
         "speaker": "Master Corvus",
         "role": "Royal Arcanist",
         "line": "Saat bertempur di dungeon: tekan [Q] untuk meminum Vitality Vial (Heal), [E] untuk Arcane Fury (+40% Damage), dan [R] untuk Shadow Ward (Kecepatan & kebal sesaat)!",
+        "line_en": "While fighting in the dungeon: press [Q] to drink a Vitality Vial (Heal), [E] for Arcane Fury (+40% Damage), and [R] for Shadow Ward (speed & brief invulnerability)!",
         "next": "end"
       },
       "end": { "end": true }
@@ -104,15 +114,17 @@
         "speaker": "Brenna",
         "role": "Moonlit Tankard Innkeeper",
         "line": "Selamat datang di penginapan Moonlit Tankard! Malam ini para petualang berkumpul hangat sebelum menembus gerbang utara.",
+        "line_en": "Welcome to the Moonlit Tankard! Tonight adventurers gather by the hearth before braving the North Gate.",
         "choices": [
-          { "text": "Bagaimana suasana kota malam ini?", "to": "tavern_mood" },
-          { "text": "Terima kasih, saya lanjut berkeliling.", "to": "end" }
+          { "text": "Bagaimana suasana kota malam ini?", "text_en": "How is the mood in town tonight?", "to": "tavern_mood" },
+          { "text": "Terima kasih, saya lanjut berkeliling.", "text_en": "Thanks, I'll keep looking around.", "to": "end" }
         ]
       },
       "tavern_mood": {
         "speaker": "Brenna",
         "role": "Moonlit Tankard Innkeeper",
         "line": "Tenang dan syahdu. Lentera menyala, Lyon memainkan kecapinya di alun-alun, dan para pedagang masih melayani hingga fajar.",
+        "line_en": "Calm and serene. The lanterns glow softly, Lyon plays his lute by the fountain, and the merchants keep shop until dawn.",
         "next": "end"
       },
       "end": { "end": true }
@@ -125,15 +137,17 @@
         "speaker": "Pip",
         "role": "Night Market Merchant",
         "line": "Pasar malam kerajaan buka semalam suntuk! Kalau butuh senjata baru mampir ke Armorer Seraphina, kalau butuh ramuan ada Alchemist Vespera di sebelah barat!",
+        "line_en": "The royal night market stays open all night! Stop by Armorer Seraphina for new weapons, or Alchemist Vespera to the west for elixirs!",
         "choices": [
-          { "text": "Cara cepat mencari Gold?", "to": "vendor_gold" },
-          { "text": "Sampai jumpa!", "to": "end" }
+          { "text": "Cara cepat mencari Gold?", "text_en": "Any quick way to earn Gold?", "to": "vendor_gold" },
+          { "text": "Sampai jumpa!", "text_en": "See you around!", "to": "end" }
         ]
       },
       "vendor_gold": {
         "speaker": "Pip",
         "role": "Night Market Merchant",
         "line": "Selalu ambil misi dari Guildmaster Aldric sebelum masuk dungeon! Upah misi sesuai level Kartu Guild jauh lebih besar daripada sekadar berburu biasa.",
+        "line_en": "Always accept a contract from Guildmaster Aldric before entering the dungeon! Contract rewards scaled to your Guild License pay far more than hunting alone.",
         "next": "end"
       },
       "end": { "end": true }
@@ -146,15 +160,17 @@
         "speaker": "Aurel",
         "role": "Royal Librarian",
         "line": "Ssst... selamat datang di Perpustakaan Kerajaan. Arsip kuno kami mencatat sejarah sepuluh segel terkutuk di balik gerbang utara.",
+        "line_en": "Shh... welcome to the Royal Library. Our ancient archives chronicle the ten cursed seals beyond the North Gate.",
         "choices": [
-          { "text": "Apa rahasia di lantai terdalam dungeon?", "to": "lib_secret" },
-          { "text": "Saya hanya mampir membaca.", "to": "end" }
+          { "text": "Apa rahasia di lantai terdalam dungeon?", "text_en": "What lies in the deepest floor?", "to": "lib_secret" },
+          { "text": "Saya hanya mampir membaca.", "text_en": "Just stopping by to read.", "to": "end" }
         ]
       },
       "lib_secret": {
         "speaker": "Aurel",
         "role": "Royal Librarian",
         "line": "Di Level 10, Throne of the Crimson Moon, sang Oni Shogun menjaga segel terakhir. Pastikan senjata ofuda dan armor milikmu sudah ditempa tinggi!",
+        "line_en": "At Level 10, Throne of the Crimson Moon, the Oni Shogun guards the final seal. Make sure your weapon and armor are tempered well before you challenge it!",
         "next": "end"
       },
       "end": { "end": true }
@@ -167,15 +183,17 @@
         "speaker": "Lord Valerian",
         "role": "Royal Nobleman",
         "line": "Ah, sang Exorcist yang dibicarakan para pengawal! Masuklah, hangatnya perapian ini menenangkan malam yang dingin.",
+        "line_en": "Ah, the Exorcist the guards speak so highly of! Come in — the warmth of the hearth eases the chill of the night.",
         "choices": [
-          { "text": "Bagaimana pandangan bangsawan soal Guild?", "to": "noble_guild" },
-          { "text": "Terima kasih atas jamuannya, Tuan.", "to": "end" }
+          { "text": "Bagaimana pandangan bangsawan soal Guild?", "text_en": "How do the nobles view the Guild?", "to": "noble_guild" },
+          { "text": "Terima kasih atas jamuannya, Tuan.", "text_en": "Thank you for your hospitality, my lord.", "to": "end" }
         ]
       },
       "noble_guild": {
         "speaker": "Lord Valerian",
         "role": "Royal Nobleman",
         "line": "Kartu Guildmu adalah bukti kehormatan di kerajaan ini. Semakin tinggi peringkatnya, semakin besar penghargaan dan kepercayaan istana padamu.",
+        "line_en": "Your Guild License is a mark of honor in this realm. The higher your rank, the greater the crown's esteem and trust in you.",
         "next": "end"
       },
       "end": { "end": true }
@@ -188,15 +206,17 @@
         "speaker": "Mira",
         "role": "South Quarter Artisan",
         "line": "Selamat malam! Saya menjahit jubah dan jimat pelindung untuk para pengembara di bagian selatan kota.",
+        "line_en": "Good evening! I stitch cloaks and protective charms for travelers here in the south quarter.",
         "choices": [
-          { "text": "Ada tips bertahan di dungeon?", "to": "mira_tips" },
-          { "text": "Jaga dirimu malam ini, Mira.", "to": "end" }
+          { "text": "Ada tips bertahan di dungeon?", "text_en": "Any tips for surviving the dungeon?", "to": "mira_tips" },
+          { "text": "Jaga dirimu malam ini, Mira.", "text_en": "Take care tonight, Mira.", "to": "end" }
         ]
       },
       "mira_tips": {
         "speaker": "Mira",
         "role": "South Quarter Artisan",
         "line": "Jangan lupa menahan Klik Kanan saat bergerak mundur agar bidikan ofuda tetap mengarah ke gerombolan musuh!",
+        "line_en": "Don't forget to hold Right Click while backing away so your ofuda aim stays locked onto the advancing horde!",
         "next": "end"
       },
       "end": { "end": true }
@@ -209,15 +229,17 @@
         "speaker": "Sir Rowan",
         "role": "Retired Knight",
         "line": "Haha, pedang dan perisaiku kini hanya kupajang di dinding rumah. Melihatmu mengingatkan masa mudaku menjaga perbatasan.",
+        "line_en": "Haha, my sword and shield rest on the wall these days. Seeing you reminds me of my youth guarding the border.",
         "choices": [
-          { "text": "Ada wejangan bertarung, Sir Rowan?", "to": "rowan_advice" },
-          { "text": "Istirahatlah dengan tenang, Pak Tua.", "to": "end" }
+          { "text": "Ada wejangan bertarung, Sir Rowan?", "text_en": "Any combat wisdom, Sir Rowan?", "to": "rowan_advice" },
+          { "text": "Istirahatlah dengan tenang, Pak Tua.", "text_en": "Rest easy, old knight.", "to": "end" }
         ]
       },
       "rowan_advice": {
         "speaker": "Sir Rowan",
         "role": "Retired Knight",
         "line": "Gunakan Shadow Step [Space] saat terkepung Oni! Dan jangan segan meminum Shadow Ward [R] ketika bos muncul.",
+        "line_en": "Use Shadow Step [Space] whenever Oni surround you! And don't hesitate to drink Shadow Ward [R] when the boss appears.",
         "next": "end"
       },
       "end": { "end": true }
@@ -230,15 +252,17 @@
         "speaker": "Nona",
         "role": "Night Botanist",
         "line": "Aroma bunga bulan sangat harum malam ini... Sebagian besar bahan ramuan milik Vespera berasal dari kebun kecilku ini.",
+        "line_en": "The moonflowers smell especially sweet tonight... Most of Vespera's elixir ingredients come from this little conservatory.",
         "choices": [
-          { "text": "Bunga apa yang paling langka?", "to": "nona_flower" },
-          { "text": "Pondokmu sangat asri!", "to": "end" }
+          { "text": "Bunga apa yang paling langka?", "text_en": "Which flower is the rarest?", "to": "nona_flower" },
+          { "text": "Pondokmu sangat asri!", "text_en": "Your cottage is lovely!", "to": "end" }
         ]
       },
       "nona_flower": {
         "speaker": "Nona",
         "role": "Night Botanist",
         "line": "Kelopak Crimson Dew! Hanya mekar tengah malam dan mampu memulihkan luka berat dalam sekejap.",
+        "line_en": "The Crimson Dew petal! It blooms only at midnight and can mend grave wounds in an instant.",
         "next": "end"
       },
       "end": { "end": true }
@@ -251,15 +275,17 @@
         "speaker": "Ottilie",
         "role": "Midnight Baker",
         "line": "Roti gandum hangat baru keluar dari tungku! Pengawal malam dan pedagang pasar selalu mampir ke sini sebelum tengah malam.",
+        "line_en": "Warm wheat loaves fresh from the oven! The night watch and market traders always drop by before midnight.",
         "choices": [
-          { "text": "Aromanya menggugah selera!", "to": "otto_happy" },
-          { "text": "Semangat bekerja, Ottilie.", "to": "end" }
+          { "text": "Aromanya menggugah selera!", "text_en": "That smells delicious!", "to": "otto_happy" },
+          { "text": "Semangat bekerja, Ottilie.", "text_en": "Keep up the good work, Ottilie.", "to": "end" }
         ]
       },
       "otto_happy": {
         "speaker": "Ottilie",
         "role": "Midnight Baker",
         "line": "Haha, terima kasih! Kalau habis berburu di dungeon dan pulang selamat, pintu tokoku selalu terbuka hangat untukmu.",
+        "line_en": "Haha, thank you! Whenever you return safely from the dungeon, my bakery door will always be warm and open for you.",
         "next": "end"
       },
       "end": { "end": true }
@@ -271,16 +297,20 @@
       "server_hello": {
         "speaker": "Hana",
         "role": "Pelayan Bir Tavern",
+        "role_en": "Tavern Server",
         "line": "Selamat datang di Moonlit Tankard! Segelas bir madu dingin baru saja dituang—silakan langsung ke kasir kalau mau memesan atau istirahat sejenak.",
+        "line_en": "Welcome to the Moonlit Tankard! A fresh mug of chilled honey ale has just been poured — head to the counter if you'd like to order or rest a while.",
         "choices": [
-          { "text": "Birnya kelihatan segar sekali!", "to": "server_cheer" },
-          { "text": "Terima kasih, saya lihat-lihat dulu.", "to": "end" }
+          { "text": "Birnya kelihatan segar sekali!", "text_en": "That ale looks refreshing!", "to": "server_cheer" },
+          { "text": "Terima kasih, saya lihat-lihat dulu.", "text_en": "Thanks, I'm just looking around.", "to": "end" }
         ]
       },
       "server_cheer": {
         "speaker": "Hana",
         "role": "Pelayan Bir Tavern",
+        "role_en": "Tavern Server",
         "line": "Tentu saja! Resep bir khusus kedai ini selalu jadi favorit para Exorcist selepas bertarung di dungeon.",
+        "line_en": "Of course! Our tavern's house brew is always a favorite among Exorcists returning from the dungeon.",
         "next": "end"
       },
       "end": { "end": true }
@@ -291,10 +321,13 @@
     "nodes": {
       "cm_hello": {
         "speaker": "Warga Kota",
+        "speaker_en": "Townsfolk",
         "role": "Penduduk Ibu Kota",
+        "role_en": "Capital Resident",
         "line": "Malam ini jalanan ibu kota terasa ramai dan aman berkat para Exorcist yang menjaga gerbang utara.",
+        "line_en": "The capital streets feel lively and safe tonight thanks to the Exorcists watching over the North Gate.",
         "choices": [
-          { "text": "Selamat beraktivitas!", "to": "end" }
+          { "text": "Selamat beraktivitas!", "text_en": "Have a good evening!", "to": "end" }
         ]
       },
       "end": { "end": true }
@@ -305,10 +338,13 @@
     "nodes": {
       "cf_hello": {
         "speaker": "Warga Kota",
+        "speaker_en": "Townsfolk",
         "role": "Penduduk Ibu Kota",
+        "role_en": "Capital Resident",
         "line": "Nyanyian Lyon di dekat air mancur tengah malam ini merdu sekali ya! Suasana kota jadi hangat sekali.",
+        "line_en": "Lyon's song by the fountain sounds lovely tonight! It makes the whole city feel so warm.",
         "choices": [
-          { "text": "Benar sekali, selamat malam!", "to": "end" }
+          { "text": "Benar sekali, selamat malam!", "text_en": "Indeed, good evening!", "to": "end" }
         ]
       },
       "end": { "end": true }
@@ -319,10 +355,13 @@
     "nodes": {
       "cp_hello": {
         "speaker": "Anak Kota",
+        "speaker_en": "City Child",
         "role": "Sedang Bermain",
+        "role_en": "Playing",
         "line": "Hihihi, tangkap aku kalau bisa! Nanti kalau sudah besar aku juga mau jadi Exorcist hebat sepertimu!",
+        "line_en": "Hehehe, catch me if you can! When I grow up I want to be a great Exorcist just like you!",
         "choices": [
-          { "text": "Hati-hati saat bermain ya!", "to": "end" }
+          { "text": "Hati-hati saat bermain ya!", "text_en": "Be careful while playing!", "to": "end" }
         ]
       },
       "end": { "end": true }
@@ -334,9 +373,11 @@
       "cw_hello": {
         "speaker": "Kiko",
         "role": "Anak Kota",
+        "role_en": "City Child",
         "line": "Aku lagi jalan-jalan lihat lampu lentera kota sambil menunggu roti hangat dari toko roti malam!",
+        "line_en": "I'm strolling around looking at the city lanterns while waiting for warm bread from the night bakery!",
         "choices": [
-          { "text": "Jangan jalan terlalu jauh ya!", "to": "end" }
+          { "text": "Jangan jalan terlalu jauh ya!", "text_en": "Don't wander too far!", "to": "end" }
         ]
       },
       "end": { "end": true }
@@ -347,17 +388,23 @@
     "nodes": {
       "pa_hello": {
         "speaker": "Warga Malam",
+        "speaker_en": "Night Stroller",
         "role": "Pedagang Keliling",
+        "role_en": "Traveling Trader",
         "line": "Selamat malam, Exorcist! Jalanan teras atas cukup ramai malam ini—lampu lentera baru dinyalakan dari kedai Brenna hingga pasar malam.",
+        "line_en": "Good evening, Exorcist! The upper terrace is quite busy tonight — the lanterns were just lit from Brenna's tavern all the way to the night market.",
         "choices": [
-          { "text": "Di mana letak toko-toko di kota?", "to": "pa_shops" },
-          { "text": "Selamat berdagang malam ini.", "to": "end" }
+          { "text": "Di mana letak toko-toko di kota?", "text_en": "Where are the shops in town?", "to": "pa_shops" },
+          { "text": "Selamat berdagang malam ini.", "text_en": "Good trading tonight.", "to": "end" }
         ]
       },
       "pa_shops": {
         "speaker": "Warga Malam",
+        "speaker_en": "Night Stroller",
         "role": "Pedagang Keliling",
+        "role_en": "Traveling Trader",
         "line": "Pandai Besi Borin dan Tavern ada di sisi barat atas, Aula Guild dan Perpustakaan di timur atas, sedangkan Toko Senjata dan Ramuan ada di teras bawah.",
+        "line_en": "Borin's Blacksmith and the Tavern sit on the upper west side, the Guild Hall and Library on the upper east, while the Armory and Apothecary are on the lower terrace.",
         "next": "end"
       },
       "end": { "end": true }
@@ -368,17 +415,23 @@
     "nodes": {
       "pb_hello": {
         "speaker": "Penjelajah",
+        "speaker_en": "Wayfarer",
         "role": "Petualang Kota",
+        "role_en": "City Adventurer",
         "line": "Salam, sesama pemburu! Saya baru saja menukar hasil rampasan di pasar malam dan mendengarkan permainan kecapi Lyon di alun-alun.",
+        "line_en": "Greetings, fellow hunter! I just traded my spoils at the night market and paused to listen to Lyon's lute in the plaza.",
         "choices": [
-          { "text": "Ada saran sebelum masuk Shrine Dungeon?", "to": "pb_tip" },
-          { "text": "Hati-hati di perjalananmu.", "to": "end" }
+          { "text": "Ada saran sebelum masuk Shrine Dungeon?", "text_en": "Any advice before entering the Shrine Dungeon?", "to": "pb_tip" },
+          { "text": "Hati-hati di perjalananmu.", "text_en": "Safe travels on your journey.", "to": "end" }
         ]
       },
       "pb_tip": {
         "speaker": "Penjelajah",
+        "speaker_en": "Wayfarer",
         "role": "Petualang Kota",
+        "role_en": "City Adventurer",
         "line": "Selalu cek misi di Guildmaster Aldric dan tempa senjata di Borin sebelum menantang lantai lebih dalam!",
+        "line_en": "Always check contracts with Guildmaster Aldric and temper your weapon at Borin's forge before challenging deeper floors!",
         "next": "end"
       },
       "end": { "end": true }
@@ -390,16 +443,20 @@
       "aldwin_hello": {
         "speaker": "Sir Aldwin",
         "role": "Penjaga Portal Utara",
+        "role_en": "North Portal Guard",
         "line": "Segel lengkung batu ini terus berdenyut sejak senja, Exorcist. Saya dan Sir Gareth mengawasi sisi kanan dan kiri agar tak ada yokai yang menerobos keluar.",
+        "line_en": "The stone arch seal has been pulsing since dusk, Exorcist. Sir Gareth and I watch both sides to ensure no yokai breaks through.",
         "choices": [
-          { "text": "Apakah portal aman untuk dimasuki?", "to": "aldwin_safe" },
-          { "text": "Terima kasih atas penjagaannya, Sir Aldwin.", "to": "end" }
+          { "text": "Apakah portal aman untuk dimasuki?", "text_en": "Is the portal safe to enter?", "to": "aldwin_safe" },
+          { "text": "Terima kasih atas penjagaannya, Sir Aldwin.", "text_en": "Thank you for standing guard, Sir Aldwin.", "to": "end" }
         ]
       },
       "aldwin_safe": {
         "speaker": "Sir Aldwin",
         "role": "Penjaga Portal Utara",
+        "role_en": "North Portal Guard",
         "line": "Aman bagi pemegang Kartu Guild resmi. Pastikan pedangmu tajam dan ramuan dari Vespera sudah siap sebelum melangkah ke pusaran.",
+        "line_en": "Safe enough for a licensed Guild hunter. Keep your blade sharp and Vespera's elixirs ready before stepping into the vortex.",
         "next": "end"
       },
       "end": { "end": true }
@@ -411,16 +468,20 @@
       "cedric_hello": {
         "speaker": "Warden Cedric",
         "role": "Penjaga Gerbang Selatan",
+        "role_en": "South Gate Guard",
         "line": "Berhenti sebentar, Exorcist. Gerbang Selatan ditutup rapat hingga fajar demi mencegah kabut luar dan monster malam menyusup ke ibu kota.",
+        "line_en": "Halt a moment, Exorcist. The South Gate stays sealed until dawn to keep the outer mist and night fiends out of the capital.",
         "choices": [
-          { "text": "Apa yang ada di luar tembok selatan?", "to": "cedric_outside" },
-          { "text": "Saya akan tetap di dalam kota.", "to": "end" }
+          { "text": "Apa yang ada di luar tembok selatan?", "text_en": "What lies beyond the southern wall?", "to": "cedric_outside" },
+          { "text": "Saya akan tetap di dalam kota.", "text_en": "I'll remain inside the city.", "to": "end" }
         ]
       },
       "cedric_outside": {
         "speaker": "Warden Cedric",
         "role": "Penjaga Gerbang Selatan",
+        "role_en": "South Gate Guard",
         "line": "Jalan raya berbatu menuju desa pinggiran yang gelap. Malam ini satu-satunya jalur resmi para pemburu hanyalah Shrine Dungeon di utara.",
+        "line_en": "A cobbled highway leading to shadowed border villages. Tonight the only sanctioned hunting ground is the Shrine Dungeon to the north.",
         "next": "end"
       },
       "end": { "end": true }
@@ -432,16 +493,20 @@
       "roland_hello": {
         "speaker": "Warden Roland",
         "role": "Patroli Gerbang Selatan",
+        "role_en": "South Gate Patrol",
         "line": "Ronda tembok selatan aman dan sunyi malam ini! Palang besi gerbang terkunci kuat dan gorong-gorong kanal barat-timur sudah kami periksa.",
+        "line_en": "The south wall patrol is quiet and secure tonight! The iron gate bars are locked tight and we've inspected the east-west canal grates.",
         "choices": [
-          { "text": "Bagaimana kondisi kanal malam ini?", "to": "roland_canal" },
-          { "text": "Lanjutkan rondamu, Warden Roland.", "to": "end" }
+          { "text": "Bagaimana kondisi kanal malam ini?", "text_en": "How is the canal tonight?", "to": "roland_canal" },
+          { "text": "Lanjutkan rondamu, Warden Roland.", "text_en": "Carry on your patrol, Warden Roland.", "to": "end" }
         ]
       },
       "roland_canal": {
         "speaker": "Warden Roland",
         "role": "Patroli Gerbang Selatan",
+        "role_en": "South Gate Patrol",
         "line": "Air mengalir lancar dari pelimpah air mancur menuju gorong timur. Terali besi terpasang rapat sehingga tak ada makhluk air yang bisa masuk.",
+        "line_en": "Water flows smoothly from the fountain spillway to the eastern grate. The iron bars hold firm so no waterborne fiend can slip through.",
         "next": "end"
       },
       "end": { "end": true }

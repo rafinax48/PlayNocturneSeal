@@ -1295,6 +1295,14 @@ func _build_townhouse(parent: Node3D, cfg: Dictionary) -> void:
 			b_node.add_child(ext_inst)
 			PerfOpt.disable_micro_mesh_shadows(ext_inst)
 			PerfOpt.merge_static_meshes(ext_inst, "MergedExt_" + str(cfg["id"]))
+			# Inset box occluder inside solid building shell so props behind buildings can be occluded.
+			var occ := OccluderInstance3D.new()
+			occ.name = "BuildingOccluder"
+			var box_occ := BoxOccluder3D.new()
+			box_occ.size = Vector3(maxf(1.0, w - 0.8), maxf(1.5, h - 0.6), maxf(1.0, d - 0.8))
+			occ.occluder = box_occ
+			occ.position = Vector3(cx, base_y + box_occ.size.y * 0.5, z_center - 0.1)
+			b_node.add_child(occ)
 			_custom_exteriors[cfg["id"]] = ext_inst
 			var glow_pos := Vector3(cx, base_y + 0.12, float(cfg["door_z"]))
 			var da := ext_inst.get_node_or_null("DoorAnchor") as Node3D

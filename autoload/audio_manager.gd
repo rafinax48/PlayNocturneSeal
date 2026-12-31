@@ -22,7 +22,14 @@ const SFX_VOLUMES_DB := {
 	&"potion": -2.0,
 }
 
+signal mute_changed(muted: bool)
+
 var is_muted: bool = false
+var _bus_volumes: Dictionary = {
+	&"Master": 0.85,
+	&"Music": 0.75,
+	&"SFX": 0.90,
+}
 
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
@@ -121,11 +128,41 @@ func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.06) -> void:
 
 
 func toggle_mute() -> bool:
-	is_muted = not is_muted
+	return set_muted(not is_muted)
+
+
+func set_muted(muted: bool) -> bool:
+	is_muted = muted
 	var master_idx := AudioServer.get_bus_index(&"Master")
 	if master_idx != -1:
 		AudioServer.set_bus_mute(master_idx, is_muted)
+	mute_changed.emit(is_muted)
 	return is_muted
+
+
+func get_bus_volume_linear(bus_name: StringName) -> float:
+	if _bus_volumes.has(bus_name):
+		return float(_bus_volumes[bus_name])
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return 1.0
+	return clampf(db_to_linear(AudioServer.get_bus_volume_db(idx)), 0.0, 1.0)
+
+
+func set_bus_volume_linear(bus_name: StringName, linear_val: float) -> void:
+	var v := clampf(linear_val, 0.0, 1.0)
+	_bus_volumes[bus_name] = v
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx != -1:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(0.0001, v)))
+		AudioServer.set_bus_mute(idx, (is_muted and bus_name == &"Master") or v <= 0.001)
+
+
+func reset_audio_defaults() -> void:
+	set_muted(false)
+	set_bus_volume_linear(&"Master", 0.85)
+	set_bus_volume_linear(&"Music", 0.75)
+	set_bus_volume_linear(&"SFX", 0.90)
 
 
 func _get_looping_bgm(path: String) -> AudioStream:
